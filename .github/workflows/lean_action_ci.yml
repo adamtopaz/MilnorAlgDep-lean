@@ -16,11 +16,27 @@ concurrency:
 
 jobs:
   # The Lean library (`lake build` at the root).
+  #
+  # Tau Ceti (see "Tau Ceti" in CLAUDE.md): it may only be used at a commit at or behind its
+  # `security-audit` branch, pinned by full SHA; `check-tauceti-pin.sh` checks this before any
+  # `lake` command, in both jobs. Nothing from the Tau Ceti checkout is ever run: no `scripts/`,
+  # no `lake exe` targets, no test or lint drivers (hence `test: false`, `lint: false`), and its
+  # prebuilt olean cache is never downloaded; `lake build` compiles the Tau Ceti modules we
+  # import from source. Mathlib's own cache (`lake exe cache get`) is used as before.
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      - name: Check the Tau Ceti pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/check-tauceti-pin.sh
+
       - uses: leanprover/lean-action@v1
+        with:
+          test: false
+          lint: false
 
   # The Verso companion text in `site/` (see site/README.md). Built for every push and pull
   # request; deployed to GitHub Pages from main by the `deploy` job.
@@ -28,6 +44,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      - name: Check the Tau Ceti pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/check-tauceti-pin.sh
 
       # Before any `lake` command: the site shares `.lake/packages` with the root package.
       - name: Check the site's dependency pins

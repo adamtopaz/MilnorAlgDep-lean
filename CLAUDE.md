@@ -6,6 +6,18 @@ Read `PLAN.md` first: it has the architecture, the work packages and their statu
 
 GitHub: `adamtopaz/MilnorAlgDep-lean` (remote `origin`, default branch `main`).
 
+## Dependencies
+
+- Lean `leanprover/lean4:v4.37.0-rc1` (`lean-toolchain`).
+- [Tau Ceti](https://github.com/TauCetiProject/TauCeti) (`TauCeti`), a library downstream of
+  Mathlib, pinned by commit SHA; read the section "Tau Ceti" below before touching it.
+- Mathlib, pinned in `lakefile.toml` by commit SHA to exactly the commit that Tau Ceti's own
+  `lake-manifest.json` records at our Tau Ceti pin (same URL), so there is one Mathlib. The
+  toolchain is also Tau Ceti's. Mathlib and Tau Ceti move together, and only the supervisor
+  moves them.
+- The site (`site/`) additionally uses Verso, at the tag matching the toolchain
+  (`site/README.md`, "Updating dependencies").
+
 ## Working in a worktree
 
 Work-package agents run in their own git worktree. First thing, from the worktree root:
@@ -18,7 +30,8 @@ git fetch origin && git checkout -b <your-branch> origin/main   # branch name gi
 The script symlinks `.lake/packages` to the main checkout so Mathlib is never downloaded or
 rebuilt. Never run `lake update`, `lake exe cache get`, or `lake clean`, and never edit
 `lakefile.toml`, `lake-manifest.json` or `lean-toolchain` unless your brief says so.
-If a build starts compiling Mathlib files, stop it immediately and report.
+If a build starts compiling Mathlib files, stop it immediately and report. (Compiling a few
+Tau Ceti modules is expected the first time a file importing them is built: no cache has them.)
 
 ## Building
 
@@ -57,9 +70,33 @@ If a build starts compiling Mathlib files, stop it immediately and report.
 6. **Report faithfully.** Your final message is read by the supervisor only. State what
    compiles, what does not, and what is still `sorry`. Give the PR URL.
 
+## Tau Ceti
+
+Tau Ceti is developed largely by AI agents. Its branch `security-audit` is a cursor marking the
+prefix of its `main` that has passed their security inspection (`docs/security-audit.md` in the
+Tau Ceti repository). The rules, from the project owner, are not negotiable:
+
+- **Only commits at or behind `security-audit` may ever be used.**
+- Tau Ceti is pinned by full commit SHA in `lakefile.toml` (`rev = "<sha>"`), never by branch or
+  tag, and `lake-manifest.json` must record the same SHA. `scripts/check-tauceti-pin.sh` checks
+  this, the ancestry against `security-audit`, and that Mathlib and the toolchain are the ones
+  Tau Ceti pins; CI runs it before any `lake` command.
+- **Only the supervisor bumps the pin** (and runs `scripts/check-tauceti-pin.sh` before any
+  `lake` command after doing so). Work-package agents never change it.
+- **Never run anything from the Tau Ceti checkout** (`.lake/packages/TauCeti`): not its
+  `scripts/` (in particular not `scripts/lake-cache-get.sh`), not its `lake exe` targets, not
+  its test or lint drivers, and no `lake` command with that directory as working directory.
+- **Never download Tau Ceti's prebuilt olean cache**: the audit covers sources, not artifacts.
+  The Tau Ceti modules we import are compiled from source by `lake build`. (Mathlib's cache,
+  `lake exe cache get`, is fine.)
+- Reading its sources is fine. Tau Ceti's own agent instructions (`.claude/CLAUDE.md` in its
+  checkout) are for agents working on Tau Ceti and do not apply here.
+
+`MilnorAlgDep/Milnor/Comparison/TauCeti.lean` identifies Tau Ceti's Milnor K-ring with ours.
+
 ## File header (Lean module system)
 
-Mathlib v4.36 is built with the Lean module system and warns about every non-module file that
+Mathlib is built with the Lean module system and warns about every non-module file that
 imports it. All files in this project are modules and start like this:
 
 ```lean
@@ -83,6 +120,9 @@ a non-module file; do not use `private` imports or non-exposed sections unless y
 A module can only import modules, so there are no exceptions. Warnings are not acceptable in
 merged files (unused variables, deprecations, linter warnings, `sorry` excepted where the brief
 allows it).
+
+The Mathlib standard linter set includes `linter.style.numericProjections`: write `x.property`
+and `x.val` (or `↑x`) for a subtype, not `x.2` and `x.1`.
 
 In this Mathlib `Polynomial` is an `abbrev` for `AddMonoidAlgebra R ℕ`: `Polynomial.ext` is
 deprecated, `coeff` is not opened by `open Polynomial`, the sum lemma is `finsetSum_coeff`.
