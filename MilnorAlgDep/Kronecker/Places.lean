@@ -720,7 +720,7 @@ omit [CharZero K] in
 lemma valuation_mul_lt_self {R : ValuationSubring K} (hb : b ≠ 0) (hc : R.valuation c < 1) :
     R.valuation (b * c) < R.valuation b := by
   rw [map_mul]
-  exact mul_lt_of_lt_one_right (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hb)) hc
+  exact mul_lt_of_lt_one_right (pos_iff_ne_zero.2 ((Valuation.ne_zero_iff _).2 hb)) hc
 
 lemma lt_aux (hx : x ∈ P.S) (hz : z ∈ P.S) (hmx : 0 < P.m x) (hmz : P.m z < 0) {i j i' j' : ℕ}
     (hii : i' < i) (hm : (i : ℚ) * P.m x + j * P.m z = i' * P.m x + j' * P.m z) :
@@ -785,9 +785,9 @@ theorem algebraicIndependent_of_mem_S (hx : x ∈ P.S) (hz : z ∈ P.S) (hmx : 0
   have hvT (d) (hd : d ∈ F.support) : v (T d) = v (x ^ d 0 * z ^ d 1) := by
     simp only [T, map_mul]
     rw [show algebraMap k K (F.coeff d) = (F.coeff d : K) from rfl,
-      valuation_eq_one_of_mem (F.coeff d).2 (hc0 d hd), one_mul]
+      valuation_eq_one_of_mem (F.coeff d).property (hc0 d hd), one_mul]
   have hsupp : F.support.Nonempty :=
-    Finset.nonempty_iff_ne_empty.2 fun h ↦ hne (MvPolynomial.support_eq_empty.1 h)
+    Finset.ne_empty_iff_nonempty.1 fun h ↦ hne (MvPolynomial.support_eq_empty.1 h)
   obtain ⟨d₀, hd₀, hmax⟩ := F.support.exists_max_image (fun d ↦ v (T d)) hsupp
   have hlt : ∀ d ∈ F.support \ {d₀}, v (T d) < v (T d₀) := by
     intro d hd

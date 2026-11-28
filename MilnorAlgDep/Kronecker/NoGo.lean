@@ -202,7 +202,7 @@ noncomputable def derivationOf (l : Subfield K) (hl : l ≤ D.kerδ) : Derivatio
       map_add' := fun x y ↦ by simp [δ_add]
       map_smul' := fun c x ↦ by
         change D.toTw (D.δ ((c : K) * x)) = (c : K) • D.toTw (D.δ x)
-        rw [δ_mul, (D.mem_kerδ).1 (hl c.2), smul_zero, add_zero, smul_toTw] }
+        rw [δ_mul, (D.mem_kerδ).1 (hl c.property), smul_zero, add_zero, smul_toTw] }
     (fun x y ↦ by
       change D.toTw (D.δ (x * y)) = x • D.toTw (D.δ y) + y • D.toTw (D.δ x)
       rw [smul_toTw, smul_toTw, δ_mul, map_add])

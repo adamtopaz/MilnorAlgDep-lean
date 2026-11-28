@@ -34,6 +34,7 @@ public import MilnorAlgDep.Milnor.Comparison
 public import MilnorAlgDep.Milnor.Comparison.Integral
 public import MilnorAlgDep.Milnor.Comparison.Rational
 public import MilnorAlgDep.Milnor.Comparison.Relative
+public import MilnorAlgDep.Milnor.Comparison.TauCeti
 public import MilnorAlgDep.Milnor.Defs
 public import MilnorAlgDep.Milnor.DegOne
 public import MilnorAlgDep.Milnor.KPrime
