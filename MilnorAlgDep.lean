@@ -34,6 +34,7 @@ public import MilnorAlgDep.Kronecker.Integral.Global
 public import MilnorAlgDep.Kronecker.Integral.Local
 public import MilnorAlgDep.Kronecker.Integral.Signs
 public import MilnorAlgDep.Kronecker.Integral.TamePair
+public import MilnorAlgDep.Kronecker.Integral.Theorem
 public import MilnorAlgDep.Kronecker.NoGo
 public import MilnorAlgDep.Kronecker.Places
 public import MilnorAlgDep.Kronecker.TameValues
