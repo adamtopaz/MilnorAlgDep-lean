@@ -53,9 +53,18 @@ The toolchain is pinned in `lean-toolchain`. With [elan](https://github.com/lean
 installed:
 
 ```bash
-lake exe cache get   # download the Mathlib build cache
-lake build           # builds every file under MilnorAlgDep/
+python3 -I scripts/check-tauceti-pin.py   # check the Tau Ceti pin (needs `gh`)
+lake exe mathlib/cache get                 # download the Mathlib build cache
+lake build                                 # builds every file under MilnorAlgDep/
 ```
+
+The project depends on [Tau Ceti](https://github.com/TauCetiProject/TauCeti), and through it on
+Mathlib. Tau Ceti is pinned by commit SHA to a commit at or behind its `security-audit` branch
+(the part of its history that has passed its security inspection), with its `lakefile.toml`
+reviewed by hand; Mathlib and the toolchain are the ones Tau Ceti pins. Nothing from the Tau
+Ceti checkout is run and no Tau Ceti build cache is used: `lake build` compiles the Tau Ceti
+modules we import from source. `scripts/check-tauceti-pin.py` checks all this; see the section
+"Tau Ceti" in `CLAUDE.md`.
 
 ## Checking the axioms
 

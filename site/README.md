@@ -33,7 +33,8 @@ While writing, open the chapter file in VS Code with `site/` as the workspace fo
 document is checked as you type, like any Lean file. The editor starts Lake too, so after pulling
 changes to any `lake-manifest.json`, run `python3 site/check-deps.py` before opening site files.
 
-Do not run `lake update` (or `lake exe cache get`) in `site/`; see "Updating dependencies".
+Do not run `lake update` (or `lake exe mathlib/cache get`) in `site/`; see "Updating
+dependencies".
 
 ## Layout
 
@@ -255,10 +256,12 @@ Until then CI's site job fails at `check-deps.py`, with a message saying what di
 
 `.github/workflows/lean_action_ci.yml` has three jobs:
 
-* `build`: `scripts/check-tauceti-pin.sh` (the Tau Ceti security rule, see `CLAUDE.md`), then
-  the Lean library (`leanprover/lean-action`, without `lake test` and `lake lint`).
-* `site`: `scripts/check-tauceti-pin.sh`, `check-deps.py`, `lake exe cache get` at the root (the
-  only Mathlib download), then `site/build.sh`; uploads `site/_out/html-multi` as the Pages artifact. Verso's build and the
+* `build`: restores `.lake` from earlier runs, runs `scripts/check-tauceti-pin.py` (the Tau Ceti
+  security rule, see `CLAUDE.md`) and `lake exe mathlib/cache get`, then builds the Lean library
+  (`leanprover/lean-action`, without its Mathlib cache step, `lake test` and `lake lint`).
+* `site`: restores the Verso and project builds, runs `scripts/check-tauceti-pin.py`,
+  `check-deps.py` and `lake exe mathlib/cache get` at the root (the only Mathlib download), then
+  `site/build.sh`; uploads `site/_out/html-multi` as the Pages artifact. Verso's build and the
   project build are cached. Runs on every push and pull request.
 * `deploy`: on `main` only (push or manual run), publishes the artifact to GitHub Pages.
 
