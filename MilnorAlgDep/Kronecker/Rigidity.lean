@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 
 /-!
 # Rigidity of maps that are additive and multiplicative up to roots of unity
@@ -21,8 +22,8 @@ the constant field from one archimedean absolute value.
   a map `σ : F → F'` with `σ 1 = 1` which is multiplicative and additive up to roots of unity
   is a ring homomorphism; `MilnorAlgDep.exists_ringEquiv_of_rootsOfUnity`: if it is bijective,
   it is a field isomorphism.
-* `MilnorAlgDep.nonempty_ringHom_complex_of_isAlgebraic`: a field algebraic over `ℚ` embeds
-  into `ℂ` (an instance, so Corollary R' applies to such `F'` directly).
+* Corollary R' applies directly to fields `F'` algebraic over `ℚ`: they embed into `ℂ` by
+  Mathlib's instance `NumberField.Embeddings.instNonemptyRingHomOfIsAlgebraicRatOfIsAlgClosed`.
 
 ## Proof of Theorem R
 
@@ -308,10 +309,11 @@ end Rigidity
 
 open Rigidity
 
-/-- **Theorem R** (rigidity; work package K3a of the Kronecker programme, issue #35). Let `F` be
-a field of characteristic `0` and `σ : F → ℂ` a map with `σ 1 = 1`,
-`‖σ (x * y)‖ = ‖σ x‖ * ‖σ y‖` and `‖σ x - σ y‖ = ‖σ (x - y)‖` for all `x y`. Then `σ` is a ring
-homomorphism. (The hypothesis `σ x ≠ 0` for `x ≠ 0` of the notes follows from these.) -/
+/-- **Theorem R** (rigidity; notes Lemma 8.2 (`lem:rigid`); work package K3a of the Kronecker
+programme, issue #35). Let `F` be a field of characteristic `0` and `σ : F → ℂ` a map with
+`σ 1 = 1`, `‖σ (x * y)‖ = ‖σ x‖ * ‖σ y‖` and `‖σ x - σ y‖ = ‖σ (x - y)‖` for all `x y`. Then
+`σ` is a ring homomorphism. (The hypothesis `σ x ≠ 0` for `x ≠ 0` of the notes follows from
+these.) -/
 theorem exists_ringHom_complex_of_norm {F : Type*} [Field F] [CharZero F] (σ : F → ℂ)
     (h1 : σ 1 = 1) (hmul : ∀ x y, ‖σ (x * y)‖ = ‖σ x‖ * ‖σ y‖)
     (hsub : ∀ x y, ‖σ x - σ y‖ = ‖σ (x - y)‖) : ∃ f : F →+* ℂ, ∀ x, f x = σ x :=
@@ -321,18 +323,13 @@ theorem exists_ringHom_complex_of_norm {F : Type*} [Field F] [CharZero F] (σ : 
      map_zero' := map_zero_of_norm_sub hsub
      map_add' := map_add_of_norm h1 hmul hsub }, fun _ ↦ rfl⟩
 
-/-- A field algebraic over `ℚ` embeds into `ℂ`. This makes Corollary R'
-(`exists_ringHom_of_rootsOfUnity`) applicable to such fields. -/
-instance nonempty_ringHom_complex_of_isAlgebraic (K : Type*) [Field K] [CharZero K]
-    [Algebra.IsAlgebraic ℚ K] : Nonempty (K →+* ℂ) :=
-  ⟨(IsAlgClosed.lift : K →ₐ[ℚ] ℂ).toRingHom⟩
-
-/-- **Corollary R'** (work package K3a of the Kronecker programme, issue #35). Let `F` be a
-field of characteristic `0` and `F'` a field which embeds into `ℂ` (for example a field algebraic
-over `ℚ`, see `nonempty_ringHom_complex_of_isAlgebraic`). Let `σ : F → F'` with `σ 1 = 1` be
-multiplicative and additive up to roots of unity: for all `x y` there are roots of unity `ζ`,
-`ζ'` of `F'` with `σ (x * y) = ζ * σ x * σ y` and `σ x - σ y = ζ' * σ (x - y)`. Then `σ` is a
-ring homomorphism. -/
+/-- **Corollary R'** (notes Lemma 8.2 (`lem:rigid`); work package K3a of the Kronecker
+programme, issue #35). Let `F` be a field of characteristic `0` and `F'` a field which embeds
+into `ℂ` (for example a field algebraic over `ℚ`, by Mathlib's instance
+`NumberField.Embeddings.instNonemptyRingHomOfIsAlgebraicRatOfIsAlgClosed`). Let `σ : F → F'`
+with `σ 1 = 1` be multiplicative and additive up to roots of unity: for all `x y` there are
+roots of unity `ζ`, `ζ'` of `F'` with `σ (x * y) = ζ * σ x * σ y` and
+`σ x - σ y = ζ' * σ (x - y)`. Then `σ` is a ring homomorphism. -/
 theorem exists_ringHom_of_rootsOfUnity {F F' : Type*} [Field F] [CharZero F] [Field F']
     [Nonempty (F' →+* ℂ)] (σ : F → F') (h1 : σ 1 = 1)
     (hmul : ∀ x y, ∃ ζ : F', (∃ n : ℕ, n ≠ 0 ∧ ζ ^ n = 1) ∧ σ (x * y) = ζ * σ x * σ y)
@@ -359,8 +356,9 @@ theorem exists_ringHom_of_rootsOfUnity {F F' : Type*} [Field F] [CharZero F] [Fi
   · simp [hι]
   · simp [hι]
 
-/-- **Corollary R'**, bijective case (work package K3a of the Kronecker programme, issue #35):
-a bijection `σ : F → F'` as in `exists_ringHom_of_rootsOfUnity` is a field isomorphism. -/
+/-- **Corollary R'**, bijective case (notes Lemma 8.2 (`lem:rigid`); work package K3a of the
+Kronecker programme, issue #35): a bijection `σ : F → F'` as in `exists_ringHom_of_rootsOfUnity`
+is a field isomorphism. -/
 theorem exists_ringEquiv_of_rootsOfUnity {F F' : Type*} [Field F] [CharZero F] [Field F']
     [Nonempty (F' →+* ℂ)] (σ : F → F') (hσ : Function.Bijective σ) (h1 : σ 1 = 1)
     (hmul : ∀ x y, ∃ ζ : F', (∃ n : ℕ, n ≠ 0 ∧ ζ ^ n = 1) ∧ σ (x * y) = ζ * σ x * σ y)
