@@ -10,65 +10,58 @@ the Key Claim for `n = 1`). This directory is **not** part of the blueprint
 
 ## Status
 
+All four stages of the work package are done, with **no `sorry`**; every main result depends
+only on `propext`, `Classical.choice`, `Quot.sound`.
+
 | Stage | Content | File | Status |
 |---|---|---|---|
 | 1 | this plan | `README.md` | done |
-| 2a | layer (A): rigid elements give a valuation (coefficient-free) | `RigidElements.lean` | done |
+| 2 | definitions shared by all files | `Basic.lean` | done |
+| 2a | layer (A): rigid elements give a valuation (coefficient-free; 2-saturated case) | `RigidElements.lean` | done |
 | 2b | layer (B): collinearity and additive coordinates (any coefficient field) | `Collinear.lean` | done |
 | 2c | layer (C): the Key Claim (prime coefficient fields; char `p` variant) | `KeyClaim.lean` | done |
 | 2d | map form (Claim 11.1 of 1208.0583), converse, pair form | `Main.lean` | done |
-| 3a | Theorem 3.1 for subspaces (no topology; closed version) | `Subspace.lean` | todo |
-| 3b | Proposition 3.7 (centre form) | `Centre.lean` | todo |
-| 4 | tame pairs without constants; comparison with `TamePair.valuationSubring` | `TamePairs.lean` | todo |
-
-(The table is updated at every push; see the bottom of this file for the remaining `sorry`s.)
-Definitions shared by all files are in `Basic.lean`. Statements below are the targets; the
-proved versions in the `.lean` files may differ in inessential details (names of hypotheses).
+| 3a | Theorem 3.1 for subspaces (no topology needed; closed version) | `Subspace.lean` | done |
+| 3b | Proposition 3.7 (centre form) | `Centre.lean` | done |
+| 4 | tame pairs without constants; comparison with `TamePair.valuationSubring` | `TamePairs.lean` | done |
 
 ## Notation and conventions
 
 `K` a field, `Λ` a field of coefficients, `V` a `Λ`-vector space. Homomorphisms out of `Kˣ` are
 bundled as `Additive Kˣ →+ V` (so `Ψ (.ofMul (x * y)) = Ψ (.ofMul x) + Ψ (.ofMul y)`); internally
-they are extended to total functions `K → V` with value `0` at `0`. Valuations are
+they are extended to total functions `K → V` with value `0` at `0` (`toFun`). Valuations are
 `ValuationSubring K`; `R.unitGroup` and `R.principalUnitGroup` (`1 + 𝔪`) are Mathlib's subgroups
 of `Kˣ`. In the paper's notation `I_v = (R.unitGroup)^⊥`, `D_v = (R.principalUnitGroup)^⊥`.
+Everything lives in `namespace MilnorAlgDep.AlternatingPairs` (except the two `TamePair` lemmas).
 
-Everything lives in `namespace MilnorAlgDep.AlternatingPairs`.
+Definitions (`Basic.lean`):
 
 ```lean
-/-- Paper §2.3: `f, g` are an alternating pair. -/
 def IsAlternatingPair (f g : Additive Kˣ →+ Λ) : Prop :=
   ∀ x y : Kˣ, (x : K) + y = 1 → f (.ofMul x) * g (.ofMul y) = f (.ofMul y) * g (.ofMul x)
 
-/-- Map form: `Ψ x` and `Ψ y` are linearly dependent whenever `x + y = 1`. For `V = Λ × Λ`
-this is `IsAlternatingPair` of the two coordinates; in general it says that all pairs of
-coordinates of `Ψ` are alternating. -/
-def IsAlternating (Λ : Type*) [Field Λ] (Ψ : Additive Kˣ →+ V) : Prop :=
+def IsAlternating (Λ : Type*) [Field Λ] [Module Λ V] (Ψ : Additive Kˣ →+ V) : Prop :=
   ∀ x y : Kˣ, (x : K) + y = 1 → ¬ LinearIndependent Λ ![Ψ (.ofMul x), Ψ (.ofMul y)]
 
-/-- `x` is non-rigid for `Ψ` (for `T = ker Ψ`: `x ∉ T` and `1 + x ∉ T ∪ x T`). -/
 def IsNonrigid (Ψ : Additive Kˣ →+ V) (x : Kˣ) : Prop :=
   Ψ (.ofMul x) ≠ 0 ∧ ∀ y : Kˣ, (y : K) = 1 + x → Ψ (.ofMul y) ≠ 0 ∧ Ψ (.ofMul y) ≠ Ψ (.ofMul x)
 
-/-- The conclusion of the Key Claim (1208.0583, Claim 11.2) for coefficients `Λ`, stated for
-`Λ²`-valued maps (the general case reduces to it by a projection). -/
+class IsPrimeField (Λ : Type*) [Field Λ] : Prop where     -- instances: ℚ, ZMod p
+  exists_eq_intCast_div : ∀ a : Λ, ∃ p q : ℤ, (q : Λ) ≠ 0 ∧ a = p / q
+
+/-- The conclusion of the Key Claim (1208.0583, Claim 11.2), for `Λ²`-valued maps. -/
 def KeyClaim (K Λ : Type*) [Field K] [Field Λ] : Prop :=
   ∀ ψ : Additive Kˣ →+ Λ × Λ, IsAlternating Λ ψ → ψ (.ofMul (-1)) = 0 →
     ∀ x y : Kˣ, IsNonrigid ψ x → IsNonrigid ψ y →
       ¬ LinearIndependent Λ ![ψ (.ofMul x), ψ (.ofMul y)]
-
-/-- Every element is a quotient of two integers (`ℚ`, `ZMod p`). -/
-class IsPrimeField (Λ : Type*) [Field Λ] : Prop where
-  exists_eq_intCast_div : ∀ a : Λ, ∃ p q : ℤ, (q : Λ) ≠ 0 ∧ a = p / q
 ```
 
-## Main statements (targets)
+## Main results (proved)
 
-**Layer (A), coefficient-free** (`RigidElements.lean`). Subgroups of `Kˣ` are handled as subsets
-of `K` (`IsMulSubgroup S`: `0 ∉ S`, `1 ∈ S`, closed under `*` and `⁻¹`).
+**Layer (A), coefficient-free** (`RigidElements.lean`). Subgroups of `Kˣ` are subsets of `K`
+(`IsMulSubgroup S`: `0 ∉ S`, `1 ∈ S`, closed under `*` and `⁻¹`).
 
 ```lean
-/-- AEJ: `T ⊆ H` subgroups of `Kˣ`, `-1 ∈ T`, and every `x ∉ H` is `T`-rigid. -/
 structure RigidPair (T H : Set K) : Prop where
   isMulSubgroup_T : IsMulSubgroup T
   isMulSubgroup_H : IsMulSubgroup H
@@ -76,17 +69,25 @@ structure RigidPair (T H : Set K) : Prop where
   neg_one_mem : (-1 : K) ∈ T
   rigid : ∀ x, x ≠ 0 → x ∉ H → 1 + x ∈ T ∨ 1 + x⁻¹ ∈ T
 
+theorem RigidPair.preadditive_of_saturated (rp : RigidPair T H)
+    (hsat : ∀ x : K, x * x ∈ H → x ∈ H) : Preadditive T H
+def Preadditive.valuationSubring (rp : RigidPair T H) (hp : Preadditive T H) :
+    ValuationSubring K                                   -- carrier 𝒪⁻ ∪ 𝒪⁺ (AEJ Thm 2.10)
 theorem RigidPair.exists_valuationSubring (rp : RigidPair T H)
     (hsat : ∀ x : K, x * x ∈ H → x ∈ H) :
-    ∃ R : ValuationSubring K, (∀ x ∈ R.unitGroup, (x : K) ∈ H) ∧
-      ∀ x ∈ R.principalUnitGroup, (x : K) ∈ T
+    ∃ R : ValuationSubring K, (∀ u ∈ R.unitGroup, (u : K) ∈ H) ∧
+      ∀ u ∈ R.principalUnitGroup, (u : K) ∈ T
 ```
 
-**Layers (B)+(C)** (`Collinear.lean`, `KeyClaim.lean`).
+**Layers (B), (C)** (`Collinear.lean`, `KeyClaim.lean`).
 
 ```lean
+theorem Normalized.Q_of_ne_zero (n : Normalized d) {a b : ℤ} (hb : b ≠ 0) (ha : (a : Λ) ≠ 0) :
+    n.Q a b 0                                   -- additive coordinates, any field Λ
+theorem keyClaim_of_forall_normalized (H : ∀ d : CollinearData K Λ, Normalized d → False) :
+    KeyClaim K Λ
 theorem keyClaim_of_isPrimeField [IsPrimeField Λ] : KeyClaim K Λ
-theorem keyClaim_of_charP (p : ℕ) [Fact p.Prime] [CharP K p] (hp : (p : Λ) ≠ 0)
+theorem keyClaim_of_charP (p : ℕ) [Fact p.Prime] [CharP K p] (hpΛ : (p : Λ) ≠ 0)
     (h2 : (2 : Λ) ≠ 0) : KeyClaim K Λ
 ```
 
@@ -97,66 +98,76 @@ theorem exists_valuationSubring_of_isAlternating (h2 : (2 : Λ) ≠ 0) (hkey : K
     {Ψ : Additive Kˣ →+ V} (hΨ : IsAlternating Λ Ψ) :
     ∃ R : ValuationSubring K, (∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) ∧
       ∃ w : V, ∀ x ∈ R.unitGroup, Ψ (.ofMul x) ∈ Λ ∙ w
-
+theorem isAlternating_of_valuationSubring {Ψ : Additive Kˣ →+ V} (hneg : Ψ (.ofMul (-1)) = 0)
+    (R : ValuationSubring K) (h1 : ∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) (w : V)
+    (hU : ∀ x ∈ R.unitGroup, Ψ (.ofMul x) ∈ Λ ∙ w) : IsAlternating Λ Ψ
 theorem isAlternating_iff (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ) (Ψ : Additive Kˣ →+ V) :
-    IsAlternating Λ Ψ ↔ ∃ R : ValuationSubring K, (∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) ∧
-      ∃ w : V, ∀ x ∈ R.unitGroup, Ψ (.ofMul x) ∈ Λ ∙ w
-
-/-- Pair form. -/
+    IsAlternating Λ Ψ ↔ ∃ R : ValuationSubring K,
+      (∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) ∧
+        ∃ w : V, ∀ x ∈ R.unitGroup, Ψ (.ofMul x) ∈ Λ ∙ w
 theorem IsAlternatingPair.exists_valuationSubring (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
     {f g : Additive Kˣ →+ Λ} (h : IsAlternatingPair f g) :
     ∃ R : ValuationSubring K,
       (∀ x ∈ R.principalUnitGroup, f (.ofMul x) = 0 ∧ g (.ofMul x) = 0) ∧
       ∃ a b : Λ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ x ∈ R.unitGroup, a * f (.ofMul x) + b * g (.ofMul x) = 0
+theorem isAlternatingPair_iff (h2) (hkey) (f g) : IsAlternatingPair f g ↔ ∃ R, ...  -- same RHS
 ```
 
-with specializations to `Λ = ℚ` (`hkey := keyClaim_of_isPrimeField`).
+plus `exists_valuationSubring_of_isAlternating_rat`, `IsAlternatingPair.exists_valuationSubring_rat`.
 
-**Subspace form, Theorem 3.1** (`Subspace.lean`), for an arbitrary (not necessarily closed)
-`D : Submodule Λ (Additive Kˣ →+ Λ)`:
+**Subspace form, Theorem 3.1** (`Subspace.lean`), for an arbitrary subspace `D`:
 
 ```lean
-theorem theorem_3_1 (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ) (D : Submodule Λ (Additive Kˣ →+ Λ)) :
+theorem theorem_3_1 (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
+    (D : Submodule Λ (Additive Kˣ →+ Λ)) :
     (∀ f ∈ D, ∀ g ∈ D, IsAlternatingPair f g) ↔
       ∃ (R : ValuationSubring K) (I : Submodule Λ (Additive Kˣ →+ Λ)), I ≤ D ∧
-        (∃ h, D ≤ I ⊔ Λ ∙ h) ∧ (∀ f ∈ D, ∀ x ∈ R.principalUnitGroup, f (.ofMul x) = 0) ∧
+        (∃ h : Additive Kˣ →+ Λ, D ≤ I ⊔ Λ ∙ h) ∧
+        (∀ f ∈ D, ∀ x ∈ R.principalUnitGroup, f (.ofMul x) = 0) ∧
         ∀ f ∈ I, ∀ x ∈ R.unitGroup, f (.ofMul x) = 0
+theorem theorem_3_1_closed (h2) (hkey) {D} (hDc : IsClosed[weakTopology K Λ] (D : Set _))
+    (hD : ∀ f ∈ D, ∀ g ∈ D, IsAlternatingPair f g) :
+    ∃ R I, IsClosed[weakTopology K Λ] (I : Set _) ∧ I ≤ D ∧ ... -- as above
 ```
 
-In `⟹`, `I` is `D ⊓ ker (evaluation at x₀)` for some unit `x₀`, so it is closed in the weak
-topology whenever `D` is; this gives the closed-subspace statement of the paper (with the weak
-topology defined locally, as in the Lean 3 files).
+plus `theorem_3_1_rat`, `exists_valuationSubring_of_forall_isAlternatingPair` (gives `I` as
+`D ∩ {f | f x₀ = 0}` for a unit `x₀`), `isAlternatingPair_of_valuationSubring` (the converse).
 
 **Centre form, Proposition 3.7** (`Centre.lean`):
 
 ```lean
 def centre (D : Submodule Λ (Additive Kˣ →+ Λ)) : Submodule Λ (Additive Kˣ →+ Λ)
-  -- {f ∈ D | ∀ g ∈ D, IsAlternatingPair f g}
-
-theorem proposition_3_7 (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
-    (D : Submodule Λ (Additive Kˣ →+ Λ)) (hD : centre D ≠ D) :
+  -- carrier {f | f ∈ D ∧ ∀ g ∈ D, IsAlternatingPair f g}
+theorem proposition_3_7 (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ) (hD : centre D ≠ D) :
     ∃ R : ValuationSubring K, (∀ f ∈ D, ∀ x ∈ R.principalUnitGroup, f (.ofMul x) = 0) ∧
       ∀ f ∈ centre D, ∀ x ∈ R.unitGroup, f (.ofMul x) = 0
+theorem exists_mul_of_not_le {R₁ R₂ : ValuationSubring K} (h₁₂ : ¬ R₁ ≤ R₂) (h₂₁ : ¬ R₂ ≤ R₁)
+    {x : Kˣ} (hx₁ : x ∈ R₁.unitGroup) (hx₂ : x ∈ R₂.unitGroup) :
+    ∃ a ∈ R₁.principalUnitGroup, ∃ b ∈ R₂.principalUnitGroup, x = a * b
 ```
 
-(The paper also says `v = v_I` is the minimal valuation of Lemma 3.3; any `v` with
-`Z(D) ⊆ I_v` refines `v_I`, so `D ⊆ D_v ⊆ D_{v_I}`: the statement above implies the paper's once
-Lemma 3.3 is available. Lemmas 3.3 and 3.6 are not needed for the proof below.)
+(The paper also says `v = v_I`, the minimal valuation of Lemma 3.3; any `v` with `Z(D) ⊆ I_v`
+refines `v_I`, so `D ⊆ D_v ⊆ D_{v_I}`: the statement above implies the paper's once Lemma 3.3 is
+available.)
 
 **Stage 4** (`TamePairs.lean`), no subfield of constants:
 
 ```lean
-theorem exists_valuationSubring_of_tame {A : Type*} [AddCommGroup A] [Module ℚ A]
-    (m : Additive Kˣ →+ ℚ) (u : Additive Kˣ →+ A)
+theorem exists_valuationSubring_of_tame (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
+    (m : Additive Kˣ →+ Λ) (u : Additive Kˣ →+ A)          -- [Module Λ A]
     (h : ∀ x y : Kˣ, (x : K) + y = 1 → m (.ofMul x) • u (.ofMul y) = m (.ofMul y) • u (.ofMul x)) :
     ∃ R : ValuationSubring K,
       (∀ x ∈ R.principalUnitGroup, m (.ofMul x) = 0 ∧ u (.ofMul x) = 0) ∧
       ((∀ x ∈ R.unitGroup, m (.ofMul x) = 0) ∨
         ∃ c : A, ∀ x ∈ R.unitGroup, u (.ofMul x) = m (.ofMul x) • c)
+theorem MilnorAlgDep.TamePair.exists_valuationSubring_of_rel (P : TamePair K k A) : ...
+theorem MilnorAlgDep.TamePair.rigidPair_N [CharZero K] (P : TamePair K k A) : RigidPair P.N P.N
+theorem MilnorAlgDep.TamePair.valuationSubring_eq_preadditive [CharZero K] (P : TamePair K k A) :
+    Preadditive.valuationSubring P.rigidPair_N P.preadditive_N = P.valuationSubring
 ```
 
-plus: for a `TamePair P` (with `CharZero K`), `RigidPair (ker m) (ker m)` holds and the
-valuation ring of `RigidPair.valuationSubring` is `P.valuationSubring` of `Kronecker/Places.lean`.
+plus `exists_valuationSubring_of_tame_rat`. The comparison with `TamePair.valuationSubring` is in
+the module docstring of `TamePairs.lean`.
 
 ## Structure of the proof
 
@@ -171,112 +182,115 @@ preadditive_conditions,main}.lean`. With `𝒪⁻ = {x ∉ H | 1 + x ∈ T}`,
 `preadditive.one_sub_mul_mem`); Lemma 2.9 (`mul_mem_of_mem`, `inv_mem_of_nmem`, `neg_one_mem`);
 then `valuation_subring_of_preadditive.lean`: `𝒪` is a valuation ring (`mul_mem`,
 `one_plus_mem`, `add_mem`, `mem_or_inv_mem`), units `⊆ H` (`units_eq`), `1 + 𝔪 ⊆ T`
-(`mem_of_mem_principal_units`).
+(`mem_of_mem_principal_units`). The Lean 4 names follow these closely.
 
 **Simplification used here.** Lean 3 proves preadditivity after adjoining a square root
-(`rigid_pair.exists_preadditive`, using AEJ Prop. 2.12 and Lemma 2.13 from
+(`rigid_pair.exists_preadditive` in `main.lean`, using AEJ Prop. 2.12 and Lemma 2.13 from
 `preadditive_conditions.lean`): there is `t` with `t² ∈ H` such that `(T, H⟨t⟩)` is preadditive.
 When `H` is *2-saturated* (`x² ∈ H → x ∈ H`), the first half of that proof already gives a
 contradiction: if `a, b ∈ 𝒪⁻` and `1 - ab ∉ T`, rigidity gives `(-a)⁻¹(1 - ab) ∈ T`,
 `a b⁻¹ ∈ T` and `ab ∈ T`, hence `a² ∈ T ⊆ H`, hence `a ∈ H`, contradicting `a ∈ 𝒪⁻`. So `(T, H)`
 itself is preadditive. This is all that is needed when `2 ≠ 0` in `Λ` (then `H = Ψ⁻¹(line)` is
-2-saturated). The general AEJ statement (index `≤ 2`, Theorem 4(1) of 1208.0583) is the Lean 3
-`exists_preadditive` and is left for later (it is what characteristic 2 needs).
+2-saturated).
 
-`Kronecker/Places.lean` (`TamePair.valuationSubring`) is the special case `T = H = ker m`; it
-cannot be reused for general `(T, H)` (its proofs use the `ℚ`-values of `m` and the subfield
-`k`), and existing files are not touched here. Stage 4 proves that the two constructions agree.
+`Kronecker/Places.lean` (`TamePair.valuationSubring`) is the special case `T = H = ker m`
+(`TamePair.valuationSubring_eq_preadditive`); its proofs use the `ℚ`-values of `m` and do not
+apply to general `(T, H)`, so the general version is a new file. Existing files were not touched;
+a later refactor could derive `Places.lean`'s ring from `RigidElements.lean`.
 
 ### Layer (B): collinearity and additive coordinates (any `Λ`)
 
 Lean 3: `src/bridge.lean` (`bridge.setup`, `ψ_dep`, `φ_dependent_pos`, `transform`),
 `src/main_induction_step.lean` (`setup`, nine `configuration`s, `map_to_frac`,
-`map_to_frac_horizontal`, `main_theorem`), `src/for_mathlib/projective_space/*.lean`
-(`eq_of_config`: two distinct lines meet in one point). Here the projective geometry is
-replaced by explicit `3 × 3` determinants, and the nine configurations by one *step lemma*.
+`map_to_frac_horizontal`, `main_theorem`, `main_theorem_char`),
+`src/for_mathlib/projective_space/*.lean` (`eq_of_config`: two distinct lines meet in one
+point). Here the projective geometry is replaced by explicit `3 × 3` determinants (`det3`), and
+the nine configurations by one *step lemma* (`Normalized.Q_step`).
 
 Given `ψ : Kˣ → Λ²` alternating with `ψ(-1) = 0`, put `Φ t = (1, ψ t) ∈ Λ³` (`Φ 0 = (1,0,0)`).
-Alternation says `det (Φ x, Φ y, Φ (x + y)) = 0` for all `x, y ∈ K`. Suppose `u, v` are
-non-rigid with `ψ u, ψ v` independent; normalize `ψ u = (1,0)`, `ψ v = (0,1)`,
-`ψ (1+u) = (A,0)`, `ψ (1+v) = (0,B)`, `A, B ∉ {0,1}`. For `(a,b,c) ∈ ℤ³` put
-`t(a,b,c) = a + b u + c v ∈ K` and
+Alternation says `det (Φ x, Φ y, Φ (x + y)) = 0` for all `x, y ∈ K` (`det3_Φ_add`). Normalized
+data (`Normalized`): `ψ u = (1,0)`, `ψ v = (0,1)`, `ψ (1+u) = (A,0)`, `ψ (1+v) = (0,B)`,
+`A, B ∉ {0,1}`. For `(a,b,c) ∈ ℤ³` put `t(a,b,c) = a + b u + c v ∈ K` and
 
-`N(a,b,c) = (a(1-A)(1-B) + bA(1-B) + cB(1-A), bA(1-B), cB(1-A)) ∈ Λ³`
+`N(a,b,c) = (a(1-A)(1-B) + bA(1-B) + cB(1-A), bA(1-B), cB(1-A)) ∈ Λ³`,
 
-(linear in `(a,b,c)`), and `Q(a,b,c) :⟺ Φ (t(a,b,c)) ∈ Λ · N(a,b,c)`. This is the paper's
-`Ψ′(i + jx + ky) = (j - i + k : j : k)` in original coordinates.
+and `Q(a,b,c) :⟺ Φ (t(a,b,c)) ∈ Λ · N(a,b,c)` (the paper's `Ψ′(i + jx + ky) = (j - i + k : j : k)`).
 
-* *Step lemma.* If `Q(X), Q(Y), Q(Z), Q(X + Y - Z)` and `det(X,Y,Z) ≠ 0` in `Λ`, then
-  `Q(X + Y)` (`Φ(t(X+Y))` lies on the lines `Φ(tX)Φ(tY)` and `Φ(tZ)Φ(tW)`; Cramer's rule).
-* `Q` holds at `(1,0,0), (0,1,0), (0,0,1), (1,1,0), (1,0,1)`, and `Q(-X) ↔ Q(X)`.
-* By the step lemma: `Q(1,1,1)`; `Q(a,1,0)` and `Q(a,1,1)` for all `a ∈ ℤ` (induction up and
-  down); `Q(a,b,1)` for all `a` and `Q(a,b,0)` for `(a : Λ) ≠ 0`, for all `b ≥ 1` (induction on
-  `b`); hence `Q(a,b,0)` for all `b ≠ 0` and `(a : Λ) ≠ 0`. All determinants are `±1`, `±a`,
-  `±(a-1)`. (1208.0583, §11, steps (1)–(5).)
+* *Step lemma* `Q_step`: if `Q(X), Q(Y), Q(Z), Q(X + Y - Z)` and `det(X,Y,Z) ≠ 0` in `Λ`, then
+  `Q(X + Y)` (`rep_add`: `Φ(t(X+Y))` lies on the lines `Φ(tX)Φ(tY)` and `Φ(tZ)Φ(tW)`; Cramer).
+* `Q` at `(1,0,0), (0,1,0), (0,0,1), (1,1,0), (1,0,1)`; `Q(-X) ↔ Q(X)`.
+* `Q_111`, `Q_011`; `Q_b_one`: `Q(a,1,0)`, `Q(a,1,1)` for all `a ∈ ℤ`; `Q_b_pos`: `Q(a,b,1)` for all
+  `a` and `Q(a,b,0)` for `(a : Λ) ≠ 0`, `b ≥ 1`; `Q_of_ne_zero`. Determinants are `±1`, `±a`,
+  `±(a-1)`.
 
 ### Layer (C): the Key Claim
 
 `N(a,b,0) = (1-B)(a(1-A) + bA, bA, 0)`, while `Φ` never has first coordinate `0`.
 
-* *Prime field* (Lean 3 `bridge`, via `main_theorem`): write `A = p/q`; then `(a,b) = (p, p-q)`
-  gives `a(1-A) + bA = 0` and `bA ≠ 0`: contradiction.
-* *Characteristic `p` of `K`, `p ≠ 0` in `Λ`* (Lean 3 `bridge_char`, via `main_theorem_char`):
-  `t(kp-1, kp, 0) = -1` in `K`, so `Φ = (1,0,0)`, but the second coordinate of `N` is
-  `kpA(1-B) ≠ 0` (`k = 1`, or `k = 2` if `p = 1` in `Λ`).
-
-This is the only place where the coefficient field matters.
+* `false_of_isPrimeField`: write `A = p/q`; `(a,b) = (p, p-q)` gives `a(1-A) + bA = 0`, `bA ≠ 0`.
+* `false_of_intCast_eq_zero`, `false_of_charP`: `t(m-1, m, 0) = -1` in `K` if `m = 0` in `K`, so
+  `Φ = (1,0,0)`, but the second coordinate of `N` is `mA(1-B) ≠ 0` (`m = p` or `2p`).
+* `keyClaim_of_forall_normalized`: change of coordinates on `Λ²` (Lean 3 `bridge.setup.make`).
 
 ### Map form (`Main.lean`)
 
 Lean 3: `src/cl.lean` (`acl`, `dependent_of_acl`), `src/bridge.lean` (`nonrig`,
 `bridge_codim`), `src/recover.lean` (`main_theorem_mul_setup.mk_rigid_pair`,
-`main_theorem_mul_char_ne_two`), `src/main_theorem.lean` (dualization).
-Here: `T = ker Ψ`, `w` spans the images of all non-rigid elements (Key Claim, lifted from `Λ²`
-to `V` by a linear projection), `H = Ψ⁻¹(Λ ∙ w)`. `(T, H)` is a rigid pair by definition of
-non-rigid, and `H` is 2-saturated because `2 ≠ 0`. Layer (A) gives `R`. No duality, no
-topology. The converse (Lean 3 `main_converse.lean`) is a case analysis on the valuation of `x`
-with `x + y = 1`.
+`main_theorem_mul_char_ne_two`), `src/main_theorem.lean` (dualization), `src/main_converse.lean`.
+Here: `KeyClaim.not_linearIndependent` lifts the Key Claim from `Λ²` to `V` by a linear projection;
+`w` spans the images of all non-rigid elements; `T = ker Ψ`, `H = Ψ⁻¹(Λ ∙ w)`; `(T, H)` is a rigid
+pair by definition of non-rigid, `H` is 2-saturated because `2 ≠ 0`; layer (A) gives `R`. No
+duality, no topology. The converse: `principalUnitGroup_or_of_add_eq_one` (case analysis on the
+valuation of `x` when `x + y = 1`).
 
 ### Subspace form and centre (`Subspace.lean`, `Centre.lean`)
 
-* Theorem 3.1: apply the map form to `Ψ x = (f ↦ f x) : Kˣ → (D → Λ)`; `Ψ x, Ψ y` are dependent
-  iff all pairs of `D` alternate at `(x, y)`. No closedness is needed for `⟹`.
-* Proposition 3.7 (new route, avoiding Lemmas 3.3 and 3.6): show directly that
-  `(T, H) = (D^⊥, Z(D)^⊥)` is a rigid pair. If `f ∈ Z(D)`, `f x ≠ 0` and `x` were non-rigid, take
-  `g, h ∈ D` not alternating and apply Theorem 3.1 to `D₁ = Z(D) + Λ g`, `D₂ = Z(D) + Λ h`
-  (valuations `R₁, R₂`; `x` is a unit of both). If `R₁, R₂` are incomparable, an element
-  `e ∈ 𝔪₁` with `1 - e ∈ 𝔪₂` (from `s ∈ R₁ ∖ R₂`, `t ∈ R₂ ∖ R₁`:
-  `e = t⁻¹ / (t⁻¹ + s⁻¹)`) writes `x ∈ (1 + 𝔪₁)(1 + 𝔪₂)`, so `f x = 0`. If `R₂ ≤ R₁`, all of
-  `D₁ + D₂` kills `1 + 𝔪₂` and has rank `≤ 1` on `R₂ˣ`, so it is alternating by the converse
-  (Lemma 3.2): contradiction with `g, h`. Then layer (A) gives `R`.
+* Theorem 3.1: the map form for `evalHom D : Kˣ → (D → Λ)`, `x ↦ (f ↦ f x)`
+  (`isAlternating_evalHom_iff`). No closedness is needed for `⟹`; `I = D ∩ ker(ev_{x₀})`.
+* Proposition 3.7 (new route, avoiding Lemmas 3.3 and 3.6 of 2211.14665): `(T, H) = (D^⊥, Z(D)^⊥)`
+  is a rigid pair (`false_of_mem_centre`). If `f ∈ Z(D)`, `f u ≠ 0` and `u` were non-rigid, take
+  `g, h ∈ D` not alternating and apply Theorem 3.1 to `Z(D) + Λ g`, `Z(D) + Λ h` (valuations
+  `R₁, R₂`; `u` is a unit of both; on `Rᵢˣ` everything is a multiple of `f`). Incomparable:
+  `exists_mul_of_not_le` (from `e ∈ 𝔪₁` with `1 - e ∈ 𝔪₂`, `e = t⁻¹/(t⁻¹ + s⁻¹)` for
+  `s ∈ R₁ ∖ R₂`, `t ∈ R₂ ∖ R₁`) gives `u ∈ (1 + 𝔪₁)(1 + 𝔪₂)`, so `f u = 0`. Comparable:
+  `isAlternatingPair_of_le` makes `g, h` alternating. Then layer (A).
 
 ### Stage 4
 
-`D = ℚ m + {λ ∘ u}`: `m ∈ Z(D)`. If `Z(D) ≠ D`, Proposition 3.7 gives `m(R^×) = 0`; otherwise
-Theorem 3.1 gives rank `≤ 1` on units, i.e. `u = m · c` on `R^×` when `m ≠ 0` there.
+`tameSpan m u = Λ m + {λ ∘ u}`: `m ∈ Z(D)` (`mem_centre_tameSpan`). If `Z(D) ≠ D`, Proposition 3.7
+gives `m(R^×) = 0`; otherwise Theorem 3.1 gives rank `≤ 1` on units.
 
 ## Coefficient generality
 
 * Layer (A): no coefficients. The formalized version needs `H` 2-saturated.
 * Layer (B): any field `Λ`; needs `Ψ(-1) = 0` (automatic when `2 ≠ 0` in `Λ`).
-* Layer (C): `Λ` a prime field (`ℚ`, `𝔽_ℓ`), or `char K = p > 0` with `p ≠ 0` in `Λ` (and
-  `2 ≠ 0`). The main theorems take `KeyClaim K Λ` as a hypothesis, so a later generalization
-  (for instance the dichotomy "rank `≤ 1` or a differential", Theorem PB of R8) only has to
-  replace this one lemma.
-* `2 ≠ 0` in `Λ`: used for `Ψ(-1) = 0` and for 2-saturation of `H`. For `Λ = 𝔽_2`
-  (`ℤ/2`) the Lean 3 proof uses the full AEJ theorem with the pair `(T, T)` and a hypothesis
-  `f(-1) = 0` (`main_theorem_mul_char_two`); not ported yet.
+* Layer (C): `Λ` a prime field (`ℚ`, `𝔽_ℓ`), or `char K = p > 0` with `p ≠ 0` and `2 ≠ 0` in `Λ`.
+  The main theorems take `KeyClaim K Λ` as a hypothesis, so a later generalization (for instance
+  the dichotomy "rank `≤ 1` or a differential", Theorem PB of R8) only has to replace this lemma.
+* `2 ≠ 0` in `Λ`: used for `Ψ(-1) = 0` and for 2-saturation of `H` (main theorem, Prop. 3.7).
+  For `Λ = 𝔽_2` the Lean 3 proof uses the full AEJ theorem with the pair `(T, T)` and the extra
+  hypothesis `f(-1) = 0` (`main_theorem_mul_char_two`); not ported (see next steps).
 * `ℤ/ℓ` with `ℓ` odd is covered (`ZMod ℓ` is a prime field). `ℤ/ℓⁿ`, `ℤ_ℓ`: not covered.
 * Torsion-free abelian groups `A`: a homomorphism `Kˣ → A` with `ℤ`-dependent values at
-  `x, 1 - x` is the case `V = ℚ ⊗ A`, `Λ = ℚ`, of the map form.
+  `x, 1 - x` is the case `V = ℚ ⊗ A`, `Λ = ℚ` of the map form (not stated separately).
 * A general field `Λ` (even algebraic over its prime field, e.g. `ℚ(i)`): the proof of the Key
-  Claim fails (it needs `A = ψ(1+u)/ψ(u)` to be a ratio of integers); whether the statement holds
-  is not decided here.
+  Claim fails (it needs `A = ψ(1+u)/ψ(u)` to be a ratio of integers); R8 §2 claims a dichotomy
+  (Theorem PB) in that case; not addressed here.
 
 ## Remaining `sorry`s
 
-None yet.
+None.
 
-## Next steps
+## Next steps (for a later work package)
 
-Follow the status table.
+1. The general AEJ theorem (`H` not 2-saturated; index `≤ 2`; Lean 3 `rigid_pair.exists_preadditive`,
+   `preadditive_of_exists_UU` (AEJ Prop. 2.12), `OO_p_mem_of_mem_nmem_nmem` (Lemma 2.13),
+   `mul_subgroup.adjoin_ne_zero`), and with it coefficients `𝔽_2` (Lean 3
+   `main_theorem_mul_setup.mk_rigid_pair_char_two`, `main_theorem_mul_char_two`).
+2. The equality `H = O^× T` of 1208.0583 Theorem 4(3) (only `O^× ⊆ H` is proved here).
+3. Lemma 3.2 of 2211.14665 in full (reduction to the residue field), Lemma 3.3 (`v_I`),
+   Lemma 3.6, if later applications need them.
+4. The integral corollary of R8 §3.1 (`m` with values in `ℤ`, `u` in an arbitrary abelian group,
+   torsion statement).
+5. Theorem PB of R8 (replace `KeyClaim` by the dichotomy) for non-prime coefficient fields.
+6. Refactor `Kronecker/Places.lean` to take its valuation ring from `RigidElements.lean`.
