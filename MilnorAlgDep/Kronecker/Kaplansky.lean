@@ -1,9 +1,49 @@
 module
 
-public import Mathlib
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 
 /-!
-# Kaplansky
+# A theorem of Kaplansky in characteristic `0`
+
+Work package K3a of the Kronecker programme (issue #35): Lemma `lem:kaplansky` of the working
+notes `notes/kronecker.tex` (branch `kronecker`). It is not part of the blueprint
+`milnor-k-fields.tex`. This is one of the two places where the arithmetic of the constant field
+enters the reconstruction of `F(t)` from its rational Milnor K-ring ("visibility of finite
+extensions").
+
+The statement is the commutative, characteristic `0` case of I. Kaplansky, *A theorem on
+division rings*, Canad. J. Math. 3 (1951), 290–292: if `F ⊆ E` are fields of characteristic `0`
+and every non-zero element of `E` has a non-zero power in `F`, then `E = F`.
+
+## Main statements
+
+* `MilnorAlgDep.subfield_eq_top_of_forall_pow_mem` (**Theorem K**), for `F : Subfield E`.
+* `MilnorAlgDep.exists_forall_pow_notMem_of_ne_top`: the contrapositive form used later, an
+  element `x ≠ 0` of `E` with `x ^ n ∉ F` for all `n ≠ 0` when `F ≠ ⊤`.
+* `MilnorAlgDep.surjective_algebraMap_of_pow_mem`: the same for an arbitrary field extension
+  `algebraMap K E`, from which the `Subfield` form is derived.
+
+## Proof
+
+Let `θ ∈ E` be outside `K`. It is a root of `X ^ n - θ ^ n ∈ K[X]`, so it is algebraic, and its
+minimal polynomial `p` is separable of degree `≥ 2`. It therefore has two distinct roots
+`θ₁ ≠ θ₂` in the algebraic closure `Ω` of `K`, and every `q ∈ K[X]` with `q(θ) = 0` is divisible
+by `p`, so vanishes at `θ₁` and `θ₂` (`Kaplansky.exists_two_conjugates`). For every `c : ℕ` some
+power `(θ + c) ^ n` with `n ≠ 0` lies in `K`; applying this to `q = (X + c) ^ n - (θ + c) ^ n` gives
+`(θ₂ + c) ^ n = (θ₁ + c) ^ n`. Then (`Kaplansky.false_of_charZero`) the numbers
+`ζ_c = (θ₂ + c) / (θ₁ + c)` are roots of unity, pairwise distinct, and they, `θ₁` and `θ₂` lie in
+the number field `ℚ(ζ₀, ζ₁)` because `θ₁ = (1 - ζ₁) / (ζ₁ - ζ₀)` and `θ₂ = ζ₀ θ₁`. A number field
+has only finitely many roots of unity (`Kaplansky.false_of_numberField`, via
+`NumberField.Embeddings.finite_of_norm_le`: finitely many algebraic integers all of whose
+conjugates have absolute value `≤ 1`).
+
+## Relation to the outline
+
+Instead of an `F`-embedding `F(θ) → Ω` sending `θ` to a conjugate `θ' ≠ θ`, two distinct roots
+`θ₁ ≠ θ₂` of the minimal polynomial in `Ω = AlgebraicClosure K` are used, and only polynomial
+identities are transported (by divisibility by the minimal polynomial); `E` need not embed into
+`Ω`. The shifts `c` run over `ℕ` instead of `ℤ`.
 -/
 
 @[expose] public section
@@ -14,14 +54,18 @@ namespace MilnorAlgDep
 
 namespace Kaplansky
 
-theorem add_ne_zero_of_pow_eq {Ω : Type*} [Field Ω] [CharZero Ω] {θ θ' : Ω} (hne : θ ≠ θ')
-    {c : ℕ} {n : ℕ} (hn : n ≠ 0) (h : (θ' + c) ^ n = (θ + c) ^ n) : θ + c ≠ 0 := by
+variable {Ω : Type*} [Field Ω] [CharZero Ω]
+
+omit [CharZero Ω] in
+theorem add_ne_zero_of_pow_eq {θ θ' : Ω} (hne : θ ≠ θ') {c n : ℕ} (hn : n ≠ 0)
+    (h : (θ' + c) ^ n = (θ + c) ^ n) : θ + c ≠ 0 := by
   intro hc
   rw [hc, zero_pow hn, pow_eq_zero_iff hn] at h
   exact hne (by linear_combination hc - h)
 
-theorem ratio_injective {Ω : Type*} [Field Ω] [CharZero Ω] {θ θ' : Ω} (hne : θ ≠ θ')
-    (hc : ∀ c : ℕ, θ + c ≠ 0) : Function.Injective fun c : ℕ ↦ (θ' + c) / (θ + c) := by
+/-- The quotients `ζ_c = (θ' + c) / (θ + c)` are pairwise distinct. -/
+theorem ratio_injective {θ θ' : Ω} (hne : θ ≠ θ') (hc : ∀ c : ℕ, θ + c ≠ 0) :
+    Function.Injective fun c : ℕ ↦ (θ' + c) / (θ + c) := by
   intro c d hcd
   simp only at hcd
   rw [div_eq_div_iff (hc c) (hc d)] at hcd
@@ -30,6 +74,8 @@ theorem ratio_injective {Ω : Type*} [Field Ω] [CharZero Ω] {θ θ' : Ω} (hne
   · exact absurd (sub_eq_zero.1 h).symm hne
   · exact (Nat.cast_injective (sub_eq_zero.1 h)).symm
 
+/-- In a number field there are no `α ≠ α'` such that `(α' + c) / (α + c)` is a root of unity
+for every `c : ℕ`: these would be infinitely many distinct roots of unity. -/
 theorem false_of_numberField {K : Type*} [Field K] [NumberField K] {α α' : K} (hne : α ≠ α')
     (h : ∀ c : ℕ, ∃ n : ℕ, n ≠ 0 ∧ (α' + c) ^ n = (α + c) ^ n) : False := by
   have hc : ∀ c : ℕ, α + c ≠ 0 := fun c ↦ by
@@ -43,7 +89,9 @@ theorem false_of_numberField {K : Type*} [Field K] [NumberField K] {α α' : K} 
   refine ⟨IsIntegral.of_pow (Nat.pos_of_ne_zero hn) (hζ ▸ isIntegral_one), fun φ ↦ ?_⟩
   exact (Complex.norm_eq_one_of_pow_eq_one (by rw [← map_pow, hζ, map_one]) hn).le
 
-theorem false_of_charZero {Ω : Type*} [Field Ω] [CharZero Ω] {θ θ' : Ω} (hne : θ ≠ θ')
+/-- In a field of characteristic `0` there are no `θ ≠ θ'` such that `(θ' + c) / (θ + c)` is a
+root of unity for every `c : ℕ`: `θ` and `θ'` would lie in the number field `ℚ(ζ₀, ζ₁)`. -/
+theorem false_of_charZero {θ θ' : Ω} (hne : θ ≠ θ')
     (h : ∀ c : ℕ, ∃ n : ℕ, n ≠ 0 ∧ (θ' + c) ^ n = (θ + c) ^ n) : False := by
   have hc : ∀ c : ℕ, θ + c ≠ 0 := fun c ↦ by
     obtain ⟨n, hn, hpow⟩ := h c
@@ -83,9 +131,9 @@ theorem false_of_charZero {Ω : Type*} [Field Ω] [CharZero Ω] {θ θ' : Ω} (h
   obtain ⟨n, hn, hpow⟩ := h c
   exact ⟨n, hn, Subtype.ext (by simpa using hpow)⟩
 
-/-- An element `θ` outside the image of `K` that is algebraic over `K` has two distinct
-conjugates `θ₁ ≠ θ₂` in the algebraic closure of `K`: every polynomial over `K` vanishing at
-`θ` vanishes at `θ₁` and at `θ₂`. -/
+/-- An element `θ` outside the image of `K` that is algebraic over `K` (of characteristic `0`)
+has two distinct conjugates `θ₁ ≠ θ₂` in the algebraic closure of `K`: every polynomial over `K`
+vanishing at `θ` vanishes at `θ₁` and at `θ₂`. -/
 theorem exists_two_conjugates {K E : Type*} [Field K] [CharZero K] [Field E] [Algebra K E]
     {θ : E} (hint : IsIntegral K θ) (hθ : θ ∉ (algebraMap K E).range) :
     ∃ θ₁ θ₂ : AlgebraicClosure K, θ₁ ≠ θ₂ ∧
@@ -109,8 +157,14 @@ theorem exists_two_conjugates {K E : Type*} [Field K] [CharZero K] [Field E] [Al
   obtain ⟨r, rfl⟩ := minpoly.dvd K θ hq
   simp [hroot θ₁ h₁, hroot θ₂ h₂]
 
-/-- The algebra form of Kaplansky's theorem: if every non-zero element of `E` has a non-zero
-power in the image of `K`, then `algebraMap K E` is surjective. -/
+end Kaplansky
+
+open Kaplansky
+
+/-- **Theorem K** (Kaplansky), algebra form (work package K3a of the Kronecker programme,
+issue #35). Let `E` be a field extension of a field `K` of characteristic `0`. If every non-zero
+element of `E` has a non-zero power in the image of `K`, then `algebraMap K E` is surjective.
+See I. Kaplansky, *A theorem on division rings*, Canad. J. Math. 3 (1951). -/
 theorem surjective_algebraMap_of_pow_mem {K E : Type*} [Field K] [CharZero K] [Field E]
     [Algebra K E] (h : ∀ x : E, x ≠ 0 → ∃ n : ℕ, n ≠ 0 ∧ x ^ n ∈ (algebraMap K E).range) :
     Function.Surjective (algebraMap K E) := by
@@ -134,11 +188,10 @@ theorem surjective_algebraMap_of_pow_mem {K E : Type*} [Field K] [CharZero K] [F
   simp only [map_sub, map_pow, map_add, aeval_X, aeval_C, map_natCast] at e₁ e₂
   linear_combination e₂ - e₁
 
-end Kaplansky
-
-open Kaplansky
-
-/-- **Theorem K** (Kaplansky). -/
+/-- **Theorem K** (Kaplansky; work package K3a of the Kronecker programme, issue #35). Let `E`
+be a field of characteristic `0` and `F` a subfield. If every non-zero `x : E` has a power
+`x ^ n ∈ F` with `n ≠ 0`, then `F = E`. See I. Kaplansky, *A theorem on division rings*,
+Canad. J. Math. 3 (1951). -/
 theorem subfield_eq_top_of_forall_pow_mem {E : Type*} [Field E] [CharZero E] (F : Subfield E)
     (h : ∀ x : E, x ≠ 0 → ∃ n : ℕ, n ≠ 0 ∧ x ^ n ∈ F) : F = ⊤ := by
   have hs := surjective_algebraMap_of_pow_mem (K := F) (E := E) fun x hx ↦ by
@@ -146,10 +199,11 @@ theorem subfield_eq_top_of_forall_pow_mem {E : Type*} [Field E] [CharZero E] (F 
     exact ⟨n, hn, ⟨x ^ n, hxn⟩, rfl⟩
   refine eq_top_iff.2 fun x _ ↦ ?_
   obtain ⟨a, rfl⟩ := hs x
-  exact a.2
+  exact a.property
 
-/-- **Theorem K**, contrapositive form: if `F ≠ ⊤`, some non-zero `x : E` has no non-zero
-power in `F`. -/
+/-- **Theorem K**, contrapositive form (work package K3a of the Kronecker programme,
+issue #35): if the subfield `F` of the field `E` of characteristic `0` is proper, some non-zero
+`x : E` has no non-zero power in `F`. -/
 theorem exists_forall_pow_notMem_of_ne_top {E : Type*} [Field E] [CharZero E] {F : Subfield E}
     (hF : F ≠ ⊤) : ∃ x : E, x ≠ 0 ∧ ∀ n : ℕ, n ≠ 0 → x ^ n ∉ F := by
   by_contra! h
