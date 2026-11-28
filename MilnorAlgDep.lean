@@ -30,6 +30,7 @@ public import MilnorAlgDep.Kronecker.Additivity
 public import MilnorAlgDep.Kronecker.Integral.Basic
 public import MilnorAlgDep.Kronecker.Integral.Constants
 public import MilnorAlgDep.Kronecker.Integral.Defs
+public import MilnorAlgDep.Kronecker.Integral.Global
 public import MilnorAlgDep.Kronecker.Integral.Local
 public import MilnorAlgDep.Kronecker.Integral.Signs
 public import MilnorAlgDep.Kronecker.Integral.TamePair
