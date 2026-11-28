@@ -2,6 +2,13 @@ name = "MilnorAlgDep"
 version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["MilnorAlgDep"]
+# Never read Lake's machine-wide artifact cache (in the toolchain directory, or `LAKE_CACHE_DIR`).
+# Lake reads it by default for every package that does not configure this itself, so it could
+# supply Tau Ceti artifacts that were not compiled from source here. A dependency without its
+# own setting falls back to the setting of the *workspace root*: this one when `lake` runs here,
+# `site/lakefile.toml` when it runs in `site/` (which sets it too). `scripts/check-tauceti-pin.py`
+# requires it in both lakefiles.
+enableArtifactCache = false
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -11,8 +18,10 @@ weak.linter.style.header = false # no copyright headers in this project
 maxSynthPendingDepth = 3
 
 # Mathlib is pinned to exactly the commit that Tau Ceti's `lake-manifest.json` records at the
-# Tau Ceti commit below (same git URL), so that there is one Mathlib. Keep this requirement
-# first: Lake resolves the root's requirements before Tau Ceti's, so this pin wins.
+# Tau Ceti commit below (same URL), so that there is one Mathlib. Both requirements below are
+# the root's own; Lake gives root requirements priority over those inherited from dependencies
+# (Tau Ceti's lakefile requires `mathlib` at `master`, which is ignored). The order of the two
+# blocks only decides the order of the packages.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
@@ -20,10 +29,11 @@ rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
 
 # SECURITY: Tau Ceti may only be used at a commit at or behind its `security-audit` branch
 # (the audited prefix of its `main`; see `docs/security-audit.md` in the Tau Ceti repository).
-# Pin it by full commit SHA, never by branch or tag; only the supervisor bumps this pin, after
-# checking ancestry against `security-audit`. Never run anything from the Tau Ceti checkout
-# (its `scripts/`, `lake exe` targets, test or lint drivers) and never download its prebuilt
-# olean cache: the modules we import are compiled from source by `lake build`.
+# Pin it by full commit SHA, never by branch or tag; only the supervisor bumps this pin, by the
+# procedure in CLAUDE.md ("Tau Ceti"), and `scripts/check-tauceti-pin.py` must pass before any
+# `lake` command. Never run anything from the Tau Ceti checkout (its `scripts/`, `lake exe`
+# targets, test or lint drivers) and never download its prebuilt olean cache: the modules we
+# import are compiled from source by `lake build`.
 # fba9bfb is the head of `security-audit` on 2026-11-28 (committed 2026-11-27).
 [[require]]
 name = "TauCeti"

@@ -8,6 +8,12 @@
 name = "MilnorAlgDepSite"
 defaultTargets = ["MilnorAlgDepSite"]
 packagesDir = "../.lake/packages"
+# Never read Lake's machine-wide artifact cache. Lake reads it by default for every package that
+# does not configure this itself, falling back to the workspace root's setting; when `lake` runs
+# in `site/` the root is this package, so this setting (not the one in `../lakefile.toml`) is
+# what protects Tau Ceti and every other dependency here. `scripts/check-tauceti-pin.py`
+# requires it in both lakefiles.
+enableArtifactCache = false
 
 [leanOptions]
 pp.unicode.fun = true
