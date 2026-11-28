@@ -262,21 +262,11 @@ theorem exists_valuationSubring_of_isAlternating_rat [Module ℚ V] {Ψ : Additi
 
 /-! ### The pair form -/
 
-/-- **The alternating pair theorem, pair form** (2211.14665, Theorem 3.1 for `D = ⟨f, g⟩`): if
-`f, g : Kˣ → Λ` are an alternating pair (`Λ` with `2 ≠ 0` satisfying the Key Claim), there is a
-valuation ring `R` of `K` such that `f` and `g` kill `1 + 𝔪_R` and a non-trivial linear
-combination of `f` and `g` kills `Rˣ`. -/
-theorem IsAlternatingPair.exists_valuationSubring (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
-    {f g : Additive Kˣ →+ Λ} (h : IsAlternatingPair f g) :
-    ∃ R : ValuationSubring K,
-      (∀ x ∈ R.principalUnitGroup, f (.ofMul x) = 0 ∧ g (.ofMul x) = 0) ∧
-      ∃ a b : Λ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ x ∈ R.unitGroup, a * f (.ofMul x) + b * g (.ofMul x) = 0 := by
-  obtain ⟨R, h1, w, hU⟩ :=
-    exists_valuationSubring_of_isAlternating h2 hkey ((isAlternating_prod_iff f g).2 h)
-  refine ⟨R, fun x hx ↦ ?_, ?_⟩
-  · have := h1 x hx
-    simp only [AddMonoidHom.prod_apply, Prod.mk_eq_zero] at this
-    exact this
+/-- If `(f, g)` maps `Rˣ` into a line of `Λ²`, a non-trivial linear combination of `f, g` kills
+`Rˣ`. -/
+theorem exists_linear_combination_eq_zero {f g : Additive Kˣ →+ Λ} {R : ValuationSubring K}
+    {w : Λ × Λ} (hU : ∀ x ∈ R.unitGroup, f.prod g (.ofMul x) ∈ Λ ∙ w) :
+    ∃ a b : Λ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ x ∈ R.unitGroup, a * f (.ofMul x) + b * g (.ofMul x) = 0 := by
   by_cases hw : w = 0
   · refine ⟨1, 0, Or.inl one_ne_zero, fun x hx ↦ ?_⟩
     have := hU x hx
@@ -292,6 +282,22 @@ theorem IsAlternatingPair.exists_valuationSubring (h2 : (2 : Λ) ≠ 0) (hkey : 
         smul_eq_mul] at hc
       rw [← hc.1, ← hc.2]
       ring
+
+/-- **The alternating pair theorem, pair form** (2211.14665, Theorem 3.1 for `D = ⟨f, g⟩`): if
+`f, g : Kˣ → Λ` are an alternating pair (`Λ` with `2 ≠ 0` satisfying the Key Claim), there is a
+valuation ring `R` of `K` such that `f` and `g` kill `1 + 𝔪_R` and a non-trivial linear
+combination of `f` and `g` kills `Rˣ`. -/
+theorem IsAlternatingPair.exists_valuationSubring (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
+    {f g : Additive Kˣ →+ Λ} (h : IsAlternatingPair f g) :
+    ∃ R : ValuationSubring K,
+      (∀ x ∈ R.principalUnitGroup, f (.ofMul x) = 0 ∧ g (.ofMul x) = 0) ∧
+      ∃ a b : Λ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ x ∈ R.unitGroup, a * f (.ofMul x) + b * g (.ofMul x) = 0 := by
+  obtain ⟨R, h1, w, hU⟩ :=
+    exists_valuationSubring_of_isAlternating h2 hkey ((isAlternating_prod_iff f g).2 h)
+  refine ⟨R, fun x hx ↦ ?_, exists_linear_combination_eq_zero hU⟩
+  have := h1 x hx
+  simp only [AddMonoidHom.prod_apply, Prod.mk_eq_zero] at this
+  exact this
 
 /-- **The alternating pair theorem, pair form, as an equivalence.** -/
 theorem isAlternatingPair_iff (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)

@@ -2,10 +2,12 @@ module
 
 public import MilnorAlgDep.AlternatingPairs.Basic
 public import MilnorAlgDep.AlternatingPairs.Centre
+public import MilnorAlgDep.AlternatingPairs.CharTwo
 public import MilnorAlgDep.AlternatingPairs.Collinear
 public import MilnorAlgDep.AlternatingPairs.KeyClaim
 public import MilnorAlgDep.AlternatingPairs.Main
 public import MilnorAlgDep.AlternatingPairs.RigidElements
+public import MilnorAlgDep.AlternatingPairs.RigidElementsGeneral
 public import MilnorAlgDep.AlternatingPairs.Subspace
 public import MilnorAlgDep.AlternatingPairs.TamePairs
 public import MilnorAlgDep.Char0.DLog
