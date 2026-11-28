@@ -2,9 +2,9 @@
 """Check the Tau Ceti dependency against the security rule (CLAUDE.md, section "Tau Ceti").
 
 Run it before any `lake` command after a change to the dependencies; CI runs it in every job
-after the caches are restored. It needs `gh` (authenticated, or `GH_TOKEN` set) for the GitHub
-API, and never runs anything from the Tau Ceti checkout: it reads files there and asks git for
-`HEAD`, the tracked files and the modified files.
+after the caches are restored, and again after the build. It needs `gh` (authenticated, or
+`GH_TOKEN` set) for the GitHub API, and never runs anything from the Tau Ceti checkout: it
+reads files there and asks git for `HEAD`, its tree, the tracked files and the modified files.
 
 Checks (each failure is reported; the exit status is 1 if there is any):
 
@@ -14,16 +14,21 @@ Checks (each failure is reported; the exit status is 1 if there is any):
    from the environment, and reads its machine-wide artifact cache by default (falling back to
    the workspace root's `enableArtifactCache`). So: no overrides file in the root or the site
    workspace, nothing tracked under `.lake` or `site/.lake`, none of these environment variables
-   set, no `~/.lake/config.toml`, and none of the corresponding flags or variables in the CI
-   files and the scripts CI runs. The text scan is a tripwire for accidents, not a security
-   boundary: changes to workflows and scripts are reviewed by diff.
-2. Our Lake configuration. No `lakefile.lean` in the root or `site/` (Lake would prefer it).
-   Both `lakefile.toml` files contain only allow-listed keys (top level, `leanOptions`,
-   `[[require]]`, `[[lean_lib]]`), set `enableArtifactCache = false`, and require exactly the
-   expected packages: the root `mathlib` and `TauCeti` by official git URL and full commit SHA;
-   the site the root by path `..` (first) and Verso by its official URL. Only the site sets
-   `packagesDir`, to `../.lake/packages`.
-3. Both manifests, field by field. Top-level fields as expected (`packagesDir` is
+   set (nor `LEAN_PATH`, `LEAN_SRC_PATH`), no `~/.lake/config.toml`, and none of the
+   corresponding flags or variables in the CI files and the scripts CI runs. The text scan is a
+   tripwire for accidents, not a security boundary: changes to workflows and scripts are
+   reviewed by diff.
+2. Symlinks and hard links. No symlink is tracked by git, no `.lean` file or symlink under
+   `MilnorAlgDep/` or `site/` resolves to a path outside the repository or inside a `.lake`
+   directory (the library glob would build it), and no `.lean` file there has another hard
+   link.
+3. Our Lake configuration. No `lakefile.lean` in the root or `site/` (Lake would prefer it).
+   Both `lakefile.toml` files have exactly the expected contents (below, compared with types:
+   `0` is not `false`); only the pins (the `rev` of Tau Ceti and Mathlib, Verso's tag = the
+   toolchain version) vary. Any change to a lakefile needs a matching edit here. No string in
+   either contains `«` or `»` (Lake decodes them in names, which could point a library at a
+   file inside a dependency).
+4. Both manifests, field by field. Top-level fields as expected (`packagesDir` is
    `.lake/packages` at the root and `../.lake/packages` in the site). Every entry has exactly
    the fields of its type; git entries have `subDir = null`, `manifestFile =
    "lake-manifest.json"`, `configFile` one of `lakefile.lean`/`lakefile.toml` (Lake loads a
@@ -31,24 +36,32 @@ Checks (each failure is reported; the exit status is 1 if there is any):
    none, a full commit SHA, and a github.com URL. Tau Ceti and Mathlib are at the lakefile pins
    (Tau Ceti not through Reservoir). The only path entry is the site's `MilnorAlgDep = ".."`.
    The site's other packages are the root's (same entry up to `inherited`, `scope`,
-   `inputRev`) and the allow-listed Verso packages.
-4. Tau Ceti at the pin (GitHub API). The pin is at or behind `security-audit` (resolved to a
+   `inputRev`) and the allow-listed Verso packages. No `«`/`»` anywhere.
+5. Tau Ceti at the pin (GitHub API). The pin is at or behind `security-audit` (resolved to a
    commit SHA first), and is the audit bootstrap or a descendant of it (named in their
    `docs/security-audit.md`). At the pin there is no `lakefile.lean` and no `.lake`, and
    `lakefile.toml` is the blob recorded in `scripts/tauceti-reviewed.txt` with the pin (Tau
    Ceti's audit does not cover its Lake configuration). Every entry of Tau Ceti's manifest is
    in ours as a whole entry (Mathlib's `inputRev` is our pin), ours has nothing else besides
    Tau Ceti, and the toolchain is Tau Ceti's.
-5. The local checkout `.lake/packages/TauCeti`, if present (skipped with `--pre-update`):
-   `HEAD` is the pin, no tracked file is modified or under `.lake`, `lakefile.toml` is the
-   reviewed blob, and there is no `lakefile.lean`. A warning (not a failure) lists compiled Tau
-   Ceti modules that nothing in this tree imports: they are expected when branches share
-   `.lake/packages`, but could also be an unpacked prebuilt cache.
+6. The local checkout `.lake/packages/TauCeti`, if present (skipped with `--pre-update`):
+   `HEAD` is the pin and its tree is the one GitHub reports; no tracked file is modified,
+   marked assume-unchanged or skip-worktree, or under `.lake`, and no untracked or ignored file
+   outside `.lake`; `lakefile.toml` is the reviewed blob; no `lakefile.lean`. Its build
+   directory holds no trace of a cache: no `.ltar` file (a module archive, which Lake only
+   writes when packing for or restoring from a cache), no `.trace` with `synthetic: true` (Lake
+   writes those when it restores a module from its artifact cache, `BuildMetadata.ofFetch`),
+   and no `.trace` without the `inputs` and `log` fields that `lake build` always writes
+   (Mathlib-style cache tools unpack stripped traces). An unreadable or truncated trace (a
+   build killed mid-write) is a warning, a failure with `--ci`. Compiled Tau Ceti modules that
+   nothing in this tree imports are a failure with `--ci` (CI deletes this directory after
+   restoring its cache and before saving it, so it only holds what the job compiled) and a
+   warning otherwise (branches sharing one `.lake/packages` legitimately leave them).
 
-Usage: python3 -I scripts/check-tauceti-pin.py [--pre-update]
+Usage: python3 -I scripts/check-tauceti-pin.py [--pre-update] [--ci]
 
 `--pre-update` is for a pin bump (CLAUDE.md): after the hand edits, the local checkout is
-still at the old pin. It runs everything except check 5; then `lake update TauCeti`, and the
+still at the old pin. It runs everything except check 6; then `lake update TauCeti`, and the
 full check before any other `lake` command.
 """
 
@@ -90,26 +103,34 @@ PATH_KEYS = {"type", "scope", "name", "manifestFile", "inherited", "dir", "copy"
 CONFIG_FILES = {"lakefile.lean", "lakefile.toml"}
 SCOPES = {"", "leanprover", "leanprover-community"}
 
-# Allow-lists for our two lakefiles. A new key fails until it is reviewed and added here.
-LAKEFILES = {
-    "root": {
-        "path": ROOT / "lakefile.toml",
-        "top": {"name", "version", "keywords", "defaultTargets", "enableArtifactCache",
-                "leanOptions", "require", "lean_lib"},
-        "leanOptions": {"pp.unicode.fun", "relaxedAutoImplicit", "weak.linter.mathlibStandardSet",
-                        "weak.linter.style.header", "maxSynthPendingDepth"},
-        "lean_lib": {"name", "globs"},
-        "packagesDir": None,
+# The exact contents of our two lakefiles, apart from `require` (checked separately, because
+# the pins vary). Any change fails until it is reviewed and made here too.
+ROOT_LAKEFILE = {
+    "name": "MilnorAlgDep",
+    "version": "0.1.0",
+    "keywords": ["math"],
+    "defaultTargets": ["MilnorAlgDep"],
+    "enableArtifactCache": False,
+    "leanOptions": {
+        "pp": {"unicode": {"fun": True}},
+        "relaxedAutoImplicit": False,
+        "weak": {"linter": {"mathlibStandardSet": True, "style": {"header": False}}},
+        "maxSynthPendingDepth": 3,
     },
-    "site": {
-        "path": ROOT / "site" / "lakefile.toml",
-        "top": {"name", "defaultTargets", "packagesDir", "enableArtifactCache", "leanOptions",
-                "require", "lean_lib"},
-        "leanOptions": {"pp.unicode.fun", "relaxedAutoImplicit", "autoImplicit",
-                        "maxSynthPendingDepth"},
-        "lean_lib": {"name"},
-        "packagesDir": "../.lake/packages",
+    "lean_lib": [{"name": "MilnorAlgDep", "globs": ["MilnorAlgDep.*"]}],
+}
+SITE_LAKEFILE = {
+    "name": "MilnorAlgDepSite",
+    "defaultTargets": ["MilnorAlgDepSite"],
+    "packagesDir": "../.lake/packages",
+    "enableArtifactCache": False,
+    "leanOptions": {
+        "pp": {"unicode": {"fun": True}},
+        "relaxedAutoImplicit": False,
+        "autoImplicit": False,
+        "maxSynthPendingDepth": 3,
     },
+    "lean_lib": [{"name": "MilnorAlgDepSite"}],
 }
 
 REVIEW_HINT = (
@@ -122,8 +143,8 @@ REVIEW_HINT = (
     "blob in scripts/tauceti-reviewed.txt (supervisor only; CLAUDE.md, section 'Tau Ceti').")
 
 # Environment variables through which Lake (this toolchain: Lake/Config/Env.lean,
-# Lake/Config/InstallPath.lean) redirects packages, endpoints, caches or the toolchain, and
-# through which `gh` would talk to another host.
+# Lake/Config/InstallPath.lean) redirects packages, endpoints, caches, search paths or the
+# toolchain, and through which `gh` would talk to another host.
 ENV_FORBIDDEN = [
     "LAKE_PKG_URL_MAP",              # name -> git URL map applied when materializing packages
     "RESERVOIR_API_URL",             # Reservoir endpoint (scoped packages, build barrels)
@@ -135,6 +156,8 @@ ENV_FORBIDDEN = [
     "LAKE_CACHE_REVISION_ENDPOINT",
     "LAKE_CACHE_KEY",
     "LEAN_GITHASH",                  # makes Lake accept artifacts built by another Lean
+    "LEAN_PATH",                     # extra search paths for .olean files
+    "LEAN_SRC_PATH",
     "LAKE_OVERRIDE_LEAN",            # toolchain substitution
     "LAKE_HOME",
     "LEAN",
@@ -160,6 +183,11 @@ TEXT_FORBIDDEN = [
 ] + [(re.compile(re.escape(v)), f"`{v}`") for v in ENV_FORBIDDEN + ENV_TRUE_FORBIDDEN]
 SCANNED_SCRIPTS = ["site/build.sh", "site/check-deps.py", "site/check-math.js",
                    "site/check-links.py"]
+# The one allowed mention of the Tau Ceti checkout in CI: deleting its build directory after the
+# `.lake` cache is restored and before it is saved, so that CI always compiles the Tau Ceti
+# modules from source. (A negative `path` pattern in actions/cache does not exclude anything
+# below a matched directory: actions/cache#1356.)
+CACHE_EXCLUSION = "run: rm -rf .lake/packages/TauCeti/.lake"
 
 errors = []
 warnings = []
@@ -188,7 +216,7 @@ def blob_sha(data):
 
 
 def git(cwd, *args):
-    cmd = ["git", "--no-optional-locks", "-c", "core.fsmonitor=false",
+    cmd = ["git", "--no-replace-objects", "--no-optional-locks", "-c", "core.fsmonitor=false",
            "-c", "core.hooksPath=/dev/null", "-C", str(cwd), *args]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
@@ -214,14 +242,34 @@ def read_reviewed():
     return rec
 
 
-def flatten(table, prefix=""):
-    out = {}
-    for k, v in table.items():
-        if isinstance(v, dict):
-            out.update(flatten(v, f"{prefix}{k}."))
-        else:
-            out[f"{prefix}{k}"] = v
-    return out
+def strings(value):
+    """Every string (keys included) in a TOML or JSON value."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield k
+            yield from strings(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from strings(v)
+
+
+def same(a, b):
+    """Equality that also compares types: `0` is not `False`, `3` is not `3.0`."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, (list, tuple)):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def check_no_guillemets(where, value):
+    bad = sorted({s for s in strings(value) if "«" in s or "»" in s})
+    if bad:
+        fail(f"{where}: strings with « or » (Lake decodes them in names): {bad}")
 
 
 # 1. Lake redirections ---------------------------------------------------------------------------
@@ -269,75 +317,91 @@ def check_redirections():
     files += [ROOT / s for s in SCANNED_SCRIPTS]
     for f in files:
         for n, line in scanned_lines(f):
+            if line.strip() == CACHE_EXCLUSION:
+                continue
             for pat, what in TEXT_FORBIDDEN:
                 if pat.search(line):
                     fail(f"{rel(f)}:{n}: {what}: {line.strip()}")
 
 
-# 2. Our Lake configuration ----------------------------------------------------------------------
+# 2. Symlinks -----------------------------------------------------------------------------------
 
-def check_lakefile(which):
-    spec = LAKEFILES[which]
-    path = spec["path"]
-    if (path.parent / "lakefile.lean").exists():
-        fail(f"{rel(path.parent / 'lakefile.lean')} exists: Lake would use it instead of "
-             f"{rel(path)}")
-    conf = load_toml(path)
-    for key in sorted(set(conf) - spec["top"]):
-        fail(f"{rel(path)}: key '{key}' is not allow-listed in scripts/check-tauceti-pin.py")
-    if conf.get("enableArtifactCache") is not False:
-        fail(f"{rel(path)} must set `enableArtifactCache = false` (top level): otherwise Lake "
-             "reads its machine-wide artifact cache for every package of this workspace")
-    if conf.get("packagesDir") != spec["packagesDir"]:
-        fail(f"{rel(path)}: packagesDir is {conf.get('packagesDir')!r}, expected "
-             f"{spec['packagesDir']!r}")
-    opts = conf.get("leanOptions", {})
-    if not isinstance(opts, dict):
-        fail(f"{rel(path)}: leanOptions must be a table")
-        opts = {}
-    for key in sorted(set(flatten(opts)) - spec["leanOptions"]):
-        fail(f"{rel(path)}: leanOptions.{key} is not allow-listed in scripts/check-tauceti-pin.py")
-    for lib in conf.get("lean_lib", []):
-        for key in sorted(set(lib) - spec["lean_lib"]):
-            fail(f"{rel(path)}: [[lean_lib]] key '{key}' is not allow-listed")
-    reqs = conf.get("require", [])
-    names = [r.get("name") for r in reqs]
-    for name in sorted({n for n in names if names.count(n) > 1}):
-        fail(f"{rel(path)}: duplicate [[require]] '{name}'")
-    return conf, {r.get("name"): r for r in reqs}, names
+def check_symlinks():
+    for line in git(ROOT, "ls-files", "-s").splitlines():
+        mode, _, rest = line.partition(" ")
+        if mode == "120000":
+            fail(f"symlink tracked by git: {rest.split(chr(9), 1)[-1]}")
 
-
-def check_git_require(path, reqs, name, url, sha=True):
-    r = reqs.get(name)
-    if r is None:
-        fail(f"{rel(path)}: no [[require]] '{name}'")
+    def suspicious(path):
+        real = path.resolve()
+        try:
+            inside = real.relative_to(ROOT)
+        except ValueError:
+            return f"resolves outside the repository, to {real}"
+        if ".lake" in inside.parts:
+            return f"resolves into a .lake directory, to {inside}"
         return None
-    if set(r) != {"name", "git", "rev"}:
-        fail(f"{rel(path)}: [[require]] '{name}' must have exactly the keys name, git, rev "
-             f"(has {sorted(r)})")
-    if r.get("git") != url:
-        fail(f"{rel(path)}: '{name}' must come from {url}, not {r.get('git')!r}")
-    rev = r.get("rev")
-    if sha and not (isinstance(rev, str) and SHA.fullmatch(rev)):
-        fail(f"{rel(path)}: '{name}' must be pinned by a full commit SHA, not {rev!r}")
-        return None
-    return rev
+
+    paths = [ROOT / "MilnorAlgDep.lean"]
+    for top in (ROOT / "MilnorAlgDep", ROOT / "site"):
+        for dirpath, dirnames, filenames in os.walk(top, followlinks=False):
+            d = pathlib.Path(dirpath)
+            if d == ROOT / "site":
+                dirnames[:] = [n for n in dirnames if n not in (".lake", "_out")]
+            paths += [d / n for n in dirnames + filenames]
+    for p in paths:
+        if p.is_symlink() or p.suffix == ".lean":
+            why = suspicious(p)
+            if why:
+                fail(f"{rel(p)} {why}; the library glob would build it")
+        if p.suffix == ".lean" and not p.is_symlink() and p.exists() \
+                and os.lstat(p).st_nlink > 1:
+            fail(f"{rel(p)} has {os.lstat(p).st_nlink} hard links: its contents may be shared "
+                 "with a file elsewhere (for example inside .lake)")
+
+
+# 3. Our Lake configuration ----------------------------------------------------------------------
+
+def check_exact(path, conf, expected):
+    for key in sorted(set(conf) | set(expected)):
+        if not same(conf.get(key), expected.get(key)):
+            fail(f"{rel(path)}: {key} is {conf.get(key)!r}, expected exactly "
+                 f"{expected.get(key)!r} (a change must also be made, after review, in "
+                 "scripts/check-tauceti-pin.py)")
 
 
 def check_lakefiles():
-    path = LAKEFILES["root"]["path"]
-    _, reqs, names = check_lakefile("root")
-    if sorted(names) != ["TauCeti", "mathlib"]:
-        fail(f"{rel(path)}: requirements must be exactly mathlib and TauCeti (are {names})")
-    tc_rev = check_git_require(path, reqs, "TauCeti", TAUCETI_URL)
-    ml_rev = check_git_require(path, reqs, "mathlib", MATHLIB_URL)
-    path = LAKEFILES["site"]["path"]
-    _, reqs, names = check_lakefile("site")
-    if names != ["MilnorAlgDep", "verso"]:
-        fail(f"{rel(path)}: requirements must be MilnorAlgDep (first) and verso (are {names})")
-    if reqs.get("MilnorAlgDep") not in (None, {"name": "MilnorAlgDep", "path": ".."}):
-        fail(f"{rel(path)}: MilnorAlgDep must be required exactly as path '..'")
-    check_git_require(path, reqs, "verso", VERSO_URL, sha=False)
+    toolchain = (ROOT / "lean-toolchain").read_text().strip()
+    revs = {}
+    for path, expected in ((ROOT / "lakefile.toml", ROOT_LAKEFILE),
+                           (ROOT / "site" / "lakefile.toml", SITE_LAKEFILE)):
+        if (path.parent / "lakefile.lean").exists():
+            fail(f"{rel(path.parent / 'lakefile.lean')} exists: Lake would use it instead of "
+                 f"{rel(path)}")
+        conf = load_toml(path)
+        check_no_guillemets(rel(path), conf)
+        reqs = conf.pop("require", [])
+        check_exact(path, conf, expected)
+        if path.parent == ROOT:
+            shape = [("mathlib", MATHLIB_URL), ("TauCeti", TAUCETI_URL)]
+            for (name, url), r in zip(shape, reqs):
+                if r.get("name") == name and r.get("git") == url and set(r) == {"name", "git",
+                                                                                 "rev"}:
+                    revs[name] = r.get("rev")
+            want = [{"name": n, "git": u, "rev": revs.get(n, "<full commit SHA>")}
+                    for n, u in shape]
+            if not same(reqs, want) or not all(isinstance(v, str) and SHA.fullmatch(v)
+                                       for v in revs.values()):
+                fail(f"{rel(path)}: requirements are {reqs}, expected exactly mathlib then "
+                     f"TauCeti, by git URL and full commit SHA: {want}")
+        else:
+            verso_tag = toolchain.rpartition(":")[2]
+            want = [{"name": "MilnorAlgDep", "path": ".."},
+                    {"name": "verso", "git": VERSO_URL, "rev": verso_tag}]
+            if not same(reqs, want):
+                fail(f"{rel(path)}: requirements are {reqs}, expected exactly {want}")
+    tc_rev = revs.get("TauCeti") if SHA.fullmatch(revs.get("TauCeti") or "") else None
+    ml_rev = revs.get("mathlib") if SHA.fullmatch(revs.get("mathlib") or "") else None
     rec = read_reviewed()
     if tc_rev and rec.get("pin") != tc_rev:
         fail(f"scripts/tauceti-reviewed.txt records the reviewed pin {rec.get('pin')}, but "
@@ -345,7 +409,7 @@ def check_lakefiles():
     return tc_rev, ml_rev, rec
 
 
-# 3. Both manifests ------------------------------------------------------------------------------
+# 4. Both manifests ------------------------------------------------------------------------------
 
 def check_entry_shape(where, e):
     t = e.get("type")
@@ -380,12 +444,13 @@ def check_entry_shape(where, e):
 def load_manifest(path, name, packages_dir):
     where = rel(path)
     m = load_json(path)
+    check_no_guillemets(where, m)
     if set(m) != MANIFEST_KEYS:
         fail(f"{where}: top-level fields {sorted(m)}, expected {sorted(MANIFEST_KEYS)}")
     expected = {"version": MANIFEST_VERSION, "packagesDir": packages_dir, "name": name,
                 "lakeDir": ".lake", "fixedToolchain": False}
     for k, v in expected.items():
-        if m.get(k) != v:
+        if not same(m.get(k), v):
             fail(f"{where}: {k} is {m.get(k)!r}, expected {v!r}")
     entries = {}
     for e in m.get("packages", []):
@@ -418,7 +483,7 @@ def check_manifests(tc_rev, ml_rev):
             got = (e.get("type"), e.get("url"), e.get("rev"), e.get("inputRev"),
                    e.get("scope"), e.get("inherited"))
             want = ("git", url, rev, rev, "", inherited)
-            if got != want:
+            if not same(got, want):
                 fail(f"{rel(path)}: '{name}' is (type, url, rev, inputRev, scope, inherited) = "
                      f"{got}, expected {want}")
             if config and e.get("configFile") != config:
@@ -436,12 +501,12 @@ def check_manifests(tc_rev, ml_rev):
             want = {"type": "path", "scope": "", "name": "MilnorAlgDep",
                     "manifestFile": "lake-manifest.json", "inherited": False, "dir": "..",
                     "copy": False, "configFile": "lakefile.toml"}
-            if e != want:
+            if not same(e, want):
                 fail(f"{rel(site_path)}: MilnorAlgDep entry is {e}, expected {want}")
         elif name in root:
             r = root[name]
-            if without(e, "inherited", "scope", "inputRev") != without(r, "inherited", "scope",
-                                                                        "inputRev"):
+            if not same(without(e, "inherited", "scope", "inputRev"),
+                        without(r, "inherited", "scope", "inputRev")):
                 fail(f"{rel(site_path)}: '{name}' differs from lake-manifest.json: {e} vs {r}")
             if e.get("inherited") is not True or e.get("scope") not in ("", r.get("scope")):
                 fail(f"{rel(site_path)}: '{name}' must be inherited, with scope '' or "
@@ -449,15 +514,16 @@ def check_manifests(tc_rev, ml_rev):
         elif name in VERSO_PACKAGES:
             if e.get("type") != "git" or e.get("url") != VERSO_PACKAGES[name]:
                 fail(f"{rel(site_path)}: '{name}' must be git {VERSO_PACKAGES[name]}")
-            if e.get("scope") != "" or e.get("inherited") != (name != "verso"):
+            if e.get("scope") != "" or not same(e.get("inherited"), name != "verso"):
                 fail(f"{rel(site_path)}: '{name}' has scope {e.get('scope')!r}, inherited "
                      f"{e.get('inherited')!r}")
     return root
 
 
-# 4. Tau Ceti at the pin (GitHub API) -----------------------------------------------------------
+# 5. Tau Ceti at the pin (GitHub API) -----------------------------------------------------------
 
 def check_upstream(tc_rev, ml_rev, root_pkgs, rec):
+    """Returns the SHA of the tree of the pinned commit."""
     ref = gh(f"repos/{REPO}/git/ref/heads/security-audit")
     obj = ref.get("object", {})
     audit = obj.get("sha", "")
@@ -472,7 +538,8 @@ def check_upstream(tc_rev, ml_rev, root_pkgs, rec):
     if status not in ("identical", "ahead"):
         fail(f"TauCeti {tc_rev} is not the audit bootstrap {BOOTSTRAP} or a descendant of it "
              f"(compare status: {status}); earlier commits are not audited")
-    tree = {e["path"]: e for e in gh(f"repos/{REPO}/git/trees/{tc_rev}")["tree"]}
+    tree_info = gh(f"repos/{REPO}/git/trees/{tc_rev}")
+    tree = {e["path"]: e for e in tree_info["tree"]}
     for bad in ("lakefile.lean", ".lake"):
         if bad in tree:
             fail(f"TauCeti {tc_rev} has '{bad}' at its root. " + REVIEW_HINT)
@@ -489,12 +556,14 @@ def check_upstream(tc_rev, ml_rev, root_pkgs, rec):
             raise RuntimeError(f"TauCeti {tc_rev} has no file {path}")
         return base64.b64decode(gh(f"repos/{REPO}/git/blobs/{e['sha']}")["content"])
 
-    tc_pkgs = {p["name"]: p for p in json.loads(blob("lake-manifest.json"))["packages"]}
+    tc_manifest = json.loads(blob("lake-manifest.json"))
+    check_no_guillemets(f"Tau Ceti's lake-manifest.json at {tc_rev}", tc_manifest)
+    tc_pkgs = {p["name"]: p for p in tc_manifest["packages"]}
     for name, p in tc_pkgs.items():
         q = root_pkgs.get(name)
         ignore = ("inherited", "inputRev") if name == "mathlib" else ("inherited",)
-        if q is None or without(q, *ignore) != without(p, *ignore) \
-                or q.get("inherited") != p.get("inherited"):
+        if q is None or not same(without(q, *ignore), without(p, *ignore)) \
+                or not same(q.get("inherited"), p.get("inherited")):
             fail(f"Tau Ceti's manifest has '{name}' = {p}; lake-manifest.json has {q}")
     extra = sorted(set(root_pkgs) - set(tc_pkgs) - {"TauCeti"})
     if extra:
@@ -510,9 +579,13 @@ def check_upstream(tc_rev, ml_rev, root_pkgs, rec):
     if BOOTSTRAP not in base64.b64decode(doc["content"]).decode():
         fail(f"Tau Ceti's docs/security-audit.md at {tc_rev} no longer names the bootstrap "
              f"{BOOTSTRAP}; review it and update BOOTSTRAP in this script")
+    commit = gh(f"repos/{REPO}/git/commits/{tc_rev}")
+    if commit.get("sha") != tc_rev:
+        raise RuntimeError(f"GitHub returned commit {commit.get('sha')} for {tc_rev}")
+    return commit["tree"]["sha"]
 
 
-# 5. The local checkout -------------------------------------------------------------------------
+# 6. The local checkout -------------------------------------------------------------------------
 
 IMPORT = re.compile(r"^\s*(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?([\w.']+)", re.M)
 
@@ -522,7 +595,7 @@ def tauceti_imports(path):
             if m == "TauCeti" or m.startswith("TauCeti.")}
 
 
-def check_checkout(tc_rev, rec):
+def check_checkout(tc_rev, tree_sha, rec, ci):
     tc = ROOT / ".lake" / "packages" / "TauCeti"
     if not tc.exists():
         return
@@ -530,10 +603,19 @@ def check_checkout(tc_rev, rec):
     if head != tc_rev:
         fail(f".lake/packages/TauCeti is at {head}, not at the pin {tc_rev} (during a pin "
              "bump: run with --pre-update, then `lake update TauCeti`, then this check again)")
-    modified = git(tc, "status", "--porcelain", "--untracked-files=no").strip()
-    if modified:
-        fail(".lake/packages/TauCeti has modified tracked files:\n    "
-             + modified.replace("\n", "\n    "))
+    local_tree = git(tc, "rev-parse", "HEAD^{tree}").strip()
+    if local_tree != tree_sha:
+        fail(f".lake/packages/TauCeti: the tree of HEAD is {local_tree}, GitHub reports "
+             f"{tree_sha} for the pin")
+    changed = git(tc, "status", "--porcelain", "--untracked-files=all", "--ignored", "--",
+                  ".", ":(exclude).lake").strip()
+    if changed:
+        fail(".lake/packages/TauCeti has modified, untracked or ignored files outside .lake:\n"
+             "    " + changed.replace("\n", "\n    "))
+    flagged = [line for line in git(tc, "ls-files", "-v").splitlines() if not line.startswith("H ")]
+    if flagged:
+        fail(f".lake/packages/TauCeti has {len(flagged)} index entries that are not plain "
+             f"tracked files (assume-unchanged, skip-worktree, ...), e.g. {flagged[:3]}")
     if git(tc, "ls-files", "--", ".lake").strip():
         fail(".lake/packages/TauCeti tracks files under .lake")
     if (tc / "lakefile.lean").exists():
@@ -542,6 +624,44 @@ def check_checkout(tc_rev, rec):
     if local != rec.get("lakefile.toml"):
         fail(f".lake/packages/TauCeti/lakefile.toml is blob {local}, not the reviewed "
              f"{rec.get('lakefile.toml')}. " + REVIEW_HINT)
+
+    build = tc / ".lake"
+    ltars = sorted(str(p.relative_to(build)) for p in build.rglob("*.ltar"))
+    if ltars:
+        fail(f".lake/packages/TauCeti/.lake holds {len(ltars)} .ltar module archive(s), e.g. "
+             f"{ltars[:3]}: Lake only writes them when packing for or restoring from a cache. "
+             "Tau Ceti's prebuilt cache must never be used; tell the supervisor.")
+    stripped, synthetic, broken = [], [], []
+    for p in sorted(build.rglob("*.trace")):
+        name = str(p.relative_to(build))
+        try:
+            trace = json.loads(p.read_text())
+        except (OSError, ValueError):
+            broken.append(name)
+            continue
+        if not (isinstance(trace, dict) and "inputs" in trace and "log" in trace):
+            stripped.append(name)
+        elif trace.get("synthetic") is not False:
+            synthetic.append(name)
+    if stripped:
+        fail(f".lake/packages/TauCeti/.lake holds {len(stripped)} trace file(s) without the "
+             f"`inputs` and `log` that `lake build` writes, e.g. {stripped[:3]}: they come "
+             "from an unpacked cache. Tau Ceti's prebuilt cache must never be used; tell the "
+             "supervisor.")
+    if synthetic:
+        fail(f".lake/packages/TauCeti/.lake holds {len(synthetic)} trace file(s) that are not "
+             f"`synthetic: false`, e.g. {synthetic[:3]}: Lake writes `synthetic: true` when it "
+             "restores a module from its artifact cache instead of compiling it. Tau Ceti's "
+             "build products must never come from a cache; tell the supervisor.")
+    if broken:
+        msg = (f".lake/packages/TauCeti/.lake holds {len(broken)} unreadable or truncated "
+               f"trace file(s), e.g. {broken[:3]} (a build killed mid-write?): delete "
+               ".lake/packages/TauCeti/.lake and rebuild.")
+        if ci:
+            fail(msg)
+        else:
+            warnings.append(msg)
+
     sources = [ROOT / "MilnorAlgDep.lean", *(ROOT / "MilnorAlgDep").rglob("*.lean"),
                *(p for p in (ROOT / "site").rglob("*.lean")
                  if ".lake" not in p.parts and "_out" not in p.parts)]
@@ -553,12 +673,14 @@ def check_checkout(tc_rev, rec):
         src = tc.joinpath(*mod.split(".")).with_suffix(".lean")
         if src.is_file():
             todo |= tauceti_imports(src) - closure
-    lib = tc / ".lake" / "build" / "lib" / "lean"
+    lib = build / "build" / "lib" / "lean"
     built = {".".join(p.relative_to(lib).with_suffix("").parts) for p in lib.rglob("*.olean")}
     stray = sorted(built - closure)
-    if stray:
-        # Only a warning: branches sharing one `.lake/packages`, and CI caches from earlier
-        # commits, legitimately leave modules that this tree no longer imports.
+    if stray and ci:
+        fail(f".lake/packages/TauCeti/.lake/build holds {len(stray)} compiled Tau Ceti "
+             f"module(s) that nothing in this tree imports: {stray[:5]}. CI deletes this "
+             "directory after restoring the cache, so they did not come from this build.")
+    elif stray:
         warnings.append(
             f".lake/packages/TauCeti/.lake/build holds {len(stray)} compiled Tau Ceti module(s) "
             f"that nothing in this tree imports: {stray[:5]}. This is expected if another "
@@ -571,16 +693,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pre-update", action="store_true",
                         help="skip the local checkout (during a pin bump, before `lake update`)")
+    parser.add_argument("--ci", action="store_true",
+                        help="stray compiled Tau Ceti modules are a failure (unshared .lake)")
     args = parser.parse_args()
     tc_rev = ml_rev = None
     try:
         check_redirections()
+        check_symlinks()
         tc_rev, ml_rev, rec = check_lakefiles()
         root_pkgs = check_manifests(tc_rev, ml_rev)
         if tc_rev and ml_rev:
-            check_upstream(tc_rev, ml_rev, root_pkgs, rec)
+            tree_sha = check_upstream(tc_rev, ml_rev, root_pkgs, rec)
             if not args.pre_update:
-                check_checkout(tc_rev, rec)
+                check_checkout(tc_rev, tree_sha, rec, args.ci)
     except (RuntimeError, OSError, KeyError, ValueError, TypeError, AttributeError) as e:
         fail(f"could not complete the check: {e!r}")
     for w in warnings:

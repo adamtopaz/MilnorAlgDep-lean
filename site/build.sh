@@ -39,7 +39,7 @@ if command -v node >/dev/null 2>&1; then
 else
   echo "build.sh: node not found, skipping the math check" >&2
 fi
-python3 check-links.py _out/html-multi
+python3 -I check-links.py _out/html-multi
 
 echo "Site written to site/_out/html-multi."
 echo "Preview: python3 -m http.server --directory site/_out/html-multi 8000"
