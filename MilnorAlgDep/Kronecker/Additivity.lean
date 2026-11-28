@@ -9,10 +9,16 @@ public import Mathlib.Tactic.LinearCombination
 /-!
 # Additivity from zeros, poles and the fibre over one
 
-Work package K3c-1 of the Kronecker programme (issue #35): two elementary lemmas, the global
-step in the reconstruction of a function field from its integral Milnor `K`-ring ("additivity
-without a coordinate"). A multiplicative map `ψ : Kˣ →* Lˣ` which matches zeros, poles and the
-fibre over `1` at every point is additive.
+Work package K3c-1 of the Kronecker programme (issue #35): two elementary lemmas about a
+multiplicative map `ψ : Kˣ →* Lˣ`, for the reconstruction of a function field from its integral
+Milnor `K`-ring ("additivity without a coordinate").
+
+* Lemma 1 is Lemma 3.1 of the proof of the integral theorem for curves (Kronecker programme,
+  issue #35): if `ψ` matches zeros, poles and the fibre over `1` at every point, then the zeros,
+  poles and the fibre over one of `f` determine `ψ (1 - f)`, namely `ψ (1 - f) = 1 - ψ f`,
+  provided `f` has a zero somewhere and `1 - f` has only simple zeros.
+* Lemma 2 says that if `ψ (1 + t) = 1 + ψ t` holds for enough `t`, then it holds for all `t`
+  and `ψ`, extended by `0 ↦ 0`, is a ring homomorphism.
 
 ## Conventions
 
@@ -40,7 +46,9 @@ Mathlib's normalization (a uniformizer has value `exp (-1)`), the order of `y �
   (from generic additivity to a ring homomorphism). If `ψ (-1) = -1` and for every `t ≠ 0, -1`
   there is `s` such that `s`, `(t - s) / (1 + s)` and `-s / t` are good, then every `t ≠ 0, -1`
   is good, and `ψ` extended by `0 ↦ 0` is a ring homomorphism `K →+* L`.
-* `Kronecker.exists_ringHom_of_fibre`: the two combined.
+
+The two lemmas are not combined here: for function fields, Lemma 1 cannot supply the hypothesis
+of Lemma 2 (see the docstring of `isGood_of_forall_exists`).
 
 ## Remarks on the proofs
 
@@ -97,7 +105,10 @@ section FibreOverOne
 variable {X Y : Type*} (ψ : Kˣ →* Lˣ) (vK : X → Valuation K ℤᵐ⁰) (vL : Y → Valuation L ℤᵐ⁰)
   (π : Y → X) (d : Y → ℕ)
 
-/-- **Lemma 1 (fibre over one).** Let `ψ : Kˣ →* Lˣ`, with points `P : Y` of `L` (valuations
+/-- **Lemma 1 (fibre over one)**, Lemma 3.1 of the proof of the integral theorem for curves
+(Kronecker programme, issue #35): zeros, poles and the fibre over one determine `1 - f`.
+
+Let `ψ : Kˣ →* Lˣ`, with points `P : Y` of `L` (valuations
 `vL P`), points `Q : X` of `K` (valuations `vK Q`), a map `π : Y → X` and positive weights
 `d : Y → ℕ`, such that
 
@@ -218,7 +229,15 @@ variable (ψ : Kˣ →* Lˣ)
 issue #35.)
 
 Proof: `ψ (1 + t) = ψ (1 + s) ψ (1 + (t - s) / (1 + s)) = 1 + ψ s + ψ (t - s)` and
-`ψ (t - s) = ψ t ψ (1 + (-s / t)) = ψ t - ψ s`. -/
+`ψ (t - s) = ψ t ψ (1 + (-s / t)) = ψ t - ψ s`.
+
+For function fields this hypothesis cannot be met by applying Lemma 1 (`isGood_of_fibre`) to the
+three elements, because Lemma 1 says nothing about an `r` for which `1 + r` has a multiple zero,
+and such an `r` is forced: if `s` vanishes at a point `P₀`, then for `t = s ^ 3 - 1` and any `s'`
+with `1 + s'` having only simple zeros, `1 + (t - s') / (1 + s') = s ^ 3 / (1 + s')` has a
+multiple zero at `P₀`. The reconstruction therefore uses a different second step (the constants
+by one evaluation, then a Möbius substitution; see the integral theorem files under
+`Kronecker/Integral/`). -/
 theorem isGood_of_forall_exists (hψ : ψ (-1) = -1)
     (h : ∀ t : K, t ≠ 0 → t ≠ -1 →
       ∃ s : K, IsGood ψ s ∧ IsGood ψ ((t - s) / (1 + s)) ∧ IsGood ψ (-s / t))
@@ -323,7 +342,12 @@ theorem exists_ringHom_of_forall_isGood (hψ : ψ (-1) = -1)
 /-- **Lemma 2 (from generic additivity to a ring homomorphism).** If `ψ (-1) = -1` and, for every
 `t ≠ 0, -1`, there is `s` such that `s`, `(t - s) / (1 + s)` and `-s / t` are good, then `ψ`
 extended by `0 ↦ 0` is a ring homomorphism `K →+* L`. (Every `t ≠ 0, -1` is good by
-`isGood_of_forall_exists`.) (Work package K3c-1 of the Kronecker programme, issue #35.) -/
+`isGood_of_forall_exists`.) (Work package K3c-1 of the Kronecker programme, issue #35.)
+
+For function fields this hypothesis cannot be met through Lemma 1 (`isGood_of_fibre`), which needs
+`1 + r` to have only simple zeros (see `isGood_of_forall_exists`); the reconstruction uses a
+different second step (the constants by one evaluation, then a Möbius substitution; see the
+integral theorem files under `Kronecker/Integral/`). -/
 theorem exists_ringHom_of_forall_exists (hψ : ψ (-1) = -1)
     (h : ∀ t : K, t ≠ 0 → t ≠ -1 →
       ∃ s : K, IsGood ψ s ∧ IsGood ψ ((t - s) / (1 + s)) ∧ IsGood ψ (-s / t)) :
@@ -332,9 +356,9 @@ theorem exists_ringHom_of_forall_exists (hψ : ψ (-1) = -1)
 
 end Lemma2
 
-/-! ### Lemma 1 for `1 + t`, and the two lemmas combined -/
+/-! ### Lemma 1 for `1 + t` -/
 
-section Combined
+section OneAdd
 
 variable {X Y : Type*} (ψ : Kˣ →* Lˣ) (vK : X → Valuation K ℤᵐ⁰) (vL : Y → Valuation L ℤᵐ⁰)
   (π : Y → X) (d : Y → ℕ)
@@ -365,36 +389,7 @@ theorem isGood_of_fibre (hd : ∀ P, 0 < d P)
     sub_neg_eq_add] at h1
   exact h1
 
-/-- `t : K` is *admissible* (for `vK` and `π`): `t ≠ 0`, `t ≠ -1`, `t` has a zero at some point
-`π P₀`, and `1 + t` has only simple zeros at the points `π P`. These are the conditions of
-`isGood_of_fibre`. (Work package K3c-1 of the Kronecker programme, issue #35.) -/
-def IsAdmissible (t : K) : Prop :=
-  t ≠ 0 ∧ t ≠ -1 ∧ (∃ P₀, vK (π P₀) t < 1) ∧
-    ∀ P, vK (π P) (1 + t) < 1 → vK (π P) (1 + t) = exp (-1)
-
-/-- **Lemmas 1 and 2 combined.** Under the hypotheses (H1)–(H4) of `coe_map_one_sub_of_fibre` and
-`ψ (-1) = -1`: if for every `t ≠ 0, -1` there is `s` such that `s`, `(t - s) / (1 + s)` and
-`-s / t` are admissible, then `ψ` extended by `0 ↦ 0` is a ring homomorphism `K →+* L`.
-(Work package K3c-1 of the Kronecker programme, issue #35.) -/
-theorem exists_ringHom_of_fibre (hd : ∀ P, 0 < d P)
-    (hval : ∀ (P : Y) (x : Kˣ), vL P (ψ x) = vK (π P) x)
-    (hfib : ∀ (P : Y) (x : Kˣ), vK (π P) x = 1 →
-      (vL P ((ψ x : L) - 1) < 1 ↔ vK (π P) ((x : K) - 1) < 1))
-    (hfin : ∀ y : Lˣ, HasFiniteMulSupport fun P ↦ vL P y)
-    (hprod : ∀ y : Lˣ, ∏ᶠ P, vL P y ^ d P = 1)
-    (hone : ∀ y : Lˣ, (∀ P, vL P y = 1) → ∀ P₀, vL P₀ ((y : L) - 1) < 1 → y = 1)
-    (hψ : ψ (-1) = -1)
-    (h : ∀ t : K, t ≠ 0 → t ≠ -1 → ∃ s : K, IsAdmissible vK π s ∧
-      IsAdmissible vK π ((t - s) / (1 + s)) ∧ IsAdmissible vK π (-s / t)) :
-    ∃ τ : K →+* L, ∀ x : Kˣ, τ x = ψ x := by
-  have good {r : K} (hr : IsAdmissible vK π r) : IsGood ψ r := by
-    obtain ⟨hr0, hr1, ⟨P₀, hzero⟩, hsimple⟩ := hr
-    exact isGood_of_fibre ψ vK vL π d hd hval hfib hfin hprod hone hψ hr0 hr1 hzero hsimple
-  refine exists_ringHom_of_forall_exists ψ hψ fun t ht0 ht1 ↦ ?_
-  obtain ⟨s, hs, hu, hw⟩ := h t ht0 ht1
-  exact ⟨s, good hs, good hu, good hw⟩
-
-end Combined
+end OneAdd
 
 end Kronecker
 
