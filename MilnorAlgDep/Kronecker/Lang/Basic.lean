@@ -141,6 +141,35 @@ theorem finite_rootsOfUnity (N : ℕ) [NeZero N] : (rootsOfUnity N Ω : Set Ωˣ
   have : Finite (rootsOfUnity N Ω) := inferInstance
   exact this
 
+theorem scale_expand {N : ℕ} {g : Fin 2 → Ωˣ} (hg : g ^ N = 1) (P : MvPolynomial (Fin 2) Ω) :
+    scale g (expand N P) = expand N P := by
+  induction P using MvPolynomial.induction_on with
+  | C c => simp
+  | add p q hp hq => simp [hp, hq]
+  | mul_X p i hp =>
+    have hgi : (g i : Ω) ^ N = 1 := by
+      rw [← Units.val_pow_eq_pow_val, ← Pi.pow_apply, hg, Pi.one_apply, Units.val_one]
+    simp [hp, mul_pow, ← C_pow, hgi]
+
+theorem ev_mul_eq_zero_of_dvd {P Q : MvPolynomial (Fin 2) Ω} (h : P ∣ Q) {t : Fin 2 → Ωˣ}
+    (ht : ev t P = 0) : ev t Q = 0 := by
+  obtain ⟨c, rfl⟩ := h
+  simp only [ev] at ht ⊢
+  rw [map_mul, ht, zero_mul]
+
+theorem totalDegree_pos_of_irreducible {P : MvPolynomial (Fin 2) Ω} (hP : Irreducible P) :
+    0 < P.totalDegree := by
+  rw [Nat.pos_iff_ne_zero]
+  intro h
+  rw [totalDegree_eq_zero_iff_eq_C] at h
+  apply hP.not_isUnit
+  rw [h]
+  apply IsUnit.map C
+  rw [isUnit_iff_ne_zero]
+  intro h0
+  rw [h0, C_0] at h
+  exact hP.ne_zero h
+
 /-- The `N`-th roots of unity in `Ωˣ`, as a finite set. -/
 noncomputable def rootsFinset (N : ℕ) [NeZero N] : Finset Ωˣ :=
   (finite_rootsOfUnity N).toFinset
