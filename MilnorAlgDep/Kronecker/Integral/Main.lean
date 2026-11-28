@@ -8,8 +8,8 @@ public import Mathlib.Algebra.Algebra.Hom.Rat
 /-!
 # The integral Kronecker theorem for rational function fields
 
-Theorems 1 and 2 of the proof of the integral theorem for curves (Kronecker programme,
-issue #35): the assembly of items E2, E16 and E17 of §9.
+Blueprint Theorem 9.4 for graded rings, and Blueprint Remark 9.28 (rational function fields):
+the assembly of `Milnor.lean`, `Theorem.lean` and `RatFunc.lean`.
 
 **Theorem.** Let `k` and `l` be fields of characteristic `0`, with `k` algebraic over `ℚ`. Every
 isomorphism of graded rings `φ : K^M_*(k(t)) ≃ K^M_*(l(t))` between the integral Milnor rings is
@@ -23,30 +23,32 @@ This is the integral Kronecker theorem for curves in the case of rational functi
 (genus 0 with a rational point). It needs no arithmetic input: neither the vanishing of
 `ℚ ⊗ K₂` of the constants (`Kronecker/Tate.lean`) nor finiteness of torsion points on curves
 in `𝔾_m²` (`Kronecker/Lang/`), the two inputs of the approach with rational coefficients
-(`notes/kronecker.tex`). The only use of "`k` algebraic over `ℚ`" is to show that the
-degree-one part of `φ` maps the constants onto the constants (Proposition 4.1 (d)); for
-arbitrary constant fields of characteristic `0` this is the hypothesis (T1) of
-`MilnorK.exists_eq_mapEquiv_of_map_mem_iff`.
+(`notes/kronecker.tex`, branch `kronecker`). The only use of "`k` algebraic over `ℚ`" is to show
+that the degree-one part of `φ` maps the constants onto the constants (Blueprint Proposition 9.14
+(d), Corollary 9.15); for arbitrary constant fields of characteristic `0` this is the hypothesis
+(T1) of `MilnorK.exists_eq_mapEquiv_of_map_mem_iff`.
 
 ## Ingredients
 
-* Degree one and tame symbols (§1.1, §1.2, E2), `Kronecker/Integral/Milnor.lean`: the degree-one
-  part `ψ : Kˣ ≃* Lˣ` of `φ` (`MilnorK.degOneEquiv`), and `ψ`, `ψ⁻¹` are tame-compatible because
-  `{ψ z, ψ (1 - z)} = 0` and the tame symbol (Tau Ceti's `Valuation.tameSymbol`) extends to
+* Degree one and tame symbols (Blueprint Lemmas 9.5, 9.6), `Kronecker/Integral/Milnor.lean`: the
+  degree-one part `ψ : Kˣ ≃* Lˣ` of `φ` (`MilnorK.degOneEquiv`), and `ψ`, `ψ⁻¹` are tame-compatible
+  because `{ψ z, ψ (1 - z)} = 0` and the tame symbol (Tau Ceti's `Valuation.tameSymbol`) extends to
   `K^M_*`.
-* The local theory (Lemma 2.2, E3, E8–E10): the partial places of a tame pair are places
+* The local theory (Blueprint Lemma 9.9, Theorem 9.12, Lemmas 9.17, 9.18, Proposition 9.19): the
+  partial places of a tame pair are places
   (`Kronecker/Places.lean`), applied to `(ord_P ∘ ψ, [ψ])` (`Kronecker/Integral/TamePair.lean`),
   gives a bijection of points with signs `r_P = ±1` (`Kronecker/Integral/Local.lean`).
-* The constants (Proposition 4.1, E4–E6), `Kronecker/Integral/Constants.lean`: if `k` is
-  algebraic over `ℚ`, `ψ⁻¹(lˣ) = kˣ`.
-* The signs (Proposition 4.2, E12–E13), `Kronecker/Integral/Signs.lean`: all `r_P` are equal,
-  by (C5) on `K`.
-* Additivity (§3, E14–E15): `Kronecker/Additivity.lean` (additivity from zeros, poles and the
-  fibre over one) and `Kronecker/Integral/Global.lean` (the field isomorphism); the abstract
-  theorem is `Kronecker/Integral/Theorem.lean` (E16).
-* Curve data for `k(t)` (E17), `Kronecker/Integral/RatFunc.lean`: the places of `k(t)` (Tau
-  Ceti's `TauCeti.Place`, Mathlib's Ostrowski theorem), the product formula, finite ramification
-  and (C5).
+* The constants (Blueprint Lemma 9.13, Proposition 9.14), `Kronecker/Integral/Constants.lean`: if
+  `k` is algebraic over `ℚ`, `ψ⁻¹(lˣ) = kˣ`.
+* The signs (Blueprint Lemma 9.20, Proposition 9.21), `Kronecker/Integral/Signs.lean`: all `r_P` are
+  equal, by (C5) on `K`.
+* Additivity (Blueprint Lemmas 9.22–9.24, Proposition 9.25): `Kronecker/Additivity.lean` (additivity
+  from zeros, poles and the fibre over one) and `Kronecker/Integral/Global.lean` (the field
+  isomorphism); the abstract theorem is `Kronecker/Integral/Theorem.lean` (Blueprint Theorem 9.4 for
+  group isomorphisms).
+* Curve data for `k(t)` (Blueprint Remark 9.28), `Kronecker/Integral/RatFunc.lean`: the places of
+  `k(t)` (Tau Ceti's `TauCeti.Place`, Mathlib's Ostrowski theorem), the product formula, finite
+  ramification and (C5).
 
 ## Main statements
 
@@ -175,12 +177,11 @@ section Abstract
 
 variable {K L : Type*} [Field K] [Field L] {k : Subfield K} {l : Subfield L} {X Y : Type*}
 
-/-- **The integral Kronecker theorem for curves, Milnor form, with hypothesis (T1)** (Kronecker
-programme, integral theorem, Proposition 3.5 with Lemma 2.2 and Proposition 4.2; items E2 and
-E16 of §9; issue #35). Let `(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with
-(C5) on `K`. Let `φ : K^M_*(K) ≃+* K^M_*(L)` be an isomorphism of graded rings whose degree-one
-part `ψ : Kˣ ≃* Lˣ` maps the constants onto the constants: `c ∈ k ↔ ψ c ∈ l` (T1). Then
-`φ = τ_*` or `φ = (-1)^deg ∘ τ_*` for a field isomorphism `τ : K ≃+* L`. -/
+/-- **Blueprint Theorem 9.4**, Milnor form, with hypothesis (T1). Let `(K, k)` and `(L, l)` carry
+curve data, in characteristic `0`, with (C5) on `K`. Let `φ : K^M_*(K) ≃+* K^M_*(L)` be an
+isomorphism of graded rings whose degree-one part `ψ : Kˣ ≃* Lˣ` maps the constants onto the
+constants: `c ∈ k ↔ ψ c ∈ l` (T1). Then `φ = τ_*` or `φ = (-1)^deg ∘ τ_*` for a field isomorphism
+`τ : K ≃+* L`. -/
 theorem exists_eq_mapEquiv_of_map_mem_iff [CharZero K] [CharZero L]
     (DK : CurveData K k X) (DL : CurveData L l Y) (hC5 : DK.C5)
     (φ : MilnorK K ≃+* MilnorK L) (hφ : IsGraded (φ : MilnorK K →+* MilnorK L))
@@ -190,8 +191,7 @@ theorem exists_eq_mapEquiv_of_map_mem_iff [CharZero K] [CharZero L]
     (isTameCompatible_degOneEquiv φ hφ DL) (isTameCompatible_degOneEquiv_symm φ hφ DK) hT1
   exact ⟨τ, hτ.imp (eq_mapEquiv_of_degOneEquiv hφ) (eq_negDeg_mapEquiv_of_degOneEquiv hφ)⟩
 
-/-- **The integral Kronecker theorem for curves over constants algebraic over `ℚ`, Milnor form**
-(Kronecker programme, integral theorem, Theorem 2; items E2 and E16 of §9; issue #35). Let
+/-- **Blueprint Theorem 9.4**, Milnor form, for constants algebraic over `ℚ`. Let
 `(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with (C5) on `K` and every element
 of `k` algebraic over `ℚ`. Then every isomorphism of graded rings `φ : K^M_*(K) ≃+* K^M_*(L)` is
 `τ_*` or `(-1)^deg ∘ τ_*` (multiplication by `(-1)^n` in degree `n`, `MilnorK.negDeg`) for a field
@@ -203,7 +203,7 @@ theorem exists_eq_mapEquiv_of_isAlgebraic [CharZero K] [CharZero L]
   exists_ringEquiv_eq_mapEquiv_of_isGraded DK DL
     (fun ψ hψ hψ' ↦ exists_ringEquiv_of_isAlgebraic DK DL hkQ hC5 ψ hψ hψ') φ hφ
 
-/-- **Uniqueness in the integral Kronecker theorem for curves** (Theorem 2): under the
+/-- **Uniqueness in Blueprint Theorem 9.4**: under the
 hypotheses of `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, the field isomorphism `τ` with
 `φ = τ_*` or `φ = (-1)^deg ∘ τ_*` is unique (and only one of the two cases occurs,
 `MilnorK.mapEquiv_ne_trans_negDeg`). -/
@@ -214,7 +214,8 @@ theorem existsUnique_eq_mapEquiv_of_isAlgebraic [CharZero K] [CharZero L]
   obtain ⟨τ, hτ⟩ := exists_eq_mapEquiv_of_isAlgebraic DK DL hkQ hC5 φ hφ
   exact ⟨τ, hτ, fun τ' hτ' ↦ eq_of_eq_mapEquiv_or hτ' hτ⟩
 
-/-- **The graded ring isomorphisms of integral Milnor rings of curves** (Theorem 2): under the
+/-- **The graded ring isomorphisms of integral Milnor rings of curves** (Blueprint Theorem 9.4):
+under the
 hypotheses of `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, a ring isomorphism
 `φ : K^M_*(K) ≃+* K^M_*(L)` is graded if and only if it is `τ_*` or `(-1)^deg ∘ τ_*` for a field
 isomorphism `τ : K ≃+* L`. -/
@@ -244,12 +245,11 @@ theorem _root_.MilnorAlgDep.Kronecker.RatFuncCurve.isAlgebraic_of_mem_constants 
 
 variable {k l : Type*} [Field k] [Field l] [CharZero k] [CharZero l]
 
-/-- **The integral Kronecker theorem for rational function fields** (Kronecker programme,
-integral theorem, Theorem 2 for rational function fields (genus 0 with a rational point); items
-E2, E16, E17 of §9; issue #35). Let `k` and `l` be fields of characteristic `0`, with `k`
-algebraic over `ℚ`. Then every isomorphism of graded rings `φ : K^M_*(k(t)) ≃+* K^M_*(l(t))` of
-integral Milnor rings is `τ_*` or `(-1)^deg ∘ τ_*` (multiplication by `(-1)^n` in degree `n`)
-for a field isomorphism `τ : k(t) ≃+* l(t)`. -/
+/-- **The integral theorem for rational function fields** (Blueprint Remark 9.28; a special case
+of Blueprint Theorem 9.3, proved with the curve data of `RatFunc.lean`). Let `k` and `l` be fields
+of characteristic `0`, with `k` algebraic over `ℚ`. Then every isomorphism of graded rings
+`φ : K^M_*(k(t)) ≃+* K^M_*(l(t))` of integral Milnor rings is `τ_*` or `(-1)^deg ∘ τ_*`
+(multiplication by `(-1)^n` in degree `n`) for a field isomorphism `τ : k(t) ≃+* l(t)`. -/
 theorem exists_eq_mapEquiv_ratFunc [Algebra.IsAlgebraic ℚ k]
     (φ : MilnorK (RatFunc k) ≃+* MilnorK (RatFunc l))
     (hφ : IsGraded (φ : MilnorK (RatFunc k) →+* MilnorK (RatFunc l))) :
@@ -269,8 +269,8 @@ theorem existsUnique_eq_mapEquiv_ratFunc [Algebra.IsAlgebraic ℚ k]
   obtain ⟨τ, hτ⟩ := exists_eq_mapEquiv_ratFunc φ hφ
   exact ⟨τ, hτ, fun τ' hτ' ↦ eq_of_eq_mapEquiv_or hτ' hτ⟩
 
-/-- **Rational function fields are determined by their integral Milnor rings** (Kronecker
-programme, integral theorem; issue #35): for fields `k`, `l` of characteristic `0` with `k`
+/-- **Rational function fields are determined by their integral Milnor rings** (Blueprint
+Remark 9.28): for fields `k`, `l` of characteristic `0` with `k`
 algebraic over `ℚ`, the integral Milnor rings `K^M_*(k(t))` and `K^M_*(l(t))` are isomorphic as
 graded rings if and only if `k(t)` and `l(t)` are isomorphic fields. -/
 theorem nonempty_ringEquiv_ratFunc_iff [Algebra.IsAlgebraic ℚ k] :
@@ -281,8 +281,8 @@ theorem nonempty_ringEquiv_ratFunc_iff [Algebra.IsAlgebraic ℚ k] :
   obtain ⟨τ, -⟩ := exists_eq_mapEquiv_ratFunc φ hφ
   exact ⟨τ⟩
 
-/-- **The graded automorphisms of `K^M_*(ℚ(t))`** (Kronecker programme, integral theorem;
-issue #35): a ring automorphism `φ` of the integral Milnor ring of `ℚ(t)` is graded if and only if
+/-- **The graded automorphisms of `K^M_*(ℚ(t))`** (Blueprint Section 9.2, after
+Theorem 9.3): a ring automorphism `φ` of the integral Milnor ring of `ℚ(t)` is graded if and only if
 it is `τ_*` or `(-1)^deg ∘ τ_*` for a field automorphism `τ` of `ℚ(t)` (and then `τ` is unique,
 `MilnorK.existsUnique_eq_mapEquiv_ratFunc`). -/
 theorem isGraded_iff_ratFunc_rat (φ : MilnorK (RatFunc ℚ) ≃+* MilnorK (RatFunc ℚ)) :

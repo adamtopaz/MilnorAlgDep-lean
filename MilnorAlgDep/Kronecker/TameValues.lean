@@ -66,9 +66,9 @@ open IntermediateField
 
 /-! ### Arithmetic preliminaries -/
 
-/-- The arithmetic input of Step 1 of notes Lemma 4.1: if `s ≥ 3` is an integer and
-`(sⁱ (s - 1)ʲ)ᴺ = 1` in `ℚ` with `N ≠ 0`, then `i = j = 0` (`s` and `s - 1` are coprime integers
-`≥ 2`). -/
+/-- The arithmetic input of Step 1 of notes Lemma 4.1 (Blueprint Lemma 9.10): if `s ≥ 3` is an
+integer and `(sⁱ (s - 1)ʲ)ᴺ = 1` in `ℚ` with `N ≠ 0`, then `i = j = 0` (`s` and `s - 1` are coprime
+integers `≥ 2`). -/
 theorem eq_zero_of_zpow_mul_zpow_pow_eq_one {s : ℕ} (hs : 3 ≤ s) {i j : ℤ} {N : ℕ} (hN : N ≠ 0)
     (h : ((s : ℚ) ^ i * ((s : ℚ) - 1) ^ j) ^ N = 1) : i = 0 ∧ j = 0 := by
   have hs0 : (s : ℚ) ≠ 0 := by exact_mod_cast (by omega : s ≠ 0)
@@ -107,10 +107,10 @@ theorem eq_zero_of_zpow_mul_zpow_pow_eq_one {s : ℕ} (hs : 3 ≤ s) {i j : ℤ}
   simp only [Nat.cast_zero, mul_zero, add_zero, zero_add] at hp₁ hq₁
   exact ⟨(mul_eq_zero.1 hp₁).resolve_right hp₂, (mul_eq_zero.1 hq₁).resolve_right hq₂⟩
 
-/-- The arithmetic input of Step 2 of notes Lemma 4.1: if `γ` lies in a field of characteristic `0`
-and `1 - γ` and `1 - 3 γ` are both roots of unity, then `γ = 0`. As in the notes, `γ` is algebraic
-over `ℚ`, and under an embedding of `ℚ(γ)` into `ℂ` the two equations `|1 - γ| = |1 - 3γ| = 1`
-force `γ = 0`. -/
+/-- The arithmetic input of Step 2 of notes Lemma 4.1 (Blueprint Lemma 9.10): if `γ` lies in a field
+of characteristic `0` and `1 - γ` and `1 - 3 γ` are both roots of unity, then `γ = 0`. As in the
+notes, `γ` is algebraic over `ℚ`, and under an embedding of `ℚ(γ)` into `ℂ` the two equations
+`|1 - γ| = |1 - 3γ| = 1` force `γ = 0`. -/
 theorem eq_zero_of_pow_eq_one_of_pow_eq_one {L : Type*} [Field L] [CharZero L] {γ : L} {a b : ℕ}
     (ha : a ≠ 0) (hb : b ≠ 0) (h₁ : (1 - γ) ^ a = 1) (h₃ : (1 - 3 * γ) ^ b = 1) : γ = 0 := by
   have hint₁ : IsIntegral ℚ (1 - γ) :=
@@ -146,9 +146,9 @@ section Algebra
 
 variable {A : Type*} [AddCommGroup A] [Module ℚ A]
 
-/-- The three-term identity in the proof of notes Lemma 4.1: multiplying the three relations
-(eq:R) for the pairs `(1, 2)`, `(1, 3)`, `(2, 3)` by `m₃`, `-m₂`, `m₁` and adding, the `uᵢ`
-cancel. -/
+/-- The three-term identity in the proof of notes Lemma 4.1 (Blueprint Lemma 9.10): multiplying the
+three relations (eq:R) for the pairs `(1, 2)`, `(1, 3)`, `(2, 3)` by `m₃`, `-m₂`, `m₁` and adding,
+the `uᵢ` cancel. -/
 theorem three_term {m₁ m₂ m₃ : ℚ} {u₁ u₂ u₃ c₁₂ c₁₃ c₂₃ : A}
     (h₁₂ : m₂ • (u₁ - c₁₂) = m₁ • (u₂ - c₁₂))
     (h₁₃ : m₃ • (u₁ - c₁₃) = m₁ • (u₃ - c₁₃))
@@ -156,7 +156,8 @@ theorem three_term {m₁ m₂ m₃ : ℚ} {u₁ u₂ u₃ c₁₂ c₁₃ c₂�
     (m₃ * (m₂ - m₁)) • c₁₂ - (m₂ * (m₃ - m₁)) • c₁₃ + (m₁ * (m₃ - m₂)) • c₂₃ = 0 := by
   linear_combination (norm := module) -(m₃ • h₁₂ - m₂ • h₁₃ + m₁ • h₂₃)
 
-/-- The equation (eq:BC) in the proof of notes Lemma 4.1: in the three-term identity, write
+/-- The equation (eq:BC) in the proof of notes Lemma 4.1 (the displayed identity in the proof of
+Blueprint Lemma 9.10): in the three-term identity, write
 `c₁₃ = a + c₁₂` and `c₂₃ = b + c₁₂`; since the three coefficients add up to `0`,
 `m₂ (m₃ - m₁) a = m₁ (m₃ - m₂) b`. -/
 theorem smul_eq_smul_of_rel {m₁ m₂ m₃ : ℚ} {u₁ u₂ u₃ c a b : A}
@@ -171,7 +172,8 @@ end Algebra
 
 /-! ### Tame pairs -/
 
-/-- The hypotheses of notes Lemma 4.1 (`lem:values`, Rational values). `k` is a subfield of `K`,
+/-- **Blueprint Definition 9.8** (Tame pair): the hypotheses of notes Lemma 4.1 (`lem:values`,
+Rational values). `k` is a subfield of `K`,
 `A` a `ℚ`-vector space, `m : Kˣ → ℚ` and `u : Kˣ → A` homomorphisms (total functions on `K` whose
 values at `0` are irrelevant), such that
 
@@ -261,7 +263,8 @@ lemma sub_ne_zero_of_notMem (hx : x ∉ k) (he : e ∈ k) : x - e ≠ 0 :=
 
 /-! #### The relation (eq:R) and the equation (eq:BC) -/
 
-/-- The relation (eq:R) in the proof of notes Lemma 4.1: for `e ≠ e'` in `k`, hypothesis (ii) for
+/-- The relation (eq:R) in the proof of notes Lemma 4.1 (the first display in the proof of Blueprint
+Lemma 9.10): for `e ≠ e'` in `k`, hypothesis (ii) for
 `z = (x - e) / (e' - e)` gives `m_{e'} (u_e - c) = m_e (u_{e'} - c)`, where `m_e = m (x - e)`,
 `u_e = u (x - e)` and `c = u (e' - e)`. -/
 theorem rel (hx : x ∉ k) (he : e ∈ k) (he' : e' ∈ k) (hne : e ≠ e') :
@@ -287,7 +290,8 @@ theorem rel (hx : x ∉ k) (he : e ∈ k) (he' : e' ∈ k) (hne : e ≠ e') :
     P.m_neg hxe', P.u_neg hxe'] at h
   exact h
 
-/-- The equation (eq:BC) in the proof of notes Lemma 4.1: for distinct `e₁, e₂ ∈ k` and
+/-- The equation (eq:BC) in the proof of notes Lemma 4.1 (the displayed identity in the proof of
+Blueprint Lemma 9.10): for distinct `e₁, e₂ ∈ k` and
 `e₃ = e₁ + s (e₂ - e₁)` with `s ∈ k ∖ {0, 1}`,
 `m₂ (m₃ - m₁) • u s = m₁ (m₃ - m₂) • u (s - 1)`, where `mᵢ = m (x - eᵢ)`. -/
 theorem bc (hx : x ∉ k) (he₁ : e₁ ∈ k) (he₂ : e₂ ∈ k) (hne : e₁ ≠ e₂) (hs : s ∈ k) (hs0 : s ≠ 0)
@@ -316,8 +320,8 @@ theorem bc (hx : x ∉ k) (he₁ : e₁ ∈ k) (he₂ : e₂ ∈ k) (hne : e₁ 
 
 /-! #### Step 2, first half -/
 
-/-- Step 2 of the proof of notes Lemma 4.1, first half: if `m_{e₁} = m_{e₂} ≠ 0` and `m_e = 0`,
-then `1 - (e₂ - e₁) / (e - e₁)` is a root of unity. -/
+/-- Step 2 of the proof of notes Lemma 4.1 and of Blueprint Lemma 9.10, first half: if
+`m_{e₁} = m_{e₂} ≠ 0` and `m_e = 0`, then `1 - (e₂ - e₁) / (e - e₁)` is a root of unity. -/
 theorem exists_pow_eq_one_of_m_eq_zero (hx : x ∉ k) (he₁ : e₁ ∈ k) (he₂ : e₂ ∈ k) (he : e ∈ k)
     (hne : e₁ ≠ e₂) (hμ : P.m (x - e₁) = P.m (x - e₂)) (hμ0 : P.m (x - e₁) ≠ 0)
     (h0 : P.m (x - e) = 0) : ∃ N : ℕ, N ≠ 0 ∧ (1 - (e₂ - e₁) / (e - e₁)) ^ N = 1 := by
@@ -432,10 +436,10 @@ variable [CharZero K]
 
 variable (P)
 
-/-- Step 1 of the proof of notes Lemma 4.1, the independence statement: for an integer `s ≥ 3`,
-`u s` and `u (s - 1)` are linearly independent over `ℚ`. (In the notes: `[s]` and `[s - 1]` are
-linearly independent in `kˣ ⊗ ℚ` and `u` is injective on it; here this is derived from
-hypothesis (i).) -/
+/-- Step 1 of the proof of notes Lemma 4.1 and of Blueprint Lemma 9.10, the independence statement:
+for an integer `s ≥ 3`, `u s` and `u (s - 1)` are linearly independent over `ℚ`. (In the notes:
+`[s]` and `[s - 1]` are linearly independent in `kˣ ⊗ ℚ` and `u` is injective on it; here this is
+derived from hypothesis (i).) -/
 theorem linearIndependent_u_natCast {n : ℕ} (hn : 3 ≤ n) :
     LinearIndependent ℚ ![P.u n, P.u (n - 1)] := by
   rw [← LinearIndependent.iff_fractionRing ℤ ℚ, LinearIndependent.pair_iff]
@@ -458,14 +462,15 @@ theorem linearIndependent_u_natCast {n : ℕ} (hn : 3 ≤ n) :
     exact hcN
   exact eq_zero_of_zpow_mul_zpow_pow_eq_one hn hN hq
 
-/-- Step 1 of the proof of notes Lemma 4.1, the independence statement in explicit form: for an
-integer `s ≥ 3` and `a b : ℚ`, `a • u s + b • u (s - 1) = 0` implies `a = b = 0`. -/
+/-- Step 1 of the proof of notes Lemma 4.1 and of Blueprint Lemma 9.10, the independence statement
+in explicit form: for an integer `s ≥ 3` and `a b : ℚ`, `a • u s + b • u (s - 1) = 0` implies
+`a = b = 0`. -/
 theorem eq_zero_of_smul_u_add_smul_u_eq_zero {n : ℕ} (hn : 3 ≤ n) {a b : ℚ}
     (h : a • P.u n + b • P.u ((n : K) - 1) = 0) : a = 0 ∧ b = 0 :=
   LinearIndependent.pair_iff.1 (P.linearIndependent_u_natCast hn) a b h
 
-/-- Step 1 of the proof of notes Lemma 4.1: if `m_{e₁} ≠ 0` and `m_{e₂} ≠ 0`, then
-`m_{e₁} = m_{e₂} = m_{e₁ + n (e₂ - e₁)}` for every integer `n ≥ 3`. -/
+/-- Step 1 of the proof of notes Lemma 4.1 and of Blueprint Lemma 9.10: if `m_{e₁} ≠ 0` and
+`m_{e₂} ≠ 0`, then `m_{e₁} = m_{e₂} = m_{e₁ + n (e₂ - e₁)}` for every integer `n ≥ 3`. -/
 theorem step1 (hx : x ∉ k) (he₁ : e₁ ∈ k) (he₂ : e₂ ∈ k) (hne : e₁ ≠ e₂)
     (h₁ : P.m (x - e₁) ≠ 0) (h₂ : P.m (x - e₂) ≠ 0) {n : ℕ} (hn : 3 ≤ n) :
     P.m (x - (e₁ + n * (e₂ - e₁))) = P.m (x - e₁) ∧
@@ -490,10 +495,10 @@ theorem m_eq_of_ne_zero (hx : x ∉ k) (he₁ : e₁ ∈ k) (he₂ : e₂ ∈ k)
   obtain ⟨h, h'⟩ := P.step1 hx he₁ he₂ hne h₁ h₂ (n := 3) le_rfl
   exact h.symm.trans h'
 
-/-- Step 2 of the proof of notes Lemma 4.1: if `m_e ≠ 0` for two distinct `e₁, e₂ ∈ k`, then
-`m_e ≠ 0` for every `e ∈ k`. Otherwise, with `γ = (e₂ - e₁) / (e - e₁)`, both `1 - γ` and
-`1 - 3 γ` would be roots of unity (the second by applying the first half to the pair
-`(e₁, e₁ + 3 (e₂ - e₁))`, using Step 1). -/
+/-- Step 2 of the proof of notes Lemma 4.1 and of Blueprint Lemma 9.10: if `m_e ≠ 0` for two
+distinct `e₁, e₂ ∈ k`, then `m_e ≠ 0` for every `e ∈ k`. Otherwise, with `γ = (e₂ - e₁) / (e - e₁)`,
+both `1 - γ` and `1 - 3 γ` would be roots of unity (the second by applying the first half to the
+pair `(e₁, e₁ + 3 (e₂ - e₁))`, using Step 1). -/
 theorem m_ne_zero_of_m_ne_zero (hx : x ∉ k) (he₁ : e₁ ∈ k) (he₂ : e₂ ∈ k) (hne : e₁ ≠ e₂)
     (h₁ : P.m (x - e₁) ≠ 0) (h₂ : P.m (x - e₂) ≠ 0) (he : e ∈ k) : P.m (x - e) ≠ 0 := by
   intro h0
@@ -520,8 +525,8 @@ theorem m_ne_zero_of_m_ne_zero (hx : x ∉ k) (he₁ : e₁ ∈ k) (he₂ : e₂
   push_cast
   ring
 
-/-- The trichotomy of notes Lemma 4.1: for `x ∉ k`, `x` is generic, has a rational value, or is
-a pole. -/
+/-- The trichotomy of notes Lemma 4.1 and Blueprint Lemma 9.10: for `x ∉ k`, `x` is generic, has a
+rational value, or is a pole. -/
 theorem generic_or_hasValue_or_isPole (hx : x ∉ k) :
     P.Generic x ∨ (∃ e₀, P.HasValue x e₀) ∨ P.IsPole x := by
   by_cases hG : P.Generic x
@@ -539,7 +544,8 @@ theorem generic_or_hasValue_or_isPole (hx : x ∉ k) :
   refine Or.inr (Or.inr ⟨h0 ▸ h₁, fun e he ↦ ?_⟩)
   rw [hall e he, h0]
 
-/-- **Notes Lemma 4.1** (`lem:values`, Rational values). Let `k ⊆ K` be fields of characteristic
+/-- **Notes Lemma 4.1** (`lem:values`, Rational values); its statements about `m` are
+**Blueprint Lemma 9.10** (Rational values). Let `k ⊆ K` be fields of characteristic
 `0`, `A` a `ℚ`-vector space and `(m, u)` a `TamePair`: homomorphisms `m : Kˣ → ℚ`, `u : Kˣ → A`
 with (i) `m = 0` on `kˣ`, and `u c = 0` for `c ∈ kˣ` only if `c` is a root of unity, and
 (ii) `m (1 - z) • u z = m z • u (1 - z)` for `z ≠ 0, 1`. Let `x ∈ K ∖ k`. Then exactly one of the
@@ -567,7 +573,8 @@ theorem rationalValues (hx : x ∉ k) :
 
 variable {P}
 
-/-- Notes Corollary 4.2 (c): if `m x ≠ 0`, then `m (1 - x) ∈ {0, m x}`. -/
+/-- Notes Corollary 4.2 (c): if `m x ≠ 0`, then `m (1 - x) ∈ {0, m x}` (with `-x` for `x`, the first
+statement of Blueprint Corollary 9.11). -/
 theorem m_one_sub_eq_zero_or_eq (hm : P.m x ≠ 0) :
     P.m (1 - x) = 0 ∨ P.m (1 - x) = P.m x := by
   rcases eq_or_ne x 0 with rfl | hx0

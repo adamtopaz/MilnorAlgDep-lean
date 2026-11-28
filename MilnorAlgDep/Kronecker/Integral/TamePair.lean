@@ -7,24 +7,23 @@ public import Mathlib.RingTheory.Valuation.LocalSubring
 /-!
 # The tame pair attached to a point
 
-Item E3 of §9 of the proof of the integral theorem for curves (Kronecker programme, issue #35),
-used in Proposition 4.1 (b) and Lemma 2.2 (1).
+Blueprint Lemma 9.9, used in Blueprint Proposition 9.14 (b) and Blueprint Lemma 9.17.
 
 Let `ψ : Kˣ →* Lˣ` be tame-compatible for curve data `D` on `(L, l)`, `P` a point of `L`, and
 `F ⊆ K` a subfield with `ψ (Fˣ) ⊆ lˣ` on which `ψ` is torsion-injective. Then
 `m = ord_P ∘ ψ` and `u = [ψ (·)] ∈ VOf (1 + 𝔪_P) = ℚ ⊗ (Lˣ ⧸ (1 + 𝔪_P))` form a
 `MilnorAlgDep.TamePair K F _` (`Kronecker.tamePair`).
 
-That proof uses `u = [res (ψ (·) ϖ^(-m))] ∈ κ(P)ˣ ⊗ ℚ`; the class of `ψ (·)` itself in
+One could use `u = [res (ψ (·) ϖ^(-m))] ∈ κ(P)ˣ ⊗ ℚ`; the class of `ψ (·)` itself in
 `(Lˣ ⧸ (1 + 𝔪_P)) ⊗ ℚ ≅ (κ(P)ˣ × ℤ) ⊗ ℚ` works equally well (the `ℤ`-component is `m`), and needs
 no uniformizer.
 
 ## Main statements
 
-* `Kronecker.tamePair`: E3.
+* `Kronecker.tamePair`: Blueprint Lemma 9.9.
 * `Kronecker.tamePair_m`: `m x = ord_P (ψ x)`.
-* `Kronecker.ord_map_eq_zero_of_isAlgebraic`: Proposition 4.1 (b), local form: if `x ≠ 0` is
-  algebraic over `F`, then `ord_P (ψ x) = 0`.
+* `Kronecker.ord_map_eq_zero_of_isAlgebraic`: Blueprint Proposition 9.14 (b), local form: if `x ≠ 0`
+  is algebraic over `F`, then `ord_P (ψ x) = 0`.
 -/
 
 @[expose] public section
@@ -54,7 +53,7 @@ end CurveData
 
 open CurveData
 
-/-- **E3** (Kronecker programme, integral theorem; issue #35): for `ψ` tame-compatible, a
+/-- **Blueprint Lemma 9.9** (The tame pair at a point): for `ψ` tame-compatible, a
 point `P` of `L` and a subfield `F ⊆ K` with `ψ (Fˣ) ⊆ lˣ` on which `ψ` is torsion-injective,
 `m = ord_P ∘ ψ` and `u = [ψ (·)] ∈ ℚ ⊗ (Lˣ ⧸ (1 + 𝔪_P))` form a `TamePair` for `F ⊆ K`. -/
 noncomputable def tamePair (D : CurveData L l Y) {ψ : Kˣ →* Lˣ} (hψ : IsTameCompatible D ψ)
@@ -99,7 +98,7 @@ theorem tamePair_m_units {hF : ∀ c : Kˣ, (c : K) ∈ F → (ψ c : L) ∈ l}
     (tamePair D hψ P F hF hinj).m x = D.ord P (ψ x : L) := by
   rw [tamePair_m hψ x.ne_zero, Units.mk0_val]
 
-/-- **Proposition 4.1 (b)**, local form (Kronecker programme, integral theorem; issue #35):
+/-- **Blueprint Proposition 9.14 (b)**, local form (the step at one point of its proof):
 if `x ≠ 0` is algebraic over `F`, then `ord_P (ψ x) = 0`. The valuation ring of the tame pair
 contains `F` and is integrally closed, so it contains `x` and `x⁻¹`. -/
 theorem ord_map_eq_zero_of_isAlgebraic [CharZero K] (hF : ∀ c : Kˣ, (c : K) ∈ F → (ψ c : L) ∈ l)

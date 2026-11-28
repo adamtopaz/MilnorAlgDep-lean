@@ -7,8 +7,8 @@ public import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
 /-!
 # The sharp form of Theorem D for the integral Milnor ring
 
-The sharp integral corollary of Blueprint Theorem D (Section 1.2, proved in Section 7.4); see
-`notes/integral.md`, Theorem Z2.
+The sharp integral corollary of Blueprint Theorem D (Section 1.2, proved in Section 7.4), stated
+in Blueprint Remark 9.30; see `notes/integral.md`, Theorem Z2.
 
 Let `K` and `L` be fields each containing two elements algebraically independent over the prime
 field, `p` the exponential characteristic, and `φ : K^M_*(K) ≃ K^M_*(L)` a graded ring
@@ -403,11 +403,11 @@ open IntegralSharp
 variable {K L : Type*} [Field K] [Field L]
 
 /-- **Theorem D for the integral Milnor ring, sharp form** (integral corollary of Blueprint
-Theorem D; `notes/integral.md`, Theorem Z2). Let `K` and `L` be fields each containing two
-elements algebraically independent over the prime field, and `φ : K^M_*(K) ≃ K^M_*(L)` a graded
-ring isomorphism of integral Milnor rings. Assume (ND): for every prime `ℓ` different from the
-characteristic of `L` (that is, `(ℓ : L) ≠ 0`), the group `L^×/μ(L)` is not `ℓ`-divisible, i.e.
-some `y ∈ L^×` is not of the form `η z ^ ℓ` with `η` a root of unity.
+Theorem D, Blueprint Remark 9.30; `notes/integral.md`, Theorem Z2). Let `K` and `L` be fields each
+containing two elements algebraically independent over the prime field, and
+`φ : K^M_*(K) ≃ K^M_*(L)` a graded ring isomorphism of integral Milnor rings. Assume (ND): for every
+prime `ℓ` different from the characteristic of `L` (that is, `(ℓ : L) ≠ 0`), the group `L^×/μ(L)` is
+not `ℓ`-divisible, i.e. some `y ∈ L^×` is not of the form `η z ^ ℓ` with `η` a root of unity.
 
 Then there are a field isomorphism `τ₀ : K ≅ L`, a sign `ε = ±1` and a homomorphism
 `ζ : K^× → L^×` with values roots of unity such that `φ {x} = {ζ(x) τ₀(x) ^ ε}` for all

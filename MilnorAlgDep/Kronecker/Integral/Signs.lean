@@ -6,26 +6,25 @@ import Mathlib.Tactic.Linarith
 /-!
 # The signs
 
-Proposition 4.2 (items E12, E13 of §9) of the proof of the integral theorem for curves
-(Kronecker programme, issue #35): all ramification signs `r_P` of the local correspondence
-are equal.
+Blueprint Section 9.7: Lemma 9.20 and Proposition 9.21, all ramification signs `r_P` of the
+local correspondence are equal.
 
 ## Main statements
 
-* `Kronecker.LocalCorrespondence.finsum_zero_le_finsum_pole`: Proposition 4.2 (ii), in the
-  form used here. If `ψ x ≠ 1`, then `∑_{P : x ≡ 1 at π P} deg P ≤ ∑_P deg P · max (-ord_P ψ x, 0)`:
-  `1 - ψ x` vanishes at every `P` with `x ≡ 1` at `π P` (exactness), and its poles are those of
-  `ψ x`, with the same orders (product formula on `L`).
-* `Kronecker.LocalCorrespondence.r_eq_r`: **Proposition 4.2**, from (C5) and (C3) on `K`.
+* `Kronecker.LocalCorrespondence.finsum_zero_le_finsum_pole`: Blueprint Lemma 9.20. If `ψ x ≠ 1`,
+  then `∑_{P : x ≡ 1 at π P} deg P ≤ ∑_P deg P · max (-ord_P ψ x, 0)`: `1 - ψ x` vanishes at every
+  `P` with `x ≡ 1` at `π P` (exactness), and its poles are those of `ψ x`, with the same orders
+  (product formula on `L`).
+* `Kronecker.LocalCorrespondence.r_eq_r`: **Blueprint Proposition 9.21**, from (C5) and (C3) on
+  `K`.
 
 ## Remarks on the proof
 
-The proof follows §4.2 (iii) but is arranged slightly differently: with
+As in the proof of Blueprint Proposition 9.21 (where `F` is called `g`): with
 `a P = deg P · [F ≡ 1 at π P]`, `b P = deg P · [F ≡ 0 at π P]` and `s P = [r_P = -1]`, the
-inequality (ii) applied to `F` and to `1 - F` reads `∑ a ≤ ∑ s b` and `∑ b ≤ ∑ s a` (here the
-simplicity of the zeros of `F` and of `1 - F` and the fact that the only pole is over `Pm` are
-used); adding, `∑ (1 - s) (a + b) ≤ 0`, which fails at `Pp`. The identity (i) of Proposition 4.2
-is not needed.
+inequality of Blueprint Lemma 9.20 applied to `F` and to `1 - F` reads `∑ a ≤ ∑ s b` and
+`∑ b ≤ ∑ s a` (here the simplicity of the zeros of `F` and of `1 - F` and the fact that the only
+pole is over `Pm` are used); adding, `∑ (1 - s) (a + b) ≤ 0`, which fails at `Pp`.
 -/
 
 @[expose] public section
@@ -43,9 +42,8 @@ namespace LocalCorrespondence
 
 variable (C : LocalCorrespondence DK DL ψ)
 
-/-- **Proposition 4.2 (ii)**, item E12 (Kronecker programme, integral theorem; issue #35), in
-the form used here: if `ψ x ≠ 1`, the degree of the set of points `P` with `x ≡ 1` at `π P` is at
-most the degree of the pole divisor of `ψ x`. -/
+/-- **Blueprint Lemma 9.20**: if `ψ x ≠ 1`, the degree of the set of points `P` with `x ≡ 1` at
+`π P` is at most the degree of the pole divisor of `ψ x`. -/
 theorem finsum_zero_le_finsum_pole {x : Kˣ} (hx1 : (ψ x : L) ≠ 1) :
     ∑ᶠ P, (if DK.v (C.π P) (1 - x) < 1 then (DL.deg P : ℤ) else 0) ≤
       ∑ᶠ P, (DL.deg P : ℤ) * max (-DL.ord P (ψ x : L)) 0 := by
@@ -124,11 +122,11 @@ lemma eq_exp_neg_one_of_le_of_lt {a : ℤᵐ⁰} (h₁ : exp (-1) ≤ a) (h₂ :
   rw [exp_injective.eq_iff]
   omega
 
-/-- **Proposition 4.2**, items E12, E13 (Kronecker programme, integral theorem; issue #35):
-if `K` satisfies (C5) (Lemma R) and has characteristic `0` (so that (C3)
-applies to infinitely many constants), all ramification signs `r_P` are equal.
+/-- **Blueprint Proposition 9.21** (Signs): if `K` satisfies (C5) (Blueprint Definition 9.1) and has
+characteristic `0` (so that (C3) applies to infinitely many constants), all ramification signs `r_P`
+are equal.
 
-Proof: let `r_{Pp} = 1`, `r_{Pm} = -1`. Lemma R gives `f` with only pole `π Pm`, simple zeros and
+Proof: let `r_{Pp} = 1`, `r_{Pm} = -1`. (C5) gives `f` with only pole `π Pm`, simple zeros and
 a zero at `π Pp`; by (C3) there is `e ∈ kˣ` with `f - e` having only simple zeros; put
 `F = f / e`. Then `finsum_zero_le_finsum_pole` for `F` and for `1 - F` gives a contradiction (see
 the module docstring). -/

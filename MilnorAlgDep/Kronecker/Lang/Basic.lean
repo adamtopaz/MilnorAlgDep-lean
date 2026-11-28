@@ -7,8 +7,8 @@ public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 /-!
 # Lang's theorem: basic notions
 
-Work package K6 (Lang's theorem on torsion points of curves in `𝔾_m²`), see
-`MilnorAlgDep/Kronecker/Lang/README.md` for the plan.
+Part of the formal proof of Lang's theorem on torsion points of curves in `𝔾_m²`
+(`Lang/Main.lean`); see `MilnorAlgDep/Kronecker/Lang/README.md` for the plan.
 
 Bivariate polynomials are `MvPolynomial (Fin 2) Ω`; points of the torus `(Ω^×)²` are maps
 `t : Fin 2 → Ωˣ`, which form a commutative group, so that torsion points, orders and powers are

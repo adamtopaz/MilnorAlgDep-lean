@@ -6,8 +6,8 @@ public import MilnorAlgDep.Milnor.ValuationExt
 /-!
 # Twisted automorphisms of the integral Milnor ring
 
-A complement to the integral corollaries of Blueprint Theorem D; see `notes/integral.md`,
-Question Z3 and its answer, Section 3.3.
+A complement to the integral corollaries of Blueprint Theorem D, stated in Blueprint
+Remark 9.30; see `notes/integral.md`, Question Z3 and its answer, Section 3.3.
 
 The sharp integral Theorem D (`MilnorAlgDep.Milnor.Integral.Sharp`) shows that a graded
 isomorphism `φ : K^M_*(K) ≅ K^M_*(L)` has degree one part `x ↦ ζ(x) τ₀(x)^ε` with `τ₀ : K ≅ L`,
@@ -240,15 +240,16 @@ theorem twistHom_comp_twistHom : (twistHom hsq hχ).comp (twistHom hsq hχ) = Ri
 
 end Twist
 
-/-- **Twisted automorphisms of the integral Milnor ring** (`notes/integral.md`, answer to
-Question Z3, Section 3.3). Let `K` be a field with `2 ≠ 0` containing an element transcendental
-over the prime field, and `A` a valuation ring of `K` such that every element `1 - x` with
-`v(x) > 0` is a square (for instance a Henselian valuation of residue characteristic `≠ 2`). Let
-`χ : K^× → {±1}` be a character, trivial on the units of `A` but not trivial (for instance
-`(-1)^v` for a discrete valuation `v`). Then `x ↦ χ(x) x` extends to a graded ring automorphism
-`φ` of `K^M_*(K)` which is not of the form `ε^deg ∘ τ_*`: there are no field automorphism `τ` of
-`K` and `ε = ±1` with `φ {x} = {τ(x) ^ ε}` for all `x`. So the roots of unity `ζ` in the sharp
-integral Theorem D (`MilnorK.integralTheoremD_sharp`) cannot be dispensed with in general. -/
+/-- **Twisted automorphisms of the integral Milnor ring** (Blueprint Remark 9.30;
+`notes/integral.md`, answer to Question Z3, Section 3.3). Let `K` be a field with `2 ≠ 0` containing
+an element transcendental over the prime field, and `A` a valuation ring of `K` such that every
+element `1 - x` with `v(x) > 0` is a square (for instance a Henselian valuation of residue
+characteristic `≠ 2`). Let `χ : K^× → {±1}` be a character, trivial on the units of `A` but not
+trivial (for instance `(-1)^v` for a discrete valuation `v`). Then `x ↦ χ(x) x` extends to a graded
+ring automorphism `φ` of `K^M_*(K)` which is not of the form `ε^deg ∘ τ_*`: there are no field
+automorphism `τ` of `K` and `ε = ±1` with `φ {x} = {τ(x) ^ ε}` for all `x`. So the roots of unity
+`ζ` in the sharp integral Theorem D (`MilnorK.integralTheoremD_sharp`) cannot be dispensed with in
+general. -/
 theorem exists_twisted_ringEquiv (A : ValuationSubring K) (h2 : (2 : K) ≠ 0)
     (hsq : ∀ x : K, A.valuation x < 1 → ∃ y : K, y ^ 2 = 1 - x)
     (χ : Kˣ →* ℤˣ) (hχ : ∀ u ∈ A.unitGroup, χ u = 1) (hχ' : ∃ x, χ x = -1)

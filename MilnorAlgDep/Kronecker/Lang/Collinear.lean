@@ -7,7 +7,8 @@ public import MilnorAlgDep.Kronecker.Lang.Stabilizer
 /-!
 # Lang's theorem: the exponents of `P` are collinear
 
-Work package K6, see `MilnorAlgDep/Kronecker/Lang/README.md` (steps 2–5 of the outline,
+Part of the formal proof of Lang's theorem on torsion points of curves in `𝔾_m²`
+(`Lang/Main.lean`); see `MilnorAlgDep/Kronecker/Lang/README.md` (steps 2–5 of the outline,
 reorganized).
 
 Let `P ∈ Ω[X, Y]` be irreducible with infinitely many torsion zeros and let `P ∣ Q` for some

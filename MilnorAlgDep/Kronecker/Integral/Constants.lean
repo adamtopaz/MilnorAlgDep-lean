@@ -10,20 +10,19 @@ import Mathlib.Tactic.Linarith
 /-!
 # The constants
 
-Proposition 4.1 (items E4, E5, E6 of §9) of the proof of the integral theorem for curves
-(Kronecker programme, issue #35): constants without `K`-theory.
+Blueprint Section 9.5: Lemma 9.13 and Proposition 9.14, constants without `K`-theory.
 
 Let `ψ : Kˣ →* Lˣ` be tame-compatible for curve data on `(L, l)` and torsion-injective, `K` of
 characteristic `0`, and `M₀ = ψ⁻¹(lˣ) ∪ {0}` (`Kronecker.InConst l ψ`).
 
-* E4 (`Kronecker.eq_zero_of_div_pow_eq_one`): the number lemma.
-* E5 (Proposition 4.1 (a)–(c)): `M₀` contains the roots of unity, `1 - z ∈ M₀` for `z ∈ M₀`
+* Blueprint Lemma 9.13 (`Kronecker.eq_zero_of_div_pow_eq_one`): the number lemma.
+* Blueprint Proposition 9.14 (a)–(c): `M₀` contains the roots of unity, `1 - z ∈ M₀` for `z ∈ M₀`
   not a root of unity, `M₀` contains the algebraic closure of any subfield it contains
   (`Kronecker.InConst.of_isAlgebraic`); if `M₀` contains an element which is not a root of unity,
   `M₀` is a subfield of `K` (`Kronecker.constSubfield`) which is algebraically closed in `K`.
-* E6 (Proposition 4.1 (d), (d')): if `K` carries curve data with constants `k` algebraic over
-  `ℚ`, and `ψ (Kˣ) ⊄ lˣ`, then `ψ⁻¹ (lˣ) = kˣ` (`Kronecker.map_mem_iff_mem`); the same if instead
-  `ψ (kˣ) ⊆ lˣ` (`Kronecker.map_mem_iff_mem_of_le`).
+* Blueprint Proposition 9.14 (d), both cases: if `K` carries curve data with constants `k` algebraic
+  over `ℚ`, and `ψ (Kˣ) ⊄ lˣ`, then `ψ⁻¹ (lˣ) = kˣ` (`Kronecker.map_mem_iff_mem`); the same if
+  instead `ψ (kˣ) ⊆ lˣ` (`Kronecker.map_mem_iff_mem_of_le`).
 -/
 
 @[expose] public section
@@ -117,7 +116,7 @@ theorem CurveData.mem_of_isAlgebraic {K : Type*} [Field K] {k : Subfield K} {X :
   rw [map_inv₀] at h2
   exact le_antisymm h1 ((inv_le_one₀ (pos_iff_ne_zero.2 (v_ne_zero hx0))).1 h2)
 
-/-! ### E4: the number lemma -/
+/-! ### Blueprint Lemma 9.13: the number lemma -/
 
 lemma re_eq_zero_of_div_pow_eq_one {u : ℂ} {n : ℕ} (hn : n ≠ 0)
     (h : ((1 - u) / (1 + u)) ^ n = 1) : u.re = 0 := by
@@ -132,7 +131,7 @@ lemma re_eq_zero_of_div_pow_eq_one {u : ℂ} {n : ℕ} (hn : n ≠ 0)
     Complex.one_re, Complex.sub_im, Complex.add_im, Complex.one_im] at this
   nlinarith
 
-/-- **E4**, the number lemma (Kronecker programme, integral theorem; issue #35): in a field of
+/-- **Blueprint Lemma 9.13**, the number lemma: in a field of
 characteristic `0`, if `(1 - z) / (1 + z)` and `(1 - z²) / (1 + z²)` are roots of unity, then
 `z = 0`. In a complex embedding, `|1 - z| = |1 + z|` and `|1 - z²| = |1 + z²|`, so
 `Re z = Re z² = 0`. -/
@@ -173,7 +172,7 @@ theorem eq_zero_of_div_pow_eq_one {F : Type*} [Field F] [CharZero F] {z : F} {a 
   rw [← hg, this]
   rfl
 
-/-! ### E5: Proposition 4.1 (a)–(c) -/
+/-! ### Blueprint Proposition 9.14 (a)–(c) -/
 
 section E5
 
@@ -223,7 +222,7 @@ theorem NotTorsion.neg (hx : NotTorsion x) : NotTorsion (-x) := fun n hn h ↦
 theorem NotTorsion.sq (hx : NotTorsion x) : NotTorsion (x ^ 2) := fun n hn h ↦
   hx (2 * n) (by omega) (by rwa [pow_mul])
 
-/-- **Proposition 4.1 (a)**, first half (Kronecker programme, integral theorem; issue #35):
+/-- **Blueprint Proposition 9.14 (a)**, first half:
 roots of unity are in `M₀`. -/
 theorem inConst_of_pow_eq_one (D : CurveData L l Y) {x : Kˣ} {n : ℕ} (hn : n ≠ 0) (hx : x ^ n = 1) :
     (ψ x : L) ∈ l := by
@@ -246,7 +245,7 @@ variable {D : CurveData L l Y}
 variable (hψ : IsTameCompatible D ψ) (hinj : ∀ c : Kˣ, ψ c = 1 → ∃ n : ℕ, n ≠ 0 ∧ c ^ n = 1)
 include hψ hinj
 
-/-- **Proposition 4.1 (a)**, second half (Kronecker programme, integral theorem; issue #35):
+/-- **Blueprint Proposition 9.14 (a)**, second half:
 if `z ∈ M₀` is not a root of unity, then `1 - z ∈ M₀`. At every point `P`, with `c = ψ z ∈ lˣ`,
 the tame symbol of `{c, ψ (1 - z)}` is `c ^ ord_P (ψ (1 - z))`, a constant which is `≡ 1`, hence
 `1`; as `c` is not a root of unity, `ord_P (ψ (1 - z)) = 0`. -/
@@ -285,7 +284,7 @@ theorem InConst.one_sub (hz : InConst l ψ z) (hnt : NotTorsion z) : InConst l �
     rw [← pow_mul] at this
     simpa [u] using this
 
-/-- **Proposition 4.1 (b)** (Kronecker programme, integral theorem; issue #35): if a subfield
+/-- **Blueprint Proposition 9.14 (b)**: if a subfield
 `F` is contained in `M₀`, so is the algebraic closure of `F` in `K`. -/
 theorem InConst.of_isAlgebraic [CharZero K] {F : Subfield K} (hF : ∀ c ∈ F, InConst l ψ c)
     (hx : IsAlgebraic F x) : InConst l ψ x := by
@@ -295,7 +294,7 @@ theorem InConst.of_isAlgebraic [CharZero K] {F : Subfield K} (hF : ∀ c ∈ F, 
   exact ord_map_eq_zero_of_isAlgebraic hψ (fun c hc ↦ inConst_units.1 (hF c hc))
     (fun c _ h ↦ hinj c h) (x := Units.mk0 x hx0) (by simpa using hx)
 
-/-- Proposition 4.1 (c), the field structure: `M₀` is closed under addition as soon as
+/-- Blueprint Proposition 9.14 (c), the field structure: `M₀` is closed under addition as soon as
 `1 - w ∈ M₀` for every root of unity `w ≠ 1`. -/
 theorem InConst.add (h1w : ∀ w : K, w ≠ 1 → ¬ NotTorsion w → InConst l ψ (1 - w))
     (hx : InConst l ψ x) (hy : InConst l ψ y) : InConst l ψ (x + y) := by
@@ -323,7 +322,7 @@ theorem InConst.add (h1w : ∀ w : K, w ≠ 1 → ¬ NotTorsion w → InConst l 
   rw [this]
   exact hx.mul h1w'
 
-/-- **Proposition 4.1 (c)** (Kronecker programme, integral theorem; issue #35): if
+/-- **Blueprint Proposition 9.14 (c)**: if
 `1 - w ∈ M₀` for every root of unity `w ≠ 1`, then `M₀ = ψ⁻¹(lˣ) ∪ {0}` is a subfield of `K`. -/
 def constSubfield (h1w : ∀ w : K, w ≠ 1 → ¬ NotTorsion w → InConst l ψ (1 - w)) : Subfield K where
   carrier := {x | InConst l ψ x}
@@ -337,8 +336,8 @@ def constSubfield (h1w : ∀ w : K, w ≠ 1 → ¬ NotTorsion w → InConst l ψ
 theorem mem_constSubfield {h1w : ∀ w : K, w ≠ 1 → ¬ NotTorsion w → InConst l ψ (1 - w)} :
     x ∈ constSubfield hψ hinj h1w ↔ InConst l ψ x := Iff.rfl
 
-/-- **Proposition 4.1 (c)**, algebraic closedness (Kronecker programme, integral theorem;
-issue #35): `M₀` is algebraically closed in `K`. -/
+/-- **Blueprint Proposition 9.14 (c)**, algebraic closedness: `M₀` is algebraically closed in
+`K`. -/
 theorem mem_constSubfield_of_isAlgebraic [CharZero K]
     {h1w : ∀ w : K, w ≠ 1 → ¬ NotTorsion w → InConst l ψ (1 - w)}
     (hx : IsAlgebraic (constSubfield hψ hinj h1w) x) : x ∈ constSubfield hψ hinj h1w :=
@@ -350,8 +349,8 @@ section Rat
 
 variable [CharZero K]
 
-/-- Proposition 4.1 (c): `2 ∈ M₀` if `M₀` contains an element which is not a root of unity
-(this uses the number lemma E4). -/
+/-- Proof of Blueprint Proposition 9.14 (c): `2 ∈ M₀` if `M₀` contains an element which is not a
+root of unity (this uses the number lemma, Blueprint Lemma 9.13). -/
 theorem inConst_two (hz0 : z ≠ 0) (hz : InConst l ψ z) (hnt : NotTorsion z) :
     InConst l ψ (2 : K) := by
   -- for `y ∈ M₀` not a root of unity, `w = (1 - y) / (1 + y) ∈ M₀`; if `w` is not a root of unity
@@ -416,9 +415,9 @@ theorem inConst_ratCast (hz0 : z ≠ 0) (hz : InConst l ψ z) (hnt : NotTorsion 
   rw [Rat.cast_def]
   exact (inConst_intCast hψ hinj hz0 hz hnt _).div (inConst_natCast hψ hinj hz0 hz hnt _)
 
-/-- Proposition 4.1 (c) (Kronecker programme, integral theorem; issue #35): if `M₀` contains
+/-- Blueprint Proposition 9.14 (c): if `M₀` contains
 an element which is not a root of unity, it contains every element of `K` algebraic over `ℚ`
-(Proposition 4.1 (b) for `F = ℚ`). -/
+(Blueprint Proposition 9.14 (b) for `F = ℚ`). -/
 theorem InConst.of_isAlgebraic_rat (hz0 : z ≠ 0) (hz : InConst l ψ z) (hnt : NotTorsion z)
     (hx : IsAlgebraic ℚ x) : InConst l ψ x := by
   set F := (algebraMap ℚ K).fieldRange
@@ -444,7 +443,7 @@ end Rat
 
 end E5
 
-/-! ### E6: Proposition 4.1 (d), (d') -/
+/-! ### Blueprint Proposition 9.14 (d) -/
 
 section E6
 
@@ -467,7 +466,7 @@ theorem constSubfield_eq_or (hk : k ≤ constSubfield hψ hinj h1w) :
   · push Not at h
     exact Or.inl (le_antisymm h hk)
 
-/-- **Proposition 4.1 (d)**, item E6 (Kronecker programme, integral theorem; issue #35). Let
+/-- **Blueprint Proposition 9.14 (d)**, first case. Let
 `K` carry curve data with constants `k` algebraic over `ℚ`, and `ψ : Kˣ →* Lˣ` tame-compatible and
 torsion-injective, with `ψ (Kˣ) ⊄ lˣ` and some `z ∈ Kˣ` which is not a root of unity with
 `ψ z ∈ lˣ`. Then `ψ⁻¹ (lˣ) = kˣ`. -/
@@ -483,7 +482,7 @@ theorem map_mem_iff_mem (hkQ : ∀ c ∈ k, IsAlgebraic ℚ c) (hsurj : ∃ x : 
   · obtain ⟨x₀, hx₀⟩ := hsurj
     exact absurd (inConst_units.1 (h x₀)) hx₀
 
-/-- **Proposition 4.1 (d')**, item E6 (Kronecker programme, integral theorem; issue #35). Let
+/-- **Blueprint Proposition 9.14 (d)**, second case. Let
 `K` carry curve data with constants `k` (of characteristic `0`), and `ψ : Kˣ →* Lˣ`
 tame-compatible and torsion-injective, with `ψ (kˣ) ⊆ lˣ` and `ψ (Kˣ) ⊄ lˣ`. Then
 `ψ⁻¹ (lˣ) = kˣ`. -/

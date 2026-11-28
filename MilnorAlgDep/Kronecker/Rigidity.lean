@@ -7,9 +7,10 @@ public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 /-!
 # Rigidity of maps that are additive and multiplicative up to roots of unity
 
-Work package K3a of the Kronecker programme (issue #35): Lemma `lem:rigid` of the working notes
-`notes/kronecker.tex` (branch `kronecker`). It is not part of the blueprint
-`milnor-k-fields.tex`. This is one of the two places where the arithmetic of the constant field
+Lemma `lem:rigid` of the working notes `notes/kronecker.tex` (branch `kronecker`), on the version
+of the reconstruction theorem with rational coefficients. It is not part of the blueprint
+`milnor-k-fields.tex` and is not used by its Section 9 (it is mentioned in Blueprint
+Remark 9.29 (1)). This is one of the two places where the arithmetic of the constant field
 enters the reconstruction of `F(t)` from its rational Milnor K-ring: it recovers the addition of
 the constant field from one archimedean absolute value.
 
@@ -309,10 +310,10 @@ end Rigidity
 
 open Rigidity
 
-/-- **Theorem R** (rigidity; notes Lemma 8.2 (`lem:rigid`); work package K3a of the Kronecker
-programme, issue #35). Let `F` be a field of characteristic `0` and `σ : F → ℂ` a map with
-`σ 1 = 1`, `‖σ (x * y)‖ = ‖σ x‖ * ‖σ y‖` and `‖σ x - σ y‖ = ‖σ (x - y)‖` for all `x y`. Then
-`σ` is a ring homomorphism. (The hypothesis `σ x ≠ 0` for `x ≠ 0` of the notes follows from
+/-- **Theorem R** (rigidity; notes Lemma 8.2 (`lem:rigid`), branch `kronecker`). Let `F` be a
+field of characteristic `0` and `σ : F → ℂ` a map with `σ 1 = 1`,
+`‖σ (x * y)‖ = ‖σ x‖ * ‖σ y‖` and `‖σ x - σ y‖ = ‖σ (x - y)‖` for all `x y`. Then `σ` is a
+ring homomorphism. (The hypothesis `σ x ≠ 0` for `x ≠ 0` of the notes follows from
 these.) -/
 theorem exists_ringHom_complex_of_norm {F : Type*} [Field F] [CharZero F] (σ : F → ℂ)
     (h1 : σ 1 = 1) (hmul : ∀ x y, ‖σ (x * y)‖ = ‖σ x‖ * ‖σ y‖)
@@ -323,12 +324,11 @@ theorem exists_ringHom_complex_of_norm {F : Type*} [Field F] [CharZero F] (σ : 
      map_zero' := map_zero_of_norm_sub hsub
      map_add' := map_add_of_norm h1 hmul hsub }, fun _ ↦ rfl⟩
 
-/-- **Corollary R'** (notes Lemma 8.2 (`lem:rigid`); work package K3a of the Kronecker
-programme, issue #35). Let `F` be a field of characteristic `0` and `F'` a field which embeds
-into `ℂ` (for example a field algebraic over `ℚ`, by Mathlib's instance
-`NumberField.Embeddings.instNonemptyRingHomOfIsAlgebraicRatOfIsAlgClosed`). Let `σ : F → F'`
-with `σ 1 = 1` be multiplicative and additive up to roots of unity: for all `x y` there are
-roots of unity `ζ`, `ζ'` of `F'` with `σ (x * y) = ζ * σ x * σ y` and
+/-- **Corollary R'** (notes Lemma 8.2 (`lem:rigid`), branch `kronecker`). Let `F` be a field of
+characteristic `0` and `F'` a field which embeds into `ℂ` (for example a field algebraic over `ℚ`,
+by Mathlib's instance `NumberField.Embeddings.instNonemptyRingHomOfIsAlgebraicRatOfIsAlgClosed`).
+Let `σ : F → F'` with `σ 1 = 1` be multiplicative and additive up to roots of unity: for all `x y`
+there are roots of unity `ζ`, `ζ'` of `F'` with `σ (x * y) = ζ * σ x * σ y` and
 `σ x - σ y = ζ' * σ (x - y)`. Then `σ` is a ring homomorphism. -/
 theorem exists_ringHom_of_rootsOfUnity {F F' : Type*} [Field F] [CharZero F] [Field F']
     [Nonempty (F' →+* ℂ)] (σ : F → F') (h1 : σ 1 = 1)
@@ -356,9 +356,8 @@ theorem exists_ringHom_of_rootsOfUnity {F F' : Type*} [Field F] [CharZero F] [Fi
   · simp [hι]
   · simp [hι]
 
-/-- **Corollary R'**, bijective case (notes Lemma 8.2 (`lem:rigid`); work package K3a of the
-Kronecker programme, issue #35): a bijection `σ : F → F'` as in `exists_ringHom_of_rootsOfUnity`
-is a field isomorphism. -/
+/-- **Corollary R'**, bijective case (notes Lemma 8.2 (`lem:rigid`), branch `kronecker`): a
+bijection `σ : F → F'` as in `exists_ringHom_of_rootsOfUnity` is a field isomorphism. -/
 theorem exists_ringEquiv_of_rootsOfUnity {F F' : Type*} [Field F] [CharZero F] [Field F']
     [Nonempty (F' →+* ℂ)] (σ : F → F') (hσ : Function.Bijective σ) (h1 : σ 1 = 1)
     (hmul : ∀ x y, ∃ ζ : F', (∃ n : ℕ, n ≠ 0 ∧ ζ ^ n = 1) ∧ σ (x * y) = ζ * σ x * σ y)
