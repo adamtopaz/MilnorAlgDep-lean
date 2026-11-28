@@ -30,10 +30,12 @@ for `N` prime to `p` (blueprint line 407).
 
 ## The hypotheses of Section 6
 
-`MilnorAlgDep.CharPHyp K l L` bundles `k`, `ψ`, (A1)-(A3) with `d = 3` (the three elements of (A3)
-made explicit) and (A4) (`ringChar K ≠ 0`), as `MilnorAlgDep.Char0Hyp` does in characteristic
-`0`. `CharPHyp.ψK` is `ψ` extended to `K` by `ψK 0 = 0`, and `CharPHyp.ρ p x = vRep p (ψK x)` is
-the chosen representative of `ψ(x)`. The blueprint writes `Q_x` for `pointV l (H.ψK x)`.
+`MilnorAlgDep.CharPHyp K l L` bundles `k`, `ψ`, (A1)-(A3) with `d = 2` (the two elements of
+(A3) made explicit) and (A4) (`ringChar K ≠ 0`), as `MilnorAlgDep.Char0Hyp` does in
+characteristic `0`. (The blueprint asks for `d = 3` when `char L > 0`; two elements suffice, see
+`MilnorAlgDep.CharP.StepATwo`.) `CharPHyp.ψK` is `ψ` extended to `K` by `ψK 0 = 0`, and
+`CharPHyp.ρ p x = vRep p (ψK x)` is the chosen representative of `ψ(x)`. The blueprint writes
+`Q_x` for `pointV l (H.ψK x)`.
 
 ## Equation `eq:sum` and its consequences (lines 409-414)
 
@@ -46,9 +48,9 @@ the chosen representative of `ψ(x)`. The blueprint writes `Q_x` for `pointV l (
 ## `ψ`-independence
 
 Bookkeeping lemmas on algebraic independence in `V` used in Step A (Lemma 6.3 and
-Proposition 6.1): `CharPHyp.vAlgIndep_add_of_vAlgIndep₃`, `CharPHyp.exists_vAlgIndep₃`,
-`CharPHyp.exists_vAlgIndep_pair` (the general facts `VAlgIndep.add_add₃`,
-`VAlgIndep.add_of_mem_pointGroup` are in `MilnorAlgDep.Foundations`).
+Proposition 6.1): `CharPHyp.vAlgIndep_add_of_vAlgIndep₃`, `CharPHyp.exists_vAlgIndep_x` (the
+general facts `VAlgIndep.add_add₃`, `VAlgIndep.add_of_mem_pointGroup` are in
+`MilnorAlgDep.Foundations`).
 -/
 
 @[expose] public section
@@ -425,11 +427,15 @@ end HgtV
 
 /-! ### The hypotheses of Section 6 -/
 
-/-- The hypotheses of Theorem A in the case `char L > 0` (so `d = 3`), after the reduction to
-perfect fields (blueprint Section 6.1): `k ⊆ K`, `ψ : Kˣ → V_{L|l}` with (A1), (A2), (A3) (the
-three elements `x i` made explicit) and (A4) (`K` has positive characteristic). The fields `K`,
-`L` are assumed perfect, `L` of characteristic `p` and `l` relatively algebraically closed, as
-separate type class arguments. -/
+/-- The hypotheses of Theorem A in the case `char L > 0`, after the reduction to perfect fields
+(blueprint Section 6.1): `k ⊆ K`, `ψ : Kˣ → V_{L|l}` with (A1), (A2), (A3) with `d = 2` (the two
+elements `x i` made explicit) and (A4) (`K` has positive characteristic). The fields `K`, `L` are
+assumed perfect, `L` of characteristic `p` and `l` relatively algebraically closed, as separate
+type class arguments.
+
+The blueprint takes `d = 3` in positive characteristic; the proof of Proposition 6.1 in
+`MilnorAlgDep.CharP.StepATwo` and the proof of Lemma 6.5(c) in
+`MilnorAlgDep.CharP.AdaptedModel` only need two elements. -/
 structure CharPHyp (K l L : Type*) [Field K] [Field l] [Field L] [Algebra l L] where
   /-- The subfield `k ⊆ K`. -/
   k : Subfield K
@@ -439,9 +445,9 @@ structure CharPHyp (K l L : Type*) [Field K] [Field l] [Field L] [Algebra l L] w
   A1 : ∀ x : Kˣ, ψ (.ofMul x) = 0 ↔ (x : K) ∈ k
   /-- (A2): `ψ x`, `ψ (1 - x)` are algebraically dependent for `x ∉ k`. -/
   A2 : ∀ x y : Kˣ, (x : K) + y = 1 → (x : K) ∉ k → ¬ VAlgIndep l ![ψ (.ofMul x), ψ (.ofMul y)]
-  /-- The three elements of (A3). -/
-  x : Fin 3 → Kˣ
-  /-- (A3) with `d = 3`: `ψ (x 0), ψ (x 1), ψ (x 2)` are algebraically independent. -/
+  /-- The two elements of (A3). -/
+  x : Fin 2 → Kˣ
+  /-- (A3) with `d = 2`: `ψ (x 0), ψ (x 1)` are algebraically independent. -/
   A3 : VAlgIndep l fun i ↦ ψ (.ofMul (x i))
   /-- (A4): `K` has positive characteristic. -/
   A4 : ringChar K ≠ 0
@@ -533,7 +539,7 @@ theorem neg_notMem {x : K} (hx : x ∉ H.k) : -x ∉ H.k := fun h ↦
 theorem vAlgIndep_x : VAlgIndep l fun i ↦ H.ψK (H.x i) := by
   simpa only [ψK_units] using H.A3
 
-theorem x_notMem (i : Fin 3) : (H.x i : K) ∉ H.k := fun h ↦
+theorem x_notMem (i : Fin 2) : (H.x i : K) ∉ H.k := fun h ↦
   H.vAlgIndep_x.ne_zero i (H.ψK_eq_zero_iff.2 h)
 
 /-! ### The chosen representatives -/
@@ -725,62 +731,22 @@ theorem vAlgIndep_add_of_vAlgIndep₃ {u w z : K} (h : VAlgIndep l ![H.ψK u, H.
   ext i
   fin_cases i <;> rfl
 
-include p in
-omit [IsRelAlgClosed l L] in
-/-- Blueprint, proof of Proposition 6.1 (line 483): for `ψ`-independent `s, s'`, one of the
-elements `x i` of (A3) is `ψ`-independent of both: `s, s', x i` are `ψ`-independent. -/
-theorem exists_vAlgIndep₃ {s s' : K} (h : VAlgIndep l ![H.ψK s, H.ψK s']) :
-    ∃ i, VAlgIndep l ![H.ψK s, H.ψK s', H.ψK (H.x i)] := by
-  set M := AlgebraicIndependent.matroid l L
-  have hab := (vAlgIndep_pair_iff_vRep p).1 h
-  have hx3 := (vAlgIndep_iff_algebraicIndependent_vRep p).1 H.vAlgIndep_x
-  by_contra hcon
-  have hmem : ∀ i, (vRep p (H.ψK (H.x i)) : L) ∈
-      M.closure {(vRep p (H.ψK s) : L), (vRep p (H.ψK s') : L)} := by
-    intro i
-    by_contra hni
-    exact hcon ⟨i, (vAlgIndep_triple_iff_vRep p).2
-      (algebraicIndependent_triple_of_notMem_closure hab hni)⟩
-  have h3 := card_le_encard_of_forall_mem_closure hx3 hmem
-  have h2 : ({(vRep p (H.ψK s) : L), (vRep p (H.ψK s') : L)} : Set L).encard ≤ 2 := by
-    refine (Set.encard_insert_le _ _).trans ?_
-    rw [Set.encard_singleton]
-    rfl
-  have := h3.trans h2
-  norm_num at this
-
 omit [PerfectField L] in
-/-- For any `s, t ∉ k` there is `r` (one of the `x i`) which is `ψ`-independent of `s` and of
-`t` ("two elements with the same point are compared with a third one", proof of
-Proposition 6.1). -/
-theorem exists_vAlgIndep_pair {s t : K} (hs : s ∉ H.k) (ht : t ∉ H.k) :
-    ∃ r : K, VAlgIndep l ![H.ψK s, H.ψK r] ∧ VAlgIndep l ![H.ψK t, H.ψK r] := by
+/-- Every `s ∉ k` is `ψ`-independent of one of the two elements `x 0`, `x 1` of (A3) (their points
+are distinct, so `Q_s` differs from one of them). Used in the proof of Proposition 6.1. -/
+theorem exists_vAlgIndep_x {s : K} (hs : s ∉ H.k) : ∃ i, VAlgIndep l ![H.ψK s, H.ψK (H.x i)] := by
   have hx0 : ∀ i, H.ψK (H.x i) ≠ 0 := fun i ↦ H.ψK_ne_zero (H.x_notMem i)
-  have hdist : ∀ i j : Fin 3, i ≠ j →
-      pointV l (H.ψK (H.x i)) ≠ pointV l (H.ψK (H.x j)) := by
-    intro i j hij
-    have h2 := H.vAlgIndep_x.comp ![i, j] (fun a b hab ↦ by
-      fin_cases a <;> fin_cases b <;> simp_all [eq_comm])
-    have e : (fun k ↦ H.ψK (H.x k)) ∘ ![i, j] = ![H.ψK (H.x i), H.ψK (H.x j)] := by
-      ext k
-      fin_cases k <;> rfl
-    rw [e, vAlgIndep_pair_iff (hx0 i) (hx0 j)] at h2
+  have hdist : pointV l (H.ψK (H.x 0)) ≠ pointV l (H.ψK (H.x 1)) := by
+    have e : (fun i ↦ H.ψK (H.x i)) = ![H.ψK (H.x 0), H.ψK (H.x 1)] := by
+      ext i
+      fin_cases i <;> rfl
+    have h2 := H.vAlgIndep_x
+    rw [e, vAlgIndep_pair_iff (hx0 0) (hx0 1)] at h2
     exact h2
-  have key : ∃ i, pointV l (H.ψK s) ≠ pointV l (H.ψK (H.x i)) ∧
-      pointV l (H.ψK t) ≠ pointV l (H.ψK (H.x i)) := by
-    by_contra hcon
-    have hc : ∀ i, pointV l (H.ψK s) = pointV l (H.ψK (H.x i)) ∨
-        pointV l (H.ψK t) = pointV l (H.ψK (H.x i)) := fun i ↦ by
-      by_contra hi
-      exact hcon ⟨i, not_or.1 hi⟩
-    rcases hc 0 with h0 | h0 <;> rcases hc 1 with h1 | h1 <;> rcases hc 2 with h2 | h2 <;>
-      first
-      | exact hdist 0 1 (by decide) (h0.symm.trans h1)
-      | exact hdist 0 2 (by decide) (h0.symm.trans h2)
-      | exact hdist 1 2 (by decide) (h1.symm.trans h2)
-  obtain ⟨i, hi₁, hi₂⟩ := key
-  exact ⟨H.x i, (vAlgIndep_pair_iff (H.ψK_ne_zero hs) (hx0 i)).2 hi₁,
-    (vAlgIndep_pair_iff (H.ψK_ne_zero ht) (hx0 i)).2 hi₂⟩
+  by_cases h : pointV l (H.ψK s) = pointV l (H.ψK (H.x 0))
+  · refine ⟨1, (vAlgIndep_pair_iff (H.ψK_ne_zero hs) (hx0 1)).2 fun h' ↦ hdist ?_⟩
+    rw [← h, h']
+  · exact ⟨0, (vAlgIndep_pair_iff (H.ψK_ne_zero hs) (hx0 0)).2 h⟩
 
 end Sum
 

@@ -21,7 +21,7 @@ embedding `τ : K → L` with `τ⁻¹(l) = k` and `r ∈ ℚ^×` such that `φ 
 * "Homomorphism of graded `ℚ`-algebras" is a `ℚ`-algebra homomorphism `φ` with
   `MilnorKQ.IsGraded φ` (it maps degree `n` into degree `n`).
 * `φ_1 = MilnorKQ.degOne φ = π₁ ∘ φ ∘ ι : V_{K|k} → V_{L|l}`, and `ψ(x) = φ_1 [x]`.
-* (A3) and (A4) are encoded as in `theoremA_perfect` (`d = if ringChar L = 0 then 2 else 3`).
+* (A3) and (A4) are encoded as in `theoremA_perfect` (`d = 2` in every characteristic).
 * `τ_* = MilnorKQ.map τ _`, which needs `τ(kˣ) ⊆ lˣ`; this is obtained from `τ⁻¹(l) = k`
   (`hτ`) by `constUnits_le_comap`. `r^deg = MilnorKQ.degScale _ r`.
 * The blueprint assumes `K` and `L` perfect; only `L` is assumed perfect here (`theoremA_perfect`
@@ -47,7 +47,7 @@ theorem theoremB [PerfectField L] (k : Subfield K) (l : Subfield L)
     (hk : ∀ x : K, IsAlgebraic k x → x ∈ k) (hl : ∀ x : L, IsAlgebraic l x → x ∈ l)
     (φ : MilnorKQ (constUnits k K) →ₐ[ℚ] MilnorKQ (constUnits l L)) (hφ : IsGraded φ)
     (hφ₁ : Function.Injective (degOne φ))
-    (A3 : ∃ x : Fin (if ringChar L = 0 then 2 else 3) → Kˣ,
+    (A3 : ∃ x : Fin 2 → Kˣ,
       VAlgIndep l fun i ↦ degOne φ 〚x i〛)
     (A4 : ringChar L ≠ 0 → ringChar K ≠ 0) :
     ∃ (τ : K →+* L) (hτ : ∀ x : K, τ x ∈ l ↔ x ∈ k) (r : ℚ), r ≠ 0 ∧

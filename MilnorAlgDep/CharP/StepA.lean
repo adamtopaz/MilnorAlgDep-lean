@@ -6,12 +6,18 @@ public import MilnorAlgDep.CharP.Quadrangle
 /-!
 # Step A: the levels of `ψ(x)` and `ψ(1 - x)`
 
-Blueprint Section 6.2 (`sec:stepA`) with `Γ = ℤ`: Proposition 6.1 (`prop:levels`),
-equation `eq:nohom`, Lemma 6.2 (`lem:gauge`), Lemma 6.3 (`lem:cocycle`), equation
-`eq:nu`.
+Blueprint Section 6.2 (`sec:stepA`) with `Γ = ℤ`: the function `n`, equation `eq:nohom`,
+Lemma 6.2 (`lem:gauge`) and Lemma 6.3 (`lem:cocycle`).
 
 We work with `H : CharPHyp K l L`, `L` perfect of characteristic `p`, `l` relatively algebraically
-closed, and (for Proposition 6.1) `K` perfect.
+closed.
+
+Proposition 6.1 (`prop:levels`, `n = 0`) itself is proved in `MilnorAlgDep.CharP.StepATwo`, by a
+different argument which needs only two `ψ`-independent elements and does not use the gauge and
+the cocycle. The blueprint's proof (`eq:nu`: `ν(-s s') = ν(s) + ν(s')`, so that `ν` is a
+homomorphism `Kˣ → ℤ`, which vanishes by `eq:nohom`) needs a third element, `ψ`-independent of
+two given ones, to apply Lemma 6.3; it is not formalized. Lemmas 6.2 and 6.3 are kept: they are
+true for any `H`, and the companion text describes them.
 
 ## Main definitions
 
@@ -23,15 +29,14 @@ closed, and (for Proposition 6.1) `K` perfect.
 
 ## Main statements
 
+* `CharPHyp.n_one_sub`, `CharPHyp.n_inv`: `n(1 - s) = -n(s)`, and `n(1/s)` in terms of
+  `ψ(1 - s) - ψ(s)`; `CharPHyp.n_inv_nonneg_of_n_eq_zero`: `n(s) = 0` implies `n(1/s) ≥ 0`.
 * `CharPHyp.c_eq_ν`: Lemma 6.2 (gauge), `c(u, w) = ν(-u/w)`; its cases are
   `c_eq_neg_n_of_pos`, `c_eq_zero_of_n_neg`, `c_eq_zero_of_n_eq_zero` and (via `c_swap`) the
   case `n(s) = 0 < n(1/s)`; exhaustiveness is `n_inv_nonneg_of_n_eq_zero`.
 * `CharPHyp.c_add_c`: Lemma 6.3 (cocycle), from the quadrangle lemma
   (`levelTriple_fst_add_levelTriple_fst`).
-* `CharPHyp.ν_neg_mul`: equation `eq:nu`.
 * `nohom`: equation `eq:nohom`.
-* `CharPHyp.n_eq_zero`, `CharPHyp.levDiffV_one_sub`, `CharPHyp.hgtV_one_sub`:
-  Proposition 6.1, `lev ψ(1 - x) = lev ψ(x)` for `x ∉ k`.
 -/
 
 @[expose] public section
@@ -526,199 +531,6 @@ theorem c_add_c {u w z : K} (h : VAlgIndep l ![H.ψK u, H.ψK w, H.ψK z]) :
     (H.isCollinearTriple_add p huw) (H.isCollinearTriple_add p hwz) (H.transcendental_ρ p hg)
     (H.isAlgebraic_ρ_add p huw0 hz hg0) hAE (H.transcendental_ρ p huz0k)
     (H.isAlgebraic_ρ_add p hu hz huz0) hBG
-
-/-! ### Proposition 6.1 -/
-
-/-- Blueprint equation `eq:nu`: `ν(-s s') = ν(s) + ν(s')` for `ψ`-independent `s, s'`. -/
-theorem ν_neg_mul {s s' : K} (h : VAlgIndep l ![H.ψK s, H.ψK s']) :
-    H.ν p (-(s * s')) = H.ν p s + H.ν p s' := by
-  obtain ⟨i, h3⟩ := H.exists_vAlgIndep₃ p h
-  set z := (H.x i : K)
-  have hs : s ≠ 0 := fun h0 ↦ h.ne_zero 0 (by simp [h0])
-  have hs' : s' ≠ 0 := fun h0 ↦ h.ne_zero 1 (by simp [h0])
-  have hz : z ≠ 0 := (H.x i).ne_zero
-  have hψw : H.ψK (-(s' * z)) = H.ψK s' + H.ψK z := by rw [ψK_neg, H.ψK_mul hs' hz]
-  have hψu : H.ψK (s * s' * z) = H.ψK s + H.ψK s' + H.ψK z := by
-    rw [H.ψK_mul (mul_ne_zero hs hs') hz, H.ψK_mul hs hs']
-  have h3' : VAlgIndep l ![H.ψK (s * s' * z), H.ψK (-(s' * z)), H.ψK z] := by
-    rw [hψu, hψw]
-    exact h3.add_add₃
-  have hc := H.c_add_c p h3'
-  rw [H.c_eq_ν p h3'.triple_01, H.c_eq_ν p h3'.triple_12, H.c_eq_ν p h3'.triple_02] at hc
-  have e1 : -(s * s' * z) / -(s' * z) = s := by field_simp
-  have e2 : -(-(s' * z)) / z = s' := by field_simp
-  have e3 : -(s * s' * z) / z = -(s * s') := by field_simp
-  rw [e1, e2, e3] at hc
-  exact hc.symm
-
-/-- `δ(a) = ν(-a) - ν(a)` takes the same value at `ψ`-independent `a, b` (blueprint, proof of
-Proposition 6.1). -/
-theorem ν_neg_sub_ν_eq {a b : K} (h : VAlgIndep l ![H.ψK a, H.ψK b]) :
-    H.ν p (-a) - H.ν p a = H.ν p (-b) - H.ν p b := by
-  have h₁ : VAlgIndep l ![H.ψK (-a), H.ψK b] := by rwa [ψK_neg]
-  have h₂ : VAlgIndep l ![H.ψK a, H.ψK (-b)] := by rwa [ψK_neg]
-  have e₁ := H.ν_neg_mul p h₁
-  have e₂ := H.ν_neg_mul p h₂
-  rw [neg_mul, neg_neg] at e₁
-  rw [mul_neg, neg_neg] at e₂
-  linarith
-
-/-- Blueprint, proof of Proposition 6.1: `ν(s s') = ν(s) + ν(s')` for `ψ`-independent `s, s'`
-(the constant `δ₀ = ν(-s) - ν(s)` vanishes). -/
-theorem ν_mul {s s' : K} (h : VAlgIndep l ![H.ψK s, H.ψK s']) :
-    H.ν p (s * s') = H.ν p s + H.ν p s' := by
-  have h₁ : VAlgIndep l ![H.ψK (-s), H.ψK s'] := by rwa [ψK_neg]
-  -- `δ(s) = δ(s') = δ(-s) = -δ(s)`
-  have d₁ := H.ν_neg_sub_ν_eq p h
-  have d₂ := H.ν_neg_sub_ν_eq p h₁
-  rw [neg_neg] at d₂
-  have e := H.ν_neg_mul p h₁
-  rw [neg_mul, neg_neg] at e
-  linarith
-
-/-- Blueprint, proof of Proposition 6.1: for `c ∈ kˣ`, `ϱ(c) = ν(c w) - ν(w)` does not depend on
-`w ∉ k`. -/
-theorem ν_mul_sub_ν_eq {c w w' : K} (hc : c ∈ H.k) (hc0 : c ≠ 0) (hw : w ∉ H.k)
-    (hw' : w' ∉ H.k) : H.ν p (c * w) - H.ν p w = H.ν p (c * w') - H.ν p w' := by
-  have key : ∀ {a b : K}, VAlgIndep l ![H.ψK a, H.ψK b] →
-      H.ν p (c * a) - H.ν p a = H.ν p (c * b) - H.ν p b := by
-    intro a b hab
-    have h₁ : VAlgIndep l ![H.ψK (c * a), H.ψK b] := by rwa [H.ψK_mul_of_mem hc hc0]
-    have h₂ : VAlgIndep l ![H.ψK a, H.ψK (c * b)] := by rwa [H.ψK_mul_of_mem hc hc0]
-    have e₁ := H.ν_mul p h₁
-    have e₂ := H.ν_mul p h₂
-    rw [show c * a * b = a * (c * b) by ring] at e₁
-    linarith
-  obtain ⟨r, hr, hr'⟩ := H.exists_vAlgIndep_pair hw hw'
-  rw [key hr, key hr']
-
-/-- `ν(x y) = ν(x) + ν(y)` for `x, y, x y ∉ k` (blueprint, proof of Proposition 6.1). -/
-theorem ν_mul_of_notMem {x y : K} (hx : x ∉ H.k) (hy : y ∉ H.k) (hxy : x * y ∉ H.k) :
-    H.ν p (x * y) = H.ν p x + H.ν p y := by
-  have hx0 := H.ne_zero_of_notMem hx
-  have hy0 := H.ne_zero_of_notMem hy
-  by_cases hind : VAlgIndep l ![H.ψK x, H.ψK y]
-  · exact H.ν_mul p hind
-  -- `Q_x = Q_y`: compare with a third element `w`
-  obtain ⟨w, hxw, hyw⟩ := H.exists_vAlgIndep_pair hx hy
-  have hw0 : H.ψK w ≠ 0 := hxw.ne_zero 1
-  have hψx := H.ψK_ne_zero hx
-  have hψy := H.ψK_ne_zero hy
-  have hpt : pointV l (H.ψK y) = pointV l (H.ψK x) := by
-    rw [vAlgIndep_pair_iff hψx hψy, not_not] at hind
-    exact hind.symm
-  have hymem : H.ψK y ∈ pointGroup (pointV l (H.ψK x)) :=
-    (mem_pointGroup_pointV_iff hψx).2 (Or.inr hpt)
-  -- `x y, w` are independent
-  have hxyw : VAlgIndep l ![H.ψK (x * y), H.ψK w] := by
-    have hxy0 := H.ψK_ne_zero hxy
-    have hxypt : pointV l (H.ψK (x * y)) = pointV l (H.ψK x) := by
-      have hm : H.ψK (x * y) ∈ pointGroup (pointV l (H.ψK x)) := by
-        rw [H.ψK_mul hx0 hy0]
-        exact add_mem (mem_pointGroup_pointV _) hymem
-      rcases (mem_pointGroup_pointV_iff hψx).1 hm with h0 | h0
-      · exact absurd h0 hxy0
-      · exact h0
-    rw [vAlgIndep_pair_iff hxy0 hw0, hxypt]
-    exact (vAlgIndep_pair_iff hψx hw0).1 hxw
-  -- `x, y w` are independent
-  have hxyw' : VAlgIndep l ![H.ψK x, H.ψK (y * w)] := by
-    have := hxw.add_of_mem_pointGroup hymem
-    have hw0' : w ≠ 0 := fun h0 ↦ hw0 (by rw [h0, ψK_zero])
-    rwa [H.ψK_mul hy0 hw0', add_comm]
-  have e₁ := H.ν_mul p hxyw
-  have e₂ := H.ν_mul p hxyw'
-  have e₃ := H.ν_mul p hyw
-  rw [show x * y * w = x * (y * w) by ring] at e₁
-  linarith
-
-/-- Blueprint, proof of Proposition 6.1: `ν` extends to a homomorphism `χ : Kˣ → ℤ` (with
-`χ = ϱ` on `kˣ`, `ϱ(c) = ν(c w) - ν(w)`). -/
-theorem exists_addMonoidHom_eq_ν :
-    ∃ χ : Additive Kˣ →+ ℤ, ∀ x : Kˣ, (x : K) ∉ H.k → χ (.ofMul x) = H.ν p x := by
-  classical
-  set r₀ : K := ((H.x 0 : Kˣ) : K)
-  have hr₀ : r₀ ∉ H.k := H.x_notMem 0
-  let f : K → ℤ := fun x ↦ if x ∈ H.k then H.ν p (x * r₀) - H.ν p r₀ else H.ν p x
-  have hf_mem : ∀ {x : K}, x ∈ H.k → f x = H.ν p (x * r₀) - H.ν p r₀ := fun hx ↦ ite_eq_left hx
-  have hf_notMem : ∀ {x : K}, x ∉ H.k → f x = H.ν p x := fun hx ↦ ite_eq_right hx
-  have hmul_mem : ∀ {c y : K}, c ∈ H.k → c ≠ 0 → y ∉ H.k → c * y ∉ H.k := fun hc hc0 hy h ↦
-    hy (by simpa [hc0] using mul_mem (inv_mem hc) h)
-  have hadd : ∀ x y : K, x ≠ 0 → y ≠ 0 → f (x * y) = f x + f y := by
-    intro x y hx0 hy0
-    by_cases hx : x ∈ H.k <;> by_cases hy : y ∈ H.k
-    · rw [hf_mem (mul_mem hx hy), hf_mem hx, hf_mem hy]
-      have := H.ν_mul_sub_ν_eq p hx hx0 (hmul_mem hy hy0 hr₀) hr₀
-      rw [← mul_assoc] at this
-      linarith
-    · rw [hf_notMem (hmul_mem hx hx0 hy), hf_mem hx, hf_notMem hy]
-      have := H.ν_mul_sub_ν_eq p hx hx0 hy hr₀
-      linarith
-    · rw [mul_comm, hf_notMem (hmul_mem hy hy0 hx), hf_mem hy, hf_notMem hx]
-      have := H.ν_mul_sub_ν_eq p hy hy0 hx hr₀
-      linarith
-    · by_cases hxy : x * y ∈ H.k
-      · rw [hf_mem hxy, hf_notMem hx, hf_notMem hy]
-        -- compare with `w` independent of `x` and `y`
-        obtain ⟨w, hxw, hyw⟩ := H.exists_vAlgIndep_pair hx hy
-        have hwk : w ∉ H.k := fun hk ↦ hxw.ne_zero 1 (H.ψK_eq_zero_iff.2 hk)
-        have hw0 := H.ne_zero_of_notMem hwk
-        have e₀ := H.ν_mul_sub_ν_eq p hxy (mul_ne_zero hx0 hy0) hr₀ hwk
-        have hyw' : y * w ∉ H.k := fun hk ↦ by
-          have hψy := H.ψK_ne_zero hy
-          have hψw := H.ψK_ne_zero hwk
-          have h0 := (pointV_add_ne hψy hψw ((vAlgIndep_pair_iff hψy hψw).1 hyw)).1
-          rw [← H.ψK_mul hy0 hw0] at h0
-          exact h0 (H.ψK_eq_zero_iff.2 hk)
-        have hxyw : x * (y * w) ∉ H.k := by
-          rw [← mul_assoc]
-          exact hmul_mem hxy (mul_ne_zero hx0 hy0) hwk
-        have e₁ := H.ν_mul_of_notMem p hx hyw' hxyw
-        have e₂ := H.ν_mul p hyw
-        rw [← mul_assoc] at e₁
-        linarith
-      · rw [hf_notMem hxy, hf_notMem hx, hf_notMem hy]
-        exact H.ν_mul_of_notMem p hx hy hxy
-  refine ⟨AddMonoidHom.mk' (fun x ↦ f (Additive.toMul x : Kˣ)) fun x y ↦ ?_, fun x hx ↦ ?_⟩
-  · change f ((Additive.toMul x * Additive.toMul y : Kˣ) : K) = _
-    rw [Units.val_mul]
-    exact hadd _ _ (Additive.toMul x).ne_zero (Additive.toMul y).ne_zero
-  · exact hf_notMem hx
-
-/-- Blueprint, proof of Proposition 6.1: `ν = 0` on `K \ k`, by `eq:nohom`. -/
-theorem ν_eq_zero [PerfectField K] {s : K} (hs : s ∉ H.k) : H.ν p s = 0 := by
-  obtain ⟨χ, hχ⟩ := H.exists_addMonoidHom_eq_ν p
-  have h0 := nohom H.A4 χ
-  have := hχ (Units.mk0 s (H.ne_zero_of_notMem hs)) hs
-  rw [h0, Units.val_mk0] at this
-  exact this.symm
-
-/-- **Blueprint Proposition 6.1**: `n(s) = 0`, i.e. `lev ψ(1 - s) = lev ψ(s)`, for every
-`s ∈ K \ k`. -/
-theorem n_eq_zero [PerfectField K] {s : K} (hs : s ∉ H.k) : H.n p s = 0 := by
-  have hle : ∀ t : K, t ∉ H.k → H.n p t ≤ 0 := by
-    intro t ht
-    by_contra hpos
-    have := H.ν_eq_zero p ht
-    rw [ν, ite_eq_left (not_le.1 hpos)] at this
-    omega
-  have h1 := hle _ (H.one_sub_notMem hs)
-  rw [H.n_one_sub p hs] at h1
-  exact le_antisymm (hle s hs) (by omega)
-
-/-- **Blueprint Proposition 6.1** (`prop:levels`): for every `x ∈ K \ k`,
-`lev ψ(1 - x) = lev ψ(x)`. -/
-theorem levDiffV_one_sub [PerfectField K] {x : K} (hx : x ∉ H.k) :
-    levDiffV p (H.ψK (1 - x)) (H.ψK x) = 0 :=
-  H.n_eq_zero p hx
-
-/-- **Blueprint Proposition 6.1**, in terms of heights: `ψ(1 - x)` and `ψ(x)` have the same
-height with respect to any transcendence basis. -/
-theorem hgtV_one_sub [PerfectField K] {ι : Type*} {B : ι → L} (hB : IsTranscendenceBasis l B)
-    {x : K} (hx : x ∉ H.k) : hgtV p B (H.ψK (1 - x)) = hgtV p B (H.ψK x) := by
-  have := hgtV_sub_hgtV p hB (H.samePointV_one_sub hx)
-  rw [H.levDiffV_one_sub p hx] at this
-  omega
 
 end CharPHyp
 

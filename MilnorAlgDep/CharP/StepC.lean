@@ -214,8 +214,7 @@ omit [PerfectField K] [PerfectField L] in
 theorem mem_range_of_mem_pointV_x {z : L} (h₀ : z ∈ pointV l (H.ψK (H.x 0)))
     (h₁ : z ∈ pointV l (H.ψK (H.x 1))) : z ∈ (algebraMap l L).range := by
   have hind : VAlgIndep l ![H.ψK (H.x 0), H.ψK (H.x 1)] := by
-    have := H.vAlgIndep_x.comp ![0, 1] (by decide)
-    convert this using 1
+    convert H.vAlgIndep_x using 1
     ext i
     fin_cases i <;> rfl
   exact mem_range_of_mem_pointV_of_vAlgIndep hind h₀ h₁
@@ -345,7 +344,7 @@ theorem pointV_ne_of_transverse {x y : H.K₀ p} (h : (H.data p).Transverse x y)
   exact Submodule.mem_span_singleton_self _
 
 /-- The elements `x i` of (A3) are primitive. -/
-theorem Δ_x_ne_zero (i : Fin 3) : (H.data p).Δ ⟨H.x i, H.x_mem_K₀ p i⟩ ≠ 0 :=
+theorem Δ_x_ne_zero (i : Fin 2) : (H.data p).Δ ⟨H.x i, H.x_mem_K₀ p i⟩ ≠ 0 :=
   (H.data_Δ_ne_zero_iff p _).2 ⟨H.x_notMem i, H.hgtV_x p i⟩
 
 /-- Blueprint, proof of Lemma 6.11: for transverse `x, y`, the heights of `τ(x)` and `τ(y)`

@@ -6,6 +6,7 @@ public import MilnorAlgDep.Char0.Main
 public import MilnorAlgDep.Char0.PointDeriv
 public import MilnorAlgDep.Char0.StepC
 public import MilnorAlgDep.CharP.AdaptedModel
+public import MilnorAlgDep.CharP.DLogA
 public import MilnorAlgDep.CharP.Frobenius
 public import MilnorAlgDep.CharP.LevelV
 public import MilnorAlgDep.CharP.Levels
@@ -15,6 +16,7 @@ public import MilnorAlgDep.CharP.Models
 public import MilnorAlgDep.CharP.Normalized
 public import MilnorAlgDep.CharP.Quadrangle
 public import MilnorAlgDep.CharP.StepA
+public import MilnorAlgDep.CharP.StepATwo
 public import MilnorAlgDep.CharP.StepC
 public import MilnorAlgDep.CharP.StepCFields
 public import MilnorAlgDep.CharP.Trichotomy

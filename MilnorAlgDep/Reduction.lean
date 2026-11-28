@@ -50,7 +50,7 @@ theorem theoremA_perfect_of_isPRadical [PerfectField L] (hL : ringChar L ≠ 0)
     (A1 : ∀ x : Kˣ, ψ (.ofMul x) = 0 ↔ (x : K) ∈ k)
     (A2 : ∀ x y : Kˣ, (x : K) + y = 1 → (x : K) ∉ k →
       ¬ VAlgIndep l ![ψ (.ofMul x), ψ (.ofMul y)])
-    (A3 : ∃ x : Fin (if ringChar L = 0 then 2 else 3) → Kˣ,
+    (A3 : ∃ x : Fin 2 → Kˣ,
       VAlgIndep l fun i ↦ ψ (.ofMul (x i)))
     (A4 : ringChar L ≠ 0 → ringChar K ≠ 0) :
     ringChar K = ringChar L ∧ (∀ x : K, IsAlgebraic k x → x ∈ k) ∧
@@ -75,7 +75,7 @@ theorem theoremA_perfect_aux [PerfectField L] (k : Subfield K) (l : Subfield L)
     (A1 : ∀ x : Kˣ, ψ (.ofMul x) = 0 ↔ (x : K) ∈ k)
     (A2 : ∀ x y : Kˣ, (x : K) + y = 1 → (x : K) ∉ k →
       ¬ VAlgIndep l ![ψ (.ofMul x), ψ (.ofMul y)])
-    (A3 : ∃ x : Fin (if ringChar L = 0 then 2 else 3) → Kˣ,
+    (A3 : ∃ x : Fin 2 → Kˣ,
       VAlgIndep l fun i ↦ ψ (.ofMul (x i)))
     (A4 : ringChar L ≠ 0 → ringChar K ≠ 0) :
     ringChar K = ringChar L ∧ (∀ x : K, IsAlgebraic k x → x ∈ k) ∧
@@ -100,7 +100,7 @@ theorem theoremA_aux (k : Subfield K) (l : Subfield L)
     (A1 : ∀ x : Kˣ, ψ (.ofMul x) = 0 ↔ (x : K) ∈ k)
     (A2 : ∀ x y : Kˣ, (x : K) + y = 1 → (x : K) ∉ k →
       ¬ VAlgIndep l ![ψ (.ofMul x), ψ (.ofMul y)])
-    (A3 : ∃ x : Fin (if ringChar L = 0 then 2 else 3) → Kˣ,
+    (A3 : ∃ x : Fin 2 → Kˣ,
       VAlgIndep l fun i ↦ ψ (.ofMul (x i)))
     (A4 : ringChar L ≠ 0 → ringChar K ≠ 0)
     (p : ℕ) [ExpChar L p] (M : Type*) [Field M] [Algebra L M] [ExpChar M p] [PerfectRing M p]
@@ -123,9 +123,8 @@ theorem theoremA_aux (k : Subfield K) (l : Subfield L)
       fin_cases i <;> rfl
     rw [← hfun, V.vAlgIndep_toPerfectClosure_iff]
     exact A2 x y hxy hx
-  have A3' : ∃ x : Fin (if ringChar M = 0 then 2 else 3) → Kˣ,
+  have A3' : ∃ x : Fin 2 → Kˣ,
       VAlgIndep (perfectClosureIn l M p) fun i ↦ ψ' (.ofMul (x i)) := by
-    rw [hchar]
     obtain ⟨x, hx⟩ := A3
     exact ⟨x, (V.vAlgIndep_toPerfectClosure_iff l M p _).2 hx⟩
   obtain ⟨hK, hk, τ, r, hr, hτ, hψ⟩ := theoremA_perfect_aux k (perfectClosureIn l M p)
