@@ -15,11 +15,15 @@ conclusion (Blueprint Proposition 6.9).
 
 The development is in
 
-* `MilnorAlgDep.CharP.LevelV`: levels and heights of elements of `V`, the hypotheses
-  `CharPHyp`, equation `eq:sum` (Section 6.1);
-* `MilnorAlgDep.CharP.StepA`: Step A, Proposition 6.1 (Section 6.2);
-* `MilnorAlgDep.CharP.AdaptedModel`: `W`, `dlog_A`, `K₀`, `Δ`, Lemmas 6.4 and 6.5, and
-  `τ : K₀ → L` from the abstract Step B (Section 6.3, Proposition 6.9);
+* `MilnorAlgDep.CharP.LevelV`: levels and heights of elements of `V` (Section 5), the
+  hypotheses `CharPHyp` (Section 6.1), equation `eq:sum` (Appendix A.3);
+* `MilnorAlgDep.CharP.StepA`: the function `n` (Section 6.2), and Lemmas A.4 and A.5 of the
+  appendix, which are not used;
+* `MilnorAlgDep.CharP.DLogA`: `W`, `dlog_A`, Lemma 5.1 (Section 5.1);
+* `MilnorAlgDep.CharP.StepATwo`: leading terms, Lemma 5.2 (Section 5.2), and Step A:
+  Proposition 6.1 with Lemmas 6.2-6.4 (Section 6.2);
+* `MilnorAlgDep.CharP.AdaptedModel`: `K₀`, `Δ`, Lemma 6.5, and `τ : K₀ → L` from the abstract
+  Step B (Section 6.3, Proposition 6.9);
 * `MilnorAlgDep.CharP.StepCFields`: field-theoretic lemmas for Step C: the eigenvalue lemma in a
   model, `eq:Epower`, the norm argument and the arithmetic of the proof of Proposition 6.12;
 * `MilnorAlgDep.CharP.StepC`: `eq:roots`, Lemmas 6.10, 6.11, Proposition 6.12
@@ -150,20 +154,15 @@ theorem theoremA_core_charP [PerfectField K] [PerfectField L] (hL : ringChar L �
     (A1 : ∀ x : Kˣ, ψ (.ofMul x) = 0 ↔ (x : K) ∈ k)
     (A2 : ∀ x y : Kˣ, (x : K) + y = 1 → (x : K) ∉ k →
       ¬ VAlgIndep l ![ψ (.ofMul x), ψ (.ofMul y)])
-    (A3 : ∃ x : Fin (if ringChar L = 0 then 2 else 3) → Kˣ,
-      VAlgIndep l fun i ↦ ψ (.ofMul (x i)))
+    (A3 : ∃ x : Fin 2 → Kˣ, VAlgIndep l fun i ↦ ψ (.ofMul (x i)))
     (A4 : ringChar L ≠ 0 → ringChar K ≠ 0) :
     ringChar K = ringChar L ∧ (∀ x : K, IsAlgebraic k x → x ∈ k) ∧
       ∃ (τ : K →+* L) (r : ℚ), r ≠ 0 ∧ (∀ x : K, τ x ∈ l ↔ x ∈ k) ∧
         ∀ x : Kˣ, ψ (.ofMul x) = r • 〚Units.map (τ : K →* L) x〛 := by
   have : IsRelAlgClosed l L := IsRelAlgClosed.of_subfield hl
   have : Fact (ringChar L).Prime := ⟨(CharP.char_is_prime_or_zero L _).resolve_right hL⟩
-  -- (A3) with `d = 3`
-  have hd : (if ringChar L = 0 then 2 else 3) = 3 := ite_eq_right hL
   obtain ⟨x, hx⟩ := A3
-  have hA3 : VAlgIndep l fun i : Fin 3 ↦ ψ (.ofMul (x (Fin.cast hd.symm i))) :=
-    hx.comp (Fin.cast hd.symm) (Fin.cast_injective _)
-  let H : CharPHyp K l L := ⟨k, ψ, A1, A2, fun i ↦ x (Fin.cast hd.symm i), hA3, A4 hL⟩
+  let H : CharPHyp K l L := ⟨k, ψ, A1, A2, x, hx, A4 hL⟩
   obtain ⟨r, hr, hψ⟩ := H.exists_rat_ψ_eq (ringChar L)
   refine ⟨H.ringChar_eq (ringChar L), H.isRelAlgClosed_k (ringChar L), H.τK (ringChar L), r, hr,
     fun y ↦ ?_, hψ⟩

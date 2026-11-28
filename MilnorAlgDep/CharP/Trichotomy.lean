@@ -6,7 +6,9 @@ public import MilnorAlgDep.CharP.Normalized
 /-!
 # The trichotomy
 
-Blueprint, Section 4: Lemma 4.6 (`lem:trichotomy`), element-wise.
+Blueprint, Appendix A.1: Lemma A.2 (`lem:trichotomy`), element-wise. (In earlier versions of the
+blueprint this was Lemma 4.6.) Like the rest of the blueprint's Appendix A, this file is not used
+in the proof of Theorem A.
 
 Let `B` be a transcendence basis of `L / l`, let `(x, y, z)` be a normalized triple of three
 distinct collinear points `P = Q_x, Q = Q_y, R = Q_z`, and let `(i, j, k)` be the heights of
@@ -15,12 +17,12 @@ blueprint's `ω_A(P)` is `omega l p B x`.
 
 ## Main statements
 
-* `IsNormalized.trichotomy_lt` (Lemma 4.6(a)): if `i < j`, then `k = i` and `ω(R) = ω(P)`.
-* `IsNormalized.trichotomy_eq_of_omega_ne` (Lemma 4.6(b)): if `i = j` and `ω(P) ≠ ω(Q)`, then
+* `IsNormalized.trichotomy_lt` (Lemma A.2(a)): if `i < j`, then `k = i` and `ω(R) = ω(P)`.
+* `IsNormalized.trichotomy_eq_of_omega_ne` (Lemma A.2(b)): if `i = j` and `ω(P) ≠ ω(Q)`, then
   `k = i` and `ω(R)` is contained in `ω(P) + ω(Q)` and differs from `ω(P)` and `ω(Q)`.
-* `IsNormalized.trichotomy_eq_of_omega_eq` (Lemma 4.6(c)): if `i = j` and `ω(P) = ω(Q)`, then
+* `IsNormalized.trichotomy_eq_of_omega_eq` (Lemma A.2(c)): if `i = j` and `ω(P) = ω(Q)`, then
   `k ≥ i`. In fact `i ≤ j` implies `i ≤ k` (`IsNormalized.hgt_le_of_hgt_le`).
-* `IsNormalized.hgt_eq_of_omega_ne` (Lemma 4.6(d)): if `ω(P), ω(Q), ω(R)` are pairwise distinct
+* `IsNormalized.hgt_eq_of_omega_ne` (Lemma A.2(d)): if `ω(P), ω(Q), ω(R)` are pairwise distinct
   then `i = j = k`; equivalently (`isNormalized_of_hgt_eq_zero`) model generators of `P, Q, R`
   form a normalized triple, i.e. `(λ_B(P), λ_B(Q), λ_B(R))` is a level triple of `(P, Q, R)`.
 
@@ -77,7 +79,7 @@ section Untwisted
 
 /-! ### The case `hgt x = 0` -/
 
-/-- Lemma 4.6(a) in the case `i = 0`: if `hgt x = 0 < hgt y`, then `hgt z = 0` and
+/-- Lemma A.2(a) in the case `i = 0`: if `hgt x = 0 < hgt y`, then `hgt z = 0` and
 `ω(R) = ω(P)`. -/
 theorem IsNormalized.trichotomy_lt_aux (hB : IsTranscendenceBasis l B) (h : IsNormalized l x y z)
     (hx : hgt l p B x = 0) (hy : 0 < hgt l p B y) :
@@ -98,7 +100,7 @@ theorem IsNormalized.trichotomy_lt_aux (hB : IsTranscendenceBasis l B) (h : IsNo
   rw [omega_eq_span_of_hgt_eq_zero p hz, omega_eq_span_of_hgt_eq_zero p hx]
   exact (span_singleton_eq_of_mem hdx hx').symm
 
-/-- Lemma 4.6(b) in the case `i = 0`. -/
+/-- Lemma A.2(b) in the case `i = 0`. -/
 theorem IsNormalized.trichotomy_eq_of_omega_ne_aux (hB : IsTranscendenceBasis l B)
     (h : IsNormalized l x y z) (hx : hgt l p B x = 0) (hy : hgt l p B y = 0)
     (hne : omega l p B x ≠ omega l p B y) :
@@ -120,7 +122,7 @@ theorem IsNormalized.trichotomy_eq_of_omega_ne_aux (hB : IsTranscendenceBasis l 
   · rw [hzy, sup_idem] at hx'
     exact hne (span_singleton_eq_of_mem hdx hx')
 
-/-- Lemma 4.6(c) in the case `i = 0`: if `hgt x = 0 ≤ hgt y`, then `z ∈ L_B`, i.e.
+/-- Lemma A.2(c) in the case `i = 0`: if `hgt x = 0 ≤ hgt y`, then `z ∈ L_B`, i.e.
 `0 ≤ hgt z`. -/
 theorem IsNormalized.hgt_nonneg_aux (hB : IsTranscendenceBasis l B) (h : IsNormalized l x y z)
     (hx : hgt l p B x = 0) (hy : 0 ≤ hgt l p B y) : 0 ≤ hgt l p B z := by
@@ -130,7 +132,7 @@ theorem IsNormalized.hgt_nonneg_aux (hB : IsTranscendenceBasis l B) (h : IsNorma
 
 end Untwisted
 
-/-- **Blueprint Lemma 4.6(a)**: for a normalized triple `(x, y, z)` with heights `(i, j, k)`, if
+/-- **Blueprint Lemma A.2(a)**: for a normalized triple `(x, y, z)` with heights `(i, j, k)`, if
 `i < j` then `k = i` and `ω(R) = ω(P)`. -/
 theorem IsNormalized.trichotomy_lt (hB : IsTranscendenceBasis l B) (h : IsNormalized l x y z)
     (hij : hgt l p B x < hgt l p B y) :
@@ -141,7 +143,7 @@ theorem IsNormalized.trichotomy_lt (hB : IsTranscendenceBasis l B) (h : IsNormal
   rwa [hgt_frobZ p hB h.transcendental₃, omega_frobZ p hB h.transcendental₃,
     omega_frobZ p hB h.transcendental₁, add_neg_eq_zero] at this
 
-/-- **Blueprint Lemma 4.6(b)**: for a normalized triple `(x, y, z)` with heights `(i, j, k)`, if
+/-- **Blueprint Lemma A.2(b)**: for a normalized triple `(x, y, z)` with heights `(i, j, k)`, if
 `i = j` and `ω(P) ≠ ω(Q)`, then `k = i`, and `ω(R)` is contained in `ω(P) + ω(Q)` and different
 from `ω(P)` and `ω(Q)`. -/
 theorem IsNormalized.trichotomy_eq_of_omega_ne (hB : IsTranscendenceBasis l B)
@@ -157,7 +159,7 @@ theorem IsNormalized.trichotomy_eq_of_omega_ne (hB : IsTranscendenceBasis l B)
     omega_frobZ p hB h.transcendental₁, omega_frobZ p hB h.transcendental₂,
     add_neg_eq_zero] at this
 
-/-- **Blueprint Lemma 4.6(c)**, strengthened: for a normalized triple `(x, y, z)` with heights
+/-- **Blueprint Lemma A.2(c)**, strengthened: for a normalized triple `(x, y, z)` with heights
 `(i, j, k)`, if `i ≤ j` then `i ≤ k`. -/
 theorem IsNormalized.hgt_le_of_hgt_le (hB : IsTranscendenceBasis l B) (h : IsNormalized l x y z)
     (hij : hgt l p B x ≤ hgt l p B y) : hgt l p B x ≤ hgt l p B z := by
@@ -167,7 +169,7 @@ theorem IsNormalized.hgt_le_of_hgt_le (hB : IsTranscendenceBasis l B) (h : IsNor
   rw [hgt_frobZ p hB h.transcendental₃] at this
   omega
 
-/-- **Blueprint Lemma 4.6(c)**: for a normalized triple `(x, y, z)` with heights `(i, j, k)`, if
+/-- **Blueprint Lemma A.2(c)**: for a normalized triple `(x, y, z)` with heights `(i, j, k)`, if
 `i = j` and `ω(P) = ω(Q)`, then `k ≥ i`. (The hypothesis `ω(P) = ω(Q)` is not needed, and
 `i ≤ j` suffices: `IsNormalized.hgt_le_of_hgt_le`.) -/
 theorem IsNormalized.trichotomy_eq_of_omega_eq (hB : IsTranscendenceBasis l B)
@@ -175,7 +177,7 @@ theorem IsNormalized.trichotomy_eq_of_omega_eq (hB : IsTranscendenceBasis l B)
     (_heq : omega l p B x = omega l p B y) : hgt l p B x ≤ hgt l p B z :=
   h.hgt_le_of_hgt_le p hB hij.le
 
-/-- **Blueprint Lemma 4.6(d)**: if the lines `ω(P), ω(Q), ω(R)` of three distinct collinear points
+/-- **Blueprint Lemma A.2(d)**: if the lines `ω(P), ω(Q), ω(R)` of three distinct collinear points
 are pairwise distinct, then model generators `x, y, z` of `P, Q, R` (elements of height `0`) form
 a normalized triple, i.e. `(λ_B(P), λ_B(Q), λ_B(R))` is a level triple of `(P, Q, R)`. -/
 theorem isNormalized_of_hgt_eq_zero (hB : IsTranscendenceBasis l B)
@@ -195,7 +197,7 @@ theorem isNormalized_of_hgt_eq_zero (hB : IsTranscendenceBasis l B)
     (linearIndependent_pair_of_span_singleton_ne hdx hdz hxz)
     (linearIndependent_pair_of_span_singleton_ne hdy hdz hyz) h.isAlgebraic
 
-/-- **Blueprint Lemma 4.6(d)**, in terms of heights: if `(x, y, z)` is normalized and the lines
+/-- **Blueprint Lemma A.2(d)**, in terms of heights: if `(x, y, z)` is normalized and the lines
 `ω(P), ω(Q), ω(R)` are pairwise distinct, then the heights `i, j, k` are equal. -/
 theorem IsNormalized.hgt_eq_of_omega_ne (hB : IsTranscendenceBasis l B)
     (h : IsNormalized l x y z) (hxy : omega l p B x ≠ omega l p B y)

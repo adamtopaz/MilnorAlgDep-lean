@@ -9,16 +9,17 @@ public meta import VersoManual
 LaTeX-style environments for the companion text:
 
 ```
-:::lem "4.6" (title := "Trichotomy") (tag := "lem:trichotomy")
-Let $`P, Q, R` be distinct collinear points ...
+:::lem "5.2" (title := "Leading terms") (tag := "lem:leading")
+Let $`v_1, v_2, v_3 \in V \sm 0` with $`v_1 + v_2 = v_3` ...
 :::
 ```
 
-renders as a box headed **Lemma 4.6 (Trichotomy).** The label is given explicitly: use the
+renders as a box headed **Lemma 5.2 (Leading terms).** The label is given explicitly: use the
 blueprint's numbering. The optional `tag` registers the statement as a cross-reference target
-(use the blueprint's `\label`), and `{cref "lem:trichotomy"}[]` anywhere in the document, on any
-page, renders as a link with the text "Lemma 4.6"; `{cref "lem:trichotomy"}[the trichotomy]` uses
-the given text instead. Tagged statements also appear in the page's local table of contents.
+(use the blueprint's `\label`), and `{cref "lem:leading"}[]` anywhere in the document, on any
+page, renders as a link with the text "Lemma 5.2";
+`{cref "lem:leading"}[the lemma on leading terms]` uses the given text instead.
+Tagged statements also appear in the page's local table of contents.
 
 `cref` also accepts the tag of a chapter or section (`tag := "sec:stepA"` in its `%%%` metadata)
 and then generates "Chapter 6" or "Section 6.2". Statement tags and section tags share one
@@ -58,7 +59,7 @@ def statementDomain : Name := `MilnorAlgDepSite.statement
 structure StatementData where
   /-- `theorem`, `lemma`, ... (lower case); used for the heading and the CSS class. -/
   kind : String
-  /-- The number or letter, e.g. `"4.6"` or `"A"`. Empty for unnumbered environments. -/
+  /-- The number or letter, e.g. `"5.2"` or `"A"`. Empty for unnumbered environments. -/
   label : String
   title : Option String := none
   tag : Option String := none
@@ -70,7 +71,7 @@ deriving ToJson, FromJson, Repr, Inhabited
 def StatementData.kindName (d : StatementData) : String :=
   d.kind.capitalize
 
-/-- The text of a reference to the statement, e.g. `"Lemma 4.6"`. -/
+/-- The text of a reference to the statement, e.g. `"Lemma 5.2"`. -/
 def StatementData.refText (d : StatementData) : String :=
   if d.label.isEmpty then d.kindName else s!"{d.kindName} {d.label}"
 
@@ -143,7 +144,7 @@ block_extension Block.statement (data : StatementData) where
 a.statement-ref { text-decoration: underline dotted; }
 "#]
 
-/-- Arguments of a numbered environment: `"4.6" (title := "...") (tag := "...")`. -/
+/-- Arguments of a numbered environment: `"5.2" (title := "...") (tag := "...")`. -/
 structure StatementConfig where
   label : String
   title : Option String
@@ -173,7 +174,7 @@ meta def statementExpander (kind : String) (label : String) (title tag : Option 
 /-- `:::prop "6.1" (tag := "prop:levels")` -/
 @[directive] meta def prop : DirectiveExpanderOf StatementConfig
   | c, b => statementExpander "proposition" c.label c.title c.tag b
-/-- `:::lem "4.6" (title := "Trichotomy") (tag := "lem:trichotomy")` -/
+/-- `:::lem "5.2" (title := "Leading terms") (tag := "lem:leading")` -/
 @[directive] meta def lem : DirectiveExpanderOf StatementConfig
   | c, b => statementExpander "lemma" c.label c.title c.tag b
 /-- `:::cor "7.4" (tag := "...")` -/
@@ -262,8 +263,8 @@ meta instance : FromArgs CrefConfig m where
 end
 
 /--
-`{cref "lem:trichotomy"}[]` links to the statement with that tag, with link text such as
-"Lemma 4.6". For the tag of a chapter or section (`tag := "sec:stepA"` in its `%%%` metadata) the
+`{cref "lem:leading"}[]` links to the statement with that tag, with link text such as
+"Lemma 5.2". For the tag of a chapter or section (`tag := "sec:stepA"` in its `%%%` metadata) the
 text is "Chapter 6" or "Section 6.2". Non-empty content replaces the generated text.
 -/
 @[role] meta def cref : RoleExpanderOf CrefConfig

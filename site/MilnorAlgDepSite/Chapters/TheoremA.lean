@@ -27,7 +27,8 @@ used in both characteristics.
 The characteristic $`0` proof consists of {ref "ss:reductions"}[Section 6.1],
 {ref "ss:model0"}[Section 6.3.1], {ref "ss:stepB"}[Sections 6.4], {ref "ss:embedding"}[6.5],
 {ref "ss:stepC0"}[6.6.1] and {ref "ss:end"}[6.7].
-The characteristic $`p` proof uses {ref "sec:levels"}[Chapters 3–5] and, in this chapter,
+The characteristic $`p` proof uses {ref "sec:levels"}[Chapters 3–5] (but not the appendix) and,
+in this chapter,
 {ref "ss:reductions"}[Section 6.1] with {ref "ss:notationP"}[6.1.1], Step A
 ({ref "sec:stepA"}[Section 6.2]), {ref "ss:modelP"}[Section 6.3.2], Step B with
 {ref "ss:roots"}[Section 6.5.1], {ref "ss:stepCP"}[Section 6.6.2] and
@@ -82,8 +83,8 @@ tag := "ss:notationP"
 In the characteristic $`p` parts of this chapter, $`L` is perfect of characteristic $`p > 0`, and
 $`K` is perfect of positive characteristic by (A4); that the two characteristics agree is only
 proved in {cref "prop:tau"}[].
-The formal proof bundles the data and the hypotheses, with the three elements of (A3) made
-explicit, as it does in characteristic $`0` ({ref "ss:model0"}[Section 6.3.1]):
+The formal proof bundles the data and the hypotheses, with the two elements of (A3) made
+explicit, as it does in characteristic $`0` ({ref "ss:model0"}[Section 6.3.1]).
 
 {docstring MilnorAlgDep.CharPHyp}
 
@@ -100,83 +101,15 @@ $`\psi(x + y)` can be written without proofs that the arguments are non-zero:
 The point $`Q_x` is `pointV l (H.ψK x)`, and "$`u, w` are $`\psi`-independent" is
 `VAlgIndep l ![H.ψK u, H.ψK w]`.
 
-_Representatives and levels._
-By (V2) every element of $`V` has a representative $`(N, a)` with $`N` prime to $`p`.
-The formal proof fixes one for every $`v` (for $`v = 0` it is $`(1, 1)`); for $`v = \psi(x)` it
-is denoted $`(N, \rho(x))`:
-
-{docstring MilnorAlgDep.IsVRep +hideFields +hideStructureConstructor}
-
-Its fields are `pos : 0 < N`, `coprime : N.Coprime p` and `nsmul_eq : N • v = 〚a〛`.
+Levels, heights and leading terms of elements of $`V` are introduced in
+{ref "sec:leading"}[Chapter 5], with representatives $`(N, a)`, $`N` prime to $`p`, chosen once
+and for all; for $`v = \psi(x)` the chosen representative is denoted $`(N, \rho(x))`:
 
 {docstring MilnorAlgDep.CharPHyp.ρ}
 
-For $`v \in V \sm 0` with representative $`(N, a)` the blueprint puts
-$`\lev(v) = \lev(a) \in \Lambda(Q_v)`.
-This is well defined: if $`(N', a')` is another representative then $`a^{N'} = c\, a'^{N}` with
-$`c \in l^\times`, and $`a \approx a^{N'}`, $`a' \approx a'^N` because $`N, N'` are prime to $`p`
-({name}`IsVRep.sepEquiv`).
-As in {ref "sec:levels"}[Chapter 3] ({cref "ss:elementwise"}[]), only differences of levels are
-formalized:
-
-{docstring MilnorAlgDep.levDiffV}
-
-{docstring MilnorAlgDep.levDiffV_eq}
-
-The blueprint notes $`\lev(pv) = \lev(v) + 1` and $`\lev(-v) = \lev(v)`.
-The formal proof has one rule for all rational multiples, which gives these two and
-$`\lev(Nv) = \lev(v)` for $`N` prime to $`p` ({name}`levDiffV_p_nsmul_left`,
-{name}`levDiffV_neg_left`, {name}`levDiffV_nsmul_left`):
-
-{docstring MilnorAlgDep.levDiffV_smul_left}
-
-_Proof._
-Write $`q = p^j A/B` with integers $`A, B` prime to $`p` ({name}`exists_eq_zpow_mul_div`, also
-used for {cref "lem:unique"}[]).
-If $`(M, b)` represents $`v`, then $`(BM, \Frob^j(b^A))` represents $`qv`, and
-$`\lev \Frob^j(b^A) = \lev(b^A) + j = \lev(b) + j`.
-
-Heights are treated in the same way.
-For a transcendence basis $`B`, the height of $`v \neq 0` is the height of a representative
-({name}`hgtV_eq`); for $`v, w` in one point, $`\hgt(v) - \hgt(w) = \lev(v) - \lev(w)`
-({name}`hgtV_sub_hgtV`), and in particular $`\hgt(qv) = \hgt(v) + v_p(q)` ({name}`hgtV_smul`).
-
-{docstring MilnorAlgDep.hgtV}
-
-_The sum formula._
-The following consequence of (A1) and (A2) is used several times: for $`x, y \in K^\times` with
-$`x + y \neq 0` and $`x/y \notin k`,
-$$`\psi(x + y) = \psi(y) + \psi\bigl(1 - (-x/y)\bigr), \qquad
-  \psi\bigl(1 - (-x/y)\bigr) \in G_{Q_{x/y}} \sm 0. \qquad \text{(eq:sum)}`
-The first part is $`\psi` applied to $`x + y = y\,(1 - (-x/y))`.
-For the second, $`s = -x/y \notin k`, so $`1 - s \notin k` and $`Q_{1-s} = Q_s = Q_{x/y}` by (A2)
-and $`\psi(-1) = 0`.
-
-{docstring MilnorAlgDep.CharPHyp.ψK_add}
-
-{docstring MilnorAlgDep.CharPHyp.pointV_ψK_one_sub_neg_div}
-
-In particular, if $`x, y` are $`\psi`-independent, then $`\psi(x + y) \neq 0` and
-$`Q_x, Q_y, Q_{x+y}` are three distinct collinear points.
-Indeed $`Q_{x/y}` lies on $`\la Q_x, Q_y \ra` and is different from $`Q_y` (otherwise
-$`\psi(x) = \psi(x/y) + \psi(y) \in G_{Q_y}`), so by (eq:sum) $`\psi(x + y)` is the sum of a
-non-zero element of $`G_{Q_y}` and a non-zero element of $`G_{Q_{x/y}}`: it is non-zero, its point
-lies on $`\la Q_x, Q_y \ra` and is not $`Q_y`; by symmetry it is not $`Q_x`.
-In the language of {ref "sec:levels"}[Chapter 3], the representatives form a collinear triple:
-
-{docstring MilnorAlgDep.CharPHyp.isCollinearTriple_add}
-
-That a sum of non-zero elements of two distinct points is non-zero and lies in neither point is
-{name}`pointV_add_ne`.
-"Lies on $`\la Q_x, Q_y \ra`" is a statement about closures in the algebraic matroid: a
-representative of $`mv + nw` ($`m, n \in \ZZ`) lies in the closure of representatives of $`v` and
-$`w` ({name}`mem_closure_of_eq_zsmul_add_zsmul`).
-The incidence part needs no hypothesis on $`x/y`, because $`\psi(x + y) = \psi(y)` if
-$`x/y \in k`.
-{cref "lem:cocycle"}[] uses it in this form, which saves the blueprint's argument for $`G \neq B`
-there:
-
-{docstring MilnorAlgDep.CharPHyp.isAlgebraic_ρ_add}
+The identity $`\psi(x + y) = \psi(y) + \psi\bigl(1 - (-x/y)\bigr)` is used in
+{cref "lem:K0"}[] (a) ({name}`CharPHyp.ψK_add`); its consequences for collinear points are only
+used in the appendix ({ref "ss:gauge"}[Appendix A.3]).
 
 # Step A: the levels of ψ(x) and ψ(1 − x)
 %%%
@@ -194,243 +127,180 @@ The adapted model uses the proposition in the form of heights:
 {docstring MilnorAlgDep.CharPHyp.hgtV_one_sub}
 
 If $`\Gamma = 0` there is nothing to prove, and the characteristic $`0` proof has no Step A.
-In this section $`\Gamma = \ZZ`, so $`d = 3`, and by (A4) the field $`K` has positive
-characteristic $`q` (not yet known to be $`p`); as $`K` is perfect, $`K^\times` is divisible by
-$`q`, and therefore
-$$`\text{every homomorphism } K^\times \to \ZZ \text{ is trivial.} \qquad \text{(eq:nohom)}`
-Indeed $`\chi(x) = q^n \chi(x^{1/q^n})` is divisible by $`q^n` for every $`n`.
-This is the only place where the characteristic $`p` proof uses (A4), apart from the reduction to
-a perfect field $`K` in {ref "ss:reductions"}[Section 6.1].
-
-{docstring MilnorAlgDep.nohom}
-
+In this section $`\Gamma = \ZZ`; by (A4) the perfect field $`K` has positive characteristic,
+which we denote by $`q` (we do not know yet that $`q = p`).
 For $`s \in K \sm k` put
 $$`n(s) = \lev \psi(1 - s) - \lev \psi(s) \in \ZZ.`
+Obviously $`n(1 - s) = -n(s)` ({name}`CharPHyp.n_one_sub`).
 Since $`\psi(1 - 1/s) = \psi(1 - s) - \psi(s)` and $`\lev \psi(1/s) = \lev \psi(s)`, we have
 $`n(1/s) = \lev\bigl(\psi(1-s) - \psi(s)\bigr) - \lev \psi(s)` ({name}`CharPHyp.n_inv`).
-Obviously $`n(1 - s) = -n(s)` ({name}`CharPHyp.n_one_sub`).
 
 {docstring MilnorAlgDep.CharPHyp.n}
 
-For $`\psi`-independent $`u, w` the points $`Q_u, Q_w, Q_{u+w}` are distinct and collinear
-({ref "ss:notationP"}[Section 6.1.1]), and we define $`c(u, w) \in \ZZ` by the condition that
-$$`\bigl(\lev \psi(u),\ \lev \psi(w) + c(u, w),\ \ast\bigr) \text{ is the level triple of }
-  (Q_u, Q_w, Q_{u+w}). \qquad \text{(eq:defc)}`
-Clearly $`c(w, u) = -c(u, w)` ({name}`CharPHyp.c_swap`, from {name}`levelTriple_swap_fst`).
-In Lean, $`c(u, w)` is the first entry of the level triple relative to the chosen representatives
-({cref "ss:normalized"}[]):
+By (eq:htlev), $`n(s) = \hgt_A \psi(1-s) - \hgt_A \psi(s)` for every transcendence basis $`A` of
+$`L|l`.
+Together with (eq:sigma) this shows:
+$$`\text{if } \hgt_A \psi(s) = 0, \text{ then } \psi(1-s) \text{ has height } n(s), \text{ and }
+  \sigma_A(\psi(1-s)) \in L_A^\times \dlog_A \psi(s). \qquad \text{(eq:nht)}`
+The first part is {name}`CharPHyp.hgtV_ψK_one_sub`; the second is {name}`symbolV_mem_span` and
+{name}`symbolV_ne_zero` ({ref "ss:leading"}[Section 5.2]).
 
-{docstring MilnorAlgDep.CharPHyp.c}
+{docstring MilnorAlgDep.CharPHyp.hgtV_ψK_one_sub}
 
-:::lem "6.2" (title := "The gauge of a sum") (tag := "lem:gauge")
-Let $`u, w` be $`\psi`-independent and $`s = -u/w`.
+We call $`s` _small_ if $`n(s) > 0`, and we say that $`s` has _no defect_ if
+$`n(s) = n(1/s) = 0`, that is, if $`\psi(s)`, $`\psi(1-s)` and $`\psi(1-s) - \psi(s)` have the
+same level.
 Then
-$$`c(u, w) = \begin{cases} -n(s) & \text{if } n(s) > 0, \\
-  n(1/s) & \text{if } n(s) = 0 \text{ and } n(1/s) > 0, \\
-  0 & \text{if } n(s) < 0, \text{ or } n(s) = n(1/s) = 0, \end{cases}`
-and these cases are exhaustive.
-In particular $`c(u, w)` depends only on $`s`; we denote it by $`\nu(s)`.
-:::
-
-In Lean the right-hand side is the definition of $`\nu`, and the lemma says
-$`c(u, w) = \nu(-u/w)`:
-
-{docstring MilnorAlgDep.CharPHyp.ν}
-
-{docstring MilnorAlgDep.CharPHyp.c_eq_ν}
-
-_Proof (as formalized)._
-_Setup._
-Since $`u, w` are $`\psi`-independent, $`s = -u/w \notin k` (otherwise $`\psi(u) = \psi(w)`;
-{name}`CharPHyp.notMem_neg_div`), and $`s, w` are $`\psi`-independent.
-Choose representatives with a common denominator $`N` (the product of the chosen ones,
-{name}`exists_isVRep₃`): $`N\psi(s) = [a]`, $`N\psi(w) = [y]`, $`N\psi(1-s) = [e]`.
-Then $`a, e \in Q_s`, the elements $`a, y` are algebraically independent, and, since $`u = -sw`
-and $`u + w = w(1 - s)`,
-$$`N\psi(u) = [ay], \qquad N\psi(u + w) = [ye], \qquad \lev(e) = \lev(a) + n(s).`
-So $`c(u, w)` can be computed from any normalized triple $`(X, Y, Z)` of the three points
-$`(Q_u, Q_w, Q_{u+w}) = (Q_{ay}, Q_y, Q_{ye})`: by {cref "lem:normalized"}[] (b),
-$$`c(u, w) = \bigl(\lev Y - \lev y\bigr) - \bigl(\lev X - \lev(ay)\bigr).`
-
-{docstring MilnorAlgDep.CharPHyp.gauge_setup}
-
-In each case we exhibit a normalized triple.
-The blueprint checks the separability conditions with the irreducible polynomial relation of
-$`(X, Y, Z)` and {cref "lem:sepcrit"}[].
-The formal proof checks all three at once, with the separability criterion of
-{cref "ss:sepcrit"}[]: in the model of an algebraically independent pair $`(b_1, b_2)`, where
-$`db_1, db_2` is a basis of the differentials, three elements whose differentials are pairwise
-linearly independent form a normalized triple.
-In coordinates, the three $`2 \times 2` determinants must be non-zero:
-
-{docstring MilnorAlgDep.isNormalized_of_coords}
-
-Two facts are used to compute the differentials: $`d(y^{p^m}) = 0` for $`m > 0`
-({name}`modelD_pow_pow_of_pos`), and if $`t \approx t'` with $`dt' \neq 0`, then $`dt = c\, dt'`
-with $`c \neq 0` ({name}`SepEquiv.exists_modelD_eq_smul`, from {cref "lem:pointsmodel"}[] (c)).
-
-_Case $`i = n(s) > 0`._
-Then $`e \approx a'` for $`a' = \Frob^i(a)` (called $`A` in the blueprint and in the docstring
-below).
-Work in the model of $`(a', y)`; it contains $`e`, and $`de = c\, da'` with $`c \neq 0`.
-Take
-$$`(X, Y, Z) = \bigl(a'\, y^{p^i},\ y,\ ye\bigr) = \bigl(\Frob^i(ay),\ y,\ ye\bigr).`
-Then $`dX = y^{p^i}\, da'`, $`dY = dy` and $`dZ = yc\, da' + e\, dy`.
-The determinants are $`y^{p^i}` for $`(X, Y)`, $`y^{p^i} e` for $`(X, Z)` and $`-yc` for
-$`(Y, Z)`, all non-zero.
-So $`(X, Y, Z)` is normalized, with $`\lev X = \lev(ay) + i` and $`\lev Y = \lev y`; hence
-$`c(u, w) = -i`.
-
-{docstring MilnorAlgDep.CharPHyp.c_eq_neg_n_of_pos}
-
-_Case $`n(s) = -j < 0`._
-Put $`\alpha = \Frob^{-j}(a)` and $`\eta = \Frob^{-j}(y)`; then $`e \approx \alpha`.
-Work in the model of $`(\alpha, \eta)`; it contains $`e`, and $`de = c\, d\alpha` with
-$`c \neq 0`.
-Take
-$$`(X, Y, Z) = \bigl(\alpha\eta,\ \eta,\ \eta^{p^j} e\bigr) = \bigl(\Frob^{-j}(ay),\ \Frob^{-j}(y),\ ye\bigr).`
-Then $`dX = \eta\, d\alpha + \alpha\, d\eta`, $`dY = d\eta` and $`dZ = \eta^{p^j} c\, d\alpha`.
-The determinants are $`\eta`, $`-\alpha\eta^{p^j} c` and $`-\eta^{p^j} c`, all non-zero.
-The levels are $`\lev X = \lev(ay) - j` and $`\lev Y = \lev y - j`, so $`c(u, w) = 0`.
-
-{docstring MilnorAlgDep.CharPHyp.c_eq_zero_of_n_neg}
-
-_Case $`n(s) = 0`._
-Then $`e \approx a`, so $`g = e/a` is separable algebraic over $`l(a)`, and hence
-$`\lev(g) \geq \lev(a)` ({name}`levDiff_nonneg_iff`).
-Since $`(N, g)` represents $`\psi(1 - s) - \psi(s)`, this says $`n(1/s) \geq 0`; so the cases of
-the lemma are exhaustive.
+$$`\text{every } s \in K \sm k \text{ has no defect, or one of } s,\ 1 - s,\ 1/s
+  \text{ is small.} \qquad \text{(eq:defect)}`
+Indeed, if $`n(s) < 0` then $`1 - s` is small.
+Let $`n(s) = 0` and let $`A` be adapted to $`\psi(s)`.
+Then $`\psi(s)` and $`\psi(1-s)` lie in $`W_A`, hence so does their difference, and
+$`n(1/s) \geq 0`; so $`s` has no defect or $`1/s` is small.
+The formal proof of $`n(1/s) \geq 0` argues with representatives instead: if
+$`N\psi(s) = [a]` and $`N\psi(1-s) = [e]`, then $`e \approx a`, so $`e/a` is separable algebraic
+over $`l(a)` and hence $`\lev(e/a) \geq \lev(a)` ({name}`levDiff_nonneg_iff`), and $`(N, e/a)`
+represents $`\psi(1-s) - \psi(s)`:
 
 {docstring MilnorAlgDep.CharPHyp.n_inv_nonneg_of_n_eq_zero}
 
-Suppose first $`n(1/s) = 0`, so $`g \approx a` as well.
-Work in the model of $`(a, y)`: it contains $`e` and $`g`, with $`de = c\, da` and
-$`dg = c'\, da`, where $`c, c' \neq 0`; differentiating $`e = ga` gives $`c = g + ac'`.
-Take $`(X, Y, Z) = (ay, y, ye)`: $`dX = y\, da + a\, dy`, $`dY = dy`, $`dZ = yc\, da + e\, dy`.
-The determinants are $`y` for $`(X, Y)`, $`-yc` for $`(Y, Z)`, and
-$$`ye - ayc = y\,(e - ag - a^2 c') = -a^2 y\, c' \neq 0 \qquad \text{for } (X, Z).`
-So the triple is normalized and $`c(u, w) = 0`.
-(This is the blueprint's computation $`e - a e_a = -a^2 (e/a)_a`, with $`c' = (e/a)_a`.)
+Let $`x, y \in K` be $`\psi`-independent.
+In the next two lemmas we fix a transcendence basis $`A` adapted to $`\psi(x), \psi(y)`
+({name}`exists_trBasis_pair`) and put $`\xi = \dlog_A \psi(x)`,
+$`\eta = \dlog_A \psi(y)`; these are linearly independent, so
+$`\dlog_A \psi(xy) = \xi + \eta \neq 0`, and therefore $`xy \notin k` and
+$`\hgt_A \psi(xy) = 0` ({name}`CharPHyp.mul_spec`).
+Let
+$$`u = \frac{x(1-y)}{x-1}, \qquad \text{so that} \qquad 1 - xy = (1 - x)(1 - u).`
+Then
+$$`\psi(u) = \psi(x) + \psi(1 - y) - \psi(1 - x) \qquad \text{and} \qquad
+  \psi(1 - xy) = \psi(1 - x) + \psi(1 - u). \qquad \text{(eq:u)}`
 
-{docstring MilnorAlgDep.CharPHyp.c_eq_zero_of_n_eq_zero}
+{docstring MilnorAlgDep.CharPHyp.ψK_u}
 
-Suppose finally $`n(s) = 0` and $`n(1/s) > 0`.
-The first case, applied to the pair $`(w, u)`, for which $`-w/u = 1/s`, gives
-$`c(w, u) = -n(1/s)`, so $`c(u, w) = n(1/s)`.
+{docstring MilnorAlgDep.CharPHyp.ψK_one_sub_mul}
 
-:::lem "6.3" (title := "Cocycle") (tag := "lem:cocycle")
-If $`u, w, z \in K` are $`\psi`-independent, then $`c(u, z) = c(u, w) + c(w, z)`.
+:::lem "6.2" (title := "Products of small elements") (tag := "lem:small")
+Let $`x, y` be $`\psi`-independent and small.
+Then $`n(xy) > \max(n(x), n(y))`; in particular $`xy` is small.
 :::
 
-{docstring MilnorAlgDep.CharPHyp.c_add_c}
+{docstring MilnorAlgDep.CharPHyp.n_lt_n_mul}
+
+The formal statement is $`n(xy) > n(x)`; the other inequality follows by exchanging $`x` and
+$`y`.
 
 _Proof._
-Apply {cref "lem:quadrangle"}[] to the points
-$$`A = Q_u,\quad B = Q_w,\quad C = Q_z,\quad D = Q_{u+w},\quad E = Q_{w+z},\quad
-  G = Q_{u+w+z},\quad H = Q_{u+z}.`
-The points $`A, B, C` are not collinear.
-$`D` lies on $`\la A, B \ra` and $`E` on $`\la B, C \ra`, and they differ from $`A, B` and from
-$`B, C` respectively, by {ref "ss:notationP"}[Section 6.1.1]; for the same reason $`u + z \notin k`,
-so $`H` is a point.
-$`G` is a point because $`u + w` and $`z` are again $`\psi`-independent
-({name}`CharPHyp.vAlgIndep_add_of_vAlgIndep₃`), so that $`u + w + z \notin k`.
-By (eq:sum), applied to $`(u + w) + z` and to $`u + (w + z)`, the point $`G` lies on
-$`\la D, C \ra` and on $`\la A, E \ra`; applied to $`u + z` and to $`(u + w + z) + (-w)`, it shows
-that $`H` lies on $`\la A, C \ra` and on $`\la B, G \ra`.
-The formal proof uses the incidence form {name}`CharPHyp.isAlgebraic_ρ_add` of (eq:sum) for these
-four incidences.
-The blueprint also shows $`G \neq B`, which the line $`\la B, G \ra` requires; the formal
-quadrangle lemma does not need it ({ref "sec:quadrangle"}[Chapter 5]).
-So there are levels $`\alpha_A, \alpha_B, \alpha_C` which are the first two entries of level
-triples of $`(A, B, D)`, of $`(B, C, E)` and of $`(A, C, H)`.
-By (eq:defc) this means
-$$`\alpha_B - \lev \psi(w) = \alpha_A - \lev \psi(u) + c(u, w), \qquad
-  \alpha_C - \lev \psi(z) = \alpha_B - \lev \psi(w) + c(w, z),`
-and $`\alpha_C - \lev \psi(z) = \alpha_A - \lev \psi(u) + c(u, z)`.
-The claim follows.
-In Lean this computation is {name}`levelTriple_fst_add_levelTriple_fst`
-({ref "sec:quadrangle"}[Chapter 5]).
+By (eq:nht) the elements $`\psi(1-x)` and $`\psi(1-y)` have positive height, so they lie in
+$`pW_A = \ker \dlog_A`, and (eq:u) gives $`\dlog_A \psi(u) = \xi \neq 0`.
+Hence $`u \notin k` and $`\hgt_A \psi(u) = 0` ({name}`CharPHyp.u_spec`).
+By (eq:nht), applied to $`x`, $`u` and $`xy`, the elements
+$$`v_1 = \psi(1-x), \qquad v_2 = \psi(1-u), \qquad v_3 = \psi(1-xy)`
+have heights $`n(x)`, $`n(u)`, $`n(xy)`, and their leading terms are non-zero multiples of
+$`\xi`, $`\xi` and $`\xi + \eta`.
+As $`v_1 + v_2 = v_3`, {cref "lem:leading"}[] (a) with $`S = L_A\, \xi` gives
+$`n(x) < n(xy)`.
+(That a non-zero multiple of $`\xi + \eta` is not in $`L_A\, \xi` is
+{name}`eq_zero_of_mem_span_of_mem_span`.)
+By symmetry $`n(y) < n(xy)`.
 
-_Proof of {cref "prop:levels"}[] (as formalized)._
-Let $`s, s'` be $`\psi`-independent.
-By (A3) one of $`x_1, x_2, x_3`, say $`z`, is such that $`s, s', z` are $`\psi`-independent
-({name}`CharPHyp.exists_vAlgIndep₃`: otherwise the representatives of all three would lie in the
-closure of two elements in the algebraic matroid).
-Put $`w = -s'z` and $`u = ss'z`.
-Then $`u, w, z` are $`\psi`-independent, because
-$`(\psi(u), \psi(w), \psi(z)) = (\psi(s) + \psi(s') + \psi(z),\ \psi(s') + \psi(z),\ \psi(z))` is a
-unimodular change of variables ({name}`VAlgIndep.add_add₃`).
-Moreover $`-u/w = s`, $`-w/z = s'` and $`-u/z = -ss'`, so Lemmas 6.3 and 6.2 give
-$$`\nu(-ss') = \nu(s) + \nu(s') \qquad \text{for all } \psi\text{-independent } s, s'.
-  \qquad \text{(eq:nu)}`
+:::lem "6.3" (tag := "lem:mixed")
+Let $`x, y` be $`\psi`-independent, $`x` small and $`y` without defect.
+Then $`n(xy) = n(x)`; in particular $`xy` is small.
+:::
 
-{docstring MilnorAlgDep.CharPHyp.ν_neg_mul}
+{docstring MilnorAlgDep.CharPHyp.n_mul_eq}
 
-Put $`\delta(s) = \nu(-s) - \nu(s)`.
-Applying (eq:nu) to $`(-s, s')` and to $`(s, -s')` gives $`\delta(s) = \delta(s')` for all
-$`\psi`-independent $`s, s'` ({name}`CharPHyp.ν_neg_sub_ν_eq`).
-The blueprint concludes that $`\delta` is a constant $`\delta_0` and then shows $`\delta_0 = 0`.
-The formal proof shows directly that $`\delta` vanishes at the given pair: $`\delta(s) = \delta(s')`,
-and also $`\delta(-s) = \delta(s')`, since $`-s, s'` are $`\psi`-independent too; as
-$`\delta(-s) = -\delta(s)`, this gives $`\delta(s) = 0`.
-Then (eq:nu) for $`(-s, s')` reads
-$$`\nu(ss') = \nu(-s) + \nu(s') = \nu(s) + \nu(s') \qquad \text{for all } \psi\text{-independent }
-  s, s'.`
+_Proof._
+By (eq:nht), $`\psi(1-y)` has height $`0` and $`\dlog_A \psi(1-y) = \mu\, \eta` with
+$`\mu \in L_A^\times`.
+As $`n(1/y) = 0`, also $`\psi(1-y) - \psi(y)` has height $`0`, so its image
+$`(\mu - 1)\eta` under $`\dlog_A` is not zero, and $`\mu \neq 1`.
+Again $`\psi(1-x) \in pW_A`, so (eq:u) gives $`\dlog_A \psi(u) = \xi + \mu\, \eta \neq 0`;
+hence $`u \notin k` and $`\hgt_A \psi(u) = 0`.
+Now the elements $`v_1, v_2, v_3` of the previous proof have heights $`n(x)`, $`n(u)`, $`n(xy)`,
+and their leading terms are non-zero multiples of $`\xi`, of $`\xi + \mu\, \eta`
+and of $`\xi + \eta`.
+The second of these lines is different from the other two because $`\mu \neq 0, 1` (the
+determinants are $`\mu` and $`1 - \mu`), and {cref "lem:leading"}[] (b) gives $`n(x) = n(xy)`.
 
-{docstring MilnorAlgDep.CharPHyp.ν_mul}
+:::lem "6.4" (tag := "lem:nosmall")
+There are no two $`\psi`-independent small elements of $`K`.
+:::
 
-For $`c \in k^\times` and $`w \notin k` the integer $`\varrho(c) = \nu(cw) - \nu(w)` does not depend
-on $`w` ({name}`CharPHyp.ν_mul_sub_ν_eq`): if $`w, w'` are $`\psi`-independent, then
-$`\nu(cw) + \nu(w') = \nu(cww') = \nu(w) + \nu(cw')`, and two elements with the same point are
-compared with a third one, which can be taken among $`x_1, x_2, x_3`
-({name}`CharPHyp.exists_vAlgIndep_pair`).
-Similarly $`\nu(xy) = \nu(x) + \nu(y)` whenever $`x, y, xy \notin k`
-({name}`CharPHyp.ν_mul_of_notMem`): if $`Q_x = Q_y`, choose $`w` with $`Q_w \neq Q_x`; then
-$`\nu(xy) + \nu(w) = \nu(xyw) = \nu(x) + \nu(yw) = \nu(x) + \nu(y) + \nu(w)`.
-Define $`\chi \colon K^\times \to \ZZ` by $`\chi = \nu` on $`K \sm k` and $`\chi = \varrho` on
-$`k^\times`, where the formal proof computes $`\varrho` with the fixed element $`w = x_1`.
-Then $`\chi` is a homomorphism.
-This is clear for pairs of constants, for a constant and a non-constant, and for $`x, y` with
-$`x, y, xy \notin k`.
-If $`x, y \notin k` and $`xy = c \in k`, choose $`w` which is $`\psi`-independent of $`x` and of
-$`y`; then $`\varrho(c) + \nu(w) = \nu(cw) = \nu(x) + \nu(yw) = \nu(x) + \nu(y) + \nu(w)`.
+{docstring MilnorAlgDep.CharPHyp.not_vAlgIndep_of_pos}
 
-{docstring MilnorAlgDep.CharPHyp.exists_addMonoidHom_eq_ν}
+_Proof._
+First, $`n(x^q) = n(x)` for every $`x \in K \sm k`.
+Indeed $`\psi(x^q) = q\, \psi(x)` and, since $`K` has characteristic $`q`,
+$`\psi(1 - x^q) = \psi((1-x)^q) = q\, \psi(1 - x)`; and multiplying two elements of
+$`G_{Q_x} \sm 0` by the same non-zero integer changes their levels by the same amount.
+As $`K` is perfect, it follows that
+$$`n(x^{1/q^N}) = n(x) \qquad \text{for all } x \in K \sm k \text{ and } N \geq 0.
+  \qquad \text{(eq:nroot)}`
+In Lean this is one statement for $`x = x'^M`, $`1 - x = (1 - x')^M`, and the existence of the
+roots (using `iterateFrobeniusEquiv`); this is the only use of (A4) in Step A:
 
-By (eq:nohom), $`\chi = 0`, so $`\nu = 0` on $`K \sm k` ({name}`CharPHyp.ν_eq_zero`).
-By {cref "lem:gauge"}[], $`\nu(s) = 0` excludes $`n(s) > 0`.
-Hence $`n(s) \leq 0` for all $`s \in K \sm k`, and since $`n(1 - s) = -n(s)` we conclude $`n = 0`:
+{docstring MilnorAlgDep.CharPHyp.n_eq_of_pow_eq}
+
+{docstring MilnorAlgDep.CharPHyp.exists_pow_eq}
+
+Next, let $`x, y` be $`\psi`-independent and small.
+We claim that for every integer $`m \geq 0`
+$$`x \text{ and } x^m y \text{ are } \psi\text{-independent}, \qquad \text{and} \qquad
+  n(x^m y) \geq n(y) + m. \qquad \text{(eq:chain)}`
+This is clear for $`m = 0`.
+If it holds for $`m`, then $`x^m y` is small and $`\psi`-independent of $`x`, and
+{cref "lem:small"}[] gives $`n(x^{m+1} y) > n(x^m y) \geq n(y) + m`.
+Moreover $`\psi(x^{m+1} y) = (m+1)\psi(x) + \psi(y)` does not lie in the subgroup $`G_{Q_x}`,
+because $`\psi(y)` does not; so $`x` and $`x^{m+1} y` are $`\psi`-independent
+({name}`VAlgIndep.add_of_mem_pointGroup`).
+
+{docstring MilnorAlgDep.CharPHyp.n_pow_mul_ge}
+
+Now suppose that $`x, y` are $`\psi`-independent and small.
+Choose $`N` with $`q^N > n(xy) - n(y)` and put $`x' = x^{1/q^N}`.
+Then $`\psi(x') = q^{-N} \psi(x)`, so $`x'` and $`y` are $`\psi`-independent, and $`x'` is small
+by (eq:nroot).
+Now (eq:chain) for the pair $`(x', y)` and $`m = q^N` gives $`n(xy) \geq n(y) + q^N`, a
+contradiction.
+
+_Proof of {cref "prop:levels"}[]._
+Suppose that $`n(s) \neq 0` for some $`s \in K \sm k`.
+As $`n(1 - s) = -n(s)`, one of $`s`, $`1 - s` is small; call it $`x`.
+The points $`Q_{x_1}` and $`Q_{x_2}` of the elements of (A3) are different, so there is
+$`r \in \{x_1, x_2\}` which is $`\psi`-independent of $`x` ({name}`CharPHyp.exists_vAlgIndep_x`).
+If $`r` has no defect, then $`xr` is small by {cref "lem:mixed"}[], and it is $`\psi`-independent
+of $`x`.
+Otherwise, by (eq:defect), one of $`r`, $`1 - r`, $`1/r` is small, and it is
+$`\psi`-independent of $`x` because its image under $`\psi` is a non-zero element of
+$`G_{Q_r}`.
+In both cases there are two $`\psi`-independent small elements, in contradiction to
+{cref "lem:nosmall"}[].
 
 {docstring MilnorAlgDep.CharPHyp.n_eq_zero}
+
+The proofs of Lemmas 6.2 and 6.3 are the computation of {cref "lem:twovar"}[] below, carried out
+on leading terms.
+Heuristically, $`n` behaves like a discrete valuation of $`K` ({cref "lem:small"}[] is a weak
+form of $`n(xy) = n(x) + n(y)`), and {cref "lem:nosmall"}[] expresses that a perfect field of
+positive characteristic has none.
+In the proof of Theorem A, hypothesis (A4) is used only in {cref "lem:nosmall"}[] (and, in the
+formal proof, in the reduction to a perfect field $`K`, {ref "ss:reductions"}[Section 6.1]).
 
 # The adapted model
 %%%
 tag := "ss:model"
 %%%
 
-Let $`x_1, \dots, x_d` be as in (A3), choose representatives $`(N_i, a_i)` of $`\psi(x_i)`, and
-extend $`a_1, \dots, a_d` to a transcendence basis $`A` of $`L|l`.
+Let $`x_1, x_2` be as in (A3), choose representatives $`(N_i, a_i)` of $`\psi(x_i)`, and
+extend $`a_1, a_2` to a transcendence basis $`A` of $`L|l`.
 Put
-$$`F = L_A, \qquad \Omega = \Omega_A = \Omega_{L_A|l},`
-and for $`v \in V \sm 0` let $`\hgt(v) = \hgt_A(\lev v) \in \Gamma` be its height
-({ref "sec:models"}[Chapter 4]).
-If $`\Gamma = 0` then $`F = L`, $`\Omega = \Omega_{L|l}` and all heights are $`0`.
-Let
-$$`W = \{0\} \cup \{ v \in V \sm 0 : \hgt(v) \geq 0 \}.`
+$$`F = L_A, \qquad \Omega = \Omega_A = \Omega_{L_A|l}, \qquad W = W_A,`
+write $`\hgt(v) = \hgt_A(v)` for the height of $`v \in V \sm 0`, and let
+$`\dlog_A \colon W \to \Omega` be the homomorphism of {cref "lem:W"}[].
+(If $`\Gamma = 0` then $`F = L`, $`\Omega = \Omega_{L|l}`, $`W = V` and all heights are $`0`.)
 
-:::lem "6.4" (tag := "lem:W")
-* *(a)* $`W` is a subgroup of $`V`, and there is a homomorphism $`\dlog_A \colon W \to \Omega`
-  such that $`\dlog_A(v) = N^{-1}\, da/a` for every representative $`(N, a)` of
-  $`v \in W \sm 0`.
-* *(b)* For $`v \in W \sm 0`: $`\dlog_A(v) \neq 0` if and only if $`\hgt(v) = 0`, and then
-  $`F \cdot \dlog_A(v) = \omega_A(Q_v)`.
-* *(c)* If $`\Gamma = 0`, then $`W = V` and $`\dlog_A` is injective.
-  If $`\Gamma = \ZZ`, then $`\ker(\dlog_A) = pW`, $`V = \bigcup_j p^{-j} W` and
-  $`\bigcap_j p^j W = 0`.
-:::
-
-Here $`\omega_A(Q)` is the line of the point $`Q` in $`\Omega`; for $`\Gamma = 0` it is
-$`L\, da` for any $`a \in Q \sm l`.
 Put
 $$`K_0 = \{0\} \cup \psi^{-1}(W), \qquad \Delta = \dlog_A \circ \psi \colon K_0^\times \to \Omega.`
 An element $`x \in K_0^\times` is _primitive_ if $`\Delta(x) \neq 0`, i.e. $`x \notin k` and
@@ -447,8 +317,7 @@ $`\psi`-independent.
   If $`x` is primitive, then
   $$`\Delta(1-x) = \mu(x)\, \Delta(x) \qquad \text{for a unique } \mu(x) \in F^\times,
     \text{ and } \mu(x) \in Q_x.`
-* *(c)* $`x_1, \dots, x_d` are primitive and $`\Delta(x_1), \dots, \Delta(x_d)` are linearly
-  independent.
+* *(c)* $`x_1, x_2` are primitive and $`\Delta(x_1), \Delta(x_2)` are linearly independent.
   For any three lines in $`\Omega` there is a primitive $`z` such that $`F \Delta(z)` is none of
   them.
 :::
@@ -537,7 +406,7 @@ tag := "ss:modelP"
 %%%
 
 _The adapted model._
-Let $`a_1, a_2, a_3` be the chosen representatives $`\rho(x_i)` of $`\psi(x_i)`.
+Let $`a_1, a_2` be the chosen representatives $`\rho(x_i)` of $`\psi(x_i)`.
 They are algebraically independent by (A3), so they extend to a transcendence basis $`A` of
 $`L|l` (Mathlib's `exists_isTranscendenceBasis_superset`), and $`F = L_A` is the model of
 {ref "sec:models"}[Chapter 4]:
@@ -547,68 +416,9 @@ $`L|l` (Mathlib's `exists_isTranscendenceBasis_superset`), and $`F = L_A` is the
 {docstring MilnorAlgDep.CharPHyp.F}
 
 Heights are taken in this model, $`\hgt(v)` = `hgtV p (H.B p) v`
-({ref "ss:notationP"}[Section 6.1.1]).
+({ref "sec:leading"}[Chapter 5]).
 The elements $`x_i` have height $`0`, since their representatives belong to $`A`
 ({name}`CharPHyp.hgtV_x`).
-
-_The group W._
-The formal definition of $`W` does not mention heights: $`W` is the set of elements of $`V` having
-a representative $`(N, a)` with $`a \in L_A`.
-With this definition $`W` is visibly a subgroup (if $`Nv = [a]` and $`Mw = [b]`, then
-$`NM(v + w) = [a^M b^N]`), and by {cref "lem:pointsmodel"}[] (a) it is the blueprint's $`W`:
-
-{docstring MilnorAlgDep.W}
-
-{docstring MilnorAlgDep.mem_W_iff}
-
-_Proof._
-A transcendental element of $`L` lies in $`L_A` if and only if its height is non-negative
-({name}`mem_model_iff_hgt_nonneg`).
-It remains to see that if some representative $`(N, a)` of $`v` has $`a \in L_A`, then so does the
-chosen one $`(N', a')` ({name}`vRep_mem_model`): by (V2), $`a'^N = c\, a^{N'}` with
-$`c \in l^\times`, so $`a'` is a root of $`X^N - c\,a^{N'} \in L_A[X]`, which is separable because
-$`N` is prime to $`p`; hence $`a' \in L_A` by {cref "lem:model"}[] (b).
-
-_The logarithmic derivative._
-On $`F = L_A` we have $`\dlog y = y^{-1}\, dy \in \Omega_A` ({name}`modelDLog`, which is $`0`
-outside $`L_A` by convention), and $`\dlog_A` is defined with any representative in $`L_A`; it is
-$`0` outside $`W`.
-
-{docstring MilnorAlgDep.dlogA}
-
-{docstring MilnorAlgDep.dlogA_eq}
-
-_Proof of {cref "lem:W"}[] for $`\Gamma = \ZZ` (as formalized)._
-(a) If $`(N, a)` and $`(N', a')` are representatives of $`v` with $`a, a' \in L_A`, then
-$`a^{N'} = c\, a'^{N}` with $`c \in l^\times`, so $`N' \dlog a = N \dlog a'`, as $`\dlog c = 0`.
-So $`\dlog_A` is well defined ({name}`dlogA_eq`).
-If $`(N, a)` and $`(M, b)` represent $`v, w \in W` with $`a, b \in L_A`, then $`(NM, a^M b^N)`
-represents $`v + w`, and $`\dlog(a^M b^N) = M \dlog a + N \dlog b`; so $`\dlog_A` is additive
-({name}`dlogA_add`), and it is a homomorphism $`W \to \Omega_A` ({name}`dlogAHom`).
-
-(b) Let $`v \in W \sm 0` with chosen representative $`(N, a)`, so $`a \in L_A`.
-Then $`\dlog_A(v) = N^{-1} a^{-1}\, da` is non-zero if and only if $`da \neq 0`, that is, if and
-only if $`a` is a model generator, $`\hgt(v) = 0` ({cref "lem:pointsmodel"}[] (b),
-{name}`hgt_eq_zero_iff`); and then $`F \dlog_A(v) = F\, da = \omega_A(Q_v)`
-({name}`omega_eq_span_of_hgt_eq_zero`).
-
-{docstring MilnorAlgDep.dlogA_ne_zero_iff}
-
-{docstring MilnorAlgDep.span_dlogA_eq_omega}
-
-(c) All three statements follow from $`\hgt(qv) = \hgt(v) + v_p(q)` ({name}`hgtV_smul`).
-If $`v \in W \sm 0` and $`\dlog_A(v) = 0`, then $`\hgt(v) > 0` by (b), so $`p^{-1} v` has
-non-negative height and lies in $`W`; conversely $`\dlog_A(pw) = p \dlog_A(w) = 0`, as $`F` has
-characteristic $`p`.
-If $`v \neq 0`, then $`p^j v \in W` as soon as $`j \geq -\hgt(v)`.
-If $`v = p^j w_j` with $`w_j \in W` for every $`j`, then $`\hgt(v) = \hgt(w_j) + j \geq j` for every
-$`j`, which is impossible unless $`v = 0`.
-
-{docstring MilnorAlgDep.dlogA_eq_zero_iff}
-
-{docstring MilnorAlgDep.exists_pow_nsmul_mem_W}
-
-{docstring MilnorAlgDep.eq_zero_of_forall_mem_pow_nsmul_W}
 
 _The field_ $`K_0`.
 The first assertion of {cref "lem:K0"}[] (b) comes first, since (a) depends on it.
@@ -617,7 +427,7 @@ have the same height for $`x \notin k`; so $`\psi(x) \in W` implies $`\psi(1 - x
 ({name}`CharPHyp.ψK_one_sub_mem_W`).
 For closure under addition, let $`x, y \in K_0` with $`x, y, x + y \neq 0`, and put
 $`s = -x/y`.
-By (eq:sum), $`\psi(x + y) = \psi(y) + \psi(1 - s)`.
+Then $`x + y = y(1 - s)`, so $`\psi(x + y) = \psi(y) + \psi(1 - s)` ({name}`CharPHyp.ψK_add`).
 If $`s \in k`, then $`\psi(1 - s) = 0`; otherwise $`\psi(s) = \psi(x) - \psi(y) \in W`, hence
 $`\psi(1 - s) \in W`; in both cases $`\psi(x + y) \in W` ({name}`CharPHyp.K₀_add_mem`).
 Closure under products, inverses and negatives holds because $`W` is a group and
@@ -654,20 +464,31 @@ Then $`\Delta(1 - x) = \frac{Nac}{Mb} \Delta(x)`, and $`\mu(x) = \frac{Nac}{Mb} 
 
 _Proof of {cref "lem:K0"}[] (c) for $`\Gamma = \ZZ`._
 We have $`\Delta(x_i) = N_i^{-1} a_i^{-1}\, da_i` with $`a_i \in A`, and $`(da)_{a \in A}` is a basis
-of $`\Omega_A` ({cref "lem:model"}[] (a)); so $`\Delta(x_1), \Delta(x_2), \Delta(x_3)` are
-linearly independent.
+of $`\Omega_A` ({cref "lem:model"}[] (a)); so $`\Delta(x_1), \Delta(x_2)` are linearly
+independent.
 
 {docstring MilnorAlgDep.CharPHyp.linearIndependent_Δhom_x}
 
-The blueprint then uses the $`p^2 + p + 1 \geq 7` lines $`F\bigl(\sum_j i_j \Delta(x_j)\bigr)`,
-$`(i_1 : i_2 : i_3) \in \mathbf P^2(\FF_p)`.
-Four lines suffice: if $`e_1, e_2, e_3` are linearly independent, any two of the four vectors
-$`e_1, e_2, e_3, e_1 + e_2 + e_3` are linearly independent, and a line contains at most one of two
-linearly independent vectors; so each of three given lines contains at most one of the four
-vectors, and one of the four lies on none of them.
-Applied to $`e_i = \Delta(x_i)`, this gives one of the monomials $`x_1, x_2, x_3, x_1 x_2 x_3`.
+This is {cref "lem:W"}[] (d) for the transcendence basis $`A`.
+For the second statement it suffices to find four primitive elements whose lines are pairwise
+distinct: a line contains at most one of two linearly independent vectors, so if four vectors are pairwise
+linearly independent, each of three given lines contains at most one of them, and one of the four
+lies on none of them:
 
 {docstring MilnorAlgDep.exists_notMem_span_four}
+
+Write $`\Delta_i = \Delta(x_i)`.
+The four elements are $`x_1`, $`x_2`, $`x_1 x_2`, with $`\Delta(x_1 x_2) = \Delta_1 + \Delta_2`,
+and a fourth one depending on $`p`.
+If $`p \neq 2`, it is $`x_1/x_2`, with $`\Delta(x_1/x_2) = \Delta_1 - \Delta_2`; this is not
+proportional to $`\Delta_1 + \Delta_2` because $`2 \neq 0` in $`F`.
+If $`p = 2`, it is $`x_1 + x_2 = x_2(1 - s)` with $`s = -x_1/x_2`.
+Here $`\Delta(s) = \Delta_1 - \Delta_2 \neq 0`, so by (H1) and (H2) (part (b))
+$`\Delta(1 - s) = \mu \Delta(s)` with $`\mu \neq 0`; and $`\mu \neq 1`, as otherwise
+$`\Delta(1 - 1/s) = \Delta\bigl(-(1 - s)/s\bigr) = 0`, although $`1/s` is primitive.
+Hence $`\Delta(x_1 + x_2) = \mu\Delta_1 + (1 - \mu)\Delta_2`, which is proportional to none of
+$`\Delta_1`, $`\Delta_2`, $`\Delta_1 + \Delta_2` (the last determinant is $`1 - 2\mu = 1`).
+Pairwise independence is checked with determinants ({name}`linearIndependent_pair_of_coords`).
 
 {docstring MilnorAlgDep.CharPHyp.exists_Δhom_notMem_span}
 
@@ -1284,7 +1105,7 @@ Together with {cref "prop:tau"}[] ({name}`CharPHyp.ringChar_eq`) this is the exi
 Theorem A in characteristic $`p`, for perfect fields.
 The hypotheses are those of {name}`theoremA_perfect`, plus `[PerfectField K]` and
 $`\chr L \neq 0`; in particular $`K` and $`L` are not assumed to have the same characteristic.
-The proof turns (A3) with $`d = 3` into a {name}`CharPHyp` and applies the results above:
+The proof turns (A3), with two elements, into a {name}`CharPHyp` and applies the results above:
 
 {docstring MilnorAlgDep.theoremA_core_charP}
 
@@ -1377,10 +1198,12 @@ $`\Omega_{L|l}`), `Delta.lean` ({cref "lem:K0"}[] and {cref "prop:tau"}[]), `Ste
 ({cref "lem:tauinQ"}[], {cref "lem:theta"}[], {cref "prop:rational"}[]) and `Main.lean`
 ({ref "ss:end"}[Section 6.7]).
 The characteristic $`p` proof is the content of `MilnorAlgDep/CharP/`.
-On top of the files for {ref "sec:levels"}[Chapters 3–5] it consists of, in order of
-dependence: `LevelV.lean` (levels and heights in $`V`, {name}`CharPHyp`, (eq:sum);
-{ref "ss:notationP"}[Section 6.1.1]), `StepA.lean` ({cref "prop:levels"}[],
-Lemmas 6.2 and 6.3), `AdaptedModel.lean` ($`W`, $`\dlog_A`, $`K_0`, Lemmas 6.4 and 6.5, and
+On top of the files for {ref "sec:levels"}[Chapters 3] and {ref "sec:models"}[4] it consists
+of, in order of dependence: `LevelV.lean` (levels and heights in $`V`, {name}`CharPHyp`, (eq:sum);
+{ref "sec:leading"}[Chapter 5] and {ref "ss:notationP"}[Section 6.1.1]), `StepA.lean` ($`n`, and
+Lemmas A.4 and A.5 of the appendix), `DLogA.lean` ($`W`, $`\dlog_A`, {cref "lem:W"}[]),
+`StepATwo.lean` ({cref "lem:leading"}[], {cref "prop:levels"}[] and Lemmas 6.2–6.4),
+`AdaptedModel.lean` ($`K_0`, {cref "lem:K0"}[], and
 $`\tau \colon K_0 \to L` from the abstract Step B), `StepCFields.lean` (the statements of
 Step C about $`L|l` alone: the eigenvalue lemma in a model, (eq:Epower), the norm argument),
 `StepC.lean` ((eq:roots), {cref "lem:tauinQ"}[], {cref "lem:theta"}[], {cref "prop:rational"}[])

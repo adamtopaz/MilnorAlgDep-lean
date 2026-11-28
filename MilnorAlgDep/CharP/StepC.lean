@@ -214,8 +214,7 @@ omit [PerfectField K] [PerfectField L] in
 theorem mem_range_of_mem_pointV_x {z : L} (h₀ : z ∈ pointV l (H.ψK (H.x 0)))
     (h₁ : z ∈ pointV l (H.ψK (H.x 1))) : z ∈ (algebraMap l L).range := by
   have hind : VAlgIndep l ![H.ψK (H.x 0), H.ψK (H.x 1)] := by
-    have := H.vAlgIndep_x.comp ![0, 1] (by decide)
-    convert this using 1
+    convert H.vAlgIndep_x using 1
     ext i
     fin_cases i <;> rfl
   exact mem_range_of_mem_pointV_of_vAlgIndep hind h₀ h₁
@@ -324,7 +323,7 @@ theorem samePoint_τ_ρ {x : H.K₀ p} (hx : (x : K) ∉ H.k) :
     SamePoint l (H.τ p x) (H.ρ p x : L) :=
   ⟨H.transcendental_τ p hx, H.transcendental_ρ p hx, H.point_τ p hx⟩
 
-/-- Transverse elements have distinct points (blueprint Section 6.3, by Lemma 6.4(b)). -/
+/-- Transverse elements have distinct points (blueprint Section 6.3, by Lemma 5.1(b)). -/
 theorem pointV_ne_of_transverse {x y : H.K₀ p} (h : (H.data p).Transverse x y) :
     pointV l (H.ψK x) ≠ pointV l (H.ψK y) := by
   intro he
@@ -345,7 +344,7 @@ theorem pointV_ne_of_transverse {x y : H.K₀ p} (h : (H.data p).Transverse x y)
   exact Submodule.mem_span_singleton_self _
 
 /-- The elements `x i` of (A3) are primitive. -/
-theorem Δ_x_ne_zero (i : Fin 3) : (H.data p).Δ ⟨H.x i, H.x_mem_K₀ p i⟩ ≠ 0 :=
+theorem Δ_x_ne_zero (i : Fin 2) : (H.data p).Δ ⟨H.x i, H.x_mem_K₀ p i⟩ ≠ 0 :=
   (H.data_Δ_ne_zero_iff p _).2 ⟨H.x_notMem i, H.hgtV_x p i⟩
 
 /-- Blueprint, proof of Lemma 6.11: for transverse `x, y`, the heights of `τ(x)` and `τ(y)`
@@ -836,7 +835,7 @@ theorem isSeparable_ρ_of_primitive {x : H.K₀ p} (hx : (H.data p).Δ x ≠ 0) 
       rw [H.hgt_τ_eq_zero p hx]
       exact (H.hgtV_of_primitive p hx).symm)).2
 
-/-- Blueprint, proof of Proposition 6.12 (lines 707-714), for one `j`: let `u` be primitive,
+/-- Blueprint, proof of Proposition 6.12 for one `j`: let `u` be primitive,
 `s = τ(u)`, `(N, a)` the representative of `ψ(u)` and `E = l(s, a)`. If
 `ψ(u) - r [τ(u)] = p^j • w` with `w ∈ W`, then `(a s^{-N r})^M = c y^{p^j}` with `M` prime to
 `p`, `c ∈ lˣ` and `y ∈ E` (by `eq:Epower`, as `p^j • (N • w) = [a s^{-N r}]`). -/

@@ -13,7 +13,7 @@ assumed to be zero: that is part of the conclusion).
 
 The development is in
 
-* `MilnorAlgDep.Char0.DLog`: `dlog : V_{L|l} → Ω_{L|l}` (Lemma 6.4 for `Γ = 0`);
+* `MilnorAlgDep.Char0.DLog`: `dlog : V_{L|l} → Ω_{L|l}` (Lemma 5.1 for `Γ = 0`);
 * `MilnorAlgDep.Char0.PointDeriv`: differentials of a point and the eigenvalue lemma in
   `Ω_{L|l}`;
 * `MilnorAlgDep.Char0.Delta`: `Δ = dlog ∘ ψ`, Lemma 6.5, and `τ` from the abstract Step B
@@ -40,7 +40,7 @@ theorem theoremA_perfect_of_charZero [CharZero L] (k : Subfield K) (l : Subfield
     (A1 : ∀ x : Kˣ, ψ (.ofMul x) = 0 ↔ (x : K) ∈ k)
     (A2 : ∀ x y : Kˣ, (x : K) + y = 1 → (x : K) ∉ k →
       ¬ VAlgIndep l ![ψ (.ofMul x), ψ (.ofMul y)])
-    (A3 : ∃ x : Fin (if ringChar L = 0 then 2 else 3) → Kˣ,
+    (A3 : ∃ x : Fin 2 → Kˣ,
       VAlgIndep l fun i ↦ ψ (.ofMul (x i)))
     (A4 : ringChar L ≠ 0 → ringChar K ≠ 0) :
     ringChar K = ringChar L ∧ (∀ x : K, IsAlgebraic k x → x ∈ k) ∧
@@ -49,13 +49,9 @@ theorem theoremA_perfect_of_charZero [CharZero L] (k : Subfield K) (l : Subfield
   -- (A4) is vacuous in characteristic `0` and not needed
   have _ := A4
   have : IsRelAlgClosed l L := IsRelAlgClosed.of_subfield hl
-  -- (A3) with `d = 2`
-  have hd : (if ringChar L = 0 then 2 else 3) = 2 := ite_eq_left ringChar.eq_zero
   obtain ⟨x, hx⟩ := A3
-  have hA3 : VAlgIndep l
-      ![ψ (.ofMul (x (Fin.cast hd.symm 0))), ψ (.ofMul (x (Fin.cast hd.symm 1)))] := by
-    have h := hx.comp (Fin.cast hd.symm) (Fin.cast_injective _)
-    convert h using 1
+  have hA3 : VAlgIndep l ![ψ (.ofMul (x 0)), ψ (.ofMul (x 1))] := by
+    convert hx using 1
     ext i
     fin_cases i <;> rfl
   let H : Char0Hyp K l L := ⟨k, ψ, A1, A2, _, _, hA3⟩

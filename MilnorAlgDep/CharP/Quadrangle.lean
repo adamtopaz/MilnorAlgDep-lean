@@ -5,7 +5,9 @@ public import MilnorAlgDep.CharP.Trichotomy
 /-!
 # The quadrangle lemma
 
-Blueprint, Section 5: Lemma 5.1 (`lem:quadrangle`), element-wise.
+Blueprint, Appendix A.2: Lemma A.3 (`lem:quadrangle`), element-wise. (In earlier versions of the
+blueprint this was Section 5 and Lemma 5.1.) Like the rest of the blueprint's Appendix A, this file
+is not used in the proof of Theorem A.
 
 Points are given by transcendental elements: `A = Q_{a₀}`, …, `H = Q_{h₀}`. "`X` lies on the line
 `⟨P, Q⟩`" is `IsAlgebraic l⟮p, q⟯ x`; "`D` lies on `⟨A, B⟩` and differs from `A, B`" is
@@ -15,15 +17,15 @@ triples are normalized.
 
 ## Main statements
 
-* `quadrangle`: Lemma 5.1.
-* `levelTriple_fst_add_levelTriple_fst`: the consequence used in the proof of Lemma 6.3
+* `quadrangle`: Lemma A.3.
+* `levelTriple_fst_add_levelTriple_fst`: the consequence used in the proof of Lemma A.5
   (cocycle): with `c(a, b) = (levelTriple l p a b d).1`, `c(a₀, b₀) + c(b₀, c₀) = c(a₀, c₀)`.
 
 ## Proof
 
 We follow the blueprint. Choose `(a, b, d)` normalized with `a = a₀`, then `(b, c, e)`
 normalized, and extend `a, b, c` to a transcendence basis `B` of `L / l`. In the model `L_B` the
-elements `a, b, c` are model generators, and so are `d, e` by Lemma 4.6(b); in coordinates with
+elements `a, b, c` are model generators, and so are `d, e` by Lemma A.2(b); in coordinates with
 respect to the basis `(d B i)ᵢ` of `Ω_B` we get `d d = d_a da + d_b db`, `d e = e_b db + e_c dc`
 with non-zero coefficients (`IsNormalized.coord_modelD`). Let `g, h` be model generators of
 `G, H`. By the lax property (`omega_le_sup_of_isAlgebraic`), `d g` lies in the planes
@@ -31,7 +33,7 @@ with non-zero coefficients (`IsNormalized.coord_modelD`). Let `g, h` be model ge
 (`coord_ne_zero_of_mem_sup_of_mem_sup`); then `d h`, which lies in `ω(A) + ω(C)` and
 `ω(B) + ω(G)`, has non-zero `a`- and `c`-coordinates and zero `b`-coordinate
 (`coord_of_mem_sup_of_mem_sup`). Comparing coordinates shows that the lines of the points in each
-of the four remaining collinear triples are pairwise distinct, and Lemma 4.6(d)
+of the four remaining collinear triples are pairwise distinct, and Lemma A.2(d)
 (`isNormalized_of_hgt_eq_zero`) finishes the proof.
 
 The blueprint first proves the incidences `G ∉ {A, C, D, E}` and `H ∉ {A, B, C, G}`; here they
@@ -62,7 +64,7 @@ section LinearAlgebra
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {f₁ f₂ f₃ : V →ₗ[K] K}
 
-/-- The point `G` in the proof of Lemma 5.1: let `f₁, f₂, f₃` be the coordinate functions for
+/-- The point `G` in the proof of Lemma A.3: let `f₁, f₂, f₃` be the coordinate functions for
 `da, db, dc`, and let `d d = d_a da + d_b db` and `d e = e_b db + e_c dc` with non-zero
 coefficients. Then every non-zero vector in both planes `L_B d d + L_B dc` and `L_B da + L_B d e`
 has three non-zero coordinates. -/
@@ -93,7 +95,7 @@ theorem coord_ne_zero_of_mem_sup_of_mem_sup {ua uc ud ue ug : V} (ha₁ : f₁ u
     exact mul_ne_zero hs hd₂ e₂
   exact ⟨mul_ne_zero hs hd₁, mul_ne_zero hs hd₂, e₃ ▸ mul_ne_zero ht' he₃⟩
 
-/-- The point `H` in the proof of Lemma 5.1: let `f₁, f₂, f₃` be the coordinate functions for
+/-- The point `H` in the proof of Lemma A.3: let `f₁, f₂, f₃` be the coordinate functions for
 `da, db, dc`, and let `d g` have non-zero first and third coordinates. Then every non-zero vector
 in both planes `L_B da + L_B dc` and `L_B db + L_B d g` has non-zero first and third coordinates
 and zero second coordinate. -/
@@ -161,7 +163,7 @@ theorem isCollinearTriple_of_omega_ne (hB : IsTranscendenceBasis l B) {x y z : L
     algebraicIndependent_pair_of_omega_ne p hB hx hz hxz,
     algebraicIndependent_pair_of_omega_ne p hB hy hz hyz, halg⟩
 
-/-- **Blueprint Lemma 4.6(b)** for a normalized triple `(B i, B j, z)`, in coordinates: `z` is a
+/-- **Blueprint Lemma A.2(b)** for a normalized triple `(B i, B j, z)`, in coordinates: `z` is a
 model generator, and `d z = s d(B i) + t d(B j)` with `s, t ≠ 0`. -/
 theorem IsNormalized.coord_modelD (hB : IsTranscendenceBasis l B) {i j : ι} (hij : i ≠ j) {z : L}
     (h : IsNormalized l (B i) (B j) z) :
@@ -191,7 +193,7 @@ theorem IsNormalized.coord_modelD (hB : IsTranscendenceBasis l B) {i j : ι} (hi
       modelBasis_coord_of_ne hB.1 hkj.symm, mul_zero, add_zero]
 
 include p in
-/-- The main step of the proof of **blueprint Lemma 5.1**, inside a model: let `B` be a
+/-- The main step of the proof of **blueprint Lemma A.3**, inside a model: let `B` be a
 transcendence basis of `L / l`, let `a = B ia`, `b = B ib`, `c = B ic` be three distinct elements
 of `B`, and let `(a, b, d)` and `(b, c, e)` be normalized. Let `G = Q_{g₀}` lie on `⟨D, C⟩` and
 `⟨A, E⟩`, and `H = Q_{h₀}` on `⟨A, C⟩` and `⟨B, G⟩`. Then for model generators `g, h` of `G, H`
@@ -221,7 +223,7 @@ theorem quadrangle_of_isTranscendenceBasis (hB : IsTranscendenceBasis l B) {ia i
   have cbc : bas.coord ib (modelD l B (B ic)) = 0 := modelBasis_coord_of_ne hB.1 hbc.symm
   have cca : bas.coord ic (modelD l B (B ia)) = 0 := modelBasis_coord_of_ne hB.1 hac
   have ccb : bas.coord ic (modelD l B (B ib)) = 0 := modelBasis_coord_of_ne hB.1 hbc
-  -- the points `D, E`: `d, e` are model generators (Lemma 4.6(b))
+  -- the points `D, E`: `d, e` are model generators (Lemma A.2(b))
   have htd := habd.transcendental₃
   have hte := hbce.transcendental₃
   obtain ⟨hd0, cad, cbd, hd'⟩ := habd.coord_modelD p hB hab
@@ -265,7 +267,7 @@ theorem quadrangle_of_isTranscendenceBasis (hB : IsTranscendenceBasis l B) {ia i
   rw [hωh₀, hωb, hωg₀, Submodule.span_singleton_le_iff_mem] at hhBG'
   obtain ⟨cah, cbh, cch⟩ := coord_of_mem_sup_of_mem_sup caa cba cca cab cbb ccb cac cbc ccc cag
     ccg hdh hhAC' hhBG'
-  -- the four remaining triples: Lemma 4.6(d)
+  -- the four remaining triples: Lemma A.2(d)
   refine ⟨g, h, hgg, hhh, ?_, ?_, ?_, ?_⟩
   · have hdg := omega_ne_of_coord p hωd hωg (bas.coord ic) (Or.inr ⟨ccd, ccg⟩)
     have hcg := omega_ne_of_coord p hωc hωg (bas.coord ia) (Or.inr ⟨cac, cag⟩)
@@ -299,7 +301,7 @@ end Model
 variable {l L : Type*} [Field l] [Field L] [Algebra l L] [PerfectField L] [IsRelAlgClosed l L]
 variable {a₀ b₀ c₀ d₀ e₀ g₀ h₀ : L}
 
-/-- **Blueprint Lemma 5.1 (Quadrangle)**: let `A, B, C` be non-collinear points, `D` a point on
+/-- **Blueprint Lemma A.3 (Quadrangle)**: let `A, B, C` be non-collinear points, `D` a point on
 `⟨A, B⟩` different from `A, B`, `E` a point on `⟨B, C⟩` different from `B, C`, `G` a point on both
 `⟨D, C⟩` and `⟨A, E⟩`, and `H` a point on both `⟨A, C⟩` and `⟨B, G⟩`. Then there are elements
 `a ∈ A, …, h ∈ H` such that the six triples `(a, b, d)`, `(b, c, e)`, `(d, c, g)`, `(a, e, g)`,
@@ -356,7 +358,7 @@ theorem quadrangle (p : ℕ) [Fact p.Prime] [CharP L p]
   exact ⟨a₀, b, c, d, e, g, h, samePoint_refl ha₀, hbb, hcc, hdd, hee, hgg, hhh, habd, hbce, hdcg,
     haeg, hach, hbhg⟩
 
-/-- The consequence of **blueprint Lemma 5.1** used in the proof of Lemma 6.3 (cocycle): in the
+/-- The consequence of **blueprint Lemma A.3** used in the proof of Lemma A.5 (cocycle): in the
 situation of the quadrangle lemma, the first entries of the level triples of `(A, B, D)`,
 `(B, C, E)` and `(A, C, H)` relative to `a₀, b₀, c₀, …` satisfy the cocycle relation. -/
 theorem levelTriple_fst_add_levelTriple_fst (p : ℕ) [Fact p.Prime] [CharP L p]

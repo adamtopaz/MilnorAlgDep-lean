@@ -38,17 +38,17 @@
 \newcommand{\Kr}{\mathcal{K}}
 
 \title[Milnor $K$-theory and field embeddings]{Steinberg-compatible homomorphisms of multiplicative groups\\ and the reconstruction of fields from Milnor $K$-theory}
-\date{November 18, 2026. Working draft.}
+\date{November 28, 2026. Working draft.}
 
 \begin{document}
 
 \begin{abstract}
 Let $K$ and $L$ be fields and let $\psi$ be a homomorphism from $K^\times$ to the rational multiplicative group of $L$ modulo constants.
 We show that if $\psi$ is injective modulo constants, if $\psi(x)$ and $\psi(1-x)$ are always algebraically dependent, and if the image of $\psi$ contains
-two (in positive characteristic: three) algebraically independent elements, then $\psi$ is a rational multiple of the map induced by an embedding of $K$ into the
+two algebraically independent elements, then $\psi$ is a rational multiple of the map induced by an embedding of $K$ into the
 perfect closure of $L$. The proof is elementary: it uses K\"ahler differentials, separability and, in positive characteristic, a book-keeping of Frobenius twists.
 As a consequence, every homomorphism between rational Milnor $K$-rings of fields which is injective in degree one and non-degenerate comes from an embedding of fields;
-in particular a field of absolute transcendence degree at least $3$ (at least $2$ in characteristic $0$) is determined up to purely inseparable extensions by $\QQ\otimes\KM_*$.
+in particular a field of absolute transcendence degree at least $2$ is determined up to purely inseparable extensions by $\QQ\otimes\KM_*$.
 \end{abstract}
 
 \maketitle
@@ -69,7 +69,7 @@ Let $K$ and $L$ be fields, $k\subset K$ a subfield, $l\subset L$ a relatively al
 \begin{enumerate}[label=\textup{(A\arabic*)}]
 \item\label{A1} $\ker\psi=k^\times$;
 \item\label{A2} for every $x\in K\sm k$, the elements $\psi(x)$ and $\psi(1-x)$ are algebraically dependent over $l$;
-\item\label{A3} there are $x_1,\dots,x_d\in K$ with $\psi(x_1),\dots,\psi(x_d)$ algebraically independent over $l$, where $d=2$ if $\chr L=0$ and $d=3$ if $\chr L>0$;
+\item\label{A3} there are $x_1,x_2\in K$ with $\psi(x_1),\psi(x_2)$ algebraically independent over $l$;
 \item\label{A4} if $\chr L>0$, then $\chr K>0$.
 \end{enumerate}
 Then $\chr K=\chr L$, the field $k$ is relatively algebraically closed in $K$, and there are a field embedding $\tau\colon K\to L^i$ with $\tau^{-1}(l^i)=k$ and a number $r\in\QQ^\times$ such that
@@ -100,7 +100,7 @@ Then there are a field embedding $\tau\colon K\to L$ and $r\in\QQ^\times$ such t
 \end{thmx}
 
 \begin{thmx}[Isomorphisms]\label{thm:D}
-Let $K$ and $L$ be fields each of which contains three elements that are algebraically independent over the prime field; if one of them has characteristic $0$, two such elements suffice.
+Let $K$ and $L$ be fields each of which contains two elements that are algebraically independent over the prime field.
 Then every isomorphism of graded $\QQ$-algebras $\varphi\colon\Kr_*(K)\to\Kr_*(L)$ is of the form $r^{\deg}\circ\tau_*$ for an isomorphism of fields $\tau\colon K^i\to L^i$ and some $r\in\QQ^\times$.
 In particular $K^i\cong L^i$.
 \end{thmx}
@@ -118,11 +118,13 @@ The identity $1-xy=(1-x)(1-u)$ with $u=x(1-y)/(x-1)$, applied to two elements wi
 is multiplicative; and $t(1-x)=1-t(x)$ holds for formal reasons. Hence $t$ is a field embedding $\tau$, and a short argument identifies $\psi$ with a rational multiple of $[\tau]$.
 
 In characteristic $p$ the group $V_{L|l}$ is $p$-divisible and has no logarithmic derivative. One has to choose a non-perfect \emph{model} $L_A\subset L$ and use $\Omega_{L_A|l}$, which only sees the elements of the
-correct Frobenius \emph{level}. The whole difficulty is to show that $\psi(x)$ and $\psi(1-x)$ have the same level (Proposition~\ref{prop:levels}).
-This is where three independent elements and the hypothesis \ref{A4} are used: a configuration of seven points shows that the level discrepancy is a homomorphism $K^\times\to\ZZ$, which must vanish because $K^\times$ is divisible by the characteristic.
-Once this is known, the characteristic $0$ computation runs in the model.
+correct Frobenius \emph{level}: in the model every $v\neq0$ has a \emph{height} $h\in\ZZ$, and what is defined is its \emph{leading term} $\dlog_A(p^{-h}v)$. Leading terms are additive as long as they do not cancel (Lemma~\ref{lem:leading}).
+The whole difficulty is to show that $\psi(x)$ and $\psi(1-x)$ have the same level (Proposition~\ref{prop:levels}).
+For this we run the computation above on leading terms: the same identity shows that the level discrepancy $n(x)=\lev\psi(1-x)-\lev\psi(x)$ satisfies
+$n(xy)>\max(n(x),n(y))$ whenever $x,y$ are $\psi$-independent and $n(x),n(y)>0$. In a perfect field of positive characteristic $q$ this is impossible, because $n(x^{1/q})=n(x)$; this is the only place in the proof of Theorem~\ref{thm:A} where \ref{A4} is used.
+Once the levels are known to agree, the characteristic $0$ computation runs in the model.
 
-The exposition is uniform in the characteristic. A reader interested only in characteristic $0$ can skip Sections~\ref{sec:levels}--\ref{sec:quadrangle} and Section~\ref{sec:stepA}, read $L_A=L$ everywhere, and ignore all statements about levels, heights and Frobenius.
+The exposition is uniform in the characteristic. A reader interested only in characteristic $0$ can skip Sections~\ref{sec:levels} and~\ref{sec:models}, the second half of Section~\ref{sec:leading} and Section~\ref{sec:stepA}, read $L_A=L$ everywhere, and ignore all statements about levels, heights and Frobenius.
 
 \subsection{What is used}
 Besides linear algebra, the proof uses the following standard material, collected in Section~\ref{sec:conv} and Lemma~\ref{lem:tame}:
@@ -130,8 +132,12 @@ K\"ahler differentials of separably generated field extensions; Gauss' lemma and
 and, for the $K$-theoretic statements only, the existence of an extension of a valuation to a larger field. No result about Milnor $K$-theory beyond its definition is used.
 
 \subsection{Status}
-This is a working draft which has not been refereed or independently checked. The statements go beyond the literature cited (in the transcendence degree, and in allowing non-surjective homomorphisms), so the text should be read as a detailed proposal for a proof.
-The characteristic $0$ part (Lemmas~\ref{lem:onevar}--\ref{lem:theta} read with $L_A=L$, and Section~\ref{sec:K}) is short and can be checked line by line. In positive characteristic the steps carrying most of the weight, and the first places to look for a mistake, are Lemmas~\ref{lem:trichotomy}, \ref{lem:quadrangle}, \ref{lem:gauge}, \ref{lem:cocycle} and Proposition~\ref{prop:rational}.
+This is a working draft which has not been refereed. The statements go beyond the literature cited (in the transcendence degree, and in allowing non-surjective homomorphisms).
+Theorems~\ref{thm:A}--\ref{thm:D}, as stated here, have been formally verified in Lean~4 with Mathlib; the formalization and a companion text are available at \url{https://github.com/adamtopaz/MilnorAlgDep-lean}.
+The formal proofs follow this text, with some simplifications which are listed in the companion text. Lemma~\ref{lem:sepcrit} is not formalized (a criterion in terms of differentials is used instead), and Lemmas~\ref{lem:lax}--\ref{lem:cocycle} of the appendix are formalized but not used in the proofs of the theorems.
+
+An earlier version of this text required three independent elements in \ref{A3} when $\chr L>0$, and proved Proposition~\ref{prop:levels} with the lemmas which are now in Appendix~\ref{sec:app}.
+The proof given in Section~\ref{sec:stepA} was found later; it is shorter and needs only two elements.
 
 \section{Conventions and standard facts}\label{sec:conv}
 
@@ -196,7 +202,7 @@ Applying this to $P_0$ and to $P_{j_1}$ gives $\lambda\in\FF$ and $\lambda-j_1\k
 
 \section{Levels and normalized triples}\label{sec:levels}
 
-In Sections~\ref{sec:levels}--\ref{sec:quadrangle}, $L$ is a perfect field of characteristic exponent $p$, $l\subset L$ is a relatively algebraically closed
+In Sections~\ref{sec:levels}--\ref{sec:leading}, $L$ is a perfect field of characteristic exponent $p$, $l\subset L$ is a relatively algebraically closed
 (hence perfect) subfield, and $\Gamma=\Gamma(L)$. ``Point'' and ``line'' refer to $L|l$ as in Section~\ref{sec:conv}. Every point is stable under $\Frob^{\pm1}$.
 
 \begin{lemma}\label{lem:sepcrit}
@@ -280,7 +286,7 @@ If exactly one of $a,b,c$ is zero, we get a non-zero differential in the span of
 contradicting \eqref{eq:pairwise}. Hence $a=b=c=0$.
 \end{proof}
 
-\section{Models and the lax differential map}\label{sec:models}
+\section{Models}\label{sec:models}
 
 We keep the assumptions of Section~\ref{sec:levels}.
 
@@ -329,71 +335,81 @@ the \emph{line of $P$}. For $\alpha\in\Lambda(P)$ the element $\hgt_A(\alpha)=\a
 
 So an element of $P\sm l$ of height $j$ is $\Frob^j$ of a model generator, up to the relation $\approx$.
 
-\begin{lemma}[Lax property]\label{lem:lax}
-If $P_1,\dots,P_m$ are distinct points with $\rk\{P_1,\dots,P_m\}<m$, then the lines $\omega_A(P_1),\dots,\omega_A(P_m)$ are linearly dependent.
-\end{lemma}
+\section{The lattice of a model and leading terms}\label{sec:leading}
 
-\begin{proof}
-Let $y_i$ be a model generator of $P_i$ and let $f\in l[Y_1,\dots,Y_m]$ be a non-zero relation of minimal total degree with $f(y_1,\dots,y_m)=0$. Not all partial derivatives of $f$ are zero,
-since otherwise, by \ref{S1}, $f=g^p$ with $p>1$ and $g$ would be a relation of smaller degree. A non-zero partial derivative has smaller degree than $f$, hence does not vanish at $(y_i)$.
-Thus $\sum_i f_{Y_i}(y)\,dy_i=0$ is a non-trivial linear relation.
-\end{proof}
+We keep the assumptions of Section~\ref{sec:levels} and put $V=V_{L|l}$.
+For $v\in V\sm0$ with representative $(N,a)$ we put $\lev(v)=\lev(a)\in\Lambda(Q_v)$. This is well defined: if $(N',a')$ is another representative then $a^{N'}=ca'^N$, and $a\approx a^{N'}$, $a'\approx a'^N$ because $N,N'$ are prime to $p$.
+Clearly $\lev(pv)=\lev(v)+1$ if $p>1$, and $\lev(nv)=\lev(v)$ for every integer $n\neq0$ prime to $p$; in particular $\lev(-v)=\lev(v)$.
 
-The lax property is used in the following form, which we call \emph{propagation}: if a point $X$ is collinear with $P,Q$ and also with $R,S$, where
-$\omega_A(P)\neq\omega_A(Q)$, $\omega_A(R)\ne\omega_A(S)$ and the planes $\omega_A(P)+\omega_A(Q)$ and $\omega_A(R)+\omega_A(S)$ are distinct, then
-$\omega_A(X)$ is the intersection of these two planes.
+\subsection{The lattice of a model}
+Let $A$ be a transcendence basis of $L|l$. For $v\in V\sm0$ let $\hgt_A(v)=\hgt_A(\lev v)=\lev(v)-\lambda_A(Q_v)\in\Gamma$ be its \emph{height} in the model $L_A$, and put
+\[ W_A=\{0\}\cup\{v\in V\sm0:\hgt_A(v)\geq0\}. \]
+(If $\Gamma=0$ then $L_A=L$, all heights are $0$ and $W_A=V$.) If $v,w\in V\sm0$ are algebraically dependent, then $Q_v=Q_w$ and
+\begin{equation}\label{eq:htlev}
+\hgt_A(v)-\hgt_A(w)=\lev(v)-\lev(w),
+\end{equation}
+which does not depend on $A$.
 
-When $\Gamma\neq0$ the converse of Lemma~\ref{lem:lax} fails: if $a,b\in A$ then $[a]$ and $[a+\Frob(b)]$ are distinct points with the same line $L_A\,da$.
-The next lemma describes exactly what happens on a collinear triple.
-
-\begin{lemma}[Trichotomy]\label{lem:trichotomy}
-Let $P,Q,R$ be distinct collinear points and let $(i,j,k)\in\Gamma^3$ be the heights of a level triple $(\alpha,\beta,\gamma)$ of $(P,Q,R)$.
+\begin{lemma}\label{lem:W}
 \begin{enumerate}[label=\textup{(\alph*)}]
-\item If $i<j$, then $k=i$ and $\omega_A(R)=\omega_A(P)$.
-\item If $i=j$ and $\omega_A(P)\neq\omega_A(Q)$, then $k=i$, and $\omega_A(R)$ is contained in $\omega_A(P)+\omega_A(Q)$ and different from $\omega_A(P)$ and $\omega_A(Q)$.
-\item If $i=j$ and $\omega_A(P)=\omega_A(Q)$, then $k\ge i$.
-\item Conversely, if $\omega_A(P),\omega_A(Q),\omega_A(R)$ are pairwise distinct, then $(\lambda_A(P),\lambda_A(Q),\lambda_A(R))$ is a level triple of $(P,Q,R)$, i.e.\ $i=j=k$.
+\item $W_A$ is a subgroup of $V$, and there is a homomorphism $\dlog_A\colon W_A\to\Omega_A$ such that $\dlog_A(v)=N^{-1}\,da/a$ for every representative $(N,a)$ of $v\in W_A\sm0$.
+\item For $v\in W_A\sm0$: $\dlog_A(v)\neq0$ if and only if $\hgt_A(v)=0$, and then $L_A\cdot\dlog_A(v)=\omega_A(Q_v)$.
+\item If $\Gamma=0$, then $W_A=V$ and $\dlog_A$ is injective. If $\Gamma=\ZZ$, then $\ker(\dlog_A)=pW_A$, $V=\bigcup_jp^{-j}W_A$ and $\bigcap_jp^jW_A=0$.
+\item If $v_1,\dots,v_m\in V$ are algebraically independent, with representatives $(N_i,a_i)$, and $a_1,\dots,a_m\in A$, then $\hgt_A(v_i)=0$ for all $i$ and $\dlog_A(v_1),\dots,\dlog_A(v_m)$ are linearly independent over $L_A$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-Shifting $(\alpha,\beta,\gamma)$ diagonally shifts $(i,j,k)$ diagonally, so in (a)--(c) we may assume $i=0\le j$. Let $(x,y,z)$ be a normalized triple with levels $(\alpha,\beta,\gamma)$ and let $f$ be its irreducible relation;
-by Lemma~\ref{lem:sepcrit}(c) the elements $f_X,f_Y,f_Z$ of $L$ obtained by evaluating the partial derivatives are non-zero.
-Now $x$ is a model generator of $P$ and $y\in L_A$, so $z$, being separable over $l(x,y)$, lies in $L_A$ by Lemma~\ref{lem:model}(b), and by \ref{S2}
-\[ f_X\,dx+f_Y\,dy+f_Z\,dz=0\quad\text{in }\Omega_A. \]
-(a) Here $dy=0$, so $dz=-(f_X/f_Z)\,dx\ne0$. By Lemma~\ref{lem:pointsmodel}, $z$ is a model generator of $R$ and $\omega_A(R)=\omega_A(P)$.
-(b) Here $dx$ and $dy$ are linearly independent and $dz=-(f_X\,dx+f_Y\,dy)/f_Z$ has both coordinates non-zero.
-(c) $z\in L_A$ means $k\ge0$.
-(d) Let $x,y,z$ be model generators and $f$ their irreducible relation, so $f_X\,dx+f_Y\,dy+f_Z\,dz=0$ with evaluated partial derivatives.
-If the polynomial $\partial f/\partial Z$ were zero, then by Lemma~\ref{lem:sepcrit}(b),(c) at least one of $f_X,f_Y$ would be non-zero and $f_X\,dx+f_Y\,dy=0$, contradicting the linear independence of $dx$ and $dy$.
-So $z$ is separable over $l(x,y)$; by symmetry $(x,y,z)$ is normalized.
+Let $v\in V\sm0$ have representative $(N,a)$. By Lemma~\ref{lem:pointsmodel}, $a\in L_A$ if and only if $\hgt_A(v)\ge0$, and then $da\ne0$ if and only if $\hgt_A(v)=0$, in which case $L_A\,da=\omega_A(Q_v)$.
+If $(N',a')$ is another representative, $a^{N'}=ca'^N$ gives $N'\,da/a=N\,da'/a'$; so $\dlog_A$ is well defined, and (b) holds.
+Given $v,v'\in W_A$ choose representatives with a common $N$; then $N(v+v')=[aa']$ with $aa'\in L_A$, so $v+v'\in W_A$ and $\dlog_A$ is additive. This proves (a).
+(c) follows from $\hgt_A(pv)=\hgt_A(v)+1$ and \ref{V1}: if $\Gamma=0$ and $\dlog_A(v)=0$ then $da=0$, so $a$ is algebraic over $l$ by \ref{S3}, i.e.\ $v=0$.
+(d) Each $a_i$ lies in $A\subset L_A$ and $da_i\neq0$ by Lemma~\ref{lem:model}(a), so $\hgt_A(v_i)=0$ by Lemma~\ref{lem:pointsmodel}(b), and $\dlog_A(v_i)=N_i^{-1}a_i^{-1}\,da_i$ is a non-zero multiple of the basis element $da_i$; the $a_i$ are pairwise distinct.
 \end{proof}
 
-\section{The quadrangle lemma}\label{sec:quadrangle}
+Every algebraically independent subset of $L$ over $l$ is contained in a transcendence basis. So by Lemma~\ref{lem:W}(d), for algebraically independent $v_1,\dots,v_m\in V$ there is a transcendence basis $A$ such that all $v_i$ have height $0$ and
+$\dlog_A(v_1),\dots,\dlog_A(v_m)$ are linearly independent; we say that such an $A$ is \emph{adapted} to $v_1,\dots,v_m$.
 
-\begin{lemma}[Quadrangle]\label{lem:quadrangle}
-Let $A,B,C$ be non-collinear points, let $D$ be a point on $\la A,B\ra$ different from $A,B$, and $E$ a point on $\la B,C\ra$ different from $B,C$.
-Let $G$ be a point lying on both $\la D,C\ra$ and $\la A,E\ra$, and let $H$ be a point lying on both $\la A,C\ra$ and $\la B,G\ra$.
-Then there are levels $\alpha_X\in\Lambda(X)$ for $X\in\{A,B,C,D,E,G,H\}$ such that for each of the six collinear triples
-\[ (A,B,D),\ (B,C,E),\ (D,C,G),\ (A,E,G),\ (A,C,H),\ (B,H,G) \]
-the corresponding triple of levels $\alpha_X$ is its level triple.
+\subsection{Leading terms}
+For $v\in V\sm0$ of height $h=\hgt_A(v)$ the element $p^{-h}v$ has height $0$, and we call
+\[ \sigma_A(v)=\dlog_A(p^{-h}v)\in\Omega_A \]
+the \emph{leading term} of $v$ in the model $L_A$. (If $\Gamma=0$ then $h=0$ and $\sigma_A=\dlog_A$.) By Lemma~\ref{lem:W}(b),
+\begin{equation}\label{eq:sigma}
+\sigma_A(v)\neq0\qquad\text{and}\qquad L_A\,\sigma_A(v)=\omega_A(Q_v);
+\end{equation}
+in particular the leading terms of algebraically dependent elements are proportional.
+
+\begin{lemma}[Leading terms]\label{lem:leading}
+Let $v_1,v_2,v_3\in V\sm0$ with $v_1+v_2=v_3$. Let $h_i=\hgt_A(v_i)$ and $m=\min(h_1,h_2,h_3)$, and put $\sigma_i=\sigma_A(v_i)$ if $h_i=m$ and $\sigma_i=0$ if $h_i>m$. Then
+\[ \sigma_1+\sigma_2=\sigma_3 , \]
+and at least two of $h_1,h_2,h_3$ are equal to $m$. Moreover:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $S\subset\Omega_A$ is a subspace with $\sigma_A(v_1),\sigma_A(v_2)\in S$ and $\sigma_A(v_3)\notin S$, then $h_1=h_2<h_3$.
+\item If the line $L_A\,\sigma_A(v_2)$ is different from $L_A\,\sigma_A(v_1)$ and from $L_A\,\sigma_A(v_3)$, then $h_1=h_3\le h_2$.
+\end{enumerate}
 \end{lemma}
 
 \begin{proof}
-First, $G\notin\{A,C,D,E\}$ and $H\notin\{A,B,C,G\}$, by non-collinearity of $A,B,C$; for instance $G=D$ would force $E$ on $\la A,B\ra\cap\la B,C\ra=B$.
-Choose a normalized triple $(a,b,d)$ for $(A,B,D)$. By Lemma~\ref{lem:normalized} there are $c\in C$, $e\in E$ such that $(b,c,e)$ is normalized.
-Since $a,b,c$ are algebraically independent, they are part of a transcendence basis $\mathcal A$ of $L|l$; we work in the model $L_{\mathcal A}$ and write $\omega=\omega_{\mathcal A}$.
-Then $a,b,c$ are model generators and $\omega(A),\omega(B),\omega(C)$ are spanned by $da,db,dc$.
-By Lemma~\ref{lem:trichotomy}(b), $d$ and $e$ are model generators and
-\[ \omega(D)\ni d_a\,da+d_b\,db,\qquad \omega(E)\ni e_b\,db+e_c\,dc,\qquad d_a,d_b,e_b,e_c\neq0. \]
-By propagation, $\omega(G)$ is the intersection of $\omega(D)+\omega(C)$ and $\omega(A)+\omega(E)$, which is spanned by
-\[ v=d_a\,da+d_b\,db+\frac{d_b\,e_c}{e_b}\,dc . \]
-All three coordinates of $v$ are non-zero, so $\omega(G)$ differs from $\omega(D),\omega(C),\omega(A),\omega(E)$.
-By Lemma~\ref{lem:trichotomy}(d) the model levels form level triples of $(D,C,G)$ and of $(A,E,G)$.
-Again by propagation, $\omega(H)$ is the intersection of $\omega(A)+\omega(C)$ and $\omega(B)+\omega(G)$, which is spanned by $d_a\,da+\frac{d_be_c}{e_b}dc$;
-it differs from $\omega(A),\omega(C),\omega(B),\omega(G)$, and Lemma~\ref{lem:trichotomy}(d) applies to $(A,C,H)$ and $(B,H,G)$.
-So $\alpha_X=\lambda_{\mathcal A}(X)$ has the required property.
+The elements $p^{-m}v_i$ have heights $h_i-m\ge0$, so they lie in $W_A$, and $p^{-m}v_1+p^{-m}v_2=p^{-m}v_3$. We apply the homomorphism $\dlog_A$.
+If $h_i=m$ then $\dlog_A(p^{-m}v_i)=\sigma_A(v_i)$. If $h_i>m$ then $p^{-m}v_i=p^{h_i-m}\cdot p^{-h_i}v_i\in pW_A$, so $\dlog_A(p^{-m}v_i)=0$. This gives $\sigma_1+\sigma_2=\sigma_3$.
+By \eqref{eq:sigma}, $\sigma_i\ne0$ for every $i$ with $h_i=m$, and there is such an $i$; a relation with exactly one non-zero term is impossible, so at least two of the $h_i$ are equal to $m$.
+
+(a) If $h_3=m$, then $\sigma_A(v_3)=\sigma_1+\sigma_2\in S$, which is excluded. So $h_3>m$ and $h_1=h_2=m$.
+
+(b) If $h_2>m$, then $h_1=h_3=m$. Let $h_2=m$, so that $\sigma_A(v_2)=\sigma_3-\sigma_1$. If exactly one of $\sigma_1,\sigma_3$ were non-zero, the line of $\sigma_A(v_2)$ would be that of $\sigma_A(v_1)$ or of $\sigma_A(v_3)$. Hence both are non-zero and $h_1=h_3=m$.
 \end{proof}
+
+\begin{remark}[Frobenius-graded differentials]\label{rem:graded}
+Let $\Gamma=\ZZ$. Lemma~\ref{lem:leading} can be phrased as follows. Let $\mathcal D=L\{\Phi,\Phi^{-1}\}$ be the ring of twisted Laurent polynomials, with $\Phi c=c^p\,\Phi$ for $c\in L$. It is graded by the degree in $\Phi$, and every non-zero homogeneous element is a unit.
+Let $\Omega_A^\Phi=\mathcal D\otimes_{L_A}\Omega_A$, a graded left $\mathcal D$-module which is free on the elements $da$, $a\in A$, and for $v\in V\sm0$ of height $h$ put
+\[ \dlog^\Phi_A(v)=\Phi^h\otimes\sigma_A(v), \]
+a homogeneous element of degree $h$. Then $\dlog_A^\Phi(pv)=\Phi\,\dlog_A^\Phi(v)$. If $v,w$ are algebraically dependent, then $\dlog^\Phi_A(w)=\mu\,\dlog^\Phi_A(v)$ for a homogeneous unit $\mu$ of $\mathcal D$, whose degree $\lev(w)-\lev(v)$ does not depend on $A$.
+And Lemma~\ref{lem:leading} says that $\dlog_A^\Phi$ is additive on leading terms: if $v_1+v_2=v_3$, then the component of degree $m=\min_i\hgt_A(v_i)$ of $\dlog_A^\Phi(v_1)+\dlog_A^\Phi(v_2)-\dlog_A^\Phi(v_3)$ vanishes.
+
+So $\Omega^\Phi_A$ plays the role of $\Omega_{L|l}$ in characteristic $0$: multiplication by $p$ on the $p$-divisible group $V$ becomes the invertible operator $\Phi$ instead of the scalar $p=0$, at the price that $\dlog^\Phi_A$ is not a homomorphism
+(a homomorphism from $V$ to a vector space over a field of characteristic $p$ is zero). In this language, Section~\ref{sec:stepA} shows that the factor $\mu(x)$ with $\dlog_A^\Phi\psi(1-x)=\mu(x)\,\dlog^\Phi_A\psi(x)$ has degree $0$.
+We shall not use this formalism.
+\end{remark}
 
 \section{Proof of Theorem~\ref{thm:A}}\label{sec:main}
 
@@ -403,14 +419,8 @@ and $k^i\cap K=k$ by \ref{A1}. Also $V_{L|l}=V_{L^i|l^i}$. So we may and do assu
 Note that at this stage $K$ and $L$ may have different characteristics; until this is excluded (Proposition~\ref{prop:tau}), $\Frob$ always denotes the Frobenius of $L$ and we make no use of the Frobenius of $K$.
 We write $p$ for the characteristic exponent of $L$, $\Gamma=\Gamma(L)$, and $V=V_{L|l}$. By \ref{A1}, $\psi(-1)=0$ and $\psi(cx)=\psi(x)$ for $c\in k^\times$.
 
-For $v\in V\sm0$ with representative $(N,a)$ we put $\lev(v)=\lev(a)\in\Lambda(Q_v)$. This is well defined: if $(N',a')$ is another representative then $a^{N'}=ca'^N$, and $a\approx a^{N'}$, $a'\approx a'^N$ because $N,N'$ are prime to $p$.
-Clearly $\lev(pv)=\lev(v)+1$ if $p>1$, and $\lev(-v)=\lev(v)$.
+The levels $\lev(v)$ of the elements $v\in V\sm0$, their heights in a model and their leading terms were defined in Section~\ref{sec:leading}.
 
-We shall use the following consequence of \ref{A1} and \ref{A2} several times: for $x,y\in K^\times$ with $x+y\neq0$ and $x/y\notin k$,
-\begin{equation}\label{eq:sum}
-\psi(x+y)=\psi(y)+\psi\bigl(1-(-x/y)\bigr),\qquad\text{and}\quad \psi\bigl(1-(-x/y)\bigr)\in G_{Q_{x/y}}\sm0 .
-\end{equation}
-In particular, if $x,y$ are $\psi$-independent then $\psi(x+y)\ne0$ and $Q_x,Q_y,Q_{x+y}$ are three distinct collinear points. Indeed $Q_{x/y}$ lies on $\la Q_x,Q_y\ra$ and is different from $Q_y$ (otherwise $\psi(x)=\psi(x/y)+\psi(y)\in G_{Q_y}$), so by \eqref{eq:sum} the element $\psi(x+y)$ is the sum of a non-zero element of $G_{Q_y}$ and a non-zero element of $G_{Q_{x/y}}$: it is non-zero, its point lies on $\la Q_x,Q_y\ra$ and is not $Q_y$; by symmetry it is not $Q_x$.
 For every $x\in K\sm k$ we have $1-x\notin k$, and $Q_{1-x}=Q_x$ by \ref{A2}.
 
 \subsection{Step A: the levels of \texorpdfstring{$\psi(x)$}{psi(x)} and \texorpdfstring{$\psi(1-x)$}{psi(1-x)}}\label{sec:stepA}
@@ -419,105 +429,92 @@ For every $x\in K\sm k$ we have $1-x\notin k$, and $Q_{1-x}=Q_x$ by \ref{A2}.
 For every $x\in K\sm k$ we have $\lev\psi(1-x)=\lev\psi(x)$.
 \end{proposition}
 
-If $\Gamma=0$ there is nothing to prove. In this subsection we assume $\Gamma=\ZZ$, so $d=3$, and by \ref{A4} the field $K$ has positive characteristic; as $K$ is perfect, $K^\times$ is divisible by its characteristic, and therefore
-\begin{equation}\label{eq:nohom}
-\text{every homomorphism }K^\times\to\ZZ\text{ is trivial.}
-\end{equation}
+If $\Gamma=0$ there is nothing to prove. In this subsection we assume $\Gamma=\ZZ$; by \ref{A4} the perfect field $K$ has positive characteristic, which we denote by $q$ (we do not know yet that $q=p$).
 For $s\in K\sm k$ put
 \[ n(s)=\lev\psi(1-s)-\lev\psi(s)\in\ZZ . \]
-Since $\psi(1-1/s)=\psi(1-s)-\psi(s)$ and $\lev\psi(1/s)=\lev\psi(s)$, we have $n(1/s)=\lev\bigl(\psi(1-s)-\psi(s)\bigr)-\lev\psi(s)$. Obviously $n(1-s)=-n(s)$.
-
-For $\psi$-independent $u,w$ the points $Q_u,Q_w,Q_{u+w}$ are distinct and collinear, and we define $c(u,w)\in\ZZ$ by the condition that
-\begin{equation}\label{eq:defc}
-\bigl(\lev\psi(u),\ \lev\psi(w)+c(u,w),\ \ast\bigr)\ \text{ is the level triple of }(Q_u,Q_w,Q_{u+w}).
+Obviously $n(1-s)=-n(s)$. Since $\psi(1-1/s)=\psi(1-s)-\psi(s)$ and $\lev\psi(1/s)=\lev\psi(s)$, we have $n(1/s)=\lev\bigl(\psi(1-s)-\psi(s)\bigr)-\lev\psi(s)$.
+By \eqref{eq:htlev}, $n(s)=\hgt_A\psi(1-s)-\hgt_A\psi(s)$ for every transcendence basis $A$ of $L|l$. Together with \eqref{eq:sigma} this shows:
+\begin{equation}\label{eq:nht}
+\begin{minipage}{0.86\textwidth}
+if $\hgt_A\psi(s)=0$, then $\psi(1-s)$ has height $n(s)$, and its leading term $\sigma_A(\psi(1-s))$ is a non-zero multiple of $\dlog_A\psi(s)$.
+\end{minipage}
 \end{equation}
-Clearly $c(w,u)=-c(u,w)$.
+We call $s$ \emph{small} if $n(s)>0$, and we say that $s$ has \emph{no defect} if $n(s)=n(1/s)=0$, that is, if $\psi(s)$, $\psi(1-s)$ and $\psi(1-s)-\psi(s)$ have the same level. Then
+\begin{equation}\label{eq:defect}
+\text{every $s\in K\sm k$ has no defect, or one of $s$, $1-s$, $1/s$ is small.}
+\end{equation}
+Indeed, if $n(s)<0$ then $1-s$ is small. Let $n(s)=0$ and let $A$ be adapted to $\psi(s)$. Then $\psi(s)$ and $\psi(1-s)$ lie in $W_A$, hence so does their difference, and $n(1/s)\ge0$; so $s$ has no defect or $1/s$ is small.
 
-\begin{lemma}[The gauge of a sum]\label{lem:gauge}
-Let $u,w$ be $\psi$-independent and $s=-u/w$. Then
-\[ c(u,w)=\begin{cases}-n(s)&\text{if }n(s)>0,\\ n(1/s)&\text{if }n(s)=0\text{ and }n(1/s)>0,\\ 0&\text{if }n(s)<0,\text{ or }n(s)=n(1/s)=0,\end{cases} \]
-and these cases are exhaustive. In particular $c(u,w)$ depends only on $s$; we denote it by $\nu(s)$.
+Let $x,y\in K$ be $\psi$-independent. In the next two lemmas we use the following notation. We fix a transcendence basis $A$ adapted to $\psi(x),\psi(y)$ and put $\xi=\dlog_A\psi(x)$, $\eta=\dlog_A\psi(y)$;
+these are linearly independent, so $\dlog_A\psi(xy)=\xi+\eta\ne0$, and therefore $xy\notin k$ and $\hgt_A\psi(xy)=0$. Let
+\[ u=\frac{x(1-y)}{x-1},\qquad\text{so that}\qquad 1-xy=(1-x)(1-u) . \]
+Then
+\begin{equation}\label{eq:u}
+\psi(u)=\psi(x)+\psi(1-y)-\psi(1-x)\qquad\text{and}\qquad \psi(1-xy)=\psi(1-x)+\psi(1-u).
+\end{equation}
+
+\begin{lemma}[Products of small elements]\label{lem:small}
+Let $x,y$ be $\psi$-independent and small. Then $n(xy)>\max(n(x),n(y))$; in particular $xy$ is small.
 \end{lemma}
 
 \begin{proof}
-Choose representatives with a common $N$: $N\psi(s)=[a]$, $N\psi(w)=[y]$, $N\psi(1-s)=[e]$. Then $a,e\in Q_s$, the elements $a,y$ are algebraically independent, and by \eqref{eq:sum}
-\[ N\psi(u)=[ay],\qquad N\psi(u+w)=[ye],\qquad \lev(e)=\lev(a)+n(s),\qquad \lev(e/a)=\lev(a)+n(1/s). \]
-In each case we exhibit a normalized triple for $(Q_u,Q_w,Q_{u+w})=([ay],[y],[ye])$. To check that $Y$ is separable over $l(X,Z)$ we use the following remark: if $X,Y,Z$ lie in a field $E'$ as in \ref{S2} and
-$f$ is their irreducible relation, then $f_X\,dX+f_Y\,dY+f_Z\,dZ=0$, and by Lemma~\ref{lem:sepcrit} not all of $f_X,f_Y,f_Z$ vanish.
-
-\emph{Case $i=n(s)>0$.} Write $e=\Frob^i(e_0)$ with $e_0\approx a$, and put $A=\Frob^i(a)$. We claim that $(X,Y,Z)=(Ay^{p^i},\,y,\,ye)$ is normalized.
-Indeed $e$ is separable over $l(A)$, so $Z$ is separable over $l(X,Y)=l(A,y)$; and $A$ is separable over $l(e)$, so $X$ is separable over $l(Y,Z)=l(y,e)$.
-Let $E'$ be the field of elements separable over $l(A,y)$, with basis $dA,dy$ of $\Omega_{E'|l}$. Then $dX=y^{p^i}dA$ and $dZ=e\,dy+y\,e_A\,dA$, where $de=e_A\,dA$, so the coefficient of $dy$ in the relation above is $f_Y+f_Ze$ and that of $dA$ is $f_Xy^{p^i}+f_Zye_A$.
-If $f_Y=0$ we get $f_Z=0$ and then $f_X=0$, a contradiction. So $Y$ is separable over $l(X,Z)$.
-The levels of this triple are $(\lev(ay)+i,\lev(y),\lev(ye))$, hence $c(u,w)=-i$.
-
-\emph{Case $i=n(s)<0$.} Put $j=-i$, $\alpha=\Frob^{-j}(a)$, $\eta=\Frob^{-j}(y)$, so $e\approx\alpha$. We claim that $(X,Y,Z)=(\alpha\eta,\,\eta,\,\eta^{p^j}e)$ is normalized; note $Z=ye$.
-As before $Z$ is separable over $l(X,Y)=l(\alpha,\eta)$ and $X$ is separable over $l(Y,Z)=l(\eta,e)$. In the field $E'$ of elements separable over $l(\alpha,\eta)$ we have $dX=\eta\,d\alpha+\alpha\,d\eta$ and $dZ=\eta^{p^j}e_\alpha\,d\alpha$, where $de=e_\alpha\,d\alpha\neq0$ because $e\approx\alpha$ (Lemma~\ref{lem:pointsmodel}(b)).
-The coefficient of $d\eta$ is $f_X\alpha+f_Y$ and that of $d\alpha$ is $f_X\eta+f_Z\eta^{p^j}e_\alpha$; if $f_Y=0$ then $f_X=0$ and $f_Z=0$. So the triple is normalized.
-Its levels are $(\lev(ay)-j,\lev(y)-j,\lev(ye))$, hence $c(u,w)=0$.
-
-\emph{Case $n(s)=0$.} Then $e\approx a$, so $e/a$ is separable over $l(a)$ and is not constant; hence $\lev(e/a)\ge\lev(a)$, i.e.\ $n(1/s)\geq0$.
-(In general, if $g\in Q_s\sm l$ is separable over $l(a)$ then $\lev(g)\ge\lev(a)$: if $a\approx\Frob^j(g)$ with $j>0$, then $g$ would be separable over $l(\Frob^jg)$, while it is purely inseparable of degree $p^j$ over this field.)
-Suppose first $n(1/s)=0$. We claim that $(X,Y,Z)=(ay,\,y,\,ye)$ is normalized. The first two separability conditions are clear. In the field $E'$ of elements separable over $l(a,y)$,
-$dX=y\,da+a\,dy$ and $dZ=e\,dy+y\,e_a\,da$; the coefficient of $dy$ is $f_Xa+f_Y+f_Ze$ and that of $da$ is $f_Xy+f_Zye_a$. If $f_Y=0$ this gives $f_X=-f_Ze_a$ and $f_Z(e-ae_a)=0$.
-Now $e-ae_a=-a^2(e/a)_a$, where $d(e/a)=(e/a)_a\,da$, and $d(e/a)\ne0$ because $\lev(e/a)=\lev(a)$ (Lemma~\ref{lem:pointsmodel}(b), for a transcendence basis containing $a$ and $y$). So $f_Z=f_X=0$, a contradiction. Hence the triple is normalized and $c(u,w)=0$.
-
-Suppose finally $n(s)=0$ and $n(1/s)>0$. Apply the first case to the pair $(w,u)$, for which $-w/u=1/s$: it gives $c(w,u)=-n(1/s)$, so $c(u,w)=n(1/s)$.
+By \eqref{eq:nht} the elements $\psi(1-x)$ and $\psi(1-y)$ have positive height, so they lie in $pW_A=\ker\dlog_A$, and \eqref{eq:u} gives $\dlog_A\psi(u)=\xi\neq0$. Hence $u\notin k$ and $\hgt_A\psi(u)=0$.
+By \eqref{eq:nht}, applied to $x$, $u$ and $xy$, the elements
+\[ v_1=\psi(1-x),\qquad v_2=\psi(1-u),\qquad v_3=\psi(1-xy) \]
+have heights $n(x)$, $n(u)$, $n(xy)$, and their leading terms are non-zero multiples of $\xi$, $\xi$ and $\xi+\eta$.
+As $v_1+v_2=v_3$, Lemma~\ref{lem:leading}(a) with $S=L_A\,\xi$ gives $n(x)<n(xy)$. By symmetry $n(y)<n(xy)$.
 \end{proof}
 
-\begin{lemma}[Cocycle]\label{lem:cocycle}
-If $u,w,z\in K$ are $\psi$-independent, then $c(u,z)=c(u,w)+c(w,z)$.
+\begin{lemma}\label{lem:mixed}
+Let $x,y$ be $\psi$-independent, $x$ small and $y$ without defect. Then $n(xy)=n(x)$; in particular $xy$ is small.
 \end{lemma}
 
 \begin{proof}
-Apply Lemma~\ref{lem:quadrangle} to the points
-\[ A=Q_u,\quad B=Q_w,\quad C=Q_z,\quad D=Q_{u+w},\quad E=Q_{w+z},\quad G=Q_{u+w+z},\quad H=Q_{u+z}. \]
-The points $A,B,C$ are not collinear; $D$ lies on $\la A,B\ra$ and $E$ on $\la B,C\ra$, and they differ from $A,B$ resp.\ $B,C$ by the remark after \eqref{eq:sum}.
-By \eqref{eq:sum}, applied to $(u+w)+z$ and to $u+(w+z)$, the point $G$ lies on $\la D,C\ra$ and on $\la A,E\ra$; in particular $G\neq B$, since $\la D,C\ra\cap\la A,B\ra=D$. Applying \eqref{eq:sum} to $u+z$ and to $(u+w+z)+(-w)$ shows that $H$ lies on $\la A,C\ra$ and on $\la B,G\ra$.
-So there are levels $\alpha_A,\alpha_B,\alpha_C$ which are the first two entries of level triples of $(A,B,D)$, of $(B,C,E)$ and of $(A,C,H)$. By \eqref{eq:defc} this means
-\[ \alpha_B-\lev\psi(w)=\alpha_A-\lev\psi(u)+c(u,w),\qquad \alpha_C-\lev\psi(z)=\alpha_B-\lev\psi(w)+c(w,z), \]
-and $\alpha_C-\lev\psi(z)=\alpha_A-\lev\psi(u)+c(u,z)$. The claim follows.
+By \eqref{eq:nht}, $\psi(1-y)$ has height $0$ and $\dlog_A\psi(1-y)=\mu\,\eta$ with $\mu\in L_A^\times$. As $n(1/y)=0$, also $\psi(1-y)-\psi(y)$ has height $0$, so its image $(\mu-1)\eta$ under $\dlog_A$ is not zero, and $\mu\ne1$.
+Again $\psi(1-x)\in pW_A$, so \eqref{eq:u} gives $\dlog_A\psi(u)=\xi+\mu\,\eta\neq0$; hence $u\notin k$ and $\hgt_A\psi(u)=0$.
+Now the elements $v_1,v_2,v_3$ of the previous proof have heights $n(x)$, $n(u)$, $n(xy)$, and their leading terms are non-zero multiples of $\xi$, of $\xi+\mu\,\eta$ and of $\xi+\eta$.
+The second of these lines is different from the other two because $\mu\ne0,1$, and Lemma~\ref{lem:leading}(b) gives $n(x)=n(xy)$.
+\end{proof}
+
+\begin{lemma}\label{lem:nosmall}
+There are no two $\psi$-independent small elements of $K$.
+\end{lemma}
+
+\begin{proof}
+First, $n(x^q)=n(x)$ for every $x\in K\sm k$. Indeed $\psi(x^q)=q\,\psi(x)$ and, since $K$ has characteristic $q$, $\psi(1-x^q)=\psi((1-x)^q)=q\,\psi(1-x)$;
+and multiplying two elements of $G_{Q_x}\sm0$ by the same non-zero integer changes their levels by the same amount. As $K$ is perfect, it follows that
+\begin{equation}\label{eq:nroot}
+n(x^{1/q^N})=n(x)\qquad\text{for all }x\in K\sm k\text{ and }N\ge0 .
+\end{equation}
+Next, let $x,y$ be $\psi$-independent and small. We claim that for every integer $m\ge0$
+\begin{equation}\label{eq:chain}
+x\text{ and }x^my\text{ are $\psi$-independent,}\qquad\text{and}\qquad n(x^my)\ge n(y)+m .
+\end{equation}
+This is clear for $m=0$. If it holds for $m$, then $x^my$ is small and $\psi$-independent of $x$, and Lemma~\ref{lem:small} gives $n(x^{m+1}y)>n(x^my)\ge n(y)+m$.
+Moreover $\psi(x^{m+1}y)=(m+1)\psi(x)+\psi(y)$ does not lie in the subgroup $G_{Q_x}$, because $\psi(y)$ does not; so $x$ and $x^{m+1}y$ are $\psi$-independent.
+
+Now suppose that $x,y$ are $\psi$-independent and small. Choose $N$ with $q^N>n(xy)-n(y)$ and put $x'=x^{1/q^N}$. Then $\psi(x')=q^{-N}\psi(x)$, so $x'$ and $y$ are $\psi$-independent, and $x'$ is small by \eqref{eq:nroot}.
+Now \eqref{eq:chain} for the pair $(x',y)$ and $m=q^N$ gives $n(xy)\ge n(y)+q^N$, a contradiction.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:levels}]
-Let $\nu$ be the function of Lemma~\ref{lem:gauge}. Let $s,s'\in K$ be $\psi$-independent. By \ref{A3} there is $z$ such that $s,s',z$ are $\psi$-independent (one of $x_1,x_2,x_3$ will do). Put $w=-s'z$ and $u=ss'z$.
-Then $u,w,z$ are $\psi$-independent, $-u/w=s$, $-w/z=s'$ and $-u/z=-ss'$, so Lemma~\ref{lem:cocycle} gives
-\begin{equation}\label{eq:nu}
-\nu(-ss')=\nu(s)+\nu(s')\qquad\text{for all $\psi$-independent }s,s'.
-\end{equation}
-Applying this to $(-s,s')$ and to $(s,-s')$ we get $\nu(-s)-\nu(s)=\nu(-s')-\nu(s')$. So $\nu(-s)-\nu(s)$ takes the same value at any two $\psi$-independent elements, hence is a constant $\delta_0$.
-Then $\nu(ss')=\nu(s)+\nu(s')+\delta_0$ by \eqref{eq:nu} applied to $(-s,s')$, and so $\nu(-ss')=\nu(s)+\nu(s')+2\delta_0$; comparing with \eqref{eq:nu} gives $\delta_0=0$. Thus
-\[ \nu(ss')=\nu(s)+\nu(s')\qquad\text{for all $\psi$-independent }s,s'. \]
-For $c\in k^\times$ and $w\notin k$ the integer $\varrho(c)=\nu(cw)-\nu(w)$ does not depend on $w$: if $w,w'$ are $\psi$-independent, then $\nu(cw)+\nu(w')=\nu(cww')=\nu(w)+\nu(cw')$, and two elements with the same point are compared with a third one.
-Define $\chi\colon K^\times\to\ZZ$ by $\chi=\nu$ on $K\sm k$ and $\chi=\varrho$ on $k^\times$. We claim that $\chi$ is a homomorphism. This is clear for pairs of constants, for a constant and a non-constant, and for $\psi$-independent pairs.
-Let $x,y\notin k$ with $Q_x=Q_y$ and choose $w$ with $Q_w\neq Q_x$. If $xy\notin k$, then $\nu(xy)+\nu(w)=\nu(xyw)=\nu(x)+\nu(yw)=\nu(x)+\nu(y)+\nu(w)$. If $xy=c\in k$, then $\varrho(c)+\nu(w)=\nu(cw)=\nu(x)+\nu(yw)=\nu(x)+\nu(y)+\nu(w)$.
-By \eqref{eq:nohom}, $\chi=0$, so $\nu=0$.
-
-By Lemma~\ref{lem:gauge}, $\nu(s)=0$ excludes $n(s)>0$. Hence $n(s)\le0$ for all $s\in K\sm k$, and since $n(1-s)=-n(s)$ we conclude $n=0$.
+Suppose that $n(s)\neq0$ for some $s\in K\sm k$. As $n(1-s)=-n(s)$, one of $s$, $1-s$ is small; call it $x$. The points $Q_{x_1}$ and $Q_{x_2}$ of the elements of \ref{A3} are different, so there is $r\in\{x_1,x_2\}$ which is $\psi$-independent of $x$.
+If $r$ has no defect, then $xr$ is small by Lemma~\ref{lem:mixed}, and it is $\psi$-independent of $x$.
+Otherwise, by \eqref{eq:defect}, one of $r$, $1-r$, $1/r$ is small, and it is $\psi$-independent of $x$ because its image under $\psi$ is a non-zero element of $G_{Q_r}$.
+In both cases there are two $\psi$-independent small elements, in contradiction to Lemma~\ref{lem:nosmall}.
 \end{proof}
+
+The proofs of Lemmas~\ref{lem:small} and~\ref{lem:mixed} are the computation of Lemma~\ref{lem:twovar} below, carried out on leading terms.
+Heuristically, $n$ behaves like a discrete valuation of $K$ (Lemma~\ref{lem:small} is a weak form of $n(xy)=n(x)+n(y)$), and Lemma~\ref{lem:nosmall} expresses that a perfect field of positive characteristic has none.
+In the proof of Theorem~\ref{thm:A}, hypothesis \ref{A4} is used only in Lemma~\ref{lem:nosmall}.
 
 \subsection{The adapted model}\label{ss:model}
-Let $x_1,\dots,x_d$ be as in \ref{A3}, choose representatives $(N_i,a_i)$ of $\psi(x_i)$, and extend $a_1,\dots,a_d$ to a transcendence basis $A$ of $L|l$. Put
-\[ F=L_A,\qquad \Omega=\Omega_A=\Omega_{L_A|l}, \]
-and for $v\in V\sm0$ let $\hgt(v)=\hgt_A(\lev v)\in\Gamma$ be its height. (If $\Gamma=0$ then $F=L$, $\Omega=\Omega_{L|l}$ and all heights are $0$.) Let
-\[ W=\{0\}\cup\{v\in V\sm0:\hgt(v)\geq0\}. \]
+Let $x_1,x_2$ be as in \ref{A3}, choose representatives $(N_i,a_i)$ of $\psi(x_i)$, and extend $a_1,a_2$ to a transcendence basis $A$ of $L|l$. Put
+\[ F=L_A,\qquad \Omega=\Omega_A=\Omega_{L_A|l},\qquad W=W_A, \]
+write $\hgt(v)=\hgt_A(v)$ for the height of $v\in V\sm0$, and let $\dlog_A\colon W\to\Omega$ be the homomorphism of Lemma~\ref{lem:W}.
+(If $\Gamma=0$ then $F=L$, $\Omega=\Omega_{L|l}$, $W=V$ and all heights are $0$.)
 
-\begin{lemma}\label{lem:W}
-\begin{enumerate}[label=\textup{(\alph*)}]
-\item $W$ is a subgroup of $V$, and there is a homomorphism $\dlog_A\colon W\to\Omega$ such that $\dlog_A(v)=N^{-1}\,da/a$ for every representative $(N,a)$ of $v\in W\sm0$.
-\item For $v\in W\sm0$: $\dlog_A(v)\neq0$ if and only if $\hgt(v)=0$, and then $F\cdot\dlog_A(v)=\omega_A(Q_v)$.
-\item If $\Gamma=0$, then $W=V$ and $\dlog_A$ is injective. If $\Gamma=\ZZ$, then $\ker(\dlog_A)=pW$, $V=\bigcup_jp^{-j}W$ and $\bigcap_jp^jW=0$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-Let $v\in V\sm0$ have representative $(N,a)$. By Lemma~\ref{lem:pointsmodel}, $a\in L_A$ if and only if $\hgt(v)\ge0$, and then $da\ne0$ if and only if $\hgt(v)=0$, in which case $F\,da=\omega_A(Q_v)$.
-If $(N',a')$ is another representative, $a^{N'}=ca'^N$ gives $N'\,da/a=N\,da'/a'$; so $\dlog_A$ is well defined, and (b) holds.
-Given $v,v'\in W$ choose representatives with a common $N$; then $N(v+v')=[aa']$ with $aa'\in L_A$, so $v+v'\in W$ and $\dlog_A$ is additive. This proves (a).
-(c) follows from $\hgt(pv)=\hgt(v)+1$ and \ref{V1}: if $\Gamma=0$ and $\dlog_A(v)=0$ then $da=0$, so $a$ is algebraic over $l$ by \ref{S3}, i.e.\ $v=0$.
-\end{proof}
-
-Put
+Let
 \[ K_0=\{0\}\cup\psi^{-1}(W),\qquad \Delta=\dlog_A\circ\psi\colon K_0^\times\to\Omega . \]
 An element $x\in K_0^\times$ is \emph{primitive} if $\Delta(x)\ne0$, i.e.\ $x\notin k$ and $\hgt\psi(x)=0$. Two primitive elements $x,y$ are \emph{transverse} if $\Delta(x),\Delta(y)$ are linearly independent; by Lemma~\ref{lem:W}(b) this implies $Q_x\neq Q_y$, so transverse elements are $\psi$-independent.
 
@@ -526,7 +523,7 @@ An element $x\in K_0^\times$ is \emph{primitive} if $\Delta(x)\ne0$, i.e.\ $x\no
 \item $K_0$ is a subfield of $K$ containing $k$. If $\Gamma=0$, then $K_0=K$ and every $x\in K\sm k$ is primitive.
 \item If $x\in K_0\sm k$ then $1-x\in K_0\sm k$, and $1-x$ is primitive if and only if $x$ is. If $x$ is primitive, then
 \[ \Delta(1-x)=\mu(x)\,\Delta(x)\qquad\text{for a unique }\mu(x)\in F^\times,\text{ and }\mu(x)\in Q_x . \]
-\item $x_1,\dots,x_d$ are primitive and $\Delta(x_1),\dots,\Delta(x_d)$ are linearly independent. For any three lines in $\Omega$ there is a primitive $z$ such that $F\Delta(z)$ is none of them.
+\item $x_1,x_2$ are primitive and $\Delta(x_1),\Delta(x_2)$ are linearly independent. For any three lines in $\Omega$ there is a primitive $z$ such that $F\Delta(z)$ is none of them.
 \end{enumerate}
 \end{lemma}
 
@@ -537,8 +534,12 @@ With representatives $(N,a)$, $(N,b)$ of $\psi(x),\psi(1-x)$ we have $b\approx a
 (a) $K_0^\times$ is a subgroup of $K^\times$ containing $k^\times$. Let $x,y\in K_0^\times$ with $x+y\ne0$. If $x/y\in k$ then $x+y\in k^\times y$. Otherwise $-x/y\in K_0\sm k$, so $1+x/y\in K_0$ by (b) and $x+y=y(1+x/y)\in K_0$.
 The statement for $\Gamma=0$ is Lemma~\ref{lem:W}(c).
 
-(c) The $a_i$ belong to $A$, so $\hgt\psi(x_i)=0$ and $\Delta(x_i)=N_i^{-1}da_i/a_i$. A monomial $z=x_1^{i_1}\cdots x_d^{i_d}$ has $\Delta(z)=\sum i_j\Delta(x_j)$.
-If $\Gamma=0$, the elements $x_1x_2^n$, $n\ge0$, give infinitely many lines. If $\Gamma=\ZZ$, then $d=3$ and the monomials give the $p^2+p+1\ge7$ lines $F(\sum i_j\Delta(x_j))$, $(i_1:i_2:i_3)\in\mathbf P^2(\FF_p)$.
+(c) By Lemma~\ref{lem:W}(d), $x_1,x_2$ are primitive and $\Delta(x_1),\Delta(x_2)$ are linearly independent. For the second statement it suffices to find four primitive elements $z$ whose lines $F\Delta(z)$ are pairwise distinct.
+Three of them are $x_1$, $x_2$ and $x_1x_2$, with $\Delta(x_1x_2)=\Delta(x_1)+\Delta(x_2)$. If $2\neq0$ in $F$, the fourth is $x_1/x_2$, with $\Delta(x_1/x_2)=\Delta(x_1)-\Delta(x_2)$.
+If $2=0$ in $F$, the fourth is $x_1+x_2$. Indeed $s=-x_1/x_2$ is primitive with $\Delta(s)=\Delta(x_1)-\Delta(x_2)$, so $\Delta(1-s)=\mu\,\Delta(s)$ with $\mu=\mu(s)\in F^\times$ by (b).
+Also $1/s$ is primitive, hence so is $1-1/s$ by (b), and $\Delta(1-1/s)=\Delta(1-s)-\Delta(s)=(\mu-1)\Delta(s)$ shows that $\mu\neq1$. Therefore $x_1+x_2=x_2(1-s)$ satisfies
+\[ \Delta(x_1+x_2)=\mu\,\Delta(x_1)+(1-\mu)\,\Delta(x_2), \]
+where $\mu\ne0$, $1-\mu\neq0$, and $\mu\neq1-\mu$ because $2=0$.
 \end{proof}
 
 By Lemma~\ref{lem:K0}(c), any two primitive elements are transverse to a common third one.
@@ -837,7 +838,7 @@ where the bar denotes the injection $C_L\to\kappa^\times_\QQ$. Hence $\chi(1-x)=
 So $\varphi_1=r\,\tau_*$, and $\varphi=r^{\deg}\circ\tau_*$ as in the proof of Theorem~\ref{thm:B}. Uniqueness follows from Theorem~\ref{thm:A}. \qed
 
 \subsection{Proof of Theorem~\ref{thm:D}}
-We may replace $K,L$ by their perfect closures. Let $\varphi$ be an isomorphism. Both $\varphi_1$ and $\varphi_1^{-1}$ are surjective, so \ref{A3} holds for $\varphi$ and for $\varphi^{-1}$ with $d=3$, and with $d=2$ for the one whose target has characteristic $0$.
+We may replace $K,L$ by their perfect closures. Let $\varphi$ be an isomorphism. Both $\varphi_1$ and $\varphi_1^{-1}$ are surjective, so \ref{A3} holds for $\varphi$ and for $\varphi^{-1}$.
 If $\chr K=0<\chr L$, Theorem~\ref{thm:C} applies to $\varphi^{-1}$ and gives an embedding $L\to K$, which is absurd; similarly $\chr L=0<\chr K$ is impossible. In particular, if one of the fields has characteristic $0$ so does the other.
 So \ref{A4} holds in both directions, and Theorem~\ref{thm:C} gives embeddings $\tau\colon K\to L$, $\tau'\colon L\to K$ and $r,r'\in\QQ^\times$ with $\varphi=r^{\deg}\tau_*$ and $\varphi^{-1}=r'^{\deg}\tau'_*$.
 Then $rr'\,[\tau'\tau(x)]=[x]$ in $K^\times_\QQ$ for all $x$, and the uniqueness in Theorem~\ref{thm:A}, applied to the canonical map $K^\times\to V_{K|k_0}$, shows that $\tau'\tau$ is a power of Frobenius. The same holds for $\tau\tau'$.
@@ -848,21 +849,175 @@ Hence $\tau$ is an isomorphism. \qed
 \begin{remark}[The hypotheses]
 \ref{A1} cannot be dropped: if $v$ is a valuation of $K$ and $\chi\colon\Gamma_v\to V_{L|l}$ is any homomorphism, then $\psi=\chi\circ v$ satisfies $\psi(1-x)\in\{0,\psi(x)\}$ whenever $\psi(x)\ne0$, so the dependence condition in \ref{A2} holds trivially.
 More generally one expects that without injectivity $\psi$ is governed by a place of $K$ rather than an embedding; this is not treated here.
-\ref{A3} excludes the homomorphisms whose image lies in a single point. Hypothesis \ref{A4} is used only to know that $K^\times$ has no non-zero homomorphism to $\ZZ$ when $\chr L>0$.
+\ref{A3} excludes the homomorphisms whose image lies in a single point. In the proof of Theorem~\ref{thm:A}, hypothesis \ref{A4} is used only in Lemma~\ref{lem:nosmall}, to extract roots of order a power of the characteristic of $K$ when $\chr L>0$; the proof of Theorem~\ref{thm:C} uses it once more, in Lemma~\ref{lem:kprime}.
 \end{remark}
 
 \begin{remark}[Open points]
-(1) In positive characteristic the proof needs three $\psi$-independent elements, for the seven-point configuration of Lemma~\ref{lem:cocycle}. I do not know whether Theorem~\ref{thm:A} holds with $d=2$ in positive characteristic.
-(2) I do not know whether there is a homomorphism $\psi$ satisfying \ref{A1}--\ref{A3} with $\chr K=0<\chr L$. Hypothesis \ref{A4} enters only through \eqref{eq:nohom}.
-(3) Theorem~\ref{thm:C} assumes $K\neq k_0$. For fields algebraic over the prime field, $\Kr_*$ vanishes in positive degrees in positive characteristic, and in characteristic $0$ the question is of a different nature.
+(1) I do not know whether there is a homomorphism $\psi$ satisfying \ref{A1}--\ref{A3} with $\chr K=0<\chr L$. In the proof of Theorem~\ref{thm:A}, hypothesis \ref{A4} enters only through Lemma~\ref{lem:nosmall}; Lemmas~\ref{lem:small} and~\ref{lem:mixed} hold without it.
+(2) Theorem~\ref{thm:C} assumes $K\neq k_0$. For fields algebraic over the prime field, $\Kr_*$ vanishes in positive degrees in positive characteristic, and in characteristic $0$ the question is of a different nature.
 \end{remark}
 
 \begin{remark}[On formalization]
-The logical structure is as follows. Section~\ref{sec:conv} is standard field theory. Sections~\ref{sec:levels}--\ref{sec:quadrangle} concern a single extension $L|l$ in characteristic $p$ and are used only through
-Lemma~\ref{lem:normalized} (existence and uniqueness of level triples), Lemmas~\ref{lem:pointsmodel}, \ref{lem:lax} (points in a model) and Lemma~\ref{lem:quadrangle}; they enter the proof of Theorem~\ref{thm:A} only in Lemmas~\ref{lem:gauge}, \ref{lem:cocycle} and \ref{lem:theta}.
+The logical structure is as follows. Section~\ref{sec:conv} is standard field theory. Sections~\ref{sec:levels}--\ref{sec:leading} concern a single extension $L|l$ in characteristic $p$ and are used only through
+Lemma~\ref{lem:normalized} (uniqueness of level triples), Lemma~\ref{lem:pointsmodel} (points in a model), Lemma~\ref{lem:W} (the lattice of a model) and Lemma~\ref{lem:leading} (leading terms).
+Level triples enter the proof of Theorem~\ref{thm:A} only in Lemma~\ref{lem:theta}, and leading terms only in Lemmas~\ref{lem:small} and~\ref{lem:mixed}.
 In characteristic $0$ the proof of Theorem~\ref{thm:A} consists of Lemmas~\ref{lem:onevar}--\ref{lem:tconst}, Proposition~\ref{prop:tau}, Lemma~\ref{lem:R}, Lemmas~\ref{lem:tauinQ}, \ref{lem:theta}, the first case of Proposition~\ref{prop:rational} and Lemma~\ref{lem:unique}, with $F=L$, $K_0=K$, $\mathcal N=k^\times$, $\Delta=\dlog\circ\psi$;
 the only facts about differentials needed are that algebraically dependent elements have proportional differentials and that $da=0$ implies $a\in l$.
-Section~\ref{sec:K} needs, in addition, the extension of valuations.
+Section~\ref{sec:K} needs, in addition, the extension of valuations. The appendix is not used.
+\end{remark}
+
+\appendix
+\section{Level triples in a model}\label{sec:app}
+
+This appendix is not used in the proofs of Theorems~\ref{thm:A}--\ref{thm:D}. It records further facts about levels: how the lines of collinear points in a model reflect their level triple, and a compatibility of level triples in a plane.
+In an earlier version of this text they were used to prove Proposition~\ref{prop:levels}, under the stronger hypothesis that there are three $\psi$-independent elements; see Remark~\ref{rem:oldproof}.
+We keep the assumptions and the notation of Sections~\ref{sec:levels}--\ref{sec:leading}.
+
+\subsection{The lax property and the trichotomy}
+
+\begin{lemma}[Lax property]\label{lem:lax}
+If $P_1,\dots,P_m$ are distinct points with $\rk\{P_1,\dots,P_m\}<m$, then the lines $\omega_A(P_1),\dots,\omega_A(P_m)$ are linearly dependent.
+\end{lemma}
+
+\begin{proof}
+Let $y_i$ be a model generator of $P_i$ and let $f\in l[Y_1,\dots,Y_m]$ be a non-zero relation of minimal total degree with $f(y_1,\dots,y_m)=0$. Not all partial derivatives of $f$ are zero,
+since otherwise, by \ref{S1}, $f=g^p$ with $p>1$ and $g$ would be a relation of smaller degree. A non-zero partial derivative has smaller degree than $f$, hence does not vanish at $(y_i)$.
+Thus $\sum_i f_{Y_i}(y)\,dy_i=0$ is a non-trivial linear relation.
+\end{proof}
+
+The lax property is used in the following form, which we call \emph{propagation}: if a point $X$ is collinear with $P,Q$ and also with $R,S$, where
+$\omega_A(P)\neq\omega_A(Q)$, $\omega_A(R)\ne\omega_A(S)$ and the planes $\omega_A(P)+\omega_A(Q)$ and $\omega_A(R)+\omega_A(S)$ are distinct, then
+$\omega_A(X)$ is the intersection of these two planes.
+
+When $\Gamma\neq0$ the converse of Lemma~\ref{lem:lax} fails: if $a,b\in A$ are distinct, then $[a]$ and $[a+\Frob(b)]$ are distinct points with the same line $L_A\,da$.
+The next lemma describes exactly what happens on a collinear triple.
+
+\begin{lemma}[Trichotomy]\label{lem:trichotomy}
+Let $P,Q,R$ be distinct collinear points and let $(i,j,k)\in\Gamma^3$ be the heights of a level triple $(\alpha,\beta,\gamma)$ of $(P,Q,R)$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $i<j$, then $k=i$ and $\omega_A(R)=\omega_A(P)$.
+\item If $i=j$ and $\omega_A(P)\neq\omega_A(Q)$, then $k=i$, and $\omega_A(R)$ is contained in $\omega_A(P)+\omega_A(Q)$ and different from $\omega_A(P)$ and $\omega_A(Q)$.
+\item If $i=j$ and $\omega_A(P)=\omega_A(Q)$, then $k\ge i$.
+\item Conversely, if $\omega_A(P),\omega_A(Q),\omega_A(R)$ are pairwise distinct, then $(\lambda_A(P),\lambda_A(Q),\lambda_A(R))$ is a level triple of $(P,Q,R)$, i.e.\ $i=j=k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Shifting $(\alpha,\beta,\gamma)$ diagonally shifts $(i,j,k)$ diagonally, so in (a)--(c) we may assume $i=0\le j$. Let $(x,y,z)$ be a normalized triple with levels $(\alpha,\beta,\gamma)$ and let $f$ be its irreducible relation;
+by Lemma~\ref{lem:sepcrit}(c) the elements $f_X,f_Y,f_Z$ of $L$ obtained by evaluating the partial derivatives are non-zero.
+Now $x$ is a model generator of $P$ and $y\in L_A$, so $z$, being separable over $l(x,y)$, lies in $L_A$ by Lemma~\ref{lem:model}(b), and by \ref{S2}
+\[ f_X\,dx+f_Y\,dy+f_Z\,dz=0\quad\text{in }\Omega_A. \]
+(a) Here $dy=0$, so $dz=-(f_X/f_Z)\,dx\ne0$. By Lemma~\ref{lem:pointsmodel}, $z$ is a model generator of $R$ and $\omega_A(R)=\omega_A(P)$.
+(b) Here $dx$ and $dy$ are linearly independent and $dz=-(f_X\,dx+f_Y\,dy)/f_Z$ has both coordinates non-zero.
+(c) $z\in L_A$ means $k\ge0$.
+(d) Let $x,y,z$ be model generators and $f$ their irreducible relation, so $f_X\,dx+f_Y\,dy+f_Z\,dz=0$ with evaluated partial derivatives.
+If the polynomial $\partial f/\partial Z$ were zero, then by Lemma~\ref{lem:sepcrit}(b),(c) at least one of $f_X,f_Y$ would be non-zero and $f_X\,dx+f_Y\,dy=0$, contradicting the linear independence of $dx$ and $dy$.
+So $z$ is separable over $l(x,y)$; by symmetry $(x,y,z)$ is normalized.
+\end{proof}
+
+\subsection{The quadrangle lemma}\label{sec:quadrangle}
+
+\begin{lemma}[Quadrangle]\label{lem:quadrangle}
+Let $A,B,C$ be non-collinear points, let $D$ be a point on $\la A,B\ra$ different from $A,B$, and $E$ a point on $\la B,C\ra$ different from $B,C$.
+Let $G$ be a point lying on both $\la D,C\ra$ and $\la A,E\ra$, and let $H$ be a point lying on both $\la A,C\ra$ and $\la B,G\ra$.
+Then there are levels $\alpha_X\in\Lambda(X)$ for $X\in\{A,B,C,D,E,G,H\}$ such that for each of the six collinear triples
+\[ (A,B,D),\ (B,C,E),\ (D,C,G),\ (A,E,G),\ (A,C,H),\ (B,H,G) \]
+the corresponding triple of levels $\alpha_X$ is its level triple.
+\end{lemma}
+
+\begin{proof}
+First, $G\notin\{A,C,D,E\}$ and $H\notin\{A,B,C,G\}$, by non-collinearity of $A,B,C$; for instance $G=D$ would force $E$ on $\la A,B\ra\cap\la B,C\ra=B$.
+Choose a normalized triple $(a,b,d)$ for $(A,B,D)$. By Lemma~\ref{lem:normalized} there are $c\in C$, $e\in E$ such that $(b,c,e)$ is normalized.
+Since $a,b,c$ are algebraically independent, they are part of a transcendence basis $\mathcal A$ of $L|l$; we work in the model $L_{\mathcal A}$ and write $\omega=\omega_{\mathcal A}$.
+Then $a,b,c$ are model generators and $\omega(A),\omega(B),\omega(C)$ are spanned by $da,db,dc$.
+By Lemma~\ref{lem:trichotomy}(b), $d$ and $e$ are model generators and
+\[ \omega(D)\ni d_a\,da+d_b\,db,\qquad \omega(E)\ni e_b\,db+e_c\,dc,\qquad d_a,d_b,e_b,e_c\neq0. \]
+By propagation, $\omega(G)$ is the intersection of $\omega(D)+\omega(C)$ and $\omega(A)+\omega(E)$, which is spanned by
+\[ v=d_a\,da+d_b\,db+\frac{d_b\,e_c}{e_b}\,dc . \]
+All three coordinates of $v$ are non-zero, so $\omega(G)$ differs from $\omega(D),\omega(C),\omega(A),\omega(E)$.
+By Lemma~\ref{lem:trichotomy}(d) the model levels form level triples of $(D,C,G)$ and of $(A,E,G)$.
+Again by propagation, $\omega(H)$ is the intersection of $\omega(A)+\omega(C)$ and $\omega(B)+\omega(G)$, which is spanned by $d_a\,da+\frac{d_be_c}{e_b}dc$;
+it differs from $\omega(A),\omega(C),\omega(B),\omega(G)$, and Lemma~\ref{lem:trichotomy}(d) applies to $(A,C,H)$ and $(B,H,G)$.
+So $\alpha_X=\lambda_{\mathcal A}(X)$ has the required property.
+\end{proof}
+
+\subsection{The gauge of a sum and the cocycle lemma}
+Let now $\psi\colon K^\times\to V$ be as in Section~\ref{sec:main}, with $K$ and $L$ perfect and $\Gamma=\ZZ$, and let $n(s)$ be as in Section~\ref{sec:stepA}.
+We shall use the following consequence of \ref{A1} and \ref{A2} several times: for $x,y\in K^\times$ with $x+y\neq0$ and $x/y\notin k$,
+\begin{equation}\label{eq:sum}
+\psi(x+y)=\psi(y)+\psi\bigl(1-(-x/y)\bigr),\qquad\text{and}\quad \psi\bigl(1-(-x/y)\bigr)\in G_{Q_{x/y}}\sm0 .
+\end{equation}
+In particular, if $x,y$ are $\psi$-independent then $\psi(x+y)\ne0$ and $Q_x,Q_y,Q_{x+y}$ are three distinct collinear points. Indeed $Q_{x/y}$ lies on $\la Q_x,Q_y\ra$ and is different from $Q_y$ (otherwise $\psi(x)=\psi(x/y)+\psi(y)\in G_{Q_y}$), so by \eqref{eq:sum} the element $\psi(x+y)$ is the sum of a non-zero element of $G_{Q_y}$ and a non-zero element of $G_{Q_{x/y}}$: it is non-zero, its point lies on $\la Q_x,Q_y\ra$ and is not $Q_y$; by symmetry it is not $Q_x$.
+
+For $\psi$-independent $u,w$ the points $Q_u,Q_w,Q_{u+w}$ are distinct and collinear, and we define $c(u,w)\in\ZZ$ by the condition that
+\begin{equation}\label{eq:defc}
+\bigl(\lev\psi(u),\ \lev\psi(w)+c(u,w),\ \ast\bigr)\ \text{ is the level triple of }(Q_u,Q_w,Q_{u+w}).
+\end{equation}
+Clearly $c(w,u)=-c(u,w)$.
+
+\begin{lemma}[The gauge of a sum]\label{lem:gauge}
+Let $u,w$ be $\psi$-independent and $s=-u/w$. Then
+\[ c(u,w)=\begin{cases}-n(s)&\text{if }n(s)>0,\\ n(1/s)&\text{if }n(s)=0\text{ and }n(1/s)>0,\\ 0&\text{if }n(s)<0,\text{ or }n(s)=n(1/s)=0,\end{cases} \]
+and these cases are exhaustive. In particular $c(u,w)$ depends only on $s$; we denote it by $\nu(s)$.
+\end{lemma}
+
+\begin{proof}
+Choose representatives with a common $N$: $N\psi(s)=[a]$, $N\psi(w)=[y]$, $N\psi(1-s)=[e]$. Then $a,e\in Q_s$, the elements $a,y$ are algebraically independent, and by \eqref{eq:sum}
+\[ N\psi(u)=[ay],\qquad N\psi(u+w)=[ye],\qquad \lev(e)=\lev(a)+n(s),\qquad \lev(e/a)=\lev(a)+n(1/s). \]
+In each case we exhibit a normalized triple for $(Q_u,Q_w,Q_{u+w})=([ay],[y],[ye])$. To check that $Y$ is separable over $l(X,Z)$ we use the following remark: if $X,Y,Z$ lie in a field $E'$ as in \ref{S2} and
+$f$ is their irreducible relation, then $f_X\,dX+f_Y\,dY+f_Z\,dZ=0$, and by Lemma~\ref{lem:sepcrit} not all of $f_X,f_Y,f_Z$ vanish.
+
+\emph{Case $i=n(s)>0$.} Write $e=\Frob^i(e_0)$ with $e_0\approx a$, and put $A=\Frob^i(a)$. We claim that $(X,Y,Z)=(Ay^{p^i},\,y,\,ye)$ is normalized.
+Indeed $e$ is separable over $l(A)$, so $Z$ is separable over $l(X,Y)=l(A,y)$; and $A$ is separable over $l(e)$, so $X$ is separable over $l(Y,Z)=l(y,e)$.
+Let $E'$ be the field of elements separable over $l(A,y)$, with basis $dA,dy$ of $\Omega_{E'|l}$. Then $dX=y^{p^i}dA$ and $dZ=e\,dy+y\,e_A\,dA$, where $de=e_A\,dA$, so the coefficient of $dy$ in the relation above is $f_Y+f_Ze$ and that of $dA$ is $f_Xy^{p^i}+f_Zye_A$.
+If $f_Y=0$ we get $f_Z=0$ and then $f_X=0$, a contradiction. So $Y$ is separable over $l(X,Z)$.
+The levels of this triple are $(\lev(ay)+i,\lev(y),\lev(ye))$, hence $c(u,w)=-i$.
+
+\emph{Case $i=n(s)<0$.} Put $j=-i$, $\alpha=\Frob^{-j}(a)$, $\eta=\Frob^{-j}(y)$, so $e\approx\alpha$. We claim that $(X,Y,Z)=(\alpha\eta,\,\eta,\,\eta^{p^j}e)$ is normalized; note $Z=ye$.
+As before $Z$ is separable over $l(X,Y)=l(\alpha,\eta)$ and $X$ is separable over $l(Y,Z)=l(\eta,e)$. In the field $E'$ of elements separable over $l(\alpha,\eta)$ we have $dX=\eta\,d\alpha+\alpha\,d\eta$ and $dZ=\eta^{p^j}e_\alpha\,d\alpha$, where $de=e_\alpha\,d\alpha\neq0$ because $e\approx\alpha$ (Lemma~\ref{lem:pointsmodel}(b)).
+The coefficient of $d\eta$ is $f_X\alpha+f_Y$ and that of $d\alpha$ is $f_X\eta+f_Z\eta^{p^j}e_\alpha$; if $f_Y=0$ then $f_X=0$ and $f_Z=0$. So the triple is normalized.
+Its levels are $(\lev(ay)-j,\lev(y)-j,\lev(ye))$, hence $c(u,w)=0$.
+
+\emph{Case $n(s)=0$.} Then $e\approx a$, so $e/a$ is separable over $l(a)$ and is not constant; hence $\lev(e/a)\ge\lev(a)$, i.e.\ $n(1/s)\geq0$.
+(In general, if $g\in Q_s\sm l$ is separable over $l(a)$ then $\lev(g)\ge\lev(a)$: if $a\approx\Frob^j(g)$ with $j>0$, then $g$ would be separable over $l(\Frob^jg)$, while it is purely inseparable of degree $p^j$ over this field.)
+Suppose first $n(1/s)=0$. We claim that $(X,Y,Z)=(ay,\,y,\,ye)$ is normalized. The first two separability conditions are clear. In the field $E'$ of elements separable over $l(a,y)$,
+$dX=y\,da+a\,dy$ and $dZ=e\,dy+y\,e_a\,da$; the coefficient of $dy$ is $f_Xa+f_Y+f_Ze$ and that of $da$ is $f_Xy+f_Zye_a$. If $f_Y=0$ this gives $f_X=-f_Ze_a$ and $f_Z(e-ae_a)=0$.
+Now $e-ae_a=-a^2(e/a)_a$, where $d(e/a)=(e/a)_a\,da$, and $d(e/a)\ne0$ because $\lev(e/a)=\lev(a)$ (Lemma~\ref{lem:pointsmodel}(b), for a transcendence basis containing $a$ and $y$). So $f_Z=f_X=0$, a contradiction. Hence the triple is normalized and $c(u,w)=0$.
+
+Suppose finally $n(s)=0$ and $n(1/s)>0$. Apply the first case to the pair $(w,u)$, for which $-w/u=1/s$: it gives $c(w,u)=-n(1/s)$, so $c(u,w)=n(1/s)$.
+\end{proof}
+
+\begin{lemma}[Cocycle]\label{lem:cocycle}
+If $u,w,z\in K$ are $\psi$-independent, then $c(u,z)=c(u,w)+c(w,z)$.
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:quadrangle} to the points
+\[ A=Q_u,\quad B=Q_w,\quad C=Q_z,\quad D=Q_{u+w},\quad E=Q_{w+z},\quad G=Q_{u+w+z},\quad H=Q_{u+z}. \]
+The points $A,B,C$ are not collinear; $D$ lies on $\la A,B\ra$ and $E$ on $\la B,C\ra$, and they differ from $A,B$ resp.\ $B,C$ by the remark after \eqref{eq:sum}.
+By \eqref{eq:sum}, applied to $(u+w)+z$ and to $u+(w+z)$, the point $G$ lies on $\la D,C\ra$ and on $\la A,E\ra$; in particular $G\neq B$, since $\la D,C\ra\cap\la A,B\ra=D$. Applying \eqref{eq:sum} to $u+z$ and to $(u+w+z)+(-w)$ shows that $H$ lies on $\la A,C\ra$ and on $\la B,G\ra$.
+So there are levels $\alpha_A,\alpha_B,\alpha_C$ which are the first two entries of level triples of $(A,B,D)$, of $(B,C,E)$ and of $(A,C,H)$. By \eqref{eq:defc} this means
+\[ \alpha_B-\lev\psi(w)=\alpha_A-\lev\psi(u)+c(u,w),\qquad \alpha_C-\lev\psi(z)=\alpha_B-\lev\psi(w)+c(w,z), \]
+and $\alpha_C-\lev\psi(z)=\alpha_A-\lev\psi(u)+c(u,z)$. The claim follows.
+\end{proof}
+
+\begin{remark}[The original proof of Proposition~\ref{prop:levels}]\label{rem:oldproof}
+Assume that there are three $\psi$-independent elements $z_1,z_2,z_3\in K$. Then Proposition~\ref{prop:levels} also follows from Lemma~\ref{lem:cocycle}, as follows; this argument is not part of the formalization.
+
+Let $\nu$ be the function of Lemma~\ref{lem:gauge}. Let $s,s'\in K$ be $\psi$-independent. There is $z$ such that $s,s',z$ are $\psi$-independent (one of $z_1,z_2,z_3$ will do). Put $w=-s'z$ and $u=ss'z$.
+Then $u,w,z$ are $\psi$-independent, $-u/w=s$, $-w/z=s'$ and $-u/z=-ss'$, so Lemma~\ref{lem:cocycle} gives
+\begin{equation}\label{eq:nu}
+\nu(-ss')=\nu(s)+\nu(s')\qquad\text{for all $\psi$-independent }s,s'.
+\end{equation}
+Applying this to $(-s,s')$ and to $(s,-s')$ we get $\nu(-s)-\nu(s)=\nu(-s')-\nu(s')$. So $\nu(-s)-\nu(s)$ takes the same value at any two $\psi$-independent elements, hence is a constant $\delta_0$.
+Then $\nu(ss')=\nu(s)+\nu(s')+\delta_0$ by \eqref{eq:nu} applied to $(-s,s')$, and so $\nu(-ss')=\nu(s)+\nu(s')+2\delta_0$; comparing with \eqref{eq:nu} gives $\delta_0=0$. Thus
+\[ \nu(ss')=\nu(s)+\nu(s')\qquad\text{for all $\psi$-independent }s,s'. \]
+For $c\in k^\times$ and $w\notin k$ the integer $\varrho(c)=\nu(cw)-\nu(w)$ does not depend on $w$: if $w,w'$ are $\psi$-independent, then $\nu(cw)+\nu(w')=\nu(cww')=\nu(w)+\nu(cw')$, and two elements with the same point are compared with a third one.
+Define $\chi\colon K^\times\to\ZZ$ by $\chi=\nu$ on $K\sm k$ and $\chi=\varrho$ on $k^\times$. We claim that $\chi$ is a homomorphism. This is clear for pairs of constants, for a constant and a non-constant, and for $\psi$-independent pairs.
+Let $x,y\notin k$ with $Q_x=Q_y$ and choose $w$ with $Q_w\neq Q_x$. If $xy\notin k$, then $\nu(xy)+\nu(w)=\nu(xyw)=\nu(x)+\nu(yw)=\nu(x)+\nu(y)+\nu(w)$. If $xy=c\in k$, then $\varrho(c)+\nu(w)=\nu(cw)=\nu(x)+\nu(yw)=\nu(x)+\nu(y)+\nu(w)$.
+Since $K$ is perfect of positive characteristic by \ref{A4}, the group $K^\times$ is divisible by its characteristic, so every homomorphism $K^\times\to\ZZ$ is trivial. Hence $\chi=0$, and $\nu=0$.
+
+By Lemma~\ref{lem:gauge}, $\nu(s)=0$ excludes $n(s)>0$. Hence $n(s)\le0$ for all $s\in K\sm k$, and since $n(1-s)=-n(s)$ we conclude $n=0$.
 \end{remark}
 
 \begin{thebibliography}{9}

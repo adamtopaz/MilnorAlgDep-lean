@@ -53,7 +53,7 @@ theorem theoremC [PerfectField L]
     (hK : ∃ x : K, Transcendental (⊥ : Subfield K) x)
     (φ : MilnorKQ (⊥ : Subgroup Kˣ) →ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ)) (hφ : IsGraded φ)
     (hφ₁ : Function.Injective (degOne φ))
-    (A3 : ∃ x : Fin (if ringChar L = 0 then 2 else 3) → Kˣ,
+    (A3 : ∃ x : Fin 2 → Kˣ,
       VAlgIndep l₀ fun i ↦ VOf.proj (bot_le : ⊥ ≤ constUnits l₀ L) (degOne φ 〚x i〛))
     (A4 : ringChar L ≠ 0 → ringChar K ≠ 0) :
     ∃ (τ : K →+* L) (r : ℚ), r ≠ 0 ∧ (∀ x : K, τ x ∈ l₀ ↔ x ∈ k₀) ∧

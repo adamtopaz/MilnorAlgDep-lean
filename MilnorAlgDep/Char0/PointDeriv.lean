@@ -17,9 +17,9 @@ Let `l ⊆ L` be fields of characteristic `0` and `a ∈ L` transcendental over 
 
 * `exists_mem_point_D_eq_smul`: for `b ∈ Q_a` we have `d b = c • d a` in `Ω[L⁄l]` with `c ∈ Q_a`
   (this is the blueprint's "`db = b_a da` with `b_a` in the field of elements separable over
-  `l(a)`, which is contained in `Q_x`", line 535);
+  `l(a)`, which is contained in `Q_x`", proof of Lemma 6.5(b));
 * `pointDeriv`: the derivation `δ` of `E` with `d f = δ(f) • d a / a`, so `δ(a) = a` (the
-  blueprint's derivation in the proofs of Lemmas 6.10 and 6.11, line 656). We define it through
+  blueprint's derivation in the proofs of Lemmas 6.10 and 6.11). We define it through
   the coordinate function of the basis `d a` of `Ω[E⁄l]`; the identity `d f = δ(f) • d a / a` in
   `Ω[L⁄l]` (`smul_D_eq_pointDeriv_smul`) is obtained by pushing forward along `Ω[E⁄l] → Ω[L⁄l]`,
   and no injectivity statement is needed, only `d a ≠ 0` in `Ω[L⁄l]`;
@@ -102,7 +102,7 @@ theorem D_eq_pointCoeff_smul {a : L} (ha : Transcendental l a) (f : point l a) :
   rw [map_D, LinearMap.map_smul, map_D] at this
   exact this.trans (algebraMap_smul L (pointCoeff ha f) _).symm
 
-/-- Blueprint, proof of Lemma 6.5(b) (line 535), characteristic `0`: if `a` is transcendental
+/-- Blueprint, proof of Lemma 6.5(b), characteristic `0`: if `a` is transcendental
 over `l` and `b ∈ Q_a`, then `d b = c • d a` in `Ω[L⁄l]` for some `c ∈ Q_a`. -/
 theorem exists_mem_point_D_eq_smul {a b : L} (ha : Transcendental l a) (hb : b ∈ point l a) :
     ∃ c ∈ point l a, D l L b = c • D l L a :=
@@ -155,7 +155,7 @@ theorem exists_ratCast_of_dlogL_eq {a b : L} (ha : Transcendental l a) (hb : b �
   exact exists_ratCast_eq_eigenvalue (pointGen a) (transcendental_pointGen ha) (pointDeriv ha)
     (pointDeriv_pointGen ha) b' hb'0 hsep κ hδ
 
-/-- Blueprint, proof of Lemma 6.5(b) (line 535) and of Lemma 6.11 (`lem:theta`),
+/-- Blueprint, proof of Lemma 6.5(b) and of Lemma 6.11 (`lem:theta`),
 characteristic `0`: if `v ≠ 0` and `Q_w = Q_v`, then `dlog w = c • dlog v` for some `c ∈ Q_v`. -/
 theorem exists_mem_pointV_dlog_eq_smul [IsRelAlgClosed l L] {v w : V l L} (hv : v ≠ 0)
     (hw : pointV l w = pointV l v) : ∃ c ∈ pointV l v, dlog l L w = c • dlog l L v := by

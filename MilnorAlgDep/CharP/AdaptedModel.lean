@@ -1,27 +1,14 @@
 module
 
-public import MilnorAlgDep.CharP.StepA
+public import MilnorAlgDep.CharP.StepATwo
 public import MilnorAlgDep.StepB.Abstract
 
 /-!
-# The adapted model, `dlog_A`, `K₀` and `Δ`
+# The adapted model, `K₀` and `Δ`
 
 Blueprint Section 6.3 (`ss:model`) with `Γ = ℤ`, and the application of the abstract Step B
-(Sections 6.4, 6.5) to it.
-
-## The logarithmic derivative on `W` (Lemma 6.4)
-
-Let `B` be a transcendence basis of `L / l`, `F = L_B = model l B` and `Ω = Ω_B = Ω[F⁄l]`.
-
-* `modelDLog l B y = y⁻¹ • d y ∈ Ω_B` for `y ∈ L_B` (`0` otherwise).
-* `W l p B ≤ V_{L|l}`: the elements having a representative `(N, a)` (with `N` prime to `p`) with
-  `a ∈ L_B`. By Lemma 4.3 this is the blueprint's `W = {0} ∪ {v ≠ 0 : ht(v) ≥ 0}`
-  (`mem_W_iff`). With this definition `W` is visibly a subgroup.
-* `dlogA p B v = N⁻¹ • dlog a` for every representative `(N, a)` of `v ∈ W`, `a ∈ L_B`
-  (`dlogA_eq`); it is `0` off `W`. `dlogAHom l p B : W l p B →+ Ω_B` is the bundled version.
-* Lemma 6.4: (a) `dlogA_eq`, `dlogA_add`; (b) `dlogA_ne_zero_iff`, `span_dlogA_eq_omega`;
-  (c) `dlogA_eq_zero_iff` (`ker dlog_A = p W`), `exists_pow_nsmul_mem_W`
-  (`V = ⋃ p^{-j} W`), `eq_zero_of_forall_mem_pow_nsmul_W` (`⋂ p^j W = 0`).
+(Sections 6.4, 6.5) to it. The group `W` and `dlog_A` (Lemma 5.1) are in
+`MilnorAlgDep.CharP.DLogA`.
 
 ## The field `K₀` and `Δ` (Lemma 6.5)
 
@@ -38,12 +25,13 @@ For `H : CharPHyp K l L`:
 * `CharPHyp.τ p : K₀ →+* L`, the field embedding of Proposition 6.9, and
   `CharPHyp.ringChar_eq`: `char K = char L`.
 
-## Deviation from the blueprint
+## Lemma 6.5(c)
 
-Lemma 6.5(c) is proved with the four monomials `x₀, x₁, x₂, x₀ x₁ x₂` instead of all
-`p² + p + 1` lines `(i₀ : i₁ : i₂) ∈ P²(F_p)`: their `Δ`'s are pairwise non-proportional, and a
-line contains at most one of them, so one of them avoids any three given lines
-(`exists_notMem_span_four`).
+As in the blueprint, Lemma 6.5(c) is proved with the two elements `x₀, x₁` of (A3) and four
+elements whose `Δ`'s are pairwise non-proportional; a line contains at most one of them, so one
+of them avoids any three given lines (`exists_notMem_span_four`). The four elements are
+`x₀, x₁, x₀ x₁` and `x₀ / x₁` if `2 ≠ 0` in `F`, `x₀ + x₁` if `2 = 0` (then
+`Δ(x₀ + x₁) = μ Δ(x₀) + (1 - μ) Δ(x₁)` with `μ ≠ 0, 1` by Lemma 6.5(b)).
 -/
 
 @[expose] public section
@@ -54,374 +42,25 @@ open VOf IntermediateField KaehlerDifferential
 
 variable {l L : Type*} [Field l] [Field L] [Algebra l L] {ι : Type*}
 
-/-! ### The logarithmic derivative in a model -/
-
-section ModelDLog
-
-variable (l) in
-open Classical in
-/-- The logarithmic derivative `dlog y = y⁻¹ • d y ∈ Ω_B = Ω[L_B⁄l]` of `y ∈ L_B`; by convention
-`0` if `y ∉ L_B`. -/
-noncomputable def modelDLog (B : ι → L) (y : L) : Ω[model l B⁄l] :=
-  if h : y ∈ model l B then (⟨y, h⟩ : model l B)⁻¹ • D l (model l B) ⟨y, h⟩ else 0
-
-variable {B : ι → L} {x y : L}
-
-theorem modelDLog_of_mem (h : y ∈ model l B) :
-    modelDLog l B y = (⟨y, h⟩ : model l B)⁻¹ • modelD l B y := by
-  rw [modelDLog, dite_eq_left h, modelD_of_mem h]
-
-theorem modelDLog_of_notMem (h : y ∉ model l B) : modelDLog l B y = 0 := by
-  rw [modelDLog, dite_eq_right h]
-
-/-- `y • dlog y = d y` for `y ∈ L_B`, `y ≠ 0`. -/
-theorem smul_modelDLog (h : y ∈ model l B) (hy : y ≠ 0) :
-    (⟨y, h⟩ : model l B) • modelDLog l B y = modelD l B y := by
-  have hy' : (⟨y, h⟩ : model l B) ≠ 0 := fun h0 ↦ hy (congrArg Subtype.val h0)
-  rw [modelDLog_of_mem h, smul_smul, mul_inv_cancel₀ hy', one_smul]
-
-theorem modelDLog_eq_zero_iff (h : y ∈ model l B) (hy : y ≠ 0) :
-    modelDLog l B y = 0 ↔ modelD l B y = 0 := by
-  have hy' : (⟨y, h⟩ : model l B) ≠ 0 := fun h0 ↦ hy (congrArg Subtype.val h0)
-  rw [modelDLog_of_mem h, smul_eq_zero, or_iff_right (inv_ne_zero hy')]
-
-theorem modelDLog_mul (hx : x ∈ model l B) (hy : y ∈ model l B) (hx0 : x ≠ 0) (hy0 : y ≠ 0) :
-    modelDLog l B (x * y) = modelDLog l B x + modelDLog l B y := by
-  have hx' : (⟨x, hx⟩ : model l B) ≠ 0 := fun h0 ↦ hx0 (congrArg Subtype.val h0)
-  have hy' : (⟨y, hy⟩ : model l B) ≠ 0 := fun h0 ↦ hy0 (congrArg Subtype.val h0)
-  rw [modelDLog_of_mem hx, modelDLog_of_mem hy, modelDLog_of_mem (mul_mem hx hy),
-    modelD_mul hx hy, smul_add, smul_smul, smul_smul]
-  have e : (⟨x * y, mul_mem hx hy⟩ : model l B) = ⟨x, hx⟩ * ⟨y, hy⟩ := rfl
-  rw [e, mul_inv, add_comm]
-  congr 1 <;> congr 1 <;> field_simp
-
-@[simp]
-theorem modelDLog_one : modelDLog l B 1 = 0 := by
-  rw [modelDLog_of_mem (one_mem _), modelD_of_mem (one_mem _)]
-  have : (⟨1, one_mem _⟩ : model l B) = 1 := rfl
-  rw [this, Derivation.map_one_eq_zero, smul_zero]
-
-@[simp]
-theorem modelDLog_algebraMap (c : l) : modelDLog l B (algebraMap l L c) = 0 := by
-  rw [modelDLog_of_mem (IntermediateField.algebraMap_mem _ c), modelD_algebraMap, smul_zero]
-
-theorem modelDLog_pow (hy : y ∈ model l B) (hy0 : y ≠ 0) (n : ℕ) :
-    modelDLog l B (y ^ n) = (n : model l B) • modelDLog l B y := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, modelDLog_mul (pow_mem hy n) hy (pow_ne_zero n hy0) hy0, ih, Nat.cast_succ,
-      add_smul, one_smul]
-
-theorem modelDLog_inv (hy : y ∈ model l B) (hy0 : y ≠ 0) :
-    modelDLog l B y⁻¹ = -modelDLog l B y := by
-  have := modelDLog_mul (inv_mem hy) hy (inv_ne_zero hy0) hy0
-  rw [inv_mul_cancel₀ hy0, modelDLog_one] at this
-  exact eq_neg_of_add_eq_zero_left this.symm
-
-theorem modelDLog_algebraMap_mul (c : l) (hc : c ≠ 0) (hy : y ∈ model l B) (hy0 : y ≠ 0) :
-    modelDLog l B (algebraMap l L c * y) = modelDLog l B y := by
-  rw [modelDLog_mul (IntermediateField.algebraMap_mem _ c) hy (by simpa using hc) hy0,
-    modelDLog_algebraMap,
-    zero_add]
-
-/-- `dlog (1 - y) = -(y / (1 - y)) • dlog y` in `Ω_B`. -/
-theorem modelDLog_one_sub {B : ι → L} {y : L} (hy : y ∈ model l B) (hy0 : y ≠ 0)
-    (hy1 : 1 - y ≠ 0) :
-    modelDLog l B (1 - y) = (-(⟨y, hy⟩ / (1 - ⟨y, hy⟩)) : model l B) • modelDLog l B y := by
-  have h1y : 1 - y ∈ model l B := sub_mem (one_mem _) hy
-  have e : (⟨1 - y, h1y⟩ : model l B) = 1 - ⟨y, hy⟩ := rfl
-  have hy0' : (⟨y, hy⟩ : model l B) ≠ 0 := fun h0 ↦ hy0 (congrArg Subtype.val h0)
-  have hy1' : (1 - ⟨y, hy⟩ : model l B) ≠ 0 := fun h0 ↦ hy1 (congrArg Subtype.val h0)
-  rw [modelDLog_of_mem h1y, modelDLog_of_mem hy, smul_smul, modelD_of_mem h1y,
-    modelD_of_mem hy, e, map_sub, Derivation.map_one_eq_zero, zero_sub, smul_neg, ← neg_smul]
-  congr 1
-  field_simp
-
-end ModelDLog
-
-/-! ### The group `W` and `dlog_A` (Lemma 6.4) -/
-
-section W
-
-variable (p : ℕ)
-
-/-- Blueprint Section 6.3: the subgroup `W ≤ V_{L|l}` of elements of non-negative height. We
-define it as the set of `v` having a representative `(N, a)`, `N` prime to `p`, with `a ∈ L_B`;
-for `B` a transcendence basis this is `{0} ∪ {v ≠ 0 : ht(v) ≥ 0}` (`mem_W_iff`, from Lemma 4.3).
--/
-def W (l : Type*) {L : Type*} [Field l] [Field L] [Algebra l L] (p : ℕ) {ι : Type*}
-    (B : ι → L) : AddSubgroup (V l L) where
-  carrier := {v | ∃ (N : ℕ) (a : Lˣ), IsVRep p v N a ∧ (a : L) ∈ model l B}
-  zero_mem' := ⟨1, 1, ⟨one_pos, Nat.coprime_one_left p, by simp⟩, by simp⟩
-  add_mem' := by
-    rintro v w ⟨N, a, hv, ha⟩ ⟨M, b, hw, hb⟩
-    refine ⟨N * M, a ^ M * b ^ N,
-      ⟨Nat.mul_pos hv.pos hw.pos, Nat.coprime_mul_iff_left.2 ⟨hv.coprime, hw.coprime⟩, ?_⟩, ?_⟩
-    · rw [cls_mul, cls_pow, cls_pow, ← hv.nsmul_eq, ← hw.nsmul_eq, smul_add, smul_smul,
-        smul_smul, mul_comm M N]
-    · push_cast
-      exact mul_mem (pow_mem ha M) (pow_mem hb N)
-  neg_mem' := by
-    rintro v ⟨N, a, hv, ha⟩
-    refine ⟨N, a⁻¹, ⟨hv.pos, hv.coprime, ?_⟩, ?_⟩
-    · rw [smul_neg, hv.nsmul_eq, cls_inv]
-    · push_cast
-      exact inv_mem ha
-
-variable {p} {B : ι → L} {v w : V l L}
-
-theorem mem_W_iff_exists :
-    v ∈ W l p B ↔ ∃ (N : ℕ) (a : Lˣ), IsVRep p v N a ∧ (a : L) ∈ model l B :=
-  Iff.rfl
-
-theorem cls_mem_W {a : Lˣ} (ha : (a : L) ∈ model l B) :
-    cls (constUnits l L) (.ofMul a) ∈ W l p B :=
-  ⟨1, a, isVRep_cls p a, ha⟩
-
-variable (p)
-
-open Classical in
-/-- Blueprint Lemma 6.4(a): the logarithmic derivative `dlog_A : W → Ω_B`, with
-`dlog_A(v) = N⁻¹ • dlog a` for every representative `(N, a)` of `v ∈ W` with `a ∈ L_B`
-(`dlogA_eq`). It is `0` off `W` (`dlogA_of_notMem`). -/
-noncomputable def dlogA (B : ι → L) (v : V l L) : Ω[model l B⁄l] :=
-  if h : ∃ (N : ℕ) (a : Lˣ), IsVRep p v N a ∧ (a : L) ∈ model l B then
-    ((h.choose : ℕ) : model l B)⁻¹ • modelDLog l B (h.choose_spec.choose : L)
-  else 0
-
-theorem dlogA_of_notMem (hv : v ∉ W l p B) : dlogA p B v = 0 :=
-  dite_eq_right hv
-
-variable [CharP L p] [IsRelAlgClosed l L]
-
-omit [IsRelAlgClosed l L] in
-theorem natCast_model_ne_zero {N : ℕ} {a : Lˣ} (hv : IsVRep p v N a) :
-    ((N : ℕ) : model l B) ≠ 0 := fun h ↦
-  hv.natCast_ne_zero p (by simpa using congrArg Subtype.val h)
-
-/-- **Blueprint Lemma 6.4(a)**: `dlog_A(v) = N⁻¹ • da/a` for every representative `(N, a)` of
-`v ∈ W` (`N` prime to `p`, `a ∈ L_B`). -/
-theorem dlogA_eq {N : ℕ} {a : Lˣ} (hv : IsVRep p v N a) (ha : (a : L) ∈ model l B) :
-    dlogA p B v = ((N : model l B))⁻¹ • modelDLog l B a := by
-  have hex : ∃ (N : ℕ) (a : Lˣ), IsVRep p v N a ∧ (a : L) ∈ model l B := ⟨N, a, hv, ha⟩
-  rw [dlogA, dite_eq_left hex]
-  obtain ⟨hv₀, ha₀⟩ := hex.choose_spec.choose_spec
-  obtain ⟨c, hc⟩ := V.rep_unique hv₀.nsmul_eq hv.nsmul_eq
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    rw [map_zero, zero_mul] at hc
-    exact pow_ne_zero _ (Units.ne_zero _) hc
-  have key : (N : model l B) • modelDLog l B (hex.choose_spec.choose : L) =
-      (hex.choose : model l B) • modelDLog l B a := by
-    rw [← modelDLog_pow ha₀ (Units.ne_zero _), ← modelDLog_pow ha a.ne_zero, hc,
-      modelDLog_algebraMap_mul c hc0 (pow_mem ha _) (pow_ne_zero _ a.ne_zero)]
-  have hN := natCast_model_ne_zero p (B := B) hv
-  have hN₀ := natCast_model_ne_zero p (B := B) hv₀
-  calc ((hex.choose : ℕ) : model l B)⁻¹ • modelDLog l B (hex.choose_spec.choose : L)
-      = ((hex.choose : model l B)⁻¹ * (N : model l B)⁻¹) •
-          ((N : model l B) • modelDLog l B (hex.choose_spec.choose : L)) := by
-        rw [smul_smul, mul_assoc, inv_mul_cancel₀ hN, mul_one]
-    _ = (N : model l B)⁻¹ • modelDLog l B a := by
-        rw [key, smul_smul, mul_comm, ← mul_assoc, mul_inv_cancel₀ hN₀, one_mul]
-
-theorem dlogA_cls {a : Lˣ} (ha : (a : L) ∈ model l B) :
-    dlogA p B (cls (constUnits l L) (.ofMul a)) = modelDLog l B a := by
-  rw [dlogA_eq p (isVRep_cls p a) ha, Nat.cast_one, inv_one, one_smul]
-
-theorem dlogA_zero : dlogA p B (0 : V l L) = 0 := by
-  have h1 : ((1 : Lˣ) : L) ∈ model l B := by simp
-  have := dlogA_cls p h1
-  rwa [cls_one, Units.val_one, modelDLog_one] at this
-
-/-- **Blueprint Lemma 6.4(a)**: `dlog_A` is additive on `W`. -/
-theorem dlogA_add (hv : v ∈ W l p B) (hw : w ∈ W l p B) :
-    dlogA p B (v + w) = dlogA p B v + dlogA p B w := by
-  obtain ⟨N, a, hva, ha⟩ := mem_W_iff_exists.1 hv
-  obtain ⟨M, b, hwb, hb⟩ := mem_W_iff_exists.1 hw
-  have hrep : IsVRep p (v + w) (N * M) (a ^ M * b ^ N) :=
-    ⟨Nat.mul_pos hva.pos hwb.pos, Nat.coprime_mul_iff_left.2 ⟨hva.coprime, hwb.coprime⟩, by
-      rw [cls_mul, cls_pow, cls_pow, ← hva.nsmul_eq, ← hwb.nsmul_eq, smul_add, smul_smul,
-        smul_smul, mul_comm M N]⟩
-  have hmem : ((a ^ M * b ^ N : Lˣ) : L) ∈ model l B := by
-    push_cast
-    exact mul_mem (pow_mem ha M) (pow_mem hb N)
-  have hN := natCast_model_ne_zero p (B := B) hva
-  have hM := natCast_model_ne_zero p (B := B) hwb
-  rw [dlogA_eq p hrep hmem, dlogA_eq p hva ha, dlogA_eq p hwb hb]
-  push_cast
-  rw [modelDLog_mul (pow_mem ha M) (pow_mem hb N) (pow_ne_zero _ a.ne_zero)
-    (pow_ne_zero _ b.ne_zero), modelDLog_pow ha a.ne_zero, modelDLog_pow hb b.ne_zero, smul_add,
-    smul_smul, smul_smul]
-  congr 1 <;> congr 1 <;> field_simp
-
-/-- **Blueprint Lemma 6.4(a)**: `dlog_A : W → Ω_B` as a homomorphism. -/
-noncomputable def dlogAHom (l : Type*) {L : Type*} [Field l] [Field L] [Algebra l L] (p : ℕ)
-    [CharP L p] [IsRelAlgClosed l L] {ι : Type*} (B : ι → L) : W l p B →+ Ω[model l B⁄l] where
-  toFun v := dlogA p B v
-  map_zero' := dlogA_zero p
-  map_add' v w := dlogA_add p v.2 w.2
-
-theorem dlogAHom_apply (v : W l p B) : dlogAHom l p B v = dlogA p B v :=
-  rfl
-
-theorem dlogA_neg (hv : v ∈ W l p B) : dlogA p B (-v) = -dlogA p B v :=
-  map_neg (dlogAHom l p B) ⟨v, hv⟩
-
-theorem dlogA_zsmul (hv : v ∈ W l p B) (n : ℤ) : dlogA p B (n • v) = n • dlogA p B v :=
-  map_zsmul (dlogAHom l p B) n ⟨v, hv⟩
-
-theorem dlogA_sub (hv : v ∈ W l p B) (hw : w ∈ W l p B) :
-    dlogA p B (v - w) = dlogA p B v - dlogA p B w :=
-  map_sub (dlogAHom l p B) ⟨v, hv⟩ ⟨w, hw⟩
-
-variable [Fact p.Prime] [PerfectField L]
-
-/-- The chosen representative of `v ∈ W` lies in `L_B`. -/
-theorem vRep_mem_model (hv : v ∈ W l p B) : (vRep p v : L) ∈ model l B := by
-  obtain ⟨N, a, hva, ha⟩ := mem_W_iff_exists.1 hv
-  have h' := isVRep_vRep p v
-  obtain ⟨c, hc⟩ := V.rep_unique h'.nsmul_eq hva.nsmul_eq
-  set t : model l B :=
-    ⟨algebraMap l L c * (a : L) ^ vRepNat p v,
-      mul_mem (IntermediateField.algebraMap_mem _ c) (pow_mem ha _)⟩
-  have ht0 : t ≠ 0 := fun h0 ↦ by
-    have : (vRep p v : L) ^ N = 0 := by
-      rw [hc]
-      exact congrArg Subtype.val h0
-    exact pow_ne_zero _ (Units.ne_zero _) this
-  have hroot : Polynomial.aeval (vRep p v : L) (Polynomial.X ^ N - Polynomial.C t) = 0 := by
-    rw [map_sub, map_pow, Polynomial.aeval_X, Polynomial.aeval_C,
-      IntermediateField.algebraMap_apply, hc, sub_self]
-  have hsep : IsSeparable (model l B) (vRep p v : L) :=
-    (Polynomial.separable_X_pow_sub_C t (natCast_model_ne_zero p hva) ht0).of_dvd
-      (minpoly.dvd _ _ hroot)
-  exact mem_model_of_isSeparable le_rfl hsep
-
-/-- Blueprint Section 6.3: `W = {0} ∪ {v ≠ 0 : ht(v) ≥ 0}` (by Lemma 4.3(a)). -/
-theorem mem_W_iff (hB : IsTranscendenceBasis l B) : v ∈ W l p B ↔ v = 0 ∨ 0 ≤ hgtV p B v := by
-  constructor
-  · intro hv
-    by_cases hv0 : v = 0
-    · exact Or.inl hv0
-    exact Or.inr ((mem_model_iff_hgt_nonneg p hB ((isVRep_vRep p v).transcendental p hv0)).1
-      (vRep_mem_model p hv))
-  · rintro (rfl | h)
-    · exact zero_mem _
-    by_cases hv0 : v = 0
-    · rw [hv0]
-      exact zero_mem _
-    exact ⟨_, _, isVRep_vRep p v,
-      (mem_model_iff_hgt_nonneg p hB ((isVRep_vRep p v).transcendental p hv0)).2 h⟩
-
-/-- **Blueprint Lemma 6.4(b)**: for `v ∈ W \ 0`, `dlog_A(v) ≠ 0` iff `ht(v) = 0`. -/
-theorem dlogA_ne_zero_iff (hB : IsTranscendenceBasis l B) (hv : v ∈ W l p B) (hv0 : v ≠ 0) :
-    dlogA p B v ≠ 0 ↔ hgtV p B v = 0 := by
-  have h' := isVRep_vRep p v
-  have hm := vRep_mem_model p hv
-  have hN := natCast_model_ne_zero p (B := B) h'
-  rw [dlogA_eq p h' hm, hgtV, hgt_eq_zero_iff p hB (h'.transcendental p hv0), Ne, smul_eq_zero,
-    not_or, modelDLog_eq_zero_iff hm (Units.ne_zero _)]
-  simp [hN, hm]
-
-/-- **Blueprint Lemma 6.4(b)**: if `ht(v) = 0`, then `F · dlog_A(v) = ω_B(Q_v)`. (For `v = 0`
-both sides are `0`.) -/
-theorem span_dlogA_eq_omega (hB : IsTranscendenceBasis l B) (hv : hgtV p B v = 0) :
-    (model l B) ∙ dlogA p B v = omega l p B (vRep p v : L) := by
-  have hW : v ∈ W l p B := (mem_W_iff p hB).2 (Or.inr hv.ge)
-  have h' := isVRep_vRep p v
-  have hm := vRep_mem_model p hW
-  have hN := natCast_model_ne_zero p (B := B) h'
-  have ha0 : (⟨(vRep p v : L), hm⟩ : model l B) ≠ 0 :=
-    fun h0 ↦ Units.ne_zero _ (congrArg Subtype.val h0)
-  rw [omega_eq_span_of_hgt_eq_zero p hv, dlogA_eq p h' hm, modelDLog_of_mem hm, smul_smul]
-  exact Submodule.span_singleton_smul_eq (IsUnit.mk0 _ (mul_ne_zero (inv_ne_zero hN)
-    (inv_ne_zero ha0))) _
-
-/-- **Blueprint Lemma 6.4(c)**: `ker dlog_A = p W`. -/
-theorem dlogA_eq_zero_iff (hB : IsTranscendenceBasis l B) (hv : v ∈ W l p B) :
-    dlogA p B v = 0 ↔ ∃ w ∈ W l p B, v = p • w := by
-  have hp := (Fact.out : p.Prime)
-  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hp.ne_zero
-  constructor
-  · intro h0
-    by_cases hv0 : v = 0
-    · exact ⟨0, zero_mem _, by rw [hv0, smul_zero]⟩
-    have hh : hgtV p B v ≠ 0 := fun h ↦ (dlogA_ne_zero_iff p hB hv hv0).2 h h0
-    have hpos : 0 ≤ hgtV p B v := ((mem_W_iff p hB).1 hv).resolve_left hv0
-    refine ⟨(p : ℚ)⁻¹ • v, (mem_W_iff p hB).2 (Or.inr ?_), ?_⟩
-    · rw [hgtV_smul p hB hv0 (inv_ne_zero hp0), padicValRat.inv, padicValRat.self hp.one_lt]
-      omega
-    · rw [← Nat.cast_smul_eq_nsmul ℚ, smul_smul, mul_inv_cancel₀ hp0, one_smul]
-  · rintro ⟨w, hw, rfl⟩
-    have : CharP (model l B) p := (Algebra.charP_iff (model l B) L p).mpr inferInstance
-    have e : dlogA p B (p • w) = p • dlogA p B w := map_nsmul (dlogAHom l p B) p ⟨w, hw⟩
-    rw [e, ← Nat.cast_smul_eq_nsmul (model l B), CharP.cast_eq_zero, zero_smul]
-
-/-- **Blueprint Lemma 6.4(c)**: `V = ⋃_j p^{-j} W`. -/
-theorem exists_pow_nsmul_mem_W (hB : IsTranscendenceBasis l B) (v : V l L) :
-    ∃ j : ℕ, p ^ j • v ∈ W l p B := by
-  by_cases hv0 : v = 0
-  · exact ⟨0, by rw [hv0, smul_zero]; exact zero_mem _⟩
-  refine ⟨(-hgtV p B v).toNat, (mem_W_iff p hB).2 (Or.inr ?_)⟩
-  rw [hgtV_pow_nsmul p hB hv0]
-  omega
-
-/-- **Blueprint Lemma 6.4(c)**: `⋂_j p^j W = 0`. -/
-theorem eq_zero_of_forall_mem_pow_nsmul_W (hB : IsTranscendenceBasis l B)
-    (h : ∀ j : ℕ, ∃ w ∈ W l p B, v = p ^ j • w) : v = 0 := by
-  by_contra hv0
-  obtain ⟨w, hw, hvw⟩ := h ((hgtV p B v).toNat + 1)
-  have hw0 : w ≠ 0 := fun h0 ↦ hv0 (by rw [hvw, h0, smul_zero])
-  have hpos : 0 ≤ hgtV p B w := ((mem_W_iff p hB).1 hw).resolve_left hw0
-  have e := hgtV_pow_nsmul p hB hw0 ((hgtV p B v).toNat + 1)
-  rw [← hvw] at e
-  omega
-
-end W
-
 /-! ### Four vectors avoiding three lines (linear algebra for Lemma 6.5(c)) -/
 
 section FourVectors
 
 variable {F Ω : Type*} [Field F] [AddCommGroup Ω] [Module F Ω]
 
-/-- If `e₀, e₁, e₂` are linearly independent, then any two of the four vectors
-`e₀, e₁, e₂, e₀ + e₁ + e₂` are linearly independent. -/
-theorem linearIndependent_pair_four {e : Fin 3 → Ω} (h : LinearIndependent F e) {i j : Fin 4}
-    (hij : i < j) :
-    LinearIndependent F ![![e 0, e 1, e 2, e 0 + e 1 + e 2] i,
-      ![e 0, e 1, e 2, e 0 + e 1 + e 2] j] := by
-  have hli : ∀ a b c : F, a • e 0 + b • e 1 + c • e 2 = 0 → a = 0 ∧ b = 0 ∧ c = 0 := by
-    intro a b c habc
-    have := Fintype.linearIndependent_iff.1 h ![a, b, c]
-      (by simpa [Fin.sum_univ_three] using habc)
-    exact ⟨this 0, this 1, this 2⟩
-  refine LinearIndependent.pair_iff.2 fun s t hst ↦ ?_
-  fin_cases i <;> fin_cases j <;> simp at hij <;>
-    simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Fin.zero_eta, Fin.mk_one,
-      Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at hst
-  · obtain ⟨h1, h2, -⟩ := hli s t 0 (by linear_combination (norm := module) hst)
-    exact ⟨h1, h2⟩
-  · obtain ⟨h1, -, h2⟩ := hli s 0 t (by linear_combination (norm := module) hst)
-    exact ⟨h1, h2⟩
-  · obtain ⟨h1, h2, -⟩ := hli (s + t) t t (by linear_combination (norm := module) hst)
-    exact ⟨by linear_combination h1 - h2, h2⟩
-  · obtain ⟨-, h1, h2⟩ := hli 0 s t (by linear_combination (norm := module) hst)
-    exact ⟨h1, h2⟩
-  · obtain ⟨h2, h1, -⟩ := hli t (s + t) t (by linear_combination (norm := module) hst)
-    exact ⟨by linear_combination h1 - h2, h2⟩
-  · obtain ⟨h2, -, h1⟩ := hli t t (s + t) (by linear_combination (norm := module) hst)
-    exact ⟨by linear_combination h1 - h2, h2⟩
-
-/-- Blueprint Lemma 6.5(c), linear algebra part: if `e₀, e₁, e₂` are linearly independent, then
-for any three vectors `vₖ` one of the four vectors `e₀, e₁, e₂, e₀ + e₁ + e₂` lies on none of the
-lines `F ∙ vₖ` (each line contains at most one of them). -/
-theorem exists_notMem_span_four {e : Fin 3 → Ω} (h : LinearIndependent F e) (v₁ v₂ v₃ : Ω) :
-    ∃ i : Fin 4, ![e 0, e 1, e 2, e 0 + e 1 + e 2] i ∉ F ∙ v₁ ∧
-      ![e 0, e 1, e 2, e 0 + e 1 + e 2] i ∉ F ∙ v₂ ∧
-      ![e 0, e 1, e 2, e 0 + e 1 + e 2] i ∉ F ∙ v₃ := by
-  set u : Fin 4 → Ω := ![e 0, e 1, e 2, e 0 + e 1 + e 2]
+/-- Blueprint Lemma 6.5(c), linear algebra part: if the four vectors `u₀, u₁, u₂, u₃` are pairwise
+linearly independent, then for any three vectors `vₖ` one of the `uᵢ` lies on none of the lines
+`F ∙ vₖ` (each line contains at most one of them). -/
+theorem exists_notMem_span_four {u₀ u₁ u₂ u₃ : Ω} (h₀₁ : LinearIndependent F ![u₀, u₁])
+    (h₀₂ : LinearIndependent F ![u₀, u₂]) (h₀₃ : LinearIndependent F ![u₀, u₃])
+    (h₁₂ : LinearIndependent F ![u₁, u₂]) (h₁₃ : LinearIndependent F ![u₁, u₃])
+    (h₂₃ : LinearIndependent F ![u₂, u₃]) (v₁ v₂ v₃ : Ω) :
+    ∃ i : Fin 4, ![u₀, u₁, u₂, u₃] i ∉ F ∙ v₁ ∧ ![u₀, u₁, u₂, u₃] i ∉ F ∙ v₂ ∧
+      ![u₀, u₁, u₂, u₃] i ∉ F ∙ v₃ := by
+  set u : Fin 4 → Ω := ![u₀, u₁, u₂, u₃]
+  have hu : ∀ i j : Fin 4, i < j → LinearIndependent F ![u i, u j] := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) | assumption
   by_contra hcon
   push Not at hcon
   -- each `u i` lies on one of the three lines, `F ∙ v_{c i}`
@@ -438,12 +77,18 @@ theorem exists_notMem_span_four {e : Fin 3 → Ω} (h : LinearIndependent F e) (
     intro i j hij
     by_contra hne
     rcases lt_or_gt_of_ne hne with hlt | hlt
-    · exact notMem_span_singleton_of_mem_of_linearIndependent
-        (linearIndependent_pair_four h hlt) (hc i) (hij ▸ hc j)
-    · exact notMem_span_singleton_of_mem_of_linearIndependent
-        (linearIndependent_pair_four h hlt) (hc j) (hij ▸ hc i)
+    · exact notMem_span_singleton_of_mem_of_linearIndependent (hu i j hlt) (hc i) (hij ▸ hc j)
+    · exact notMem_span_singleton_of_mem_of_linearIndependent (hu j i hlt) (hc j) (hij ▸ hc i)
   have := Fintype.card_le_of_injective c hinj
   simp at this
+
+/-- Two vectors with coordinates `(α, β)`, `(γ, δ)` in a basis `e₀, e₁` of a plane are linearly
+independent if `α δ - β γ ≠ 0`. -/
+theorem linearIndependent_pair_of_coords {e₀ e₁ u w : Ω} (h : LinearIndependent F ![e₀, e₁])
+    {α β γ δ : F} (hu : u = α • e₀ + β • e₁) (hw : w = γ • e₀ + δ • e₁)
+    (hdet : α * δ - β * γ ≠ 0) : LinearIndependent F ![u, w] := by
+  rw [hu, hw]
+  exact linearIndependent_pair_smul_add h hdet
 
 end FourVectors
 
@@ -462,7 +107,7 @@ theorem exists_trBasis : ∃ s : Set L, IsTranscendenceBasis l ((↑) : s → L)
   obtain ⟨t, hst, ht⟩ := exists_isTranscendenceBasis_superset h.to_subtype_range
   exact ⟨t, ht, fun i ↦ hst ⟨i, rfl⟩⟩
 
-/-- Blueprint Section 6.3: the transcendence basis `A ⊇ {a₁, a₂, a₃}` of `L / l`, as a set. -/
+/-- Blueprint Section 6.3: the transcendence basis `A ⊇ {a₁, a₂}` of `L / l`, as a set. -/
 noncomputable def trBasis : Set L :=
   (H.exists_trBasis p).choose
 
@@ -473,7 +118,7 @@ def B : H.trBasis p → L :=
 theorem isTranscendenceBasis_B : IsTranscendenceBasis l (H.B p) :=
   (H.exists_trBasis p).choose_spec.1
 
-theorem ρ_x_mem_trBasis (i : Fin 3) : (H.ρ p (H.x i) : L) ∈ H.trBasis p :=
+theorem ρ_x_mem_trBasis (i : Fin 2) : (H.ρ p (H.x i) : L) ∈ H.trBasis p :=
   (H.exists_trBasis p).choose_spec.2 i
 
 /-- Blueprint Section 6.3: the adapted model `F = L_A`. -/
@@ -483,7 +128,7 @@ noncomputable abbrev F : IntermediateField l L :=
 variable [IsRelAlgClosed l L]
 
 /-- The `x i` have height `0` (their representatives belong to `A`). -/
-theorem hgtV_x (i : Fin 3) : hgtV p (H.B p) (H.ψK (H.x i)) = 0 :=
+theorem hgtV_x (i : Fin 2) : hgtV p (H.B p) (H.ψK (H.x i)) = 0 :=
   hgt_apply p (H.isTranscendenceBasis_B p) ⟨_, H.ρ_x_mem_trBasis p i⟩
 
 variable [PerfectField K]
@@ -560,11 +205,11 @@ theorem mem_K₀_of_mem {x : K} (hx : x ∈ H.k) : x ∈ H.K₀ p := by
   rw [mem_K₀_iff, H.ψK_eq_zero_iff.2 hx]
   exact zero_mem _
 
-theorem x_mem_K₀ (i : Fin 3) : (H.x i : K) ∈ H.K₀ p := by
+theorem x_mem_K₀ (i : Fin 2) : (H.x i : K) ∈ H.K₀ p := by
   rw [H.mem_K₀_iff_hgtV p (H.x_notMem i), H.hgtV_x p i]
 
 /-- The elements `x i` of (A3), as units of `K₀`. -/
-noncomputable def xK₀ (i : Fin 3) : (H.K₀ p)ˣ :=
+noncomputable def xK₀ (i : Fin 2) : (H.K₀ p)ˣ :=
   Units.mk0 ⟨H.x i, H.x_mem_K₀ p i⟩ fun h ↦ (H.x i).ne_zero (congrArg Subtype.val h)
 
 theorem ψ_units_map_subtype (u : (H.K₀ p)ˣ) :
@@ -612,7 +257,7 @@ theorem Δhom_eq_zero_iff_one_sub (x : (H.K₀ p)ˣ) (hx : (1 : H.K₀ p) - x �
   exact not_iff_not.1 (h1.trans h2.symm)
 
 /-- (H2), **Blueprint Lemma 6.5(b)**: for primitive `x`, `Δ(1 - x) ∈ F · Δ(x)` (both span
-`ω_A(Q_x)`, by Lemma 6.4(b) and Proposition 6.1). -/
+`ω_A(Q_x)`, by Lemma 5.1(b) and Proposition 6.1). -/
 theorem Δhom_one_sub_mem_span (x : (H.K₀ p)ˣ) (hx : (1 : H.K₀ p) - x ≠ 0)
     (h : H.Δhom p (.ofMul x) ≠ 0) :
     H.Δhom p (.ofMul (Units.mk0 (1 - x) hx)) ∈ (H.F p) ∙ H.Δhom p (.ofMul x) := by
@@ -626,7 +271,7 @@ theorem Δhom_one_sub_mem_span (x : (H.K₀ p)ˣ) (hx : (1 : H.K₀ p) - x ≠ 0
   -- `ψ(x)` and `ψ(1 - x)` both have height `0` (Proposition 6.1)
   have h0 := (dlogA_ne_zero_iff p hB hW (H.ψK_ne_zero hy)).1 h
   have h1 : hgtV p (H.B p) (H.ψK (1 - y)) = 0 := by rw [H.hgtV_one_sub p hB hy, h0]
-  -- so `Δ(x)` and `Δ(1 - x)` both span `ω_A(Q_x)` (Lemma 6.4(b))
+  -- so `Δ(x)` and `Δ(1 - x)` both span `ω_A(Q_x)` (Lemma 5.1(b))
   have hspan : (H.F p) ∙ dlogA p (H.B p) (H.ψK (1 - y)) =
       (H.F p) ∙ dlogA p (H.B p) (H.ψK y) := by
     rw [span_dlogA_eq_omega p hB h1, span_dlogA_eq_omega p hB h0]
@@ -634,24 +279,23 @@ theorem Δhom_one_sub_mem_span (x : (H.K₀ p)ˣ) (hx : (1 : H.K₀ p) - x ≠ 0
   rw [← hspan]
   exact Submodule.mem_span_singleton_self _
 
-/-- **Blueprint Lemma 6.5(c)**: the three elements `x 0, x 1, x 2` of (A3) (the blueprint's
-`x_1, x_2, x_3`) are primitive and `Δ(x 0), Δ(x 1), Δ(x 2)` are linearly independent:
-`Δ(x i) = N_i⁻¹ • dlog a_i`, where `(N_i, a_i)` is the chosen representative of `ψ(x i)` and the
-`a_i` belong to the transcendence basis `A`. -/
+/-- **Blueprint Lemma 6.5(c)**: the two elements `x 0, x 1` of (A3) are primitive and
+`Δ(x 0), Δ(x 1)` are linearly independent: `Δ(x i) = N_i⁻¹ • dlog a_i`, where `(N_i, a_i)` is the
+chosen representative of `ψ(x i)` and the `a_i` belong to the transcendence basis `A`. -/
 theorem linearIndependent_Δhom_x :
     LinearIndependent (H.F p) fun i ↦ H.Δhom p (.ofMul (H.xK₀ p i)) := by
   have hB := H.isTranscendenceBasis_B p
   -- the representatives `a i = ρ (x i)` are distinct elements of the transcendence basis `A`
   have hinj : Function.Injective fun i ↦ (H.ρ p (H.x i) : L) :=
     ((vAlgIndep_iff_algebraicIndependent_vRep p).1 H.vAlgIndep_x).injective
-  let f : Fin 3 → H.trBasis p := fun i ↦ ⟨_, H.ρ_x_mem_trBasis p i⟩
+  let f : Fin 2 → H.trBasis p := fun i ↦ ⟨_, H.ρ_x_mem_trBasis p i⟩
   have hf : Function.Injective f := fun i j hij ↦ hinj (congrArg Subtype.val hij)
-  have hmem (i : Fin 3) : (H.ρ p (H.x i) : L) ∈ H.F p := self_mem_model (H.B p) (f i)
-  have hne (i : Fin 3) : (⟨_, hmem i⟩ : H.F p) ≠ 0 :=
+  have hmem (i : Fin 2) : (H.ρ p (H.x i) : L) ∈ H.F p := self_mem_model (H.B p) (f i)
+  have hne (i : Fin 2) : (⟨_, hmem i⟩ : H.F p) ≠ 0 :=
     fun h0 ↦ Units.ne_zero _ (congrArg Subtype.val h0)
-  have hN (i : Fin 3) := natCast_model_ne_zero p (B := H.B p) (H.isVRep_ρ p (H.x i))
+  have hN (i : Fin 2) := natCast_model_ne_zero p (B := H.B p) (H.isVRep_ρ p (H.x i))
   -- `Δ(x i) = (N i)⁻¹ (a i)⁻¹ • d (a i)`
-  let w : Fin 3 → (H.F p)ˣ := fun i ↦
+  let w : Fin 2 → (H.F p)ˣ := fun i ↦
     Units.mk0 (((vRepNat p (H.ψK (H.x i)) : ℕ) : H.F p)⁻¹ * (⟨_, hmem i⟩ : H.F p)⁻¹)
       (mul_ne_zero (inv_ne_zero (hN i)) (inv_ne_zero (hne i)))
   have hfun : (fun i ↦ H.Δhom p (.ofMul (H.xK₀ p i))) =
@@ -665,18 +309,95 @@ theorem linearIndependent_Δhom_x :
   exact (linearIndependent_modelD hB.1).comp f hf
 
 /-- (H3), **Blueprint Lemma 6.5(c)**: for any three lines (or vectors) in `Ω_A` there is a
-primitive `z` (a monomial in the `x i`) such that `F · Δ(z)` is none of them. -/
+primitive `z` such that `F · Δ(z)` is none of them.
+
+Only the two elements `x₀ = x 0`, `x₁ = x 1` of (A3) are used: the four elements `x₀`, `x₁`,
+`x₀ x₁` and, if `p ≠ 2`, `x₀ / x₁` (with `Δ = Δ₀ - Δ₁`), if `p = 2`, `x₁ (1 - s) = x₀ + x₁` for
+`s = -x₀/x₁` (with `Δ = μ Δ₀ + (1 - μ) Δ₁`, where `Δ(1 - s) = μ Δ(s)` and `μ ≠ 0, 1` by (H1) and
+(H2)), have pairwise non-proportional `Δ`'s (`exists_notMem_span_four`). -/
 theorem exists_Δhom_notMem_span (v₁ v₂ v₃ : Ω[H.F p⁄l]) : ∃ z : (H.K₀ p)ˣ,
     H.Δhom p (.ofMul z) ∉ (H.F p) ∙ v₁ ∧ H.Δhom p (.ofMul z) ∉ (H.F p) ∙ v₂ ∧
       H.Δhom p (.ofMul z) ∉ (H.F p) ∙ v₃ := by
-  obtain ⟨i, hi⟩ := exists_notMem_span_four (H.linearIndependent_Δhom_x p) v₁ v₂ v₃
-  fin_cases i
-  · exact ⟨H.xK₀ p 0, hi⟩
-  · exact ⟨H.xK₀ p 1, hi⟩
-  · exact ⟨H.xK₀ p 2, hi⟩
-  · refine ⟨H.xK₀ p 0 * H.xK₀ p 1 * H.xK₀ p 2, ?_⟩
-    rw [ofMul_mul, ofMul_mul, map_add, map_add]
-    exact hi
+  set x₀ := H.xK₀ p 0
+  set x₁ := H.xK₀ p 1
+  have hli : LinearIndependent (H.F p) ![H.Δhom p (.ofMul x₀), H.Δhom p (.ofMul x₁)] := by
+    convert H.linearIndependent_Δhom_x p using 1
+    ext i
+    fin_cases i <;> rfl
+  -- it suffices to find two more units whose `Δ`'s are pairwise non-proportional with `Δ₀, Δ₁`
+  suffices h : ∃ (z₂ z₃ : (H.K₀ p)ˣ) (a₂ b₂ a₃ b₃ : H.F p),
+      H.Δhom p (.ofMul z₂) = a₂ • H.Δhom p (.ofMul x₀) + b₂ • H.Δhom p (.ofMul x₁) ∧
+      H.Δhom p (.ofMul z₃) = a₃ • H.Δhom p (.ofMul x₀) + b₃ • H.Δhom p (.ofMul x₁) ∧
+      a₂ ≠ 0 ∧ b₂ ≠ 0 ∧ a₃ ≠ 0 ∧ b₃ ≠ 0 ∧ a₂ * b₃ - b₂ * a₃ ≠ 0 by
+    obtain ⟨z₂, z₃, a₂, b₂, a₃, b₃, h₂, h₃, ha₂, hb₂, ha₃, hb₃, hdet⟩ := h
+    have c₀ : H.Δhom p (.ofMul x₀) =
+        (1 : H.F p) • H.Δhom p (.ofMul x₀) + (0 : H.F p) • H.Δhom p (.ofMul x₁) := by simp
+    have c₁ : H.Δhom p (.ofMul x₁) =
+        (0 : H.F p) • H.Δhom p (.ofMul x₀) + (1 : H.F p) • H.Δhom p (.ofMul x₁) := by simp
+    obtain ⟨i, hi⟩ := exists_notMem_span_four
+      (linearIndependent_pair_of_coords hli c₀ c₁ (by simp))
+      (linearIndependent_pair_of_coords hli c₀ h₂ (by simpa using hb₂))
+      (linearIndependent_pair_of_coords hli c₀ h₃ (by simpa using hb₃))
+      (linearIndependent_pair_of_coords hli c₁ h₂ (by simpa using ha₂))
+      (linearIndependent_pair_of_coords hli c₁ h₃ (by simpa using ha₃))
+      (linearIndependent_pair_of_coords hli h₂ h₃ hdet) v₁ v₂ v₃
+    fin_cases i
+    · exact ⟨x₀, hi⟩
+    · exact ⟨x₁, hi⟩
+    · exact ⟨z₂, hi⟩
+    · exact ⟨z₃, hi⟩
+  have hmul : H.Δhom p (.ofMul (x₀ * x₁)) =
+      (1 : H.F p) • H.Δhom p (.ofMul x₀) + (1 : H.F p) • H.Δhom p (.ofMul x₁) := by
+    rw [ofMul_mul, map_add, one_smul, one_smul]
+  by_cases h2 : (2 : H.F p) = 0
+  · -- `p = 2`: `s = -x₀/x₁` is primitive and `Δ(1 - s) = μ Δ(s)` with `μ ≠ 0, 1`
+    have hneg (z : (H.K₀ p)ˣ) : H.Δhom p (.ofMul (-z)) = H.Δhom p (.ofMul z) := by
+      rw [← neg_one_mul, ofMul_mul, map_add, H.Δhom_neg_one p, zero_add]
+    have hone (z : (H.K₀ p)ˣ) (hz : H.Δhom p (.ofMul z) ≠ 0) : (1 : H.K₀ p) - z ≠ 0 := by
+      intro h0
+      refine hz ?_
+      rw [show z = 1 from Units.ext (sub_eq_zero.1 h0).symm, ofMul_one, map_zero]
+    set s : (H.K₀ p)ˣ := -(x₀ * x₁⁻¹)
+    have hΔs : H.Δhom p (.ofMul s) =
+        (1 : H.F p) • H.Δhom p (.ofMul x₀) + (-1 : H.F p) • H.Δhom p (.ofMul x₁) := by
+      rw [hneg, ofMul_mul, ofMul_inv, map_add, map_neg, one_smul, neg_one_smul]
+    have hs0 : H.Δhom p (.ofMul s) ≠ 0 := by
+      rw [hΔs, one_smul]
+      exact add_smul_ne_zero_of_linearIndependent hli _
+    have h1s := hone s hs0
+    have h1s0 : H.Δhom p (.ofMul (Units.mk0 _ h1s)) ≠ 0 :=
+      fun h ↦ hs0 ((H.Δhom_eq_zero_iff_one_sub p s h1s).2 h)
+    obtain ⟨μ, hμ⟩ := Submodule.mem_span_singleton.1 (H.Δhom_one_sub_mem_span p s h1s hs0)
+    have hμ0 : μ ≠ 0 := by
+      rintro rfl
+      rw [zero_smul] at hμ
+      exact h1s0 hμ.symm
+    have hμ1 : μ ≠ 1 := by
+      -- otherwise `Δ(1 - 1/s) = Δ(-(1 - s)/s) = 0`, although `1/s` is primitive
+      rintro rfl
+      rw [one_smul] at hμ
+      have hsi : H.Δhom p (.ofMul s⁻¹) ≠ 0 := by
+        rw [ofMul_inv, map_neg, neg_ne_zero]
+        exact hs0
+      have h1si := hone s⁻¹ hsi
+      refine hsi ((H.Δhom_eq_zero_iff_one_sub p s⁻¹ h1si).2 ?_)
+      have e : Units.mk0 _ h1si = -(Units.mk0 _ h1s * s⁻¹) := by
+        ext
+        simp only [Units.val_mk0, Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val]
+        rw [sub_mul, one_mul, mul_inv_cancel₀ s.ne_zero, neg_sub]
+      rw [e, hneg, ofMul_mul, ofMul_inv, map_add, map_neg, ← hμ, add_neg_cancel]
+    refine ⟨x₀ * x₁, x₁ * Units.mk0 _ h1s, 1, 1, μ, 1 - μ, hmul, ?_, one_ne_zero, one_ne_zero,
+      hμ0, sub_ne_zero.2 hμ1.symm, ?_⟩
+    · rw [ofMul_mul, map_add, ← hμ, hΔs]
+      module
+    · intro h
+      exact one_ne_zero (by linear_combination h + μ * h2 : (1 : H.F p) = 0)
+  · -- `p ≠ 2`: `Δ(x₀ / x₁) = Δ₀ - Δ₁`
+    refine ⟨x₀ * x₁, x₀ * x₁⁻¹, 1, 1, 1, -1, hmul, ?_, one_ne_zero, one_ne_zero, one_ne_zero,
+      neg_ne_zero.2 one_ne_zero, ?_⟩
+    · rw [ofMul_mul, ofMul_inv, map_add, map_neg, one_smul, neg_one_smul]
+    · intro h
+      exact h2 (by linear_combination -h)
 
 /-- The data of the abstract Step B (blueprint Sections 6.4, 6.5) for `Δ = dlog_A ∘ ψ`, with
 `K₀`, `F = L_A` and `Ω = Ω_A`. -/

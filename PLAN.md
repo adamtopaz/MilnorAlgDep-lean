@@ -36,11 +36,16 @@ MilnorAlgDep/
   Char0/                Theorem A when char L = 0
   CharP/
     Levels.lean         Lemma 3.2, levels, normalized triples, Lemma 3.5
-    Models.lean         Section 4: models, Lemmas 4.2-4.6
-    Quadrangle.lean     Lemma 5.1
-    LevelV.lean         Section 6.1: levels and heights in V, CharPHyp, eq (sum)
-    StepA.lean          Section 6.2: gauge, cocycle, Prop 6.1
-    AdaptedModel.lean   Section 6.3: W, dlog_A, K₀, Lemmas 6.4, 6.5
+    Models.lean         Section 4: models, Lemmas 4.2-4.3; Lemma A.1 (lax)
+    LevelV.lean         levels and heights in V (Section 5), CharPHyp (Section 6.1)
+    DLogA.lean          Section 5: the lattice W_A and dlog_A (Lemma 5.1)
+    StepATwo.lean       Section 5: leading terms (Lemma 5.2);
+                        Section 6.2: Lemmas 6.2-6.4, Prop 6.1
+    AdaptedModel.lean   Section 6.3: K₀, Δ, Lemma 6.5
+    StepA.lean          Section 6.2: n(s) and its elementary properties;
+                        Lemmas A.4, A.5 (gauge, cocycle): not used by Theorem A
+    Trichotomy.lean, Quadrangle.lean
+                        Lemmas A.2, A.3: formalized, not used by Theorem A
     StepCFields.lean    Section 6.6: eigenvalue lemma in a model, eq (Epower), norm argument
     StepC.lean          Section 6.6: eq (roots), Lemmas 6.10, 6.11, Prop 6.12
     Main.lean           end of proof (6.7)
@@ -79,6 +84,9 @@ Once WP0 is merged, the following may only change with the supervisor's approval
 - Characteristic p code uses `(p : ℕ) [Fact p.Prime] [CharP L p]` and `Γ = ℤ`.
 
 ## Work packages
+
+Lemma numbers in this table are those of the blueprint before its revision of 2026-11-28
+(old Lemmas 4.5, 4.6, 5.1, 6.2, 6.3 are now A.1-A.5, old Lemma 6.4 is Lemma 5.1).
 
 Status: `todo`, `active`, `review`, `done`.
 
@@ -161,3 +169,13 @@ The statements in these stub files are frozen too.
   faithfulness of each statement, non-vacuity). WP-Z3: `Milnor/Comparison/` relates `MilnorKQ` to
   `ℚ ⊗ K^M_*` and to the quotient by the ideal of `l^×`. The companion text covers the whole
   blueprint. **The project is complete.**
+- 2026-11-28: Theorem A with two independent elements in every characteristic (PR #32). New
+  proof of Proposition 6.1 by leading terms (`CharP/StepATwo.lean`): for `ψ`-independent small
+  `x, y` one has `n(xy) > max(n(x), n(y))`, which is impossible in a perfect field of positive
+  characteristic. This settles the blueprint's former open point (1) and removes the gauge,
+  cocycle, trichotomy and quadrangle lemmas from the proof. The frozen statements change, with
+  Adam's approval: `Fin 2` in the (A3)-type hypotheses of `theoremA`, `theoremA_perfect`,
+  `theoremB`, `theoremC`, `theoremD`, and `CharPHyp.x : Fin 2 → Kˣ`. The blueprint was revised
+  accordingly (new Section 5 on the lattice of a model and leading terms; Lemmas 6.2-6.4; the
+  former Lemmas 4.5, 4.6, 5.1, 6.2, 6.3 are now Appendix A, still formalized but unused), and the
+  Lean docstrings, the companion site and `README.md` follow the new numbering.

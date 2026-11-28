@@ -46,8 +46,8 @@ that
 * *(A1)* $`\ker \psi = k^\times`;
 * *(A2)* for every $`x \in K \sm k`, the elements $`\psi(x)` and $`\psi(1-x)` are algebraically
   dependent over $`l`;
-* *(A3)* there are $`x_1, \dots, x_d \in K` with $`\psi(x_1), \dots, \psi(x_d)` algebraically
-  independent over $`l`, where $`d = 2` if $`\chr L = 0` and $`d = 3` if $`\chr L > 0`;
+* *(A3)* there are $`x_1, x_2 \in K` with $`\psi(x_1), \psi(x_2)` algebraically independent
+  over $`l`;
 * *(A4)* if $`\chr L > 0`, then $`\chr K > 0`.
 
 Then $`\chr K = \chr L`, the field $`k` is relatively algebraically closed in $`K`, and there are
@@ -58,6 +58,9 @@ If $`(\tau', r')` is another such pair, then $`\tau' = \Frob^j \circ \tau` and
 $`r' = p^{-j} r` for some integer $`j`, where $`p` is the characteristic exponent; in
 characteristic $`0` the pair is unique.
 :::
+
+An earlier version of the blueprint asked in (A3) for three elements when $`\chr L > 0`, and
+proved {cref "prop:levels"}[] with the lemmas that are now in {ref "sec:app"}[Appendix A].
 
 In Lean, Theorem A is stated for a perfect field $`L` (then $`L^i = L` and $`l^i = l`) and for an
 arbitrary field $`L`, and the uniqueness clause is stated separately, again for a perfect and for
@@ -72,7 +75,7 @@ The homomorphism $`\psi` is an additive homomorphism `Additive Kˣ →+ V l L`, 
 Hypothesis (A2) quantifies over pairs of units `x`, `y` with `x + y = 1`, so that $`1 - x` is
 never a junk value, and "algebraically dependent" is the negation of
 {name}`VAlgIndep`.
-In (A3) the number $`d` is `if ringChar L = 0 then 2 else 3`; Lean's `ringChar` is $`0` in
+In (A3) the family is indexed by `Fin 2`, in every characteristic; Lean's `ringChar` is $`0` in
 characteristic $`0`.
 
 {docstring MilnorAlgDep.theoremA_perfect_unique}
@@ -91,13 +94,20 @@ $`\psi = r[\tau]` satisfying (A1) and (A2).
 
 {docstring MilnorAlgDep.theoremA_converse_perfectClosure}
 
-The hypotheses of Theorem A can be satisfied together: if a perfect field $`L` contains $`d`
-elements algebraically independent over $`l`, then $`K = L`, $`k = l` and $`\psi = [\,\cdot\,]`
-satisfy (A1)–(A4), and $`L = \QQ(X_0, X_1)` is an explicit example.
+The hypotheses of Theorem A can be satisfied together: if $`L` contains two elements
+algebraically independent over $`l`, then $`K = L`, $`k = l` and $`\psi = [\,\cdot\,]`
+satisfy (A1)–(A4).
+Explicit examples are $`L = \QQ(X_0, X_1)` in characteristic $`0` (for {name}`theoremA_perfect`)
+and $`L = \FF_p(X_0, X_1)` in characteristic $`p` (for {name}`theoremA`; this field is not
+perfect).
 
 {docstring MilnorAlgDep.theoremA_perfect_hypotheses}
 
 {docstring MilnorAlgDep.theoremA_perfect_hypotheses_ratFunc}
+
+{docstring MilnorAlgDep.theoremA_hypotheses}
+
+{docstring MilnorAlgDep.theoremA_hypotheses_ratFunc_charP}
 
 For function fields of transcendence degree at least $`2` over algebraically closed fields, a
 statement of this kind is due to {citet Bib.BT}[].
@@ -172,9 +182,8 @@ The projection $`\Kr_1(L) = L^\times \otimes \QQ \to V_{L|l_0}` is
 {docstring MilnorAlgDep.theoremC_unique}
 
 :::thm "D" (title := "Isomorphisms") (tag := "thm:D")
-Let $`K` and $`L` be fields each of which contains three elements that are algebraically
-independent over the prime field; if one of them has characteristic $`0`, two such elements
-suffice.
+Let $`K` and $`L` be fields each of which contains two elements that are algebraically
+independent over the prime field.
 Then every isomorphism of graded $`\QQ`-algebras $`\varphi \colon \Kr_*(K) \to \Kr_*(L)` is of
 the form $`r^{\deg} \circ \tau_*` for an isomorphism of fields $`\tau \colon K^i \to L^i` and
 some $`r \in \QQ^\times`.
@@ -183,9 +192,7 @@ In particular $`K^i \cong L^i`.
 
 {docstring MilnorAlgDep.theoremD}
 
-"If one of them has characteristic $`0`, two such elements suffice" is read as: both fields
-contain $`d` algebraically independent elements, where $`d = 2` if one of the characteristics is
-$`0` and $`d = 3` otherwise.
+Both families of algebraically independent elements are indexed by `Fin 2`.
 An isomorphism of graded algebras is an algebra isomorphism `φ` which is graded (`hφ`).
 Its inverse is then graded too ({name}`MilnorKQ.IsGraded.symm`), because the Milnor ring is the
 direct sum of its graded pieces ({name}`MilnorKQ.gradedAlgebra`).
@@ -233,17 +240,21 @@ version of {cref "lem:twovar"}[].
 
 In characteristic $`p` the group $`V_{L|l}` is $`p`-divisible and has no logarithmic derivative.
 One has to choose a non-perfect _model_ $`L_A \subset L` and use $`\Omega_{L_A|l}`, which only
-sees the elements of the correct Frobenius _level_.
+sees the elements of the correct Frobenius _level_: in the model every $`v \neq 0` has a
+_height_ $`h \in \ZZ`, and what is defined is its _leading term_ $`\dlog_A(p^{-h} v)`.
+Leading terms are additive as long as they do not cancel ({cref "lem:leading"}[]).
 The whole difficulty is to show that $`\psi(x)` and $`\psi(1-x)` have the same level
 ({cref "prop:levels"}[]).
-This is where three independent elements and hypothesis (A4) are used: a configuration of seven
-points shows that the level discrepancy is a homomorphism $`K^\times \to \ZZ`, which must vanish
-because $`K^\times` is divisible by the characteristic.
-Once this is known, the characteristic $`0` computation runs in the model.
+For this we run the computation above on leading terms: the same identity shows that the level
+discrepancy $`n(x) = \lev \psi(1-x) - \lev \psi(x)` satisfies $`n(xy) > \max(n(x), n(y))`
+whenever $`x, y` are $`\psi`-independent and $`n(x), n(y) > 0`.
+In a perfect field of positive characteristic $`q` this is impossible, because
+$`n(x^{1/q}) = n(x)`; this is the only place in the proof of Theorem A where (A4) is used.
+Once the levels are known to agree, the characteristic $`0` computation runs in the model.
 
-A reader interested only in characteristic $`0` can skip {ref "sec:levels"}[Chapters 3–5],
-{cref "sec:stepA"}[], {cref "ss:roots"}[] and the parts of {ref "sec:main"}[Chapter 6] marked
-"characteristic p", read $`L_A = L` everywhere, and ignore all statements about levels, heights
+A reader interested only in characteristic $`0` can skip {ref "sec:levels"}[Chapters 3] and
+{ref "sec:models"}[4], the second half of {ref "sec:leading"}[Chapter 5], {cref "sec:stepA"}[],
+{cref "ss:roots"}[] and the parts of {ref "sec:main"}[Chapter 6] marked "characteristic p", read $`L_A = L` everywhere, and ignore all statements about levels, heights
 and Frobenius.
 This is also how the formalization is organized: the characteristic $`0` case of Theorem A is a
 separate proof ({name}`theoremA_perfect_of_charZero`), and the two cases share only
@@ -284,7 +295,15 @@ tag := "ss:status"
 The blueprint is an unrefereed working draft.
 The statements go beyond the literature cited (in the transcendence degree, and in allowing
 non-surjective homomorphisms), so it should be read as a detailed proposal for a proof.
-Its proofs are now machine-checked in full.
+Theorems A–D, as stated there, are machine-checked, and the formal proofs follow the blueprint,
+with some simplifications which are recorded where they occur.
+Lemma 3.1 is not formalized (a criterion in terms of differentials is used instead), and
+Lemmas A.1–A.5 of {ref "sec:app"}[Appendix A] are formalized but not used in the proofs of the
+theorems.
+An earlier version of the blueprint required three independent elements in (A3) when
+$`\chr L > 0`, and proved {cref "prop:levels"}[] with the lemmas that are now in the appendix;
+the formalization first followed that version, and then the present proof, which is shorter and
+needs only two elements.
 
 The library `MilnorAlgDep` contains no `sorry`, and the main theorems depend only on the three
 standard axioms of Lean and Mathlib.
@@ -327,7 +346,8 @@ In detail:
   * {ref "ss:end"}[Section 6.7]
 *
   * Converse of Theorem A, non-vacuity of its hypotheses
-  * {name}`theoremA_converse`, {name}`theoremA_perfect_hypotheses`
+  * {name}`theoremA_converse`, {name}`theoremA_perfect_hypotheses`,
+    {name}`theoremA_hypotheses_ratFunc_charP`
   * {ref "ss:statementA"}[Section 1.1]
 *
   * Lemmas 7.1–7.3
@@ -348,9 +368,11 @@ The two characteristics are proved separately: the case split on `ringChar L` in
 {name}`theoremA_perfect_of_charZero`, whose proof does not use the files for positive
 characteristic, and fields of positive characteristic to {name}`theoremA_core_charP`.
 
-In positive characteristic the blueprint names as the steps carrying most of the weight, and the
-first places to look for a mistake, {cref "lem:trichotomy"}[], {cref "lem:quadrangle"}[],
-{cref "lem:gauge"}[], {cref "lem:cocycle"}[] and {cref "prop:rational"}[].
+In positive characteristic the steps carrying most of the weight are {cref "lem:leading"}[],
+Lemmas {cref "lem:small"}[6.2]–{cref "lem:nosmall"}[6.4] and {cref "prop:rational"}[].
+An earlier version of the blueprint singled out {cref "lem:trichotomy"}[],
+{cref "lem:quadrangle"}[], {cref "lem:gauge"}[] and {cref "lem:cocycle"}[], which are now in the
+appendix and not used.
 All of them are formalized, and none needed a correction.
 The formalization found no error in the statements and proofs of the blueprint (the only
 inaccuracy is a missing "distinct" in an example, {cref "ss:lax"}[]); it found hypotheses that are

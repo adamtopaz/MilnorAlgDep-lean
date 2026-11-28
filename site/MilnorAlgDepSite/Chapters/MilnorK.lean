@@ -419,7 +419,7 @@ So the degree one part of $`\varphi` is bijective:
 {docstring MilnorAlgDep.MilnorKQ.degOne_bijective}
 
 Both $`\varphi_1` and $`\varphi_1^{-1}` are surjective, so (A3) holds for $`\varphi` and for
-$`\varphi^{-1}` with $`d = 3`, and with $`d = 2` for the one whose target has characteristic $`0`:
+$`\varphi^{-1}`:
 
 {docstring MilnorAlgDep.TheoremD.exists_eq_of_degOne_bijective}
 

@@ -13,7 +13,7 @@ public import Mathlib.Algebra.Polynomial.Eval.Subring
 Blueprint Lemma 3.1 (`lem:sepcrit`) describes separability of `yᵢ` over `l(yⱼ : j ≠ i)` through the
 partial derivatives of the irreducible relation `f` of `(y₁, …, y_m)`. In the blueprint it is used
 in two ways: to read off separability from a linear relation `∑ f_{Yᵢ} d yᵢ = 0` (Lemmas 3.2, 3.5,
-4.6 and 6.2), and to know that some `f_{Yᵢ}` is non-zero. We replace it by the following criterion,
+A.2 and A.4), and to know that some `f_{Yᵢ}` is non-zero. We replace it by the following criterion,
 which avoids multivariate polynomials altogether:
 
 * `MilnorAlgDep.isSeparable_adjoin_of_linearIndependent_kaehler_D`: let `l` be perfect and

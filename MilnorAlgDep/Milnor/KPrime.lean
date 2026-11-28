@@ -230,7 +230,7 @@ theorem delta_eq_zero_of_pow_eq_one {z : Kˣ} {n : ℕ} (hn : 0 < n) (hz : z ^ n
   rw [delta_apply, map_eq_zero_of_pow_eq_one _ hn hz, map_zero]
 
 omit hφ hφ₁ in
-/-- `ker Δ = ker ψ`, since `dlog` is injective (Lemma 6.4(c)). -/
+/-- `ker Δ = ker ψ`, since `dlog` is injective (Lemma 5.1(c)). -/
 theorem delta_eq_zero_iff (x : Kˣ) : delta l₀ φ (.ofMul x) = 0 ↔ psi l₀ φ (.ofMul x) = 0 := by
   have := isRelAlgClosed_of_hl₀ hl₀
   exact dlog_eq_zero_iff
@@ -431,7 +431,7 @@ end CharZero
 /-- **Blueprint Lemma 7.3** (`lem:kprime`), key step: if `ψ(z) = 0` and `z + y = 1`, then
 `ψ(y) = 0`. So `k' = {0} ∪ ker ψ` is a subfield of `K` (`subfieldOfKer`). -/
 theorem psi_eq_zero_of_add_eq_one
-    (A3 : ∃ x : Fin (if ringChar L = 0 then 2 else 3) → Kˣ,
+    (A3 : ∃ x : Fin 2 → Kˣ,
       VAlgIndep l₀ fun i ↦ psi l₀ φ (.ofMul (x i)))
     (A4 : ringChar L ≠ 0 → ringChar K ≠ 0) (hK : ∃ x : K, Transcendental (⊥ : Subfield K) x)
     {z y : Kˣ} (hzy : (z : K) + y = 1) (hz : psi l₀ φ (.ofMul z) = 0) :
@@ -443,10 +443,7 @@ theorem psi_eq_zero_of_add_eq_one
         by_contra h
         exact A4 h hKc
       have : CharZero L := (CharP.ringChar_zero_iff_CharZero L).1 hLc
-      obtain ⟨x, hx⟩ := A3
-      have h2 : (if ringChar L = 0 then 2 else 3) = 2 := by simp
-      exact psi_eq_zero_of_root hl₀ hφ hφ₁
-        ⟨x ∘ Fin.cast h2.symm, hx.comp _ (Fin.cast_injective _)⟩ hK hzy hn hzn
+      exact psi_eq_zero_of_root hl₀ hφ hφ₁ A3 hK hzy hn hzn
     · have hzalg : IsAlgebraic (⊥ : Subfield K) (z : K) :=
         isAlgebraic_bot_of_pow_eq_one hn (by rw [← Units.val_pow_eq_pow_val, hzn, Units.val_one])
       apply psi_eq_zero_of_ringChar_ne_zero hKc

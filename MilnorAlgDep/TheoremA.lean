@@ -13,8 +13,7 @@ and `ψ : Kˣ → V_{L|l}` a homomorphism such that
 
 * (A1) `ker ψ = kˣ`;
 * (A2) for every `x ∈ K \ k`, `ψ(x)` and `ψ(1 - x)` are algebraically dependent over `l`;
-* (A3) there are `x_1, …, x_d ∈ K` with `ψ(x_1), …, ψ(x_d)` algebraically independent over `l`,
-  where `d = 2` if `char L = 0` and `d = 3` if `char L > 0`;
+* (A3) there are `x_1, x_2 ∈ K` with `ψ(x_1), ψ(x_2)` algebraically independent over `l`;
 * (A4) if `char L > 0`, then `char K > 0`.
 
 Then `char K = char L`, `k` is relatively algebraically closed in `K`, and there are a field
@@ -44,8 +43,9 @@ This file contains the statements (frozen interface, see `PLAN.md`):
   `VAlgIndep l ![ψ x, ψ y]` (algebraic independence in `V l L`, see
   `MilnorAlgDep.Foundations.AlgIndep`: some, equivalently every, choice of representatives
   `N • ψ x = [a]` gives algebraically independent elements of `L`).
-* (A3) is the existence of a family `x : Fin d → Kˣ` with `VAlgIndep l (ψ ∘ x)`, where
-  `d = if ringChar L = 0 then 2 else 3`.
+* (A3) is the existence of a family `x : Fin 2 → Kˣ` with `VAlgIndep l (ψ ∘ x)`, in every
+  characteristic. (An earlier version of the blueprint asked for three elements when
+  `char L > 0`.)
 * (A4) is `ringChar L ≠ 0 → ringChar K ≠ 0` (`ringChar` is `0` in characteristic zero).
 * "`k` is relatively algebraically closed in `K`" is `∀ x : K, IsAlgebraic k x → x ∈ k`, and
   "`τ⁻¹(l^i) = k`" is `∀ x : K, τ x ∈ l^i ↔ x ∈ k`.
@@ -84,8 +84,7 @@ Let `k ⊆ K` be a subfield, `l ⊆ L` a relatively algebraically closed subfiel
 * (A1) `ker ψ = kˣ`;
 * (A2) `ψ(x)`, `ψ(y)` are algebraically dependent over `l` (`¬ VAlgIndep`) whenever `x + y = 1`
   and `x ∉ k`;
-* (A3) some `ψ(x_1), …, ψ(x_d)` are algebraically independent over `l`, where
-  `d = if ringChar L = 0 then 2 else 3`;
+* (A3) some `ψ(x_1), ψ(x_2)` are algebraically independent over `l`;
 * (A4) if `char L > 0` then `char K > 0` (`ringChar` is `0` in characteristic `0`).
 
 Then `char K = char L`, `k` is relatively algebraically closed in `K`, and there are a
@@ -97,7 +96,7 @@ theorem theoremA_perfect [PerfectField L] (k : Subfield K) (l : Subfield L)
     (A1 : ∀ x : Kˣ, ψ (.ofMul x) = 0 ↔ (x : K) ∈ k)
     (A2 : ∀ x y : Kˣ, (x : K) + y = 1 → (x : K) ∉ k →
       ¬ VAlgIndep l ![ψ (.ofMul x), ψ (.ofMul y)])
-    (A3 : ∃ x : Fin (if ringChar L = 0 then 2 else 3) → Kˣ,
+    (A3 : ∃ x : Fin 2 → Kˣ,
       VAlgIndep l fun i ↦ ψ (.ofMul (x i)))
     (A4 : ringChar L ≠ 0 → ringChar K ≠ 0) :
     ringChar K = ringChar L ∧ (∀ x : K, IsAlgebraic k x → x ∈ k) ∧
@@ -143,7 +142,7 @@ theorem theoremA (k : Subfield K) (l : Subfield L)
     (A1 : ∀ x : Kˣ, ψ (.ofMul x) = 0 ↔ (x : K) ∈ k)
     (A2 : ∀ x y : Kˣ, (x : K) + y = 1 → (x : K) ∉ k →
       ¬ VAlgIndep l ![ψ (.ofMul x), ψ (.ofMul y)])
-    (A3 : ∃ x : Fin (if ringChar L = 0 then 2 else 3) → Kˣ,
+    (A3 : ∃ x : Fin 2 → Kˣ,
       VAlgIndep l fun i ↦ ψ (.ofMul (x i)))
     (A4 : ringChar L ≠ 0 → ringChar K ≠ 0)
     (p : ℕ) [ExpChar L p] (M : Type*) [Field M] [Algebra L M] [ExpChar M p] [PerfectRing M p]

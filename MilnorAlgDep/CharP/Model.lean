@@ -7,19 +7,20 @@ public import MilnorAlgDep.Standard.SepCrit
 /-!
 # Models
 
-Blueprint, Section 4: Definition 4.1 and Lemma 4.2, together with the two facts about
-differentials in a model which Sections 3-6 use: the separability criterion (replacing
-Lemma 3.1, see `MilnorAlgDep.Standard.SepCrit`) and the lax property in its general form
-(Lemma 4.5, `lem:lax`).
+Blueprint, Section 4: Definition 4.1 and Lemma 4.2, together with two facts about differentials
+in a model: the separability criterion (replacing Lemma 3.1, see `MilnorAlgDep.Standard.SepCrit`)
+and the general form of the lax property in a model
+(`algebraicIndependent_of_linearIndependent_modelD`; blueprint Lemma A.1, `lem:lax`, from the
+appendix, is its version for points).
 
 Numbering: Definition 4.1 (model), Lemma 4.2 (`lem:model`), Lemma 4.3 (`lem:pointsmodel`),
-Definition 4.4 (model level, height, line), Lemma 4.5 (`lem:lax`), Lemma 4.6 (`lem:trichotomy`).
+Definition 4.4 (model level, height, line); Lemma A.1 (`lem:lax`), Lemma A.2 (`lem:trichotomy`).
 
 For a family `B : ι → L` the *model* `model l B` is the intermediate field of the elements of `L`
 which are separable algebraic over `l(B)`. The blueprint only uses it for a transcendence basis
 `B` of `L / l` (the field `L_A`, with `Ω_A = Ω[L_A⁄l]`), but the proofs of Sections 3 and 6 also
 use it for small algebraically independent families, e.g. `B = ![x, y]` (the field `E` of
-"elements separable algebraic over `l(x, y)`" in the proofs of Lemmas 3.5 and 6.2). So it is
+"elements separable algebraic over `l(x, y)`" in the proofs of Lemmas 3.5 and A.4). So it is
 defined for every family, and the results assume what they need (`AlgebraicIndependent l B` or
 `IsTranscendenceBasis l B`).
 
@@ -37,8 +38,8 @@ defined for every family, and the results assume what they need (`AlgebraicIndep
 * `mem_model_of_isSeparable` (Lemma 4.2(b)), `exists_pow_pow_mem_model` (Lemma 4.2(c)).
 * `isSeparable_of_linearIndependent_modelD`: if `d xᵢ` are linearly independent in `Ω[L_B⁄l]`
   and `y ∈ L_B` is algebraic over `l(x)`, then `y` is separable over `l(x)` (the differential form
-  of Lemma 3.1(c), used in Lemmas 3.2, 3.5, 4.6(d) and 6.2).
-* `algebraicIndependent_of_linearIndependent_modelD`: Lemma 4.5 (lax property), general form.
+  of Lemma 3.1(c), used in Lemmas 3.2, 3.5, A.2(d) and A.4).
+* `algebraicIndependent_of_linearIndependent_modelD`: Lemma A.1 (lax property), general form.
 -/
 
 @[expose] public section
@@ -224,8 +225,8 @@ variable {B : ι → L} [PerfectField l]
 linearly independent differentials in `Ω_B` and `y ∈ L_B` is algebraic over `l(x)`, then `y` is
 separable over `l(x)`.
 
-This replaces the irreducible relation of Lemma 3.1 in the proofs of Lemmas 3.2, 3.5, 4.6(d) and
-6.2: e.g. if `X, Y, Z ∈ L_B` are collinear and `d X, d Z` are linearly independent, then `Y` is
+This replaces the irreducible relation of Lemma 3.1 in the proofs of Lemmas 3.2, 3.5, A.2(d) and
+A.4: e.g. if `X, Y, Z ∈ L_B` are collinear and `d X, d Z` are linearly independent, then `Y` is
 separable over `l(X, Z)`. -/
 theorem isSeparable_of_linearIndependent_modelD {x : κ → L} (hx : ∀ k, x k ∈ model l B)
     (hli : LinearIndependent (model l B) fun k ↦ modelD l B (x k)) {y : L} (hy : y ∈ model l B)
@@ -261,7 +262,7 @@ theorem isSeparable_of_linearIndependent_modelD_pair {x z y : L} (hx : x ∈ mod
   have := isSeparable_of_linearIndependent_modelD hx' hli' hy (by rwa [hrange])
   rwa [hrange] at this
 
-/-- **Blueprint Lemma 4.5 (Lax property)**, general form: elements of `L_B` whose differentials
+/-- **Blueprint Lemma A.1 (Lax property)**, general form: elements of `L_B` whose differentials
 are linearly independent in `Ω_B` are algebraically independent over `l`. (Equivalently,
 algebraically dependent elements of `L_B` have linearly dependent differentials; the blueprint's
 statement about the lines of points is `not_linearIndependent_modelD_of_not_algebraicIndependent`

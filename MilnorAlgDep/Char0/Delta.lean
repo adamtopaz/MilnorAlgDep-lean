@@ -90,7 +90,7 @@ structure Char0Hyp (K l L : Type*) [Field K] [Field l] [Field L] [Algebra l L] w
   x₁ : Kˣ
   /-- The second element of (A3). -/
   x₂ : Kˣ
-  /-- (A3) with `d = 2`: `ψ x₁, ψ x₂` are algebraically independent. -/
+  /-- (A3): `ψ x₁, ψ x₂` are algebraically independent. -/
   A3 : VAlgIndep l ![ψ (.ofMul x₁), ψ (.ofMul x₂)]
 
 namespace Char0Hyp

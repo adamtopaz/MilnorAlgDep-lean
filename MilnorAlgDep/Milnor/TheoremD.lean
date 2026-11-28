@@ -9,17 +9,16 @@ public import MilnorAlgDep.TheoremA
 
 Blueprint, Theorem D (Section 1.2), proved in Section 7.4.
 
-Let `K` and `L` be fields each of which contains three elements that are algebraically
-independent over the prime field; if one of them has characteristic `0`, two such elements
-suffice. Then every isomorphism of graded `ℚ`-algebras `φ : 𝒦_*(K) → 𝒦_*(L)` is of the form
-`r^deg ∘ τ_*` for an isomorphism of fields `τ : K^i → L^i` and some `r ∈ ℚ^×`. In particular
-`K^i ≅ L^i`.
+Let `K` and `L` be fields each of which contains two elements that are algebraically
+independent over the prime field. Then every isomorphism of graded `ℚ`-algebras
+`φ : 𝒦_*(K) → 𝒦_*(L)` is of the form `r^deg ∘ τ_*` for an isomorphism of fields `τ : K^i → L^i`
+and some `r ∈ ℚ^×`. In particular `K^i ≅ L^i`.
 
 ## Encoding
 
-* The fields are arbitrary (not assumed perfect). The hypothesis on transcendence degrees is: with
-  `d = 2` if `ringChar K = 0` or `ringChar L = 0`, and `d = 3` otherwise, both `K` and `L` contain
-  a family `Fin d → _` algebraically independent over the prime field `⊥ : Subfield _`.
+* The fields are arbitrary (not assumed perfect). The hypothesis on transcendence degrees is:
+  both `K` and `L` contain a family `Fin 2 → _` algebraically independent over the prime field
+  `⊥ : Subfield _`.
 * `𝒦_*(K) = MilnorKQ (⊥ : Subgroup Kˣ)` (see `MilnorAlgDep.Milnor.Defs`). "Isomorphism of graded
   `ℚ`-algebras" is a `ℚ`-algebra isomorphism `φ` which is graded (`MilnorKQ.IsGraded`); its
   inverse is then graded too (`MilnorKQ.IsGraded.symm`, since `𝒦_*` is the direct sum of its
@@ -76,12 +75,12 @@ theorem bijective_of_smul_cls_map_eq {M : Type*} [Field M] [PerfectField M]
   exact (frobeniusEquiv M (ringExpChar M) ^ j).bijective
 
 /-- Blueprint 7.4: Theorem C for a graded homomorphism `φ : 𝒦_*(K) → 𝒦_*(L)`, `L` perfect,
-whose degree one part is bijective: (A3) holds as soon as `L` contains `d` elements algebraically
-independent over the prime field (with `d` as in (A3)), because `φ₁` is surjective. -/
+whose degree one part is bijective: (A3) holds as soon as `L` contains two elements
+algebraically independent over the prime field, because `φ₁` is surjective. -/
 theorem exists_eq_of_degOne_bijective [PerfectField L]
     (φ : MilnorKQ (⊥ : Subgroup Kˣ) →ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ)) (hφ : IsGraded φ)
     (hφ₁ : Function.Bijective (degOne φ)) (hK : ∃ x : K, Transcendental (⊥ : Subfield K) x)
-    (hL : ∃ y : Fin (if ringChar L = 0 then 2 else 3) → L,
+    (hL : ∃ y : Fin 2 → L,
       AlgebraicIndependent (⊥ : Subfield L) y)
     (A4 : ringChar L ≠ 0 → ringChar K ≠ 0) :
     ∃ (τ : K →+* L) (r : ℚ), r ≠ 0 ∧ φ = (degScale (⊥ : Subgroup Lˣ) r).comp (map τ bot_le) := by
@@ -89,7 +88,7 @@ theorem exists_eq_of_degOne_bijective [PerfectField L]
   let yu i := Units.mk0 (y i) (hy.ne_zero i)
   choose w hw using fun i ↦ hφ₁.2 (cls ⊥ (.ofMul (yu i)))
   choose N x hN hx using fun i ↦ exists_nsmul_eq_cls (w i)
-  have A3 : ∃ x : Fin (if ringChar L = 0 then 2 else 3) → Kˣ,
+  have A3 : ∃ x : Fin 2 → Kˣ,
       VAlgIndep (primeAlgClosure L)
         fun i ↦ VOf.proj (bot_le : ⊥ ≤ constUnits (primeAlgClosure L) L) (degOne φ 〚x i〛) := by
     refine ⟨x, ?_⟩
@@ -124,17 +123,16 @@ end TheoremD
 
 open TheoremD
 
-/-- **Blueprint Theorem D** (isomorphisms). Let `K` and `L` be fields each containing `d`
-elements algebraically independent over the prime field, where `d = 2` if one of them has
-characteristic `0` and `d = 3` otherwise. Let `φ : 𝒦_*(K) ≅ 𝒦_*(L)` be an isomorphism of graded
-`ℚ`-algebras (a graded algebra isomorphism; its inverse is then graded by
+/-- **Blueprint Theorem D** (isomorphisms). Let `K` and `L` be fields each containing two
+elements algebraically independent over the prime field. Let `φ : 𝒦_*(K) ≅ 𝒦_*(L)` be an
+isomorphism of graded `ℚ`-algebras (a graded algebra isomorphism; its inverse is then graded by
 `MilnorKQ.IsGraded.symm`), and let `K^i`, `L^i` be perfect closures. Then there are a field
 isomorphism `τ : K^i ≅ L^i` and `r ∈ ℚ`, `r ≠ 0`, such that `φ` corresponds to `r^deg ∘ τ_*`
 under the maps `𝒦_*(K) → 𝒦_*(K^i)` and `𝒦_*(L) → 𝒦_*(L^i)` induced by the inclusions. -/
 theorem theoremD
-    (hK : ∃ x : Fin (if ringChar K = 0 ∨ ringChar L = 0 then 2 else 3) → K,
+    (hK : ∃ x : Fin 2 → K,
       AlgebraicIndependent (⊥ : Subfield K) x)
-    (hL : ∃ x : Fin (if ringChar K = 0 ∨ ringChar L = 0 then 2 else 3) → L,
+    (hL : ∃ x : Fin 2 → L,
       AlgebraicIndependent (⊥ : Subfield L) x)
     (φ : MilnorKQ (⊥ : Subgroup Kˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ))
     (hφ : IsGraded φ.toAlgHom)
@@ -161,39 +159,29 @@ theorem theoremD
   -- characteristics and transcendental elements
   have hcK : ringChar Ki = ringChar K := (ringChar_eq_of_ringHom (algebraMap K Ki)).symm
   have hcL : ringChar Li = ringChar L := (ringChar_eq_of_ringHom (algebraMap L Li)).symm
-  set d := if ringChar K = 0 ∨ ringChar L = 0 then 2 else 3 with hd
   obtain ⟨xK, hxK⟩ := hK
   obtain ⟨xL, hxL⟩ := hL
-  have hd2 : 2 ≤ d := by
-    rw [hd]
-    split_ifs <;> norm_num
   have hxK' : AlgebraicIndependent (⊥ : Subfield Ki) (algebraMap K Ki ∘ xK) :=
     (algebraicIndependent_bot_map_iff _).2 hxK
   have hxL' : AlgebraicIndependent (⊥ : Subfield Li) (algebraMap L Li ∘ xL) :=
     (algebraicIndependent_bot_map_iff _).2 hxL
-  have htK : ∃ x : Ki, Transcendental (⊥ : Subfield Ki) x :=
-    ⟨_, hxK'.transcendental ⟨0, by omega⟩⟩
-  have htL : ∃ x : Li, Transcendental (⊥ : Subfield Li) x :=
-    ⟨_, hxL'.transcendental ⟨0, by omega⟩⟩
-  have famK (h : (if ringChar Ki = 0 then 2 else 3) ≤ d) :
-      ∃ y : Fin (if ringChar Ki = 0 then 2 else 3) → Ki, AlgebraicIndependent (⊥ : Subfield Ki) y :=
-    ⟨(algebraMap K Ki ∘ xK) ∘ Fin.castLE h, hxK'.comp _ (Fin.castLE_injective h)⟩
-  have famL (h : (if ringChar Li = 0 then 2 else 3) ≤ d) :
-      ∃ y : Fin (if ringChar Li = 0 then 2 else 3) → Li, AlgebraicIndependent (⊥ : Subfield Li) y :=
-    ⟨(algebraMap L Li ∘ xL) ∘ Fin.castLE h, hxL'.comp _ (Fin.castLE_injective h)⟩
+  have htK : ∃ x : Ki, Transcendental (⊥ : Subfield Ki) x := ⟨_, hxK'.transcendental 0⟩
+  have htL : ∃ x : Li, Transcendental (⊥ : Subfield Li) x := ⟨_, hxL'.transcendental 0⟩
+  have famK : ∃ y : Fin 2 → Ki, AlgebraicIndependent (⊥ : Subfield Ki) y := ⟨_, hxK'⟩
+  have famL : ∃ y : Fin 2 → Li, AlgebraicIndependent (⊥ : Subfield Li) y := ⟨_, hxL'⟩
   -- The mixed characteristic cases are excluded by Theorem C: an embedding `L^i → K^i` (or
   -- `K^i → L^i`) forces equal characteristics.
   have hchar : ringChar K = 0 ↔ ringChar L = 0 := by
     constructor
     · intro hK0
       by_contra hL0
-      obtain ⟨τ', -⟩ := exists_eq_of_degOne_bijective φ'.symm.toAlgHom hφ's hφ's₁ htL
-        (famK (by simp [hd, hcK, hK0])) fun h ↦ absurd (hcK.trans hK0) h
+      obtain ⟨τ', -⟩ := exists_eq_of_degOne_bijective φ'.symm.toAlgHom hφ's hφ's₁ htL famK
+        fun h ↦ absurd (hcK.trans hK0) h
       exact hL0 (by rw [← hcL, ringChar_eq_of_ringHom τ', hcK, hK0])
     · intro hL0
       by_contra hK0
-      obtain ⟨τ, -⟩ := exists_eq_of_degOne_bijective φ'.toAlgHom hφ' hφ'₁ htK
-        (famL (by simp [hd, hcL, hL0])) fun h ↦ absurd (hcL.trans hL0) h
+      obtain ⟨τ, -⟩ := exists_eq_of_degOne_bijective φ'.toAlgHom hφ' hφ'₁ htK famL
+        fun h ↦ absurd (hcL.trans hL0) h
       exact hK0 (by rw [← hcK, ringChar_eq_of_ringHom τ, hcL, hL0])
   -- So (A4) holds in both directions, and Theorem C applies to `φ'` and `φ'⁻¹`.
   have A4 : ringChar Li ≠ 0 → ringChar Ki ≠ 0 := by
@@ -202,19 +190,9 @@ theorem theoremD
   have A4' : ringChar Ki ≠ 0 → ringChar Li ≠ 0 := by
     rw [hcK, hcL]
     exact fun h h' ↦ h (hchar.2 h')
-  have hdL : (if ringChar Li = 0 then 2 else 3) ≤ d := by
-    rw [hd, hcL]
-    by_cases h : ringChar L = 0
-    · simp [h]
-    · simp [h, (not_congr hchar).2 h]
-  have hdK : (if ringChar Ki = 0 then 2 else 3) ≤ d := by
-    rw [hd, hcK]
-    by_cases h : ringChar K = 0
-    · simp [h]
-    · simp [h, (not_congr hchar).1 h]
-  obtain ⟨τ, r, hr, hτ⟩ := exists_eq_of_degOne_bijective φ'.toAlgHom hφ' hφ'₁ htK (famL hdL) A4
+  obtain ⟨τ, r, hr, hτ⟩ := exists_eq_of_degOne_bijective φ'.toAlgHom hφ' hφ'₁ htK famL A4
   obtain ⟨τ', r', -, hτ'⟩ :=
-    exists_eq_of_degOne_bijective φ'.symm.toAlgHom hφ's hφ's₁ htL (famK hdK) A4'
+    exists_eq_of_degOne_bijective φ'.symm.toAlgHom hφ's hφ's₁ htL famK A4'
   -- `τ' ∘ τ` and `τ ∘ τ'` are powers of the Frobenius (uniqueness in Theorem A), so `τ` is an
   -- isomorphism.
   have hb : Function.Bijective (τ.comp τ') := bijective_of_smul_cls_map_eq htL _ _
