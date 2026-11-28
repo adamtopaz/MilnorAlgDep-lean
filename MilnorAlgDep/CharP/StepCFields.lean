@@ -119,7 +119,7 @@ theorem mem_of_pow_mem_of_modelD_ne_zero {B : ι → L} {s : L} (hs : s ∈ mode
   have hwz : (w : L) = z := frobenius_inj L p (by
     rw [frobenius_def, frobenius_def]
     simpa using congrArg Subtype.val hw)
-  exact hwz ▸ w.2
+  exact hwz ▸ w.property
 
 include p in
 omit [PerfectField L] in

@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 # 1. Refuse to touch the shared dependency checkout if the pins disagree with the root package.
-python3 check-deps.py
+python3 -I check-deps.py
 
 # 2. MD4Lean (a Verso dependency) compiles C code with `cc` from PATH. Machines without a system
 #    C compiler (e.g. NixOS) can use the one some Lean toolchains ship next to `lean`.
@@ -26,10 +26,11 @@ fi
 # 3. Elaborate the document (and whatever part of MilnorAlgDep it imports).
 lake build
 
-# 4. Render the HTML. `versoMain` runs SiteMain.lean in the interpreter, so that Mathlib is never
-#    compiled to native code.
+# 4. Render the HTML. Verso's script `versoMain` (package-qualified, so that no other package's
+#    script of that name can be picked up) runs SiteMain.lean in the interpreter, so that
+#    Mathlib is never compiled to native code.
 rm -rf _out
-lake run versoMain SiteMain.lean --output _out "$@"
+lake run verso/versoMain SiteMain.lean --output _out "$@"
 
 # 5. Check that every formula is valid KaTeX (Verso itself does not report math errors), and that
 #    every internal link works when the site is served under /MilnorAlgDep-lean/.

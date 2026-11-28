@@ -76,10 +76,10 @@ theorem perfectRing_perfectCore : PerfectRing (perfectCore l E p) p := by
   have : CharP (perfectCore l E p) p := (Algebra.charP_iff _ E p).mpr inferInstance
   have : ExpChar (perfectCore l E p) p := ExpChar.prime Fact.out
   refine PerfectRing.ofSurjective _ p fun x ↦ ?_
-  obtain ⟨z, hz⟩ := x.2 1
+  obtain ⟨z, hz⟩ := x.property 1
   rw [pow_one] at hz
   refine ⟨⟨z, fun j ↦ ?_⟩, ?_⟩
-  · obtain ⟨w, hw⟩ := x.2 (j + 1)
+  · obtain ⟨w, hw⟩ := x.property (j + 1)
     refine ⟨w, pow_pow_injective p 1 ?_⟩
     simp only
     rw [pow_one, hz, ← hw, ← pow_mul, ← pow_succ]
@@ -116,7 +116,7 @@ theorem isAlgebraic_of_forall_exists_pow_pow_eq (hb : AlgebraicIndependent l a)
     refine (range_mapBaseChange_le l P E).trans ?_
     rw [Submodule.span_le]
     rintro _ ⟨x, rfl⟩
-    exact (hD x x.2 : _)
+    exact (hD x x.property : _)
   have hli : LinearIndependent E fun i ↦ D P E (a i) := by
     have := (linearIndependent_kaehler_D hb hsep).map' _ hinj
     simpa [Function.comp_def] using this

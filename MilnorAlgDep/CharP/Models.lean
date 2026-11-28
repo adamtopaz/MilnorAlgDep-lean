@@ -184,7 +184,7 @@ theorem hgt_eq_zero_iff (hB : IsTranscendenceBasis l B) {y : L} (hy : Transcende
     have hw' : frobZ L p (-1) y = w := by
       have hw' : (w : L) ^ p = y := congrArg Subtype.val hw
       rw [← hw', ← frobZ_one_apply, frobZ_neg_apply_frobZ]
-    have := (frobZ_neg_mem_model_iff p hB hy 1).1 (hw' ▸ w.2)
+    have := (frobZ_neg_mem_model_iff p hB hy 1).1 (hw' ▸ w.property)
     omega
   · rintro ⟨hmem, hd⟩
     have h0 := (mem_model_iff_hgt_nonneg p hB hy).1 hmem

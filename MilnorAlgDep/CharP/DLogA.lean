@@ -241,7 +241,7 @@ noncomputable def dlogAHom (l : Type*) {L : Type*} [Field l] [Field L] [Algebra 
     [CharP L p] [IsRelAlgClosed l L] {ι : Type*} (B : ι → L) : W l p B →+ Ω[model l B⁄l] where
   toFun v := dlogA p B v
   map_zero' := dlogA_zero p
-  map_add' v w := dlogA_add p v.2 w.2
+  map_add' v w := dlogA_add p v.property w.property
 
 theorem dlogAHom_apply (v : W l p B) : dlogAHom l p B v = dlogA p B v :=
   rfl

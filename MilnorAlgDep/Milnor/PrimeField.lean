@@ -114,7 +114,7 @@ theorem isAlgebraic_bot_of_forall_mem_iff :
     Algebra.IsAlgebraic (⊥ : Subfield L) l₀ := by
   let := algebraBot l₀
   have := isScalarTower_bot l₀
-  exact ⟨fun z ↦ (isAlgebraic_algebraMap_iff (algebraMap l₀ L).injective).1 ((hl₀ z).1 z.2)⟩
+  exact ⟨fun z ↦ (isAlgebraic_algebraMap_iff (algebraMap l₀ L).injective).1 ((hl₀ z).1 z.property)⟩
 
 /-- An element algebraic over `l₀` is algebraic over the prime field. -/
 theorem isAlgebraic_bot_of_isAlgebraic {x : L} (hx : IsAlgebraic l₀ x) :

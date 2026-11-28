@@ -106,7 +106,7 @@ theorem D_eq_pointCoeff_smul {a : L} (ha : Transcendental l a) (f : point l a) :
 over `l` and `b ∈ Q_a`, then `d b = c • d a` in `Ω[L⁄l]` for some `c ∈ Q_a`. -/
 theorem exists_mem_point_D_eq_smul {a b : L} (ha : Transcendental l a) (hb : b ∈ point l a) :
     ∃ c ∈ point l a, D l L b = c • D l L a :=
-  ⟨_, (pointCoeff ha ⟨b, hb⟩).2, D_eq_pointCoeff_smul ha ⟨b, hb⟩⟩
+  ⟨_, (pointCoeff ha ⟨b, hb⟩).property, D_eq_pointCoeff_smul ha ⟨b, hb⟩⟩
 
 /-- The derivation `δ = a • d/da` of `Q_a`: `d f = δ(f) • d a / a` (blueprint, proofs of
 Lemmas 6.10 and 6.11). -/

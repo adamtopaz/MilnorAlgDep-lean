@@ -300,7 +300,7 @@ theorem val_cls_of_isAlgebraic {M : Type*} [Field M] [Algebra M L]
 /-- The residue class of a unit `x` of `A`, as an element of `κ`. -/
 theorem coe_unitGroupToResidueFieldUnits (x : A.unitGroup) :
     (A.unitGroupToResidueFieldUnits x : ResidueField A) =
-      residue A ⟨((x : Lˣ) : L), (A.valuation_le_one_iff _).1 (le_of_eq x.2)⟩ :=
+      residue A ⟨((x : Lˣ) : L), (A.valuation_le_one_iff _).1 (le_of_eq x.property)⟩ :=
   rfl
 
 /-- If the valuation is trivial on `M` and the unit `d` of `A` is algebraic over `M`, then

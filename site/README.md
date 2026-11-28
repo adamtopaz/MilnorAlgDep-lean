@@ -5,7 +5,7 @@ This directory holds the source of the companion text published at
 `blueprint/milnor-k-fields.tex` in which each numbered statement is followed by the Lean
 declaration that formalizes it, rendered from the Lean sources (signature, docstring, hovers,
 links). It is written in [Verso](https://github.com/leanprover/verso)'s `Manual` genre and pinned
-to Verso `v4.36.0`, the tag that matches the project's Lean version.
+to Verso `v4.37.0-rc1`, the tag that matches the project's Lean version.
 
 ## Build and preview
 
@@ -19,8 +19,9 @@ python3 -m http.server --directory site/_out/html-multi 8000   # then open http:
 1. `check-deps.py`: checks that the dependency pins agree with the root package (see below).
 2. `lake build`: elaborates the document, including every `lean` block, `{docstring}` and
    `{name}`. This is where almost all errors are reported, with file and line.
-3. `lake run versoMain SiteMain.lean --output _out`: renders HTML into `site/_out/html-multi`
-   (about 3 seconds). Extra arguments to `build.sh` are passed on, e.g. `site/build.sh --verbose`.
+3. `lake run verso/versoMain SiteMain.lean --output _out`: renders HTML into
+   `site/_out/html-multi` (about 3 seconds). Extra arguments to `build.sh` are passed on, e.g.
+   `site/build.sh --verbose`.
 4. `check-math.js`: renders every formula with the bundled KaTeX and fails on a TeX error (Verso
    does not report these; the browser would just show red text). Skipped if `node` is missing.
 5. `check-links.py`: checks every internal link and anchor as served under `/MilnorAlgDep-lean/`.
@@ -33,14 +34,15 @@ While writing, open the chapter file in VS Code with `site/` as the workspace fo
 document is checked as you type, like any Lean file. The editor starts Lake too, so after pulling
 changes to any `lake-manifest.json`, run `python3 site/check-deps.py` before opening site files.
 
-Do not run `lake update` (or `lake exe cache get`) in `site/`; see "Updating dependencies".
+Do not run `lake update` (or `lake exe mathlib/cache get`) in `site/`; see "Updating
+dependencies".
 
 ## Layout
 
 ```
 site/
   lakefile.toml, lake-manifest.json, lean-toolchain    the Lake package `MilnorAlgDepSite`
-  SiteMain.lean               renders the document (run by `lake run versoMain`)
+  SiteMain.lean               renders the document (run by `lake run verso/versoMain`)
   MilnorAlgDepSite.lean       front page; includes the chapters in order
   MilnorAlgDepSite/Chapters/  one file per chapter (Introduction, ..., Formalization, References)
   MilnorAlgDepSite/Support/   Statements.lean  theorem/lemma environments, `cref`
@@ -73,8 +75,9 @@ that case. Run it (or `build.sh`) before any `lake` command in `site/`.
 
 A Verso document is usually rendered by a `lean_exe`. Linking an executable that imports Mathlib
 would compile all of the imported Mathlib C code (the Mathlib cache has no object files).
-`lake run versoMain SiteMain.lean` runs `main` in the Lean interpreter instead. Verso itself is
-precompiled (shared libraries), so rendering stays fast.
+`lake run verso/versoMain SiteMain.lean` runs `main` in the Lean interpreter instead (Verso's
+script, package-qualified). Verso itself is precompiled (shared libraries), so rendering stays
+fast.
 
 ## Writing
 
@@ -234,7 +237,8 @@ examples. Verso markup has no comments.
 
 ## Updating dependencies
 
-The site follows the root package. When Mathlib (and with it Lean) is bumped at the root:
+The site follows the root package. When the Tau Ceti pin (and with it Mathlib and Lean) is bumped
+at the root:
 
 1. Set `rev` of `verso` in `site/lakefile.toml` to the Verso tag of the new Lean version
    (`git ls-remote --tags https://github.com/leanprover/verso`).
@@ -244,7 +248,7 @@ The site follows the root package. When Mathlib (and with it Lean) is bumped at 
    `site/lean-toolchain`. Only do this after the root's `.lake/packages` is at the new revisions,
    i.e. after a root `lake build`. `MilnorAlgDep` must stay the first `[[require]]` in
    `site/lakefile.toml`, so that `plausible` and `Cli`, which Verso also requires, come from the
-   root manifest.
+   root manifest. Tau Ceti is inherited in the same way; its pin is never set here.
 3. Run `python3 site/check-deps.py`, then `site/build.sh`. Commit `site/lakefile.toml`,
    `site/lake-manifest.json` and `site/lean-toolchain`.
 
@@ -254,8 +258,11 @@ Until then CI's site job fails at `check-deps.py`, with a message saying what di
 
 `.github/workflows/lean_action_ci.yml` has three jobs:
 
-* `build`: the Lean library (`leanprover/lean-action`), unchanged.
-* `site`: `check-deps.py`, `lake exe cache get` at the root (the only Mathlib download), then
+* `build`: restores `.lake` from earlier runs, runs `scripts/check-tauceti-pin.py` (the Tau Ceti
+  security rule, see `CLAUDE.md`) and `lake exe mathlib/cache get`, then builds the Lean library
+  (`leanprover/lean-action`, without its Mathlib cache step, `lake test` and `lake lint`).
+* `site`: restores the Verso and project builds, runs `scripts/check-tauceti-pin.py`,
+  `check-deps.py` and `lake exe mathlib/cache get` at the root (the only Mathlib download), then
   `site/build.sh`; uploads `site/_out/html-multi` as the Pages artifact. Verso's build and the
   project build are cached. Runs on every push and pull request.
 * `deploy`: on `main` only (push or manual run), publishes the artifact to GitHub Pages.

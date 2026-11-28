@@ -175,7 +175,7 @@ theorem kaehler_D_mem_span_of_isSeparable (K : IntermediateField l E) {y : E}
   rw [← range_mapBaseChange] at hker
   refine Submodule.span_mono ?_ (range_mapBaseChange_le l K E hker)
   rintro _ ⟨x, rfl⟩
-  exact ⟨x, x.2, rfl⟩
+  exact ⟨x, x.property, rfl⟩
 
 /-- For a derivation `d` on a field `E` and an `E`-subspace `N` of the target, the elements `z`
 with `d z ∈ N` form an intermediate field. -/

@@ -208,7 +208,7 @@ theorem exists_modelD_eq_smul_of_isSeparable {ι : Type*} {B : ι → L} {s t : 
   have hmem := kaehler_D_mem_span_of_isSeparable_adjoin _ hsep'
   rw [Set.image_singleton, Submodule.mem_span_singleton] at hmem
   obtain ⟨a, ha⟩ := hmem
-  refine ⟨a, hEM a.2, a.2, ?_⟩
+  refine ⟨a, hEM a.property, a.property, ?_⟩
   let : Algebra E M := (IntermediateField.inclusion hEM).toRingHom.toAlgebra
   have : IsScalarTower l E M := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   have hmap := congrArg (KaehlerDifferential.map l l E M) ha
@@ -312,9 +312,9 @@ variable (l) in
 /-- The ring isomorphism `l(S) ≃ l(Frob^j S)` induced by `Frob^j`. -/
 noncomputable def adjoinFrobZEquiv (j : ℤ) (S : Set L) :
     adjoin l S ≃+* adjoin l (frobZ L p j '' S) where
-  toFun k := ⟨frobZ L p j k, frobZ_mem_adjoin p j k.2⟩
+  toFun k := ⟨frobZ L p j k, frobZ_mem_adjoin p j k.property⟩
   invFun k := ⟨frobZ L p (-j) k, by
-    have := frobZ_mem_adjoin p (-j) k.2
+    have := frobZ_mem_adjoin p (-j) k.property
     rwa [frobZ_neg_image_frobZ_image] at this⟩
   left_inv k := Subtype.ext (frobZ_neg_apply_frobZ p j (k : L))
   right_inv k := Subtype.ext (frobZ_apply_frobZ_neg p j (k : L))
@@ -427,10 +427,10 @@ theorem existsUnique_sepEquiv_frobZ {s t : L} (h : SamePoint l s t) :
       (isSeparable_adjoin_restrictFamily_separableClosure ![t]) hl hy
     have hz' : (z : L) ^ p ^ k = s ^ p ^ m := congrArg Subtype.val hz
     have hmodelD : modelD l ![t] z ≠ 0 := by
-      rw [modelD_of_mem z.2]
+      rw [modelD_of_mem z.property]
       exact hDz
     -- `z ≈ t`
-    have hzt : IsSeparable l⟮t⟯ (z : L) := mem_model_singleton_iff.1 z.2
+    have hzt : IsSeparable l⟮t⟯ (z : L) := mem_model_singleton_iff.1 z.property
     have hztr : Transcendental l (z : L) := by
       intro hzalg
       obtain ⟨c, hc⟩ := IsRelAlgClosed.mem_range hzalg
@@ -443,7 +443,7 @@ theorem existsUnique_sepEquiv_frobZ {s t : L} (h : SamePoint l s t) :
       exact self_mem_point t
     have htz' : IsSeparable l⟮(z : L)⟯ t := by
       have := isSeparable_of_linearIndependent_modelD (B := ![t]) (x := ![(z : L)])
-        (fun k ↦ by fin_cases k; exact z.2)
+        (fun k ↦ by fin_cases k; exact z.property)
         (by rw [linearIndependent_unique_iff]; exact hmodelD) (self_mem_model_singleton t)
         (by rw [Matrix.range_cons_empty]; exact htz)
       rwa [Matrix.range_cons_empty] at this

@@ -60,7 +60,7 @@ theorem isSeparable_adjoin_restrictFamily (E : IntermediateField l L) {a : ι �
     intro k
     have hk : (k : L) ∈ K'.map E.val := by
       rw [hmap]
-      exact k.2
+      exact k.property
     obtain ⟨x, hx, hxk⟩ := hk
     have : x = incl k := Subtype.ext hxk
     exact this ▸ hx
@@ -69,7 +69,7 @@ theorem isSeparable_adjoin_restrictFamily (E : IntermediateField l L) {a : ι �
   let : Algebra K K' := (incl.toRingHom.codRestrict K'.toSubring hK').toAlgebra
   have : IsScalarTower K K' E := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   have hsepK : Algebra.IsSeparable K E :=
-    ⟨fun y ↦ IsSeparable.of_algHom K (IsScalarTower.toAlgHom K E L) (hsep y y.2)⟩
+    ⟨fun y ↦ IsSeparable.of_algHom K (IsScalarTower.toAlgHom K E L) (hsep y y.property)⟩
   exact Algebra.isSeparable_tower_top_of_isSeparable K K' E
 
 /-- The elements `aᵢ` lie in the field of elements of `L` separable algebraic over `l(a)`. -/

@@ -76,7 +76,7 @@ theorem mem_constUnits {a : Lˣ} : a ∈ constUnits l L ↔ (a : L) ∈ (algebra
 theorem mem_constUnits_subfield {l : Subfield L} {a : Lˣ} :
     a ∈ constUnits l L ↔ (a : L) ∈ l := by
   rw [mem_constUnits]
-  exact ⟨fun ⟨c, hc⟩ ↦ hc ▸ c.2, fun h ↦ ⟨⟨a, h⟩, rfl⟩⟩
+  exact ⟨fun ⟨c, hc⟩ ↦ hc ▸ c.property, fun h ↦ ⟨⟨a, h⟩, rfl⟩⟩
 
 /-- A ring homomorphism `τ : K →+* L` with `τ(k) ⊆ l` maps `kˣ` into `lˣ`. -/
 theorem constUnits_le_comap {K : Type*} [Field K] {k : Subfield K} {l : Subfield L}
@@ -91,7 +91,7 @@ theorem isRelAlgClosed_subfield_iff {l : Subfield L} :
   constructor
   · intro h x hx
     obtain ⟨c, hc⟩ := h.mem_range_of_isAlgebraic x hx
-    exact hc ▸ c.2
+    exact hc ▸ c.property
   · intro h
     exact ⟨fun x hx ↦ ⟨⟨x, h x hx⟩, rfl⟩⟩
 

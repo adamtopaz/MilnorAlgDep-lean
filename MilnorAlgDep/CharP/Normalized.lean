@@ -400,8 +400,8 @@ theorem exists_frobZ_mem_model_modelD_ne_zero {ι : Type*} {B : ι → L}
     apply frobZ_injective p k
     rw [frobZ_natCast_apply, hz', ← frobZ_add_apply, show (k : ℤ) + ((m : ℤ) - k) = m by ring,
       frobZ_natCast_apply]
-  refine ⟨m - k, hzy ▸ z.2, ?_⟩
-  rw [← hzy, modelD_of_mem z.2]
+  refine ⟨m - k, hzy ▸ z.property, ?_⟩
+  rw [← hzy, modelD_of_mem z.property]
   exact hDz
 
 omit [Fact p.Prime] [CharP L p] [PerfectField L] [IsRelAlgClosed l L] in
