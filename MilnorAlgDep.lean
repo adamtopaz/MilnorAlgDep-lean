@@ -38,6 +38,7 @@ public import MilnorAlgDep.Kronecker.Integral.RatFunc
 public import MilnorAlgDep.Kronecker.Integral.Signs
 public import MilnorAlgDep.Kronecker.Integral.TamePair
 public import MilnorAlgDep.Kronecker.Integral.Theorem
+public import MilnorAlgDep.Kronecker.Kaplansky
 public import MilnorAlgDep.Kronecker.Lang.Basic
 public import MilnorAlgDep.Kronecker.Lang.Collinear
 public import MilnorAlgDep.Kronecker.Lang.Conjugation
@@ -48,6 +49,7 @@ public import MilnorAlgDep.Kronecker.Lang.Main
 public import MilnorAlgDep.Kronecker.Lang.Stabilizer
 public import MilnorAlgDep.Kronecker.NoGo
 public import MilnorAlgDep.Kronecker.Places
+public import MilnorAlgDep.Kronecker.Rigidity
 public import MilnorAlgDep.Kronecker.TameValues
 public import MilnorAlgDep.Kronecker.Tate
 public import MilnorAlgDep.Milnor.Basic
