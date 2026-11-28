@@ -1,10 +1,29 @@
-# Integral Kronecker theorem for curves: abstract core
+# Integral Kronecker theorem for curves
 
 Issue #35. Follows the written proof R5 ("Integral Milnor K-rings of function fields of curves
-over fields algebraic over ℚ"), §§1–4, items E1–E16 of its formalization list §9.
+over fields algebraic over ℚ"), items E1–E17 of its formalization list §9.
 
-**Status: E1, E3–E10, E12–E16 are proved, with no `sorry`.** (E2, E7, E11 and E17–E22 were not
-part of this work package.)
+**Status: E1–E6, E8–E10 and E12–E17 are proved, with no `sorry`** (E11 is not needed; E7 and
+E18–E22 were not part of these work packages). The final theorem (`Main.lean`):
+
+> Let `k`, `l` be fields of characteristic `0`, with `k` algebraic over `ℚ`. Every isomorphism of
+> graded rings `φ : K^M_*(k(t)) ≃+* K^M_*(l(t))` of integral Milnor rings is `τ_*` or
+> `(-1)^deg ∘ τ_*` for a unique field isomorphism `τ : k(t) ≃+* l(t)`.
+
+```lean
+theorem MilnorK.exists_eq_mapEquiv_ratFunc {k l : Type*} [Field k] [Field l] [CharZero k]
+    [CharZero l] [Algebra.IsAlgebraic ℚ k] (φ : MilnorK (RatFunc k) ≃+* MilnorK (RatFunc l))
+    (hφ : IsGraded (φ : MilnorK (RatFunc k) →+* MilnorK (RatFunc l))) :
+    ∃ τ : RatFunc k ≃+* RatFunc l,
+      φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg (RatFunc l))
+```
+
+This is the integral Kronecker theorem for curves in genus zero, with no arithmetic input (no
+`ℚ ⊗ K₂` of the constants, no torsion points on curves). It holds for any curve data with (C5)
+(`MilnorK.exists_eq_mapEquiv_of_isAlgebraic`), and for arbitrary constant fields of
+characteristic `0` under (T1) (`MilnorK.exists_eq_mapEquiv_of_map_mem_iff`). Not covered: curves
+of positive genus (curve data, in particular (C2) and (C5), need Riemann–Roch), rational
+coefficients, homomorphisms that are not isomorphisms.
 
 ## Files
 
@@ -18,6 +37,9 @@ part of this work package.)
 | `Signs.lean` | `LocalCorrespondence.finsum_zero_le_finsum_pole`, `LocalCorrespondence.r_eq_r` | E12–E13, Prop. 4.2 |
 | `Global.lean` | `ext0`, `ext0_one_sub`, `ext0_sub_of_simple`, `ext0_sub_of_mem`, `ext0_add_of_mem`, `ext0_sub_of_notMem`, `LocalCorrespondence.exists_ringEquiv` | E14–E15, Lemmas 3.1–3.3, §3.4 |
 | `Theorem.lean` | `exists_ringEquiv_of_map_mem_iff` (with (T1)), `exists_ringEquiv_of_isAlgebraic` | E16 |
+| `Milnor.lean` | `MilnorK.tameSymbol`, `MilnorK.degOneEquiv`, `MilnorK.isTameCompatible_degOneEquiv(_symm)`, `MilnorK.mapEquiv`, `MilnorK.negDeg`, `MilnorK.exists_ringEquiv_eq_mapEquiv_of_isGraded` (conditional on the abstract theorem) | E2, §1.1–§1.2 |
+| `RatFunc.lean` | `RatFuncCurve.constants`, `ratFuncCurveData` (curve data for `k(t)`, points = Tau Ceti places), `ratFuncCurveData_c5`, `ratFuncCurveData_c4` | E17 |
+| `Main.lean` | `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, `MilnorK.exists_eq_mapEquiv_of_map_mem_iff`, uniqueness (`MilnorK.existsUnique_eq_mapEquiv_of_isAlgebraic`, `MilnorK.mapEquiv_ne_trans_negDeg`), `MilnorK.isGraded_iff_of_isAlgebraic`; for `k(t)`: `MilnorK.exists_eq_mapEquiv_ratFunc`, `MilnorK.existsUnique_eq_mapEquiv_ratFunc`, `MilnorK.nonempty_ringEquiv_ratFunc_iff`, `MilnorK.isGraded_iff_ratFunc_rat` (`k = l = ℚ`) | Theorems 1, 2 |
 
 ## Changes relative to R5
 
@@ -33,12 +55,13 @@ part of this work package.)
   `t` and `t'`), rather than proving `t'^*(e') = t^*(e'')`.
 * Theorem 2: only `k` needs to be algebraic over `ℚ` (Prop. 4.1 (d) is applied to `ψ` only), and
   only (C5) on `K` is used.
+* Main theorem: "`k` algebraic over `ℚ`" is `Algebra.IsAlgebraic ℚ k` for the type `k`; the
+  abstract theorem takes `∀ c ∈ k, IsAlgebraic ℚ c` for the subfield of constants. The bridge is
+  `RatFuncCurve.isAlgebraic_of_mem_constants` (in `Main.lean`). (T1) in the Milnor form is stated
+  for `MilnorK.degOneEquiv φ hφ`.
 
 ## What is next
 
-* E17: curve data for `k(t)` (`RatFunc`), including (C2), (C3), (C5) and
-  `not_algebraicIndependent`; this makes `exists_ringEquiv_of_isAlgebraic` unconditional in
-  genus 0 (other agents).
-* E2: tame compatibility of the degree-one part of a graded ring isomorphism of integral Milnor
-  rings (needs the integral Milnor ring).
+* Curves of positive genus: curve data (C1)–(C3), (C5) and `not_algebraicIndependent` for the
+  function field of a smooth projective curve over `k` (Riemann–Roch for (C5)).
 * E11 (Lemma 2.3, signs when all degrees are 1) is not needed: Prop. 4.2 covers it.
