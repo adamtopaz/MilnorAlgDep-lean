@@ -168,11 +168,10 @@ variable {K L : Type*} [Field K] [Field L] {k : Subfield K} {l : Subfield L} {X 
 
 /-- **The integral Kronecker theorem for curves, Milnor form, with hypothesis (T1)** (Kronecker
 programme, integral theorem, R5 Proposition 3.5 with Lemma 2.2 and Proposition 4.2; items E2 and
-E16 of R5 §9; issue #35). Let `(K, k)`
-and `(L, l)` carry curve data, in characteristic `0`, with (C5) on `K`. Let
-`φ : K^M_*(K) ≃+* K^M_*(L)` be an isomorphism of graded rings whose degree-one part
-`ψ : Kˣ ≃* Lˣ` maps the constants onto the constants: `c ∈ k ↔ ψ c ∈ l` (T1). Then `φ = τ_*` or
-`φ = (-1)^deg ∘ τ_*` for a field isomorphism `τ : K ≃+* L`. -/
+E16 of R5 §9; issue #35). Let `(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with
+(C5) on `K`. Let `φ : K^M_*(K) ≃+* K^M_*(L)` be an isomorphism of graded rings whose degree-one
+part `ψ : Kˣ ≃* Lˣ` maps the constants onto the constants: `c ∈ k ↔ ψ c ∈ l` (T1). Then
+`φ = τ_*` or `φ = (-1)^deg ∘ τ_*` for a field isomorphism `τ : K ≃+* L`. -/
 theorem exists_eq_mapEquiv_of_map_mem_iff [CharZero K] [CharZero L]
     (DK : CurveData K k X) (DL : CurveData L l Y) (hC5 : DK.C5)
     (φ : MilnorK K ≃+* MilnorK L) (hφ : IsGraded (φ : MilnorK K →+* MilnorK L))
