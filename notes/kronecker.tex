@@ -1,0 +1,202 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Target}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\chr}{\operatorname{char}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\dlog}{\operatorname{dlog}}
+\newcommand{\sm}{\smallsetminus}
+\newcommand{\Kr}{\mathcal{K}}
+\newcommand{\Div}{\operatorname{Div}}
+
+\title[Towards Kronecker dimension two]{Steinberg-compatible homomorphisms:\\ notes towards Kronecker dimension two}
+\date{November 28, 2026. Working notes. Nothing here is formalized; the status of each statement is marked.}
+
+\begin{document}
+\maketitle
+
+These notes accompany \texttt{blueprint/milnor-k-fields.tex} (``the blueprint'') and use its notation.
+They record what is known so far about replacing ``transcendence degree $\ge2$'' by ``Kronecker dimension $\ge2$'' in Theorems C and D.
+
+\section{Summary}
+
+The \emph{Kronecker dimension} of a field is its transcendence degree over the prime field, plus one in characteristic $0$.
+Theorem D of the blueprint covers all fields with two elements algebraically independent over the prime field.
+In characteristic $p$ this is exactly Kronecker dimension $\ge2$. So the new case is:
+\begin{center}
+\emph{fields of characteristic $0$ and transcendence degree $1$ over $\QQ$,}
+\end{center}
+for instance $\QQ(t)$ and function fields of curves over number fields.
+
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Proved (by hand).} No object of the kind used in the blueprint can work: if a homomorphism $\Delta\colon K^\times\to\Omega$ to a vector space satisfies the hypotheses of Step B,
+then $\Delta$ is the logarithmic derivative of a derivation, so it vanishes on all elements algebraic over the prime field, and $K$ has absolute transcendence degree $\ge2$ (Proposition~\ref{prop:nogo}).
+The arithmetic direction is invisible to anything ``differential''.
+\item \textbf{Proposed replacement.} For a discrete valuation $P$ of $L$ which is trivial on the constants, the \emph{tame pair}
+$(m_P,u_P)\colon L^\times_\QQ\to\QQ\oplus\kappa(P)^\times_\QQ$ (order and leading coefficient), with the tame symbol as pairing. The constants are \emph{not} divided out: they are where the extra dimension sits.
+\item \textbf{Proved (by hand).} The first step with the new object: a Steinberg-compatible $\psi$ pulls every such $P$ back to a rational-valued ``partial place'' of $K$, and intertwines evaluation at $P$ with it
+(Lemma~\ref{lem:values}). The proof is elementary; it uses that the constants are rich (multiplicatively independent integers) instead of the projective geometry of Bogomolov--Tschinkel.
+\item \textbf{Open.} Two further steps are needed for a theorem: the partial places are places (a statement of the type ``flag on lines implies valuation''), and a global reconstruction of the embedding from the places.
+For the absolute statements (Theorems C, D) one needs in addition two arithmetic inputs which are not in Mathlib: $\QQ\otimes K_2$ of the relevant constant fields vanishes, and a finiteness statement for torsion points on curves in $\mathbb G_m^2$. See Section~\ref{sec:open}.
+\end{enumerate}
+A quick literature search found no result covering this case: Topaz treats arbitrary fields of transcendence degree $\ge5$ with rational coefficients, and Cadoret--Pirutka finitely generated regular extensions of transcendence degree $\ge2$ of algebraically closed or finite fields.
+
+\section{The target}
+
+Let $L$ be a field of characteristic $0$ and $l_0$ the algebraic closure of $\QQ$ in $L$. Write $L^\times_\QQ=L^\times\otimes\QQ=\Kr_1(L)$ and $C_L\subset L^\times_\QQ$ for the image of $l_0^\times\otimes\QQ$.
+
+\begin{conjecture}[Theorem D for Kronecker dimension two]\label{tg:D}
+Let $K,L$ be fields of characteristic $0$ and transcendence degree $1$ over $\QQ$. Then every isomorphism of graded $\QQ$-algebras $\Kr_*(K)\to\Kr_*(L)$ is of the form $r^{\deg}\circ\tau_*$ for an isomorphism of fields $\tau\colon K\to L$ and some $r\in\QQ^\times$.
+\end{conjecture}
+
+A homomorphism $\varphi\colon\Kr_*(K)\to\Kr_*(L)$ gives $\psi=\varphi_1\circ[\,\cdot\,]\colon K^\times\to L^\times_\QQ$ with $\{\psi(x),\psi(1-x)\}=0$ in $\Kr_2(L)$.
+If the image of $\psi$ in $V_{L|l_0}$ contains two algebraically independent elements, Theorem C applies. If it lies in $C_L$, all symbols vanish.
+In the remaining case the image lies in $M^\times_\QQ$ for a relatively algebraically closed subfield $M\subset L$ of transcendence degree $1$ over $l_0$, and one may replace $L$ by $M$.
+So the essential case is $\trdeg(L|\QQ)=1$, where algebraic dependence over $l_0$ carries no information at all: all the information is in symbols which involve constants.
+
+The statement which the method below aims at is relative, and purely algebraic:
+
+\begin{conjecture}[Tame Theorem A in transcendence degree one]\label{tg:A}
+Let $k\subset K$ and $l\subset L$ be fields of characteristic $0$, with $l$ relatively algebraically closed in $L$ and $\trdeg(K|k)=\trdeg(L|l)=1$.
+Let $\psi\colon K^\times\to L^\times_\QQ$ be a homomorphism such that
+\begin{enumerate}[label=\textup{(T\arabic*)}]
+\item $\psi^{-1}(l^\times_\QQ)=k^\times$, and $\psi(c)=0$ for $c\in k^\times$ only if $c$ is a root of unity;
+\item for every $x\in K\sm\{0,1\}$ and every discrete valuation $P$ of $L$ which is trivial on $l$, the tame symbol $\partial_P\{\psi(x),\psi(1-x)\}\in\kappa(P)^\times_\QQ$ vanishes.
+\end{enumerate}
+Then $\psi=r\cdot[\tau]$ for a field embedding $\tau\colon K\to L$ with $\tau^{-1}(l)=k$ and some $r\in\QQ^\times$.
+\end{conjecture}
+
+Possibly a hypothesis on $l$ is needed (for instance: every finite extension of $l$ contains only finitely many roots of unity).
+
+\begin{example}\label{ex:Qt}
+Let $L=\QQ(t)$. By Milnor's theorem and $\QQ\otimes K_2(\QQ)=0$, $\Kr_2(L)=\bigoplus_P\kappa(P)^\times_\QQ$ over the closed points $P$ of the affine line, the maps being the tame symbols. So $\{f,g\}=0$ if and only if $f^{v_P(g)}/g^{v_P(f)}$ is a root of unity at every $P$ (and at $\infty$). Hence:
+any two constants pair to zero; a non-torsion constant pairs to zero with no non-constant element; and $\{t,g\}=0$ if and only if $g=\pm t^m\prod_n\Phi_n(t)^{e_n}$ is a product of a power of $t$ and of cyclotomic polynomials.
+In particular the relation ``$\{f,g\}=0$'' is not transitive ($t$ pairs to zero with $1-t$ and with $1+t$, but $\{1-t,1+t\}\neq0$): there are no ``points'' in the sense of the blueprint, and $\{c\,t,t\}\ne0$ for a constant $c\neq\pm1$.
+\end{example}
+
+\section{Why differentials cannot work}
+
+\begin{proposition}[Step B forces a derivation; proved by hand]\label{prop:nogo}
+Let $K$ and $F$ be fields, $\Omega$ an $F$-vector space, and $\Delta\colon K^\times\to\Omega$ a homomorphism satisfying \textup{(H0)--(H3)} of Step B
+\textup{(}$\Delta(-1)=0$; $\Delta(x)=0\iff\Delta(1-x)=0$; $\Delta(1-x)\in F\Delta(x)$; richness\textup{)}. Let $\tau\colon K\to F$ be the ring homomorphism of Proposition 6.9 of the blueprint, so that
+$(\tau x-1)\,\Delta(1-x)=\tau x\,\Delta(x)$ whenever $\Delta(x)\ne0$. Put $\delta(x)=\tau(x)\,\Delta(x)$ and $\delta(0)=0$. Then
+\[ \delta(xy)=\tau(x)\,\delta(y)+\tau(y)\,\delta(x),\qquad \delta(x+y)=\delta(x)+\delta(y)\qquad(x,y\in K). \]
+Thus $\Delta=\tau^{-1}\delta$ is the logarithmic derivative of a derivation of $K$ with values in $\Omega$. Consequently $\Delta(x)=0$ for every $x\in K^\times$ which is algebraic over the prime field,
+and $K$ contains two elements which are algebraically independent over the prime field.
+\end{proposition}
+
+\begin{proof}
+The first identity is the additivity of $\Delta$. For $x\ne0,1$ with $\Delta(x)\ne0$ the displayed relation gives $\delta(1-x)=(1-\tau x)\Delta(1-x)=-\tau x\,\Delta(x)=-\delta(x)$; if $\Delta(x)=0$ then $\Delta(1-x)=0$ by (H1). So $\delta(1-x)=-\delta(x)$ for all $x$.
+Also $\delta(-1)=0$ by (H0), hence $\delta(-z)=-\delta(z)$, and $\delta(1/y)=-\tau(y)^{-2}\delta(y)$. For $y\neq0$,
+\[ \delta(x+y)=\delta\bigl(y\,(1-(-x/y))\bigr)=-\tau(y)\,\delta(-x/y)+\tau(1+x/y)\,\delta(y)=\delta(x)+\delta(y), \]
+after expanding $\delta(x/y)=\tau(y)^{-1}\delta(x)-\tau(x)\tau(y)^{-2}\delta(y)$. A derivation vanishes on the prime field and on every element which is separable algebraic over a subfield on which it vanishes; in characteristic $p$ an element algebraic over $\FF_p$ is a root of unity of order $n$ prime to $p$, and $n\Delta(x)=0$ gives $\Delta(x)=0$ because $n$ is invertible in $F$.
+By (H3) there are $x,y$ with $\Delta(x),\Delta(y)$, hence $\delta(x),\delta(y)$, linearly independent; then $x,y$ are algebraically independent over the prime field, since algebraically dependent elements have linearly dependent differentials.
+\end{proof}
+
+So any proof which passes through Step B needs absolute transcendence degree $\ge2$, in every characteristic; in characteristic $0$ this is Kronecker dimension $\ge3$.
+The proposition also shows why: the multiplier $\mu(x)=\tau x/(\tau x-1)$ would have to be $2$ at $x=2$, while $\Delta(1-2)=\Delta(-1)=0$.
+
+\begin{remark}[Leading terms at a $p$-adic valuation do not help]
+For a valuation $w$ of $L$ above $p$ with residue field of transcendence degree $1$ over $\FF_p$, the leading-term map $\dlog\circ\operatorname{lt}_w\colon L^\times\to\Omega_{\kappa(w)}\oplus\kappa(w)\,\dlog\pi$
+has a two-dimensional target in which $\dlog\pi$ is an arithmetic direction, and it satisfies the Steinberg relation on leading terms.
+But $1-x$ is homogeneous only if $x$ is a unit, so the relation only constrains the residue field, where the image has rank one. A single valuation does not see enough.
+\end{remark}
+
+\section{Tame pairs and rational values}\label{sec:values}
+
+Let $P$ be a discrete valuation of $L$ with residue field $\kappa$ and uniformizer $\pi$. For $v=\frac1N[g]\in L^\times_\QQ$ put
+\[ m_P(v)=\tfrac1N\,v_P(g)\in\QQ,\qquad u_P(v)=\tfrac1N\bigl[\,\overline{g\,\pi^{-v_P(g)}}\,\bigr]\in\kappa^\times_\QQ . \]
+Both are homomorphisms, and the tame symbol is $\partial_P\{v,w\}=m_P(w)\,u_P(v)-m_P(v)\,u_P(w)$; it does not depend on $\pi$. If $m_P(v)=0$ we write $v(P)=u_P(v)$, the \emph{value} of $v$ at $P$.
+
+The following lemma is about one valuation at a time, and only uses the resulting pair of homomorphisms.
+
+\begin{lemma}[Rational values; proved by hand]\label{lem:values}
+Let $k\subset K$ be fields of characteristic $0$, let $A$ be a $\QQ$-vector space, and let $m\colon K^\times\to\QQ$ and $u\colon K^\times\to A$ be homomorphisms such that
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $m(c)=0$ for $c\in k^\times$, and $u(c)=0$ for $c\in k^\times$ only if $c$ is a root of unity;
+\item $m(1-z)\,u(z)=m(z)\,u(1-z)$ for all $z\in K\sm\{0,1\}$.
+\end{enumerate}
+Write $\alpha=u|_{k^\times}$. Let $x\in K\sm k$. Then exactly one of the following holds.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \textup{(generic)} $m(x-e)=0$ for all $e\in k$.
+\item \textup{(rational value $e_0$)} There is a unique $e_0\in k$ with $m(x-e_0)\neq0$; and then $u(x-e)=\alpha(e-e_0)$ for all $e\in k$, $e\neq e_0$.
+\item \textup{(pole)} $m(x-e)$ is non-zero and independent of $e\in k$; and then $u(x-e)$ is independent of $e$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $m_e=m(x-e)$ and $u_e=u(x-e)$. Note that $m(-1)=0$ and $u(-1)=0$. For $e\ne e'$ in $k$ apply (ii) to $z=(x-e)/(e'-e)$, for which $1-z=(e'-x)/(e'-e)$. With $c=\alpha(e'-e)$ this gives
+\begin{equation}\label{eq:R}
+m_{e'}\,(u_e-c)=m_e\,(u_{e'}-c).
+\end{equation}
+Let $e_1,e_2,e_3\in k$ be distinct, $m_i=m_{e_i}$, $u_i=u_{e_i}$, $c_{ij}=\alpha(e_j-e_i)$. Multiplying the three relations \eqref{eq:R} for the pairs $(1,2)$, $(1,3)$, $(2,3)$ by $m_3$, $-m_2$, $m_1$ and adding, the $u_i$ cancel and
+\[ m_3(m_2-m_1)\,c_{12}-m_2(m_3-m_1)\,c_{13}+m_1(m_3-m_2)\,c_{23}=0 . \]
+The three coefficients add up to $0$. Write $e_3=e_1+s(e_2-e_1)$ with $s\in k\sm\{0,1\}$; then $c_{13}=c_{12}+\alpha(s)$ and $c_{23}=c_{12}+\alpha(s-1)$, so, $\alpha$ being injective on $k^\times\otimes\QQ$,
+\begin{equation}\label{eq:BC}
+-m_2(m_3-m_1)\,[s]+m_1(m_3-m_2)\,[s-1]=0\qquad\text{in }k^\times\otimes\QQ .
+\end{equation}
+\emph{Step 1.} If $s\geq3$ is an integer, then $s$ and $s-1$ are coprime integers $\ge2$, so $[s]$ and $[s-1]$ are linearly independent, and \eqref{eq:BC} gives $m_2(m_3-m_1)=0=m_1(m_3-m_2)$.
+Hence: \emph{if $m_{e_1}\ne0$ and $m_{e_2}\neq0$, then $m_{e_1}=m_{e_2}=m_{e_1+s(e_2-e_1)}$ for all integers $s\ge3$.}
+
+\emph{Step 2.} Suppose $m_{e_1}=m_{e_2}=\mu\neq0$ for some $e_1\ne e_2$, and let $e\in k$ be a third element with $m_e=0$. Then \eqref{eq:BC} for $e_3=e$ reads $\mu^2([s]-[s-1])=0$, so $s/(s-1)$ is a root of unity, i.e.\ $1-1/s$ is a root of unity.
+By Step 1 the same applies to the pair $(e_1,\,e_1+3(e_2-e_1))$, for which $s$ is replaced by $s/3$. So with $\gamma=1/s\neq0$ both $1-\gamma$ and $1-3\gamma$ are roots of unity.
+Then $\gamma$ is algebraic over $\QQ$, and under a complex embedding $|1-\gamma|=|1-3\gamma|=1$; writing $\gamma=a+bi$ this gives $a^2+b^2=2a$ and $9(a^2+b^2)=6a$, hence $\gamma=0$, a contradiction.
+So if $m_e\neq0$ for two elements $e$, then $m_e\neq0$ for all $e\in k$, and all $m_e$ are equal by Step 1.
+
+This proves the trichotomy. In case (c), \eqref{eq:R} gives $u_e=u_{e'}$. In case (b), \eqref{eq:R} for the pair $(e_0,e')$ gives $m_{e_0}(u_{e'}-\alpha(e'-e_0))=0$.
+\end{proof}
+
+\begin{corollary}[proved by hand]\label{cor:values}
+In the situation of Lemma~\ref{lem:values} write $x(P)\in k\cup\{\infty,\ast\}$ for the value $e_0$, resp.\ $\infty$ in case \textup{(c)}, resp.\ $\ast$ in case \textup{(a)}.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $x(P)=e\in k^\times$, then $m(x)=0$ and $u(x)=\alpha(e)$: \emph{the value of $\psi(x)$ at $P$ is $\alpha$ of the value of $x$.}
+\item $(cx+d)(P)=c\,x(P)+d$ for $c\in k^\times$, $d\in k$, and $(1/x)(P)=1/x(P)$, with the obvious conventions.
+\item If $m(x)\ne0$ then $m(1-x)\in\{0,m(x)\}$, and the same for $cx$ with $c\in k^\times$: on every $k$-line through $1$ the function $m$ takes one value outside one point.
+\end{enumerate}
+\end{corollary}
+
+Applied to $(m,u)=(m_P,u_P)\circ\psi$ for a $\psi$ as in Target~\ref{tg:A}, this says that every point $P$ of $L$ induces a $k$-rational partial place $x\mapsto x(P)$ on $K$, and that $\psi$ intertwines evaluation at $P$ with it, through $\alpha=\psi|_{k^\times}$.
+This is the analogue, for the new object, of Lemma 6.5(b) of the blueprint.
+
+\section{What is open}\label{sec:open}
+
+\subsection*{(A) The partial places are places}
+One needs $x(P)+y(P)=(x+y)(P)$ and $x(P)\,y(P)=(xy)(P)$ whenever these make sense. By the argument sketched below this reduces to a sign statement: the multiplicities $m(x-x(P))$ of all $x$ with a rational value have the same sign.
+Abstractly this can fail: if $v$ is a valuation of $K$ trivial on $k$ whose value group has rational rank $2$ and $\chi\colon\Gamma_v\to\QQ$ is a character which is not monotone, then $m=\chi\circ v$ is compatible with everything in Section~\ref{sec:values}.
+Such $v$ do not exist if $\trdeg(K|k)=1$, but to use this one has to know that $m$ comes from a valuation.
+By Corollary~\ref{cor:values}(c), $m$ is a ``flag function'' on every line of the projective space $K^\times/k^\times$ over the infinite field $k$; a theorem of Bogomolov and Tschinkel (on ``flag maps''; the exact statement has to be checked against the literature) says that such a homomorphism comes from a valuation.
+Either that theorem has to be proved (and formalized), or a direct argument for function fields of curves has to be found.
+
+\subsection*{(B) Global reconstruction}
+Granting (A), every $x\in K\sm k$ defines fibres $F_e=\{P:x(P)=e\}$ with multiplicities, a pole set, and $\operatorname{div}\psi(x-e)=D_e-D_\infty$. One has to produce $y\in L$ and $r$ with $\psi(x-e)=r\,[y-\tau(e)]$ for all $e$, and to show that $x\mapsto y$ is additive and multiplicative.
+The issues are: integrality (the multiplicities lie in $r\ZZ$ for one $r$); principal divisors (on a curve of positive genus a divisor with a principal multiple need not be principal); the constants ($\alpha(k^\times)\subset r[l^\times]$, i.e.\ no roots of constants are needed);
+and roots of unity, since values are only known up to torsion (harmless if finite extensions of $l$ have finitely many roots of unity; over $\overline\QQ$ one seems to need a theorem on torsion points on curves in $\mathbb G_m^2$).
+
+\subsection*{(C) The absolute statements}
+To deduce Target~\ref{tg:D} from Target~\ref{tg:A} one needs (T1), i.e.\ that $\psi$ maps constants to constants. The natural argument is: $\psi(k_0^\times)$ is an infinite-dimensional subspace on which all symbols vanish, because $\QQ\otimes K_2(k_0)=0$ (Tate for $\QQ$, Garland in general);
+and a subspace of $L^\times_\QQ$ on which all symbols vanish and which contains a non-constant element is finite-dimensional. The proof of the latter that I see uses Lang's theorem (Ihara--Serre--Tate): a curve in $\mathbb G_m^2$ with infinitely many torsion points is a torsion coset.
+Neither input is in Mathlib.
+
+\subsection*{Sketch for (A)$\Rightarrow$ products}
+Let $z_1,z_2$ have values $e_1,e_2\in k^\times$ at $P$. Then $m(z_1z_2)=0$ and $u(z_1z_2)=\alpha(e_1e_2)$. Write $z_1z_2-e_1e_2=z_1(z_2-e_2)+e_2(z_1-e_1)=A+B$, with $m(A)=m_2\ne0$, $m(B)=m_1\ne0$, and $A+B=B\,(1-s)$ for $s=-A/B$.
+If $m_1\ne m_2$ then $m(s)\neq0$, so $m(1-s)\in\{0,m(s)\}$ and $m(A+B)\in\{m_1,m_2\}$ is not zero. If $m_1=m_2$ then $m(A+B)=m_1+m(1-s)$, which is non-zero if all multiplicities have the same sign.
+In both cases $z_1z_2$ has the rational value $e_1e_2$.
+
+\end{document}
