@@ -121,7 +121,7 @@ In characteristic $p$ the group $V_{L|l}$ is $p$-divisible and has no logarithmi
 correct Frobenius \emph{level}: in the model every $v\neq0$ has a \emph{height} $h\in\ZZ$, and what is defined is its \emph{leading term} $\dlog_A(p^{-h}v)$. Leading terms are additive as long as they do not cancel (Lemma~\ref{lem:leading}).
 The whole difficulty is to show that $\psi(x)$ and $\psi(1-x)$ have the same level (Proposition~\ref{prop:levels}).
 For this we run the computation above on leading terms: the same identity shows that the level discrepancy $n(x)=\lev\psi(1-x)-\lev\psi(x)$ satisfies
-$n(xy)>\max(n(x),n(y))$ whenever $x,y$ are $\psi$-independent and $n(x),n(y)>0$. In a perfect field of positive characteristic $q$ this is impossible, because $n(x^{1/q})=n(x)$; this is the only place where \ref{A4} is used.
+$n(xy)>\max(n(x),n(y))$ whenever $x,y$ are $\psi$-independent and $n(x),n(y)>0$. In a perfect field of positive characteristic $q$ this is impossible, because $n(x^{1/q})=n(x)$; this is the only place in the proof of Theorem~\ref{thm:A} where \ref{A4} is used.
 Once the levels are known to agree, the characteristic $0$ computation runs in the model.
 
 The exposition is uniform in the characteristic. A reader interested only in characteristic $0$ can skip Sections~\ref{sec:levels} and~\ref{sec:models}, the second half of Section~\ref{sec:leading} and Section~\ref{sec:stepA}, read $L_A=L$ everywhere, and ignore all statements about levels, heights and Frobenius.
@@ -134,7 +134,7 @@ and, for the $K$-theoretic statements only, the existence of an extension of a v
 \subsection{Status}
 This is a working draft which has not been refereed. The statements go beyond the literature cited (in the transcendence degree, and in allowing non-surjective homomorphisms).
 Theorems~\ref{thm:A}--\ref{thm:D}, as stated here, have been formally verified in Lean~4 with Mathlib; the formalization and a companion text are available at \url{https://github.com/adamtopaz/MilnorAlgDep-lean}.
-The formal proofs follow this text, with some simplifications which are listed in the companion text. Lemma~\ref{lem:sepcrit} is not formalized (a criterion in terms of differentials is used instead), and Lemmas~\ref{lem:lax}--\ref{lem:cocycle} of the appendix are formalized but not used.
+The formal proofs follow this text, with some simplifications which are listed in the companion text. Lemma~\ref{lem:sepcrit} is not formalized (a criterion in terms of differentials is used instead), and Lemmas~\ref{lem:lax}--\ref{lem:cocycle} of the appendix are formalized but not used in the proofs of the theorems.
 
 An earlier version of this text required three independent elements in \ref{A3} when $\chr L>0$, and proved Proposition~\ref{prop:levels} with the lemmas which are now in Appendix~\ref{sec:app}.
 The proof given in Section~\ref{sec:stepA} was found later; it is shorter and needs only two elements.
@@ -445,8 +445,8 @@ We call $s$ \emph{small} if $n(s)>0$, and we say that $s$ has \emph{no defect} i
 \end{equation}
 Indeed, if $n(s)<0$ then $1-s$ is small. Let $n(s)=0$ and let $A$ be adapted to $\psi(s)$. Then $\psi(s)$ and $\psi(1-s)$ lie in $W_A$, hence so does their difference, and $n(1/s)\ge0$; so $s$ has no defect or $1/s$ is small.
 
-Let $x,y\in K$ be $\psi$-independent. In the next two lemmas we use the following notation. We fix a transcendence basis $A$ adapted to $\psi(x),\psi(y)$ and put $\sigma_x=\dlog_A\psi(x)$, $\sigma_y=\dlog_A\psi(y)$;
-these are linearly independent, so $\dlog_A\psi(xy)=\sigma_x+\sigma_y\ne0$, and therefore $xy\notin k$ and $\hgt_A\psi(xy)=0$. Let
+Let $x,y\in K$ be $\psi$-independent. In the next two lemmas we use the following notation. We fix a transcendence basis $A$ adapted to $\psi(x),\psi(y)$ and put $\xi=\dlog_A\psi(x)$, $\eta=\dlog_A\psi(y)$;
+these are linearly independent, so $\dlog_A\psi(xy)=\xi+\eta\ne0$, and therefore $xy\notin k$ and $\hgt_A\psi(xy)=0$. Let
 \[ u=\frac{x(1-y)}{x-1},\qquad\text{so that}\qquad 1-xy=(1-x)(1-u) . \]
 Then
 \begin{equation}\label{eq:u}
@@ -458,11 +458,11 @@ Let $x,y$ be $\psi$-independent and small. Then $n(xy)>\max(n(x),n(y))$; in part
 \end{lemma}
 
 \begin{proof}
-By \eqref{eq:nht} the elements $\psi(1-x)$ and $\psi(1-y)$ have positive height, so they lie in $pW_A=\ker\dlog_A$, and \eqref{eq:u} gives $\dlog_A\psi(u)=\sigma_x\neq0$. Hence $u\notin k$ and $\hgt_A\psi(u)=0$.
+By \eqref{eq:nht} the elements $\psi(1-x)$ and $\psi(1-y)$ have positive height, so they lie in $pW_A=\ker\dlog_A$, and \eqref{eq:u} gives $\dlog_A\psi(u)=\xi\neq0$. Hence $u\notin k$ and $\hgt_A\psi(u)=0$.
 By \eqref{eq:nht}, applied to $x$, $u$ and $xy$, the elements
 \[ v_1=\psi(1-x),\qquad v_2=\psi(1-u),\qquad v_3=\psi(1-xy) \]
-have heights $n(x)$, $n(u)$, $n(xy)$, and their leading terms are non-zero multiples of $\sigma_x$, $\sigma_x$ and $\sigma_x+\sigma_y$.
-As $v_1+v_2=v_3$, Lemma~\ref{lem:leading}(a) with $S=L_A\,\sigma_x$ gives $n(x)<n(xy)$. By symmetry $n(y)<n(xy)$.
+have heights $n(x)$, $n(u)$, $n(xy)$, and their leading terms are non-zero multiples of $\xi$, $\xi$ and $\xi+\eta$.
+As $v_1+v_2=v_3$, Lemma~\ref{lem:leading}(a) with $S=L_A\,\xi$ gives $n(x)<n(xy)$. By symmetry $n(y)<n(xy)$.
 \end{proof}
 
 \begin{lemma}\label{lem:mixed}
@@ -470,9 +470,9 @@ Let $x,y$ be $\psi$-independent, $x$ small and $y$ without defect. Then $n(xy)=n
 \end{lemma}
 
 \begin{proof}
-By \eqref{eq:nht}, $\psi(1-y)$ has height $0$ and $\dlog_A\psi(1-y)=\mu\,\sigma_y$ with $\mu\in L_A^\times$. As $n(1/y)=0$, also $\psi(1-y)-\psi(y)$ has height $0$, so its image $(\mu-1)\sigma_y$ under $\dlog_A$ is not zero, and $\mu\ne1$.
-Again $\psi(1-x)\in pW_A$, so \eqref{eq:u} gives $\dlog_A\psi(u)=\sigma_x+\mu\,\sigma_y\neq0$; hence $u\notin k$ and $\hgt_A\psi(u)=0$.
-Now the elements $v_1,v_2,v_3$ of the previous proof have heights $n(x)$, $n(u)$, $n(xy)$, and their leading terms are non-zero multiples of $\sigma_x$, of $\sigma_x+\mu\,\sigma_y$ and of $\sigma_x+\sigma_y$.
+By \eqref{eq:nht}, $\psi(1-y)$ has height $0$ and $\dlog_A\psi(1-y)=\mu\,\eta$ with $\mu\in L_A^\times$. As $n(1/y)=0$, also $\psi(1-y)-\psi(y)$ has height $0$, so its image $(\mu-1)\eta$ under $\dlog_A$ is not zero, and $\mu\ne1$.
+Again $\psi(1-x)\in pW_A$, so \eqref{eq:u} gives $\dlog_A\psi(u)=\xi+\mu\,\eta\neq0$; hence $u\notin k$ and $\hgt_A\psi(u)=0$.
+Now the elements $v_1,v_2,v_3$ of the previous proof have heights $n(x)$, $n(u)$, $n(xy)$, and their leading terms are non-zero multiples of $\xi$, of $\xi+\mu\,\eta$ and of $\xi+\eta$.
 The second of these lines is different from the other two because $\mu\ne0,1$, and Lemma~\ref{lem:leading}(b) gives $n(x)=n(xy)$.
 \end{proof}
 
@@ -506,7 +506,7 @@ In both cases there are two $\psi$-independent small elements, in contradiction 
 
 The proofs of Lemmas~\ref{lem:small} and~\ref{lem:mixed} are the computation of Lemma~\ref{lem:twovar} below, carried out on leading terms.
 Heuristically, $n$ behaves like a discrete valuation of $K$ (Lemma~\ref{lem:small} is a weak form of $n(xy)=n(x)+n(y)$), and Lemma~\ref{lem:nosmall} expresses that a perfect field of positive characteristic has none.
-Hypothesis \ref{A4} is used only in Lemma~\ref{lem:nosmall}.
+In the proof of Theorem~\ref{thm:A}, hypothesis \ref{A4} is used only in Lemma~\ref{lem:nosmall}.
 
 \subsection{The adapted model}\label{ss:model}
 Let $x_1,x_2$ be as in \ref{A3}, choose representatives $(N_i,a_i)$ of $\psi(x_i)$, and extend $a_1,a_2$ to a transcendence basis $A$ of $L|l$. Put
@@ -849,11 +849,11 @@ Hence $\tau$ is an isomorphism. \qed
 \begin{remark}[The hypotheses]
 \ref{A1} cannot be dropped: if $v$ is a valuation of $K$ and $\chi\colon\Gamma_v\to V_{L|l}$ is any homomorphism, then $\psi=\chi\circ v$ satisfies $\psi(1-x)\in\{0,\psi(x)\}$ whenever $\psi(x)\ne0$, so the dependence condition in \ref{A2} holds trivially.
 More generally one expects that without injectivity $\psi$ is governed by a place of $K$ rather than an embedding; this is not treated here.
-\ref{A3} excludes the homomorphisms whose image lies in a single point. Hypothesis \ref{A4} is used only in Lemma~\ref{lem:nosmall}, to extract roots of order a power of the characteristic of $K$ when $\chr L>0$.
+\ref{A3} excludes the homomorphisms whose image lies in a single point. In the proof of Theorem~\ref{thm:A}, hypothesis \ref{A4} is used only in Lemma~\ref{lem:nosmall}, to extract roots of order a power of the characteristic of $K$ when $\chr L>0$; the proof of Theorem~\ref{thm:C} uses it once more, in Lemma~\ref{lem:kprime}.
 \end{remark}
 
 \begin{remark}[Open points]
-(1) I do not know whether there is a homomorphism $\psi$ satisfying \ref{A1}--\ref{A3} with $\chr K=0<\chr L$. Hypothesis \ref{A4} enters only through Lemma~\ref{lem:nosmall}; Lemmas~\ref{lem:small} and~\ref{lem:mixed} hold without it.
+(1) I do not know whether there is a homomorphism $\psi$ satisfying \ref{A1}--\ref{A3} with $\chr K=0<\chr L$. In the proof of Theorem~\ref{thm:A}, hypothesis \ref{A4} enters only through Lemma~\ref{lem:nosmall}; Lemmas~\ref{lem:small} and~\ref{lem:mixed} hold without it.
 (2) Theorem~\ref{thm:C} assumes $K\neq k_0$. For fields algebraic over the prime field, $\Kr_*$ vanishes in positive degrees in positive characteristic, and in characteristic $0$ the question is of a different nature.
 \end{remark}
 

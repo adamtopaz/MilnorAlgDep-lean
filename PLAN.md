@@ -42,8 +42,10 @@ MilnorAlgDep/
     StepATwo.lean       Section 5: leading terms (Lemma 5.2);
                         Section 6.2: Lemmas 6.2-6.4, Prop 6.1
     AdaptedModel.lean   Section 6.3: K₀, Δ, Lemma 6.5
-    Trichotomy.lean, Quadrangle.lean, StepA.lean
-                        Appendix A (Lemmas A.2-A.5): formalized, not used by Theorem A
+    StepA.lean          Section 6.2: n(s) and its elementary properties;
+                        Lemmas A.4, A.5 (gauge, cocycle): not used by Theorem A
+    Trichotomy.lean, Quadrangle.lean
+                        Lemmas A.2, A.3: formalized, not used by Theorem A
     StepCFields.lean    Section 6.6: eigenvalue lemma in a model, eq (Epower), norm argument
     StepC.lean          Section 6.6: eq (roots), Lemmas 6.10, 6.11, Prop 6.12
     Main.lean           end of proof (6.7)
@@ -82,6 +84,9 @@ Once WP0 is merged, the following may only change with the supervisor's approval
 - Characteristic p code uses `(p : ℕ) [Fact p.Prime] [CharP L p]` and `Γ = ℤ`.
 
 ## Work packages
+
+Lemma numbers in this table are those of the blueprint before its revision of 2026-11-28
+(old Lemmas 4.5, 4.6, 5.1, 6.2, 6.3 are now A.1-A.5, old Lemma 6.4 is Lemma 5.1).
 
 Status: `todo`, `active`, `review`, `done`.
 
