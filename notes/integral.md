@@ -28,7 +28,7 @@ homomorphisms `Π_L ∘ φ` and `(id ⊕ ψ) ∘ Π_K` from `K^M_*(K)` to `ℤ �
 generators `ι a`, hence are equal; for `b ∈ L^×` and `x = φ⁻¹(ι b)` this gives
 `b = π₁(φ x) = ψ(π₁ x)`. So `ψ : K^× → L^×` is a group isomorphism, without using a direct sum
 decomposition of `K^M_*`. In particular `ψ(μ(K)) = μ(L)` and `K^×/μ(K) ≅ L^×/μ(L)`.
-(Lean: `MilnorK.degOne`, `MilnorK.degOne_bijective`.)
+(Lean: `MilnorK.degOne`, `MilnorK.IsGraded.degOne_bijective`.)
 
 ## 1. Theorem Z1 (the direct corollary)
 
