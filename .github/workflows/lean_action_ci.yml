@@ -44,17 +44,20 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       # Dependency checkouts and builds, from earlier runs of this workflow on this branch or main.
-      # Never Tau Ceti's build directory: the Tau Ceti modules are compiled from source in every
-      # run, so that the check after the build can require that it holds nothing else.
       - name: Restore the Lake directory
         id: lake-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
-            .lake
-            !.lake/packages/TauCeti/.lake
+          path: .lake
           key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      # Never use Tau Ceti's build directory from the cache: the Tau Ceti modules are compiled
+      # from source in every run, so that the check after the build can require that this
+      # directory holds nothing else. (A negative `path` pattern in actions/cache would not
+      # exclude it: actions/cache#1356.)
+      - name: Delete Tau Ceti's build directory
+        run: rm -rf .lake/packages/TauCeti/.lake
 
       - name: Check the Tau Ceti pin
         env:
@@ -76,13 +79,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 -I scripts/check-tauceti-pin.py --ci
 
+      - name: Delete Tau Ceti's build directory before saving the cache
+        run: rm -rf .lake/packages/TauCeti/.lake
+
       - name: Save the Lake directory
         if: success() && steps.lake-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
-            .lake
-            !.lake/packages/TauCeti/.lake
+          path: .lake
           key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
 
   # The Verso companion text in `site/` (see site/README.md). Built for every push and pull
@@ -136,7 +140,8 @@ jobs:
       - name: Build and render the site
         run: site/build.sh
 
-      # This job never restores Tau Ceti's build directory either.
+      # This job never restores Tau Ceti's build directory: its caches hold only Verso's packages
+      # and the two projects' own `.lake/build`.
       - name: Check the Tau Ceti pin and build directory after the build
         env:
           GH_TOKEN: ${{ github.token }}
