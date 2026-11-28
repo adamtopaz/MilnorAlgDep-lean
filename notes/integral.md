@@ -10,7 +10,9 @@ the prime field, and `φ : K^M_*(K) → K^M_*(L)` is a *graded* ring isomorphism
 `K^M_n(K)` into `K^M_n(L)` for every `n`. We do not assume that `φ⁻¹` is graded; this follows
 (in degree one, which is all we need) from step 0.2 below.
 
-Status: Theorems Z1 and Z2 are formalized; Proposition Z3 (positive part and counterexample) is
+Status: Theorems Z1 and Z2 are formalized. For Question Z3, the counterexample (3.3) is
+formalized for an abstract field with a suitable valuation (`MilnorK.exists_twisted_ringEquiv`);
+the existence of such a field (for instance `ℚ_p`, `p` odd) and the positive part (3.1, 3.2) are
 proved by hand below and **not formalized**.
 
 ## 0. Degree one
@@ -132,11 +134,23 @@ when `μ(K) = {±1}`).
 
 **Answer: `χ = 1` is not forced in general (counterexample 3.3), but it is forced when `K` has
 enough discrete valuations (3.1, 3.2), for instance when `K` is finitely generated over its prime
-field.** Neither part is formalized: the positive part needs the *integral* tame symbol
+field.** The positive part is not formalized: it needs the *integral* tame symbol
 `K^M_2(K) → k(v)^×` (the project's `Milnor/Tame.lean` only has the rational one, which kills
-roots of unity, so it cannot see `χ`), and the counterexample needs a Henselian field with two
-algebraically independent elements (for instance `ℚ_p`, `p` odd, or `ℚ(s)((t))`) together with
-the fact that `1 + 𝔪` consists of squares.
+roots of unity, so it cannot see `χ`). The counterexample is formalized in the following form
+(`MilnorK.exists_twisted_ringEquiv`, file `Milnor/Integral/Twist.lean`): if `2 ≠ 0` in `K`, `K`
+has an element transcendental over the prime field, `A` is a valuation ring of `K` such that
+`1 - x` is a square whenever `v(x) > 0`, and `χ : K^× → {±1}` is a nontrivial character trivial
+on `A^×`, then `x ↦ χ(x) x` extends to a graded ring automorphism of `K^M_*(K)` whose degree one
+part is not `x ↦ τ(x)^ε` for any `τ ∈ Aut(K)`, `ε = ±1`. Not formalized: that such fields exist
+together with the hypotheses of Theorem D (for instance `ℚ_p`, `p` odd, or `ℚ(s)((t))`; this
+needs Hensel's lemma and, for `ℚ_p`, a cardinality argument).
+
+This is slightly more general than 3.3 below: `χ` may be any character of the value group
+`K^×/A^×` with values `±1`; discreteness of the valuation is not needed, only that `χ` is trivial
+on `A^×` (then `χ(1-x) = 1` if `v(x) > 0`, and `χ(1-x) = χ(x)` if `v(x) < 0`, because
+`(1-x)/x = -(1 - 1/x)` is a unit). And the non-existence of `τ` is proved without
+transcendence when `ε = 1` (`τ(x₀) = -x₀` and `τ(1 + x₀) = ±(1 + x₀)` contradict `2 ≠ 0`); for
+`ε = -1` a transcendental `t` would be a root of `X² + (1 + s - s')X + s` with `s, s' = ±1`.
 
 ### 3.1. Local vanishing
 

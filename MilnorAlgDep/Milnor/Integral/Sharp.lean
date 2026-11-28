@@ -19,7 +19,8 @@ isomorphism of integral Milnor rings. Assume
 Then `φ {x} = {ζ(x) τ₀(x)^ε}` for a field isomorphism `τ₀ : K ≅ L` (of the fields themselves, not
 of their perfect closures), a sign `ε = ±1` and a homomorphism `ζ : K^× → L^×` with values of
 finite order (`MilnorK.integralTheoremD_sharp`). Rationally, `φ = ε^deg ∘ τ₀_*`
-(`MilnorK.integralTheoremD_sharp_rat`).
+(`MilnorK.integralTheoremD_sharp_rat`). The twist `ζ` cannot be removed in general
+(`MilnorAlgDep.Milnor.Integral.Twist`).
 
 ## Proof
 

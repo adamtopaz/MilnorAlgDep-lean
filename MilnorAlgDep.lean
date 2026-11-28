@@ -37,6 +37,7 @@ public import MilnorAlgDep.Milnor.DegOne
 public import MilnorAlgDep.Milnor.Integral.DegOne
 public import MilnorAlgDep.Milnor.Integral.Sharp
 public import MilnorAlgDep.Milnor.Integral.TheoremD
+public import MilnorAlgDep.Milnor.Integral.Twist
 public import MilnorAlgDep.Milnor.KPrime
 public import MilnorAlgDep.Milnor.LiftC
 public import MilnorAlgDep.Milnor.PerfectClosure
