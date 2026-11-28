@@ -10,8 +10,9 @@ import Mathlib.Tactic.Ring
 # Tame pairs without constants
 
 This file belongs to the port of the alternating pair theorem, **not** to the blueprint. It is
-the bridge to `MilnorAlgDep/Kronecker/TameValues.lean` and `Places.lean` (working notes
-`notes/kronecker.tex`).
+the bridge to `MilnorAlgDep/Kronecker/TameValues.lean` and `Places.lean`, which formalize the tame
+pairs of Blueprint Section 9 (Definition 9.8 (tame pair), Lemma 9.10 (rational values),
+Corollary 9.11, Theorem 9.12 (places)).
 
 **Tame pairs without constants** (`exists_valuationSubring_of_tame`). Let `m : Kˣ → Λ` and
 `u : Kˣ → A` (`A` a `Λ`-vector space, `Λ` with `2 ≠ 0` satisfying the Key Claim, e.g. `Λ = ℚ`) be
@@ -20,7 +21,7 @@ No subfield of constants and no characteristic assumption are needed. Then there
 ring `R` of `K` such that `m` and `u` kill `1 + 𝔪_R`, and either `m` kills `Rˣ`, or `u = m · c` on
 `Rˣ` for a constant `c ∈ A`. Proof: in `D = Λ m + {λ ∘ u | λ ∈ A^*}` the homomorphism `m` lies in
 the centre `Z(D)`. If `Z(D) ≠ D`, Proposition 3.7 gives `m(Rˣ) = 0`; otherwise `D` is alternating
-and Theorem 3.1 gives rank `≤ 1` on `Rˣ`. (This is §3.1 of the report R8.)
+and Theorem 3.1 gives rank `≤ 1` on `Rˣ`.
 
 **Comparison with `TamePair.valuationSubring`.** For a `TamePair P` (with constants `k` and
 `CharZero K`), `(N, N)` with `N = ker m` is a rigid pair with `N` 2-saturated
@@ -30,11 +31,13 @@ is the special case `T = H = ker m` of `RigidElements.lean`.
 
 What each gives that the other does not:
 
-* `TamePair.valuationSubring` (constants `k`, `u` injective modulo torsion on `kˣ`): an explicit
-  ring, which contains `k`, on whose units `m` vanishes (always the first alternative), and the
-  further results of `Places.lean` (sign consistency, the place, additivity of values in
-  transcendence degree one). Its rigidity input (R) comes from the rational values lemma, which
-  uses `k`.
+* `TamePair.valuationSubring` (Blueprint Theorem 9.12 (a); constants `k`, `u` injective modulo
+  torsion on `kˣ`): an explicit ring, which contains `k`, on whose units `m` vanishes (always the
+  first alternative), and the further results of `Places.lean` (`TamePair.m_pos_iff_of_mem_S`,
+  `TamePair.exists_sign`, `TamePair.HasValue.add`, ...: sign consistency, the place, additivity of
+  values in transcendence degree one). Its rigidity input, property (R)
+  (`TamePair.m_one_add_eq_zero_or_eq`, Blueprint Corollary 9.11), comes from the rational values
+  lemma (`TamePair.rationalValues`, Blueprint Lemma 9.10), which uses `k`.
 * `exists_valuationSubring_of_tame`: no `k`, any characteristic, `m` with values in any `Λ` as
   above; but `R` need not contain any given subfield, the second alternative (`u = m · c` on
   units, the case where `(m, u)` is alternating of rank one) can occur, and `R` is obtained
@@ -88,7 +91,7 @@ lemma eq_of_forall_dual {a b : A} (h : ∀ l : Module.Dual Λ A, l a = l b) : a 
   intro l
   rw [map_sub, h l, sub_self]
 
-/-- **Tame pairs without constants** (report R8, §3.1): if `m(x) u(y) = m(y) u(x)` whenever
+/-- **Tame pairs without constants**: if `m(x) u(y) = m(y) u(x)` whenever
 `x + y = 1`, there is a valuation ring `R` of `K` such that `m` and `u` kill `1 + 𝔪_R`, and either
 `m` kills `Rˣ`, or `u = m · c` on `Rˣ` for some `c ∈ A`. -/
 theorem exists_valuationSubring_of_tame (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
@@ -181,7 +184,8 @@ theorem exists_valuationSubring_of_rel :
 
 variable [CharZero K]
 
-/-- For a tame pair, `(N, N)` with `N = ker m` is a rigid pair (property (R) of R1 Lemma 3.1). -/
+/-- For a tame pair, `(N, N)` with `N = ker m` is a rigid pair (by property (R),
+`m_one_add_eq_zero_or_eq`, Blueprint Corollary 9.11). -/
 theorem rigidPair_N : RigidPair P.N P.N := by
   have hN : IsMulSubgroup P.N :=
     { zero_notMem := fun h ↦ h.1 rfl
@@ -218,7 +222,7 @@ theorem preadditive_N : Preadditive P.N P.N :=
 
 /-- **`Places.lean` is the special case `T = H = ker m` of the theorem of Arason–Elman–Jacob**:
 the valuation ring `𝒪⁻ ∪ 𝒪⁺` of the rigid pair `(N, N)` is `P.valuationSubring = S ∪ U ∪ {0}`
-(R1 Theorem 4.5). -/
+(Blueprint Theorem 9.12 (a)). -/
 theorem valuationSubring_eq_preadditive :
     Preadditive.valuationSubring P.rigidPair_N P.preadditive_N = P.valuationSubring := by
   have hOm : ∀ x : K, x ∈ Om P.N P.N ↔ x ∈ P.S ∨ x = 0 := by

@@ -17,15 +17,15 @@ only on `propext`, `Classical.choice`, `Quot.sound`.
 |---|---|---|---|
 | 1 | this plan | `README.md` | done |
 | 2 | definitions shared by all files | `Basic.lean` | done |
-| 2a | layer (A): rigid elements give a valuation (coefficient-free; 2-saturated case) | `RigidElements.lean` | done |
-| 2b | layer (B): collinearity and additive coordinates (any coefficient field) | `Collinear.lean` | done |
-| 2c | layer (C): the Key Claim (prime coefficient fields; char `p` variant) | `KeyClaim.lean` | done |
+| 2a | layer (A): rigid elements give a valuation (2-saturated case) | `RigidElements.lean` | done |
+| 2b | layer (B): collinearity, additive coordinates (any `Λ`) | `Collinear.lean` | done |
+| 2c | layer (C): the Key Claim (prime fields; char `p` variant) | `KeyClaim.lean` | done |
 | 2d | map form (Claim 11.1 of 1208.0583), converse, pair form | `Main.lean` | done |
 | 3a | Theorem 3.1 for subspaces (no topology needed; closed version) | `Subspace.lean` | done |
 | 3b | Proposition 3.7 (centre form) | `Centre.lean` | done |
-| 4 | tame pairs without constants; comparison with `TamePair.valuationSubring` | `TamePairs.lean` | done |
+| 4 | tame pairs without constants; comparison with `Places.lean` | `TamePairs.lean` | done |
 | + | layer (A), general case (AEJ Thm 2.16, index `≤ 2`) | `RigidElementsGeneral.lean` | done |
-| + | coefficients of characteristic 2; map and pair form over every prime field | `CharTwo.lean` | done |
+| + | coefficients `𝔽₂`; map and pair form over every prime field | `CharTwo.lean` | done |
 
 ## Notation and conventions
 
@@ -34,7 +34,10 @@ bundled as `Additive Kˣ →+ V` (so `Ψ (.ofMul (x * y)) = Ψ (.ofMul x) + Ψ (
 they are extended to total functions `K → V` with value `0` at `0` (`toFun`). Valuations are
 `ValuationSubring K`; `R.unitGroup` and `R.principalUnitGroup` (`1 + 𝔪`) are Mathlib's subgroups
 of `Kˣ`. In the paper's notation `I_v = (R.unitGroup)^⊥`, `D_v = (R.principalUnitGroup)^⊥`.
-Everything lives in `namespace MilnorAlgDep.AlternatingPairs` (except the two `TamePair` lemmas).
+Everything lives in `namespace MilnorAlgDep.AlternatingPairs`, except the nine declarations of
+`TamePairs.lean` in `namespace MilnorAlgDep.TamePair` (`mHom`, `uHom`, `mHom_apply`, `uHom_apply`,
+`exists_valuationSubring_of_rel`, `rigidPair_N`, `saturated_N`, `preadditive_N`,
+`valuationSubring_eq_preadditive`).
 
 Definitions (`Basic.lean`):
 
@@ -105,7 +108,8 @@ theorem keyClaim_of_charP (p : ℕ) [Fact p.Prime] [CharP K p] (hpΛ : (p : Λ) 
     (h2 : (2 : Λ) ≠ 0) : KeyClaim K Λ
 ```
 
-**Map form = Claim 11.1 of 1208.0583 = Theorem 3.1 of 2211.14665** (`Main.lean`).
+**Map form** (`Main.lean`): the analogue of Claim 11.1 of 1208.0583 for field coefficients; it
+implies Theorem 3.1 of 2211.14665 (`Subspace.lean`).
 
 ```lean
 theorem exists_valuationSubring_of_isAlternating (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
@@ -127,7 +131,8 @@ theorem IsAlternatingPair.exists_valuationSubring (h2 : (2 : Λ) ≠ 0) (hkey : 
 theorem isAlternatingPair_iff (h2) (hkey) (f g) : IsAlternatingPair f g ↔ ∃ R, ...  -- same RHS
 ```
 
-plus `exists_valuationSubring_of_isAlternating_rat`, `IsAlternatingPair.exists_valuationSubring_rat`.
+plus `exists_valuationSubring_of_isAlternating_rat` and
+`IsAlternatingPair.exists_valuationSubring_rat`.
 
 **Every prime field, including `𝔽₂`** (`CharTwo.lean`; Lean 3 `main_theorem_mul`,
 `main_theorem_mul_char_two`): over `𝔽₂` the pair `(ker Ψ, ker Ψ)` is rigid and the general AEJ
@@ -194,8 +199,10 @@ theorem MilnorAlgDep.TamePair.valuationSubring_eq_preadditive [CharZero K] (P : 
     Preadditive.valuationSubring P.rigidPair_N P.preadditive_N = P.valuationSubring
 ```
 
-plus `exists_valuationSubring_of_tame_rat`. The comparison with `TamePair.valuationSubring` is in
-the module docstring of `TamePairs.lean`.
+plus `exists_valuationSubring_of_tame_rat`. `TamePair` is Blueprint Definition 9.8 and
+`TamePair.valuationSubring` is Blueprint Theorem 9.12 (a) (`Kronecker/TameValues.lean`,
+`Kronecker/Places.lean`, Blueprint Section 9); the comparison is in the module docstring of
+`TamePairs.lean`.
 
 ## Structure of the proof
 
@@ -294,8 +301,14 @@ gives `m(R^×) = 0`; otherwise Theorem 3.1 gives rank `≤ 1` on units.
   `RigidElementsGeneral.lean` is the general case (`Rˣ ⊆ H ∪ t H`).
 * Layer (B): any field `Λ`; needs `Ψ(-1) = 0` (automatic when `2 ≠ 0` in `Λ`).
 * Layer (C): `Λ` a prime field (`ℚ`, `𝔽_ℓ`), or `char K = p > 0` with `p ≠ 0` and `2 ≠ 0` in `Λ`.
-  The main theorems take `KeyClaim K Λ` as a hypothesis, so a later generalization (for instance
-  the dichotomy "rank `≤ 1` or a differential", Theorem PB of R8) only has to replace this lemma.
+  The main theorems take `KeyClaim K Λ` as a hypothesis, so a later generalization (the
+  valuation-or-derivation dichotomy for coefficient fields that are not algebraic over their prime
+  field) only has to replace this lemma.
+* For `2 ≠ 0`, the hypothesis `KeyClaim K Λ` is *equivalent* to the map form for `Λ²`-valued maps
+  (`⟸`: a non-rigid element is a unit of any valuation ring `R` with `Ψ(1 + 𝔪_R) = 0`, so two of
+  them have images on the line `Ψ(Rˣ)`; `⟹`: `exists_valuationSubring_of_isAlternating`). So the
+  coefficient-free content of the proof is layer (A), layer (B), and the reduction from `V` to
+  `Λ²` (`KeyClaim.not_linearIndependent`); everything that depends on `Λ` is in the Key Claim.
 * `2 ≠ 0` in `Λ`: used for `Ψ(-1) = 0` and for 2-saturation of `H` (main theorem, Theorem 3.1
   for subspaces, Prop. 3.7, Stage 4). For `Λ = 𝔽_2` the map form and the pair form are proved in
   `CharTwo.lean` (with the hypothesis `Ψ(-1) = 0`, which is not automatic there), via the general
@@ -305,9 +318,16 @@ gives `m(R^×) = 0`; otherwise Theorem 3.1 gives rank `≤ 1` on units.
 * `ℤ/ℓ` with `ℓ` odd is covered (`ZMod ℓ` is a prime field). `ℤ/ℓⁿ`, `ℤ_ℓ`: not covered.
 * Torsion-free abelian groups `A`: a homomorphism `Kˣ → A` with `ℤ`-dependent values at
   `x, 1 - x` is the case `V = ℚ ⊗ A`, `Λ = ℚ` of the map form (not stated separately).
-* A general field `Λ` (even algebraic over its prime field, e.g. `ℚ(i)`): the proof of the Key
-  Claim fails (it needs `A = ψ(1+u)/ψ(u)` to be a ratio of integers); R8 §2 claims a dichotomy
-  (Theorem PB) in that case; not addressed here.
+* A general coefficient field `Λ`: the Key Claim, and the map form, are **false**. Example
+  (checked by hand, not formalized): `K = Λ = ℚ(s, t)`, `ψ x = (∂ₛ x / x, ∂ₜ x / x)`. Then
+  `ψ(-1) = 0`; `ψ` is alternating (`x + y = 1` gives `∂y = -∂x`, so `ψ y = -(x / y) ψ x`); `s`
+  and `t` are non-rigid, with `ψ s = (1/s, 0)` and `ψ t = (0, 1/t)` independent; and the
+  conclusion of the map form fails for this `ψ`: `R = K` is excluded because `ψ(Kˣ)` is not on a
+  line, and a valuation ring `R ≠ K` with `ψ(1 + 𝔪_R) = 0` would force `𝔪_R ⊆ ℚ` (the common
+  constants of `∂ₛ, ∂ₜ`), which is impossible since `𝔪_R ≠ 0` is an ideal of `R` and `s` or
+  `s⁻¹` lies in `R`. The proof of the Key Claim uses that `A = ψ(1+u)/ψ(u)` is a ratio of
+  integers. For non-prime coefficient fields the expected statement is a dichotomy (valuation or
+  derivation); not addressed here.
 
 ## Remaining `sorry`s
 
@@ -319,7 +339,8 @@ None.
 2. The equality `H = O^× T` of 1208.0583 Theorem 4(3) (only `O^× ⊆ H` is proved here).
 3. Lemma 3.2 of 2211.14665 in full (reduction to the residue field), Lemma 3.3 (`v_I`),
    Lemma 3.6, if later applications need them.
-4. The integral corollary of R8 §3.1 (`m` with values in `ℤ`, `u` in an arbitrary abelian group,
-   torsion statement).
-5. Theorem PB of R8 (replace `KeyClaim` by the dichotomy) for non-prime coefficient fields.
+4. An integral version of `exists_valuationSubring_of_tame` (`m` with values in `ℤ`, `u` in an
+   arbitrary abelian group, with a torsion statement).
+5. The valuation-or-derivation dichotomy for coefficient fields that are not algebraic over their
+   prime field, replacing the hypothesis `KeyClaim`.
 6. Refactor `Kronecker/Places.lean` to take its valuation ring from `RigidElements.lean`.

@@ -43,7 +43,8 @@ ends in a contradiction.
 The Lean 3 source is `src/rigid_elements/{basic,rigid_pair,valuation_subring_of_preadditive}.lean`
 of `adamtopaz/lean-acl-pairs`; the names of the AEJ statements (Observation 2.3, Lemmas 2.6, 2.9)
 are those of the Lean 3 comments. The general case (`H` not 2-saturated, AEJ Theorem 2.16 with
-the index-2 alternative) is not formalized here.
+the index-2 alternative) is in `RigidElementsGeneral.lean`
+(`RigidPair.exists_valuationSubring_of_sq`).
 -/
 
 @[expose] public section

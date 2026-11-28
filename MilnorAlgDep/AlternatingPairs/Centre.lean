@@ -253,8 +253,13 @@ end Rigidity
 /-! ### Proposition 3.7 -/
 
 /-- **Proposition 3.7** of 2211.14665: if the centre `Z(D)` of a subspace `D ⊆ Hom(Kˣ, Λ)` is not
-all of `D`, there is a valuation ring `R` such that `D` kills `1 + 𝔪_R` (`D ⊆ D_v`) and `Z(D)`
-kills `Rˣ` (`Z(D) ⊆ I_v`, i.e. `Z(D)` is valuative). Coefficients: `2 ≠ 0` and the Key Claim. -/
+all of `D`, there is a valuation ring `R` such that `D` kills `1 + 𝔪_R` (`D ⊆ D_R`) and `Z(D)`
+kills `Rˣ` (`Z(D) ⊆ I_R`, i.e. `Z(D)` is valuative). Coefficients: `2 ≠ 0` and the Key Claim.
+
+Differences from the paper: the paper asserts `D ⊆ D_v` for the specific coarsest valuation
+`v = v_I` with `I = Z(D) ⊆ I_v` (Lemma 3.3), while this statement gives *some* valuation ring `R`.
+The paper's form follows once Lemma 3.3 (not formalized) is available: `R` refines `v_I`, so
+`D ⊆ D_R ⊆ D_{v_I}`. Also, `D` may be any subspace, not only a closed one. -/
 theorem proposition_3_7 (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ) (hD : centre D ≠ D) :
     ∃ R : ValuationSubring K, (∀ f ∈ D, ∀ x ∈ R.principalUnitGroup, f (.ofMul x) = 0) ∧
       ∀ f ∈ centre D, ∀ x ∈ R.unitGroup, f (.ofMul x) = 0 := by

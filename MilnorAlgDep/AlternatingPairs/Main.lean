@@ -11,8 +11,9 @@ import Mathlib.Tactic.Ring
 
 This file belongs to the port of the alternating pair theorem, **not** to the blueprint. It
 proves the map form of A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665,
-Theorem 3.1, which is Claim 11.1 of A. Topaz, *Commuting-liftable subgroups of Galois groups II*,
-arXiv:1208.0583: for an alternating homomorphism `Ψ : Kˣ → V` into a vector space over a field `Λ`
+Theorem 3.1 (it implies Theorem 3.1, see `Subspace.lean`), which is the analogue of Claim 11.1 of
+A. Topaz, *Commuting-liftable subgroups of Galois groups II*, arXiv:1208.0583, for field
+coefficients: for an alternating homomorphism `Ψ : Kˣ → V` into a vector space over a field `Λ`
 with `2 ≠ 0` for which the Key Claim holds, there is a valuation ring `R` of `K` with
 `Ψ(1 + 𝔪_R) = 0` and `Ψ(Rˣ)` contained in a line.
 
