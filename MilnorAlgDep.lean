@@ -26,6 +26,7 @@ public import MilnorAlgDep.Foundations.PerfectClosure
 public import MilnorAlgDep.Foundations.Points
 public import MilnorAlgDep.Foundations.V
 public import MilnorAlgDep.Foundations.VOf
+public import MilnorAlgDep.Kronecker.Additivity
 public import MilnorAlgDep.Milnor.Basic
 public import MilnorAlgDep.Milnor.Comparison
 public import MilnorAlgDep.Milnor.Comparison.Integral
