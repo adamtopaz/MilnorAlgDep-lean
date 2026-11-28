@@ -17,7 +17,8 @@ second component `MilnorK.π₁` is a retraction of `ι`.
 
 For a graded ring homomorphism `φ : K^M_*(K) → K^M_*(L)` (`MilnorK.IsGraded`), the degree one
 part `MilnorK.degOne φ = π₁ ∘ φ ∘ ι : K^× → L^×` satisfies `φ (ι a) = ι (degOne φ a)`, and it is
-bijective if `φ` is (`MilnorK.degOne_bijective`; the inverse of `φ` is not assumed to be graded).
+bijective if `φ` is (`MilnorK.IsGraded.degOne_bijective`; the inverse of `φ` is not assumed to be
+graded).
 
 ## Main definitions
 
