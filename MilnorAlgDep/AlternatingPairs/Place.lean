@@ -359,7 +359,8 @@ variable {D}
 
 lemma G.ne_zero (h : D.G x) : x ≠ 0 := D.ne_zero_of_P_ne_zero h.1
 
-lemma N.G (h : D.N x) : D.G x := by
+lemma _root_.MilnorAlgDep.AlternatingPairs.AltData.N.G {D : PlaceData K E Ω} (h : D.N x) :
+    D.G x := by
   rw [PlaceData.G, D.P_of_Δ_ne_zero h.Δ_ne_zero, D.Q_of_Δ_ne_zero h.Δ_ne_zero]
   exact ⟨h.μ_ne_zero, h.μ_sub_one_ne_zero⟩
 
@@ -828,6 +829,364 @@ theorem cross_one_sub (hx0 : x ≠ 0) (hx1 : x ≠ 1) :
     field_simp
     ring
 
+/-! ### The valuation ring: (R1)–(R5) -/
+
+variable {D}
+
+lemma P_neg_eq_zero_iff : D.P (-x) = 0 ↔ D.P x = 0 := by
+  rw [← mul_neg_one]
+  exact D.neg_one_G.P_mul_eq_zero_iff
+
+lemma Q_neg_eq_zero_iff : D.Q (-x) = 0 ↔ D.Q x = 0 := by
+  rw [← mul_neg_one]
+  exact D.neg_one_G.Q_mul_eq_zero_iff
+
+lemma G.neg (h : D.G x) : D.G (-x) := by
+  rw [← mul_neg_one]
+  exact h.mul D.neg_one_G
+
+/-- (R1) of R9 §2.5: if `τ x = 0` (and `x ≠ 0`) then `τ (1 - x) = 1`. -/
+lemma one_sub_of_P_eq_zero (hx0 : x ≠ 0) (hx : D.P x = 0) :
+    D.P (1 - x) = D.Q (1 - x) ∧ D.Q (1 - x) ≠ 0 := by
+  have hx1 : x ≠ 1 := by
+    rintro rfl
+    exact D.P_one_ne_zero hx
+  have e := D.cross_one_sub hx0 hx1
+  rw [hx, sub_zero] at e
+  have he : D.P (1 - x) = D.Q (1 - x) := mul_right_cancel₀ (D.Q_ne_zero_of_P_eq_zero hx) e
+  exact ⟨he, fun h ↦ D.P_ne_zero_of_Q_eq_zero h (he.trans h)⟩
+
+lemma G_one_sub_of_P_eq_zero (hx0 : x ≠ 0) (hx : D.P x = 0) : D.G (1 - x) := by
+  obtain ⟨e, h⟩ := one_sub_of_P_eq_zero hx0 hx
+  exact ⟨e ▸ h, h⟩
+
+variable (D) in
+/-- The value of the place: `τ x = P x / Q x` (meaningful when `Q x ≠ 0`). -/
+noncomputable def τFun (x : K) : E := D.P x / D.Q x
+
+lemma G.τFun_mul (hy : D.G y) (hx : D.Q x ≠ 0) : D.τFun (x * y) = D.τFun x * D.τFun y := by
+  rcases eq_or_ne x 0 with rfl | hx0
+  · simp [τFun]
+  have e := D.cross_mul hx0 hy.1 hy.2
+  have hxy : D.Q (x * y) ≠ 0 := fun h ↦ hx (hy.Q_mul_eq_zero_iff.1 h)
+  rw [τFun, τFun, τFun, div_mul_div_comm, div_eq_div_iff hxy (mul_ne_zero hx hy.2)]
+  linear_combination e
+
+lemma G.τFun_inv (h : D.G x) : D.τFun x⁻¹ = (D.τFun x)⁻¹ := by
+  have e := D.cross_inv h.ne_zero
+  rw [τFun, τFun, inv_div, div_eq_div_iff h.inv.2 h.1]
+  linear_combination e
+
+variable (D) in
+lemma τFun_neg_one : D.τFun (-1) = -1 := by
+  rw [τFun, D.P_neg_one, neg_div, div_self D.neg_one_G.2]
+
+/-- (R2) of R9 §2.5: `𝔪 = {x | τ x = 0}` is closed under addition. -/
+lemma P_add_eq_zero (hx : D.P x = 0) (hy : D.P y = 0) : D.P (x + y) = 0 := by
+  rcases eq_or_ne x 0 with rfl | hx0
+  · simpa using hy
+  rcases eq_or_ne y 0 with rfl | hy0
+  · simpa using hx
+  rcases eq_or_ne (x + y) 0 with hxy | hxy
+  · rw [hxy]
+    exact D.P_zero
+  obtain ⟨e₁, hQ₁⟩ := one_sub_of_P_eq_zero hx0 hx
+  have hG₁ := G_one_sub_of_P_eq_zero hx0 hx
+  have h1x : 1 - x ≠ 0 := hG₁.ne_zero
+  set y' := y * (1 - x)⁻¹ with hy'_def
+  have hy' : D.P y' = 0 := hG₁.inv.P_mul_eq_zero_iff.2 hy
+  have hy'0 : y' ≠ 0 := mul_ne_zero hy0 (inv_ne_zero h1x)
+  obtain ⟨e₂, hQ₂⟩ := one_sub_of_P_eq_zero hy'0 hy'
+  have hG₂ := G_one_sub_of_P_eq_zero hy'0 hy'
+  have key : 1 - (x + y) = (1 - x) * (1 - y') := by
+    rw [hy'_def]
+    field_simp
+    ring
+  have e₃ := D.cross_mul h1x hG₂.1 hG₂.2
+  rw [← key, e₁, e₂] at e₃
+  have e₄ : D.P (1 - (x + y)) = D.Q (1 - (x + y)) := mul_right_cancel₀ (mul_ne_zero hQ₁ hQ₂) e₃
+  have hG₃ : D.G (1 - (x + y)) := key ▸ hG₁.mul hG₂
+  have hxy1 : x + y ≠ 1 := fun h ↦ hG₃.ne_zero (by rw [h, sub_self])
+  have e₅ := D.cross_one_sub hxy hxy1
+  rw [e₄] at e₅
+  have := mul_left_cancel₀ hG₃.2 e₅
+  linear_combination this
+
+/-- (R3) of R9 §2.5, first half: `τ (g + m) = τ g` for `τ g ∈ Eˣ`, `τ m = 0`. -/
+lemma G.add_of_P_eq_zero (hg : D.G x) (hm : D.P y = 0) :
+    D.G (x + y) ∧ D.τFun (x + y) = D.τFun x := by
+  rcases eq_or_ne y 0 with rfl | hm0
+  · simpa using hg
+  have hg0 := hg.ne_zero
+  set m' := -(y * x⁻¹) with hm'_def
+  have hm' : D.P m' = 0 := P_neg_eq_zero_iff.2 (hg.inv.P_mul_eq_zero_iff.2 hm)
+  have hm'0 : m' ≠ 0 := neg_ne_zero.2 (mul_ne_zero hm0 (inv_ne_zero hg0))
+  obtain ⟨e₁, hQ₁⟩ := one_sub_of_P_eq_zero hm'0 hm'
+  have hG₁ := G_one_sub_of_P_eq_zero hm'0 hm'
+  have key : x + y = (1 - m') * x := by
+    rw [hm'_def]
+    field_simp
+    ring
+  refine ⟨key ▸ hG₁.mul hg, ?_⟩
+  rw [key, hg.τFun_mul hQ₁, τFun, e₁, div_self hQ₁, one_mul]
+
+/-- (R3) of R9 §2.5, second half: `τ (g + g') = τ g + τ g'` for `τ g, τ g' ∈ Eˣ`. -/
+lemma G.add_G (hg : D.G x) (hg' : D.G y) :
+    D.Q (x + y) ≠ 0 ∧ D.τFun (x + y) = D.τFun x + D.τFun y := by
+  have hg0 := hg.ne_zero
+  rcases eq_or_ne (x + y) 0 with h0 | h0
+  · have hy : y = x * -1 := by linear_combination h0
+    rw [h0, hy, D.neg_one_G.τFun_mul hg.2, τFun_neg_one]
+    refine ⟨D.Q_zero_ne_zero, ?_⟩
+    simp [τFun]
+  set r := y * x⁻¹ * -1 with hr_def
+  have hGr : D.G r := (hg'.mul hg.inv).mul D.neg_one_G
+  have hr1 : r ≠ 1 := by
+    intro h
+    apply h0
+    rw [hr_def] at h
+    field_simp at h
+    linear_combination -h
+  have e := D.cross_one_sub hGr.ne_zero hr1
+  have hQ1r : D.Q (1 - r) ≠ 0 := by
+    intro h
+    rw [h, zero_mul] at e
+    exact D.P_ne_zero_of_Q_eq_zero h ((mul_eq_zero.1 e).resolve_right hGr.2)
+  have hτ1r : D.τFun (1 - r) = 1 - D.τFun r := by
+    rw [τFun, τFun, eq_sub_iff_add_eq, div_add_div _ _ hQ1r hGr.2,
+      div_eq_one_iff_eq (mul_ne_zero hQ1r hGr.2)]
+    linear_combination e
+  have key : x + y = (1 - r) * x := by
+    rw [hr_def]
+    field_simp
+    ring
+  rw [key]
+  refine ⟨fun h ↦ hQ1r (hg.Q_mul_eq_zero_iff.1 h), ?_⟩
+  rw [hg.τFun_mul hQ1r, hτ1r, hr_def, D.neg_one_G.τFun_mul (hg'.mul hg.inv).2,
+    hg.inv.τFun_mul hg'.2, hg.τFun_inv, τFun_neg_one]
+  have : D.τFun x ≠ 0 := div_ne_zero hg.1 hg.2
+  field_simp
+  ring
+
+/-- `R = {x | Q x ≠ 0}` is closed under addition and `τ` is additive on it. -/
+lemma Q_add_ne_zero (hx : D.Q x ≠ 0) (hy : D.Q y ≠ 0) :
+    D.Q (x + y) ≠ 0 ∧ D.τFun (x + y) = D.τFun x + D.τFun y := by
+  by_cases hPx : D.P x = 0 <;> by_cases hPy : D.P y = 0
+  · have h := P_add_eq_zero hPx hPy
+    refine ⟨D.Q_ne_zero_of_P_eq_zero h, ?_⟩
+    simp [τFun, h, hPx, hPy]
+  · obtain ⟨h₁, h₂⟩ := G.add_of_P_eq_zero ⟨hPy, hy⟩ hPx
+    rw [add_comm x y]
+    refine ⟨h₁.2, ?_⟩
+    rw [h₂, show D.τFun x = 0 by simp [τFun, hPx], zero_add]
+  · obtain ⟨h₁, h₂⟩ := G.add_of_P_eq_zero ⟨hPx, hx⟩ hPy
+    refine ⟨h₁.2, ?_⟩
+    rw [h₂, show D.τFun y = 0 by simp [τFun, hPy], add_zero]
+  · exact G.add_G ⟨hPx, hx⟩ ⟨hPy, hy⟩
+
+/-- (R4) of R9 §2.5 (= (M2) of R8): `𝔪 · 𝔪 ⊆ 𝔪`. -/
+lemma P_mul_eq_zero (hx : D.P x = 0) (hy : D.P y = 0) : D.P (x * y) = 0 := by
+  rcases eq_or_ne x 0 with rfl | hx0
+  · simp
+  rcases eq_or_ne y 0 with rfl | hy0
+  · simp
+  have h₁ : D.G (1 + x) := by
+    simpa using G_one_sub_of_P_eq_zero (neg_ne_zero.2 hx0) (P_neg_eq_zero_iff.2 hx)
+  have h₂ : D.G (1 + y) := by
+    simpa using G_one_sub_of_P_eq_zero (neg_ne_zero.2 hy0) (P_neg_eq_zero_iff.2 hy)
+  have hQx := D.Q_ne_zero_of_P_eq_zero hx
+  have hQy := D.Q_ne_zero_of_P_eq_zero hy
+  have hQxy : D.Q (x * y) ≠ 0 := by
+    have e : x * y = (1 + x) * (1 + y) + (-1 + (-x + -y)) := by ring
+    have hneg (z : K) (hz : D.Q z ≠ 0) : D.Q (-z) ≠ 0 := fun h ↦ hz (Q_neg_eq_zero_iff.1 h)
+    rw [e]
+    exact (Q_add_ne_zero (h₁.mul h₂).2 (Q_add_ne_zero (hneg 1 D.Q_one_ne_zero)
+      (Q_add_ne_zero (hneg x hQx) (hneg y hQy)).1).1).1
+  by_contra hP
+  have hG : D.G (x * y) := ⟨hP, hQxy⟩
+  have h := hG.Q_mul_eq_zero_iff.2 ((Q_inv_eq_zero_iff hy0).2 hy)
+  rw [show y⁻¹ * (x * y) = x by field_simp] at h
+  exact hQx h
+
+/-- `R = {x | Q x ≠ 0}` is closed under multiplication and `τ` is multiplicative on it. -/
+lemma Q_mul_ne_zero (hx : D.Q x ≠ 0) (hy : D.Q y ≠ 0) :
+    D.Q (x * y) ≠ 0 ∧ D.τFun (x * y) = D.τFun x * D.τFun y := by
+  by_cases hPy : D.P y = 0
+  · have h : D.P (x * y) = 0 := by
+      by_cases hPx : D.P x = 0
+      · exact P_mul_eq_zero hPx hPy
+      · rw [mul_comm]
+        exact (G.P_mul_eq_zero_iff ⟨hPx, hx⟩).2 hPy
+    refine ⟨D.Q_ne_zero_of_P_eq_zero h, ?_⟩
+    simp [τFun, h, hPy]
+  · exact ⟨fun h ↦ hx ((G.Q_mul_eq_zero_iff ⟨hPy, hy⟩).1 h), G.τFun_mul ⟨hPy, hy⟩ hx⟩
+
+lemma Q_inv_ne_zero_of_Q_eq_zero (hx : D.Q x = 0) : D.Q x⁻¹ ≠ 0 := by
+  have hx0 : x ≠ 0 := by
+    rintro rfl
+    exact D.Q_zero_ne_zero hx
+  rw [Ne, Q_inv_eq_zero_iff hx0]
+  exact D.P_ne_zero_of_Q_eq_zero hx
+
+variable (D)
+
+/-- (R5) of R9 §2.5: the valuation ring `R = {x | τ x ≠ ∞} = {x | Q x ≠ 0}`. -/
+noncomputable def valuationSubring : ValuationSubring K where
+  carrier := {x | D.Q x ≠ 0}
+  mul_mem' hx hy := (Q_mul_ne_zero hx hy).1
+  one_mem' := D.Q_one_ne_zero
+  add_mem' hx hy := (Q_add_ne_zero hx hy).1
+  zero_mem' := D.Q_zero_ne_zero
+  neg_mem' hx := fun h ↦ hx (Q_neg_eq_zero_iff.1 h)
+  mem_or_inv_mem' x := by
+    by_cases hx : D.Q x = 0
+    · exact Or.inr (Q_inv_ne_zero_of_Q_eq_zero hx)
+    · exact Or.inl hx
+
+lemma mem_valuationSubring : x ∈ D.valuationSubring ↔ D.Q x ≠ 0 := Iff.rfl
+
+/-- (R5) of R9 §2.5: the place `τ : R →+* E`, `τ x = P x / Q x`. -/
+noncomputable def τ : D.valuationSubring →+* E where
+  toFun x := D.τFun x
+  map_one' := by
+    change D.P 1 / D.Q 1 = 1
+    rw [D.P_one, div_self D.Q_one_ne_zero]
+  map_mul' x y := (Q_mul_ne_zero x.property y.property).2
+  map_zero' := by
+    change D.P 0 / D.Q 0 = 0
+    rw [D.P_zero, zero_div]
+  map_add' x y := (Q_add_ne_zero x.property y.property).2
+
+lemma τ_apply (x : D.valuationSubring) : D.τ x = D.P x / D.Q x := rfl
+
+/-- The maximal ideal of `R` is `{x | τ x = 0} = {x | P x = 0}`. -/
+lemma mem_nonunits_iff : x ∈ D.valuationSubring.nonunits ↔ D.P x = 0 := by
+  rw [ValuationSubring.mem_nonunits_iff_or, mem_valuationSubring, not_not]
+  constructor
+  · rintro (rfl | h)
+    · exact D.P_zero
+    · have hx0 : x ≠ 0 := by
+        rintro rfl
+        rw [inv_zero] at h
+        exact D.Q_zero_ne_zero h
+      exact (Q_inv_eq_zero_iff hx0).1 h
+  · intro h
+    rcases eq_or_ne x 0 with rfl | hx0
+    · exact Or.inl rfl
+    · exact Or.inr ((Q_inv_eq_zero_iff hx0).2 h)
+
+/-- The kernel of `τ` is the maximal ideal of `R`. -/
+lemma τ_eq_zero_iff (x : D.valuationSubring) :
+    D.τ x = 0 ↔ (x : K) ∈ D.valuationSubring.nonunits := by
+  rw [τ_apply, div_eq_zero_iff, or_iff_left x.property, mem_nonunits_iff]
+
+/-- The units of `R` are the elements with `τ x ∈ Eˣ`. -/
+lemma mem_unitGroup_iff (u : Kˣ) : u ∈ D.valuationSubring.unitGroup ↔ D.G u := by
+  have h₁ : D.P u ≠ 0 ↔ (u : K) ∉ D.valuationSubring.nonunits := (D.mem_nonunits_iff).not.symm
+  have h₂ : D.Q u ≠ 0 ↔ (u : K) ∈ D.valuationSubring := (D.mem_valuationSubring).symm
+  rw [PlaceData.G, h₁, h₂, ValuationSubring.mem_unitGroup_iff,
+    ← D.valuationSubring.valuation_le_one_iff, ValuationSubring.mem_nonunits_iff, not_lt]
+  exact ⟨fun h ↦ ⟨h.ge, h.le⟩, fun h ↦ le_antisymm h.2 h.1⟩
+
+/-- The principal units of `R` are the `u` with `τ (u - 1) = 0`. -/
+lemma mem_principalUnitGroup_iff (u : Kˣ) :
+    u ∈ D.valuationSubring.principalUnitGroup ↔ D.P ((u : K) - 1) = 0 := by
+  rw [ValuationSubring.mem_principalUnitGroup_iff, ← ValuationSubring.mem_nonunits_iff,
+    mem_nonunits_iff]
+
+/-- (R6) of R9 §2.5: `Δ` kills the principal units `1 + 𝔪_R`. -/
+theorem Δ_eq_zero_of_mem_principalUnitGroup {u : Kˣ}
+    (hu : u ∈ D.valuationSubring.principalUnitGroup) : D.Δ u = 0 := by
+  rw [mem_principalUnitGroup_iff] at hu
+  set x := 1 - (u : K) with hx_def
+  have hx : D.P x = 0 := by
+    rw [hx_def, ← neg_sub]
+    exact P_neg_eq_zero_iff.2 hu
+  have hux : (u : K) = 1 - x := by rw [hx_def, sub_sub_cancel]
+  rcases eq_or_ne x 0 with hx0 | hx0
+  · rw [hux, hx0, sub_zero, D.Δ_one]
+  by_cases hΔx : D.Δ x = 0
+  · by_contra hΔu
+    rw [hux] at hΔu
+    have := D.P_eq_Q hx0 hΔx hΔu
+    exact D.Q_ne_zero_of_P_eq_zero hx (this ▸ hx)
+  · rw [D.P_of_Δ_ne_zero hΔx] at hx
+    rw [hux]
+    exact (D.μ_eq_zero_iff hΔx).1 hx
+
+/-- (R7) of R9 §2.5: the multiplier relation `(τ x - 1) • Δ (1 - x) = τ x • Δ x` on `R`, i.e.
+`μ x = τ x / (τ x - 1)` whenever `Δ x ≠ 0`. -/
+theorem τ_sub_one_smul (x : D.valuationSubring) :
+    (D.τ x - 1) • D.Δ (1 - (x : K)) = D.τ x • D.Δ x := by
+  have hQ : D.Q x ≠ 0 := x.property
+  rw [τ_apply]
+  by_cases hx : D.Δ x = 0
+  · rw [hx, smul_zero]
+    by_cases h1x : D.Δ (1 - (x : K)) = 0
+    · rw [h1x, smul_zero]
+    have hx0 : (x : K) ≠ 0 := by
+      intro h
+      rw [h, sub_zero, D.Δ_one] at h1x
+      exact h1x rfl
+    rw [D.P_eq_Q hx0 hx h1x, div_self hQ, sub_self, zero_smul]
+  · rw [D.Δ_one_sub hx, smul_smul, D.P_of_Δ_ne_zero hx]
+    rw [D.Q_of_Δ_ne_zero hx] at hQ ⊢
+    congr 1
+    field_simp
+    ring
+
 end PlaceData
+
+/-! ### The theorem for alternating homomorphisms -/
+
+/-- Case (II) of the valuation-or-derivation theorem: there are two non-rigid elements whose
+images are linearly independent. -/
+def TransverseNonrigid (E : Type*) [Field E] [Module E Ω] (Δ : Additive Kˣ →+ Ω) : Prop :=
+  ∃ x y : Kˣ, IsNonrigid Δ x ∧ IsNonrigid Δ y ∧ LinearIndependent E ![Δ (.ofMul x), Δ (.ofMul y)]
+
+/-- **The valuation-or-derivation theorem, case (II), ring part** (R9 §2.3–2.5; generalizes
+Theorem 3.1 of arXiv:2211.14665, where the Key Claim excludes this case, and the abstract Step B
+of Blueprint Theorem A, Proposition 6.9 (`StepBData.exists_ringHom`), without its hypotheses (H1)
+and (H3)): let `E` be a field with `2 ≠ 0` and `Δ : Kˣ → Ω` a homomorphism into an `E`-vector
+space such that `Δ x`, `Δ (1 - x)` are linearly dependent for all `x`, and suppose two non-rigid
+elements have linearly independent images. Then there are a valuation ring `R` of `K` and a ring
+homomorphism `τ : R →+* E` whose kernel is the maximal ideal of `R`, such that `Δ` kills the
+principal units `1 + 𝔪_R`, the multiplier relation `(τ x - 1) • Δ (1 - x) = τ x • Δ x` holds for
+every `x ∈ R` (with `Δ 0 = 0`), and `Δ (Rˣ)` contains two linearly independent vectors. -/
+theorem exists_ringHom_of_isAlternating (h2 : (2 : E) ≠ 0) {Δ : Additive Kˣ →+ Ω}
+    (hΔ : IsAlternating E Δ) (hII : TransverseNonrigid E Δ) :
+    ∃ (R : ValuationSubring K) (τ : R →+* E),
+      (∀ x : R, τ x = 0 ↔ (x : K) ∈ R.nonunits) ∧
+      (∀ u ∈ R.principalUnitGroup, Δ (.ofMul u) = 0) ∧
+      (∀ x : R, (τ x - 1) • toFun Δ (1 - x : K) = τ x • toFun Δ (x : K)) ∧
+      ∃ x y : Kˣ, x ∈ R.unitGroup ∧ y ∈ R.unitGroup ∧
+        LinearIndependent E ![Δ (.ofMul x), Δ (.ofMul y)] := by
+  obtain ⟨x, y, hx, hy, hxy⟩ := hII
+  have hneg := map_neg_one_eq_zero h2 Δ
+  set A := AltData.ofIsAlternating Δ hneg hΔ
+  have hneg' (u : Kˣ) : A.Δ (-(u : K)) = Δ (.ofMul u) := by
+    rw [A.Δ_neg, AltData.ofIsAlternating_Δ, toFun_coe]
+  let D : PlaceData K E Ω :=
+    { toAltData := A
+      two_ne_zero := h2
+      z₁ := -(x : K)
+      z₂ := -(y : K)
+      z₁_mem := (AltData.isNonrigid_iff Δ hneg hΔ x).1 hx
+      z₂_mem := (AltData.isNonrigid_iff Δ hneg hΔ y).1 hy
+      linearIndependent := by
+        rw [hneg' x, hneg' y]
+        exact hxy }
+  have hΔD (u : Kˣ) : D.Δ u = Δ (.ofMul u) := toFun_coe Δ u
+  refine ⟨D.valuationSubring, D.τ, D.τ_eq_zero_iff, fun u hu ↦ ?_, D.τ_sub_one_smul,
+    -x, -y, ?_, ?_, ?_⟩
+  · rw [← hΔD]
+    exact D.Δ_eq_zero_of_mem_principalUnitGroup hu
+  · rw [D.mem_unitGroup_iff, Units.val_neg]
+    exact D.z₁_N.G
+  · rw [D.mem_unitGroup_iff, Units.val_neg]
+    exact D.z₂_N.G
+  · rw [← neg_one_mul x, ← neg_one_mul y, ofMul_mul, ofMul_mul, map_add, map_add, hneg,
+      zero_add, zero_add]
+    exact hxy
 
 end MilnorAlgDep.AlternatingPairs
