@@ -338,6 +338,48 @@ theorem μ_mul_of_Δ_eq_zero (hc0 : c ≠ 0) (hc : D.Δ c = 0) (h : D.Transverse
   rw [e₂, ← e₁]
   ring
 
+/-! ### Sums of transverse elements -/
+
+/-- For transverse `x, y`: `Δ (x / y) = Δ x - Δ y`, with `-x / y` written `x * y⁻¹ * -1`. -/
+lemma Transverse.Δ_neg_div (h : D.Transverse x y) : D.Δ (x * y⁻¹ * -1) = D.Δ x - D.Δ y := by
+  rw [mul_neg_one, Δ_neg, D.Δ_mul _ _ h.ne_zero_left (inv_ne_zero h.ne_zero_right),
+    D.Δ_inv h.ne_zero_right, sub_eq_add_neg]
+
+lemma Transverse.Δ_neg_div_ne_zero (h : D.Transverse x y) : D.Δ (x * y⁻¹ * -1) ≠ 0 := by
+  rw [h.Δ_neg_div]
+  simpa [sub_eq_add_neg] using h.smul_add_smul_ne_zero (a := 1) (b := -1) (Or.inl one_ne_zero)
+
+lemma Transverse.add_eq_mul (h : D.Transverse x y) : x + y = y * (1 - x * y⁻¹ * -1) := by
+  have := h.ne_zero_right
+  field_simp
+  ring
+
+/-- `Δ (x + y) = μ r • Δ x + (1 - μ r) • Δ y` for transverse `x, y`, where `r = -x / y`. -/
+lemma Transverse.Δ_add (h : D.Transverse x y) :
+    D.Δ (x + y) = D.μ (x * y⁻¹ * -1) • D.Δ x + (1 - D.μ (x * y⁻¹ * -1)) • D.Δ y := by
+  have hs := h.Δ_neg_div_ne_zero
+  rw [h.add_eq_mul, D.Δ_mul _ _ h.ne_zero_right (D.one_sub_ne_zero_of_Δ_ne_zero hs),
+    D.Δ_one_sub hs, h.Δ_neg_div]
+  simp only [smul_sub, sub_smul, one_smul]
+  abel
+
+/-- `Δ (x + y) ≠ 0` for transverse `x, y`. -/
+lemma Transverse.Δ_add_ne_zero (h : D.Transverse x y) : D.Δ (x + y) ≠ 0 := by
+  rw [h.Δ_add]
+  refine h.smul_add_smul_ne_zero ?_
+  by_cases hμ : D.μ (x * y⁻¹ * -1) = 0
+  · right
+    rw [hμ, sub_zero]
+    exact one_ne_zero
+  · exact Or.inl hμ
+
+/-! ### The function `t` -/
+
+variable (D) in
+/-- The affine coordinate `t x = μ x / (μ x - 1)` of the point `[μ x : μ x - 1]`; it is
+meaningful when `μ x ≠ 1`. -/
+noncomputable def t (x : K) : E := D.μ x / (D.μ x - 1)
+
 /-! ### The set `N` and (L0) -/
 
 /-- The set `N` of R9 §2.3: `Δ x ≠ 0`, `Δ (1 - x) ≠ 0` and `Δ (1 - x) ≠ Δ x`; equivalently

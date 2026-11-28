@@ -495,6 +495,339 @@ lemma neg_one_G : D.G (-1) := by
     rw [h, mul_zero, mul_self_eq_zero] at e
     exact D.P_ne_zero_of_Q_eq_zero h e
 
+/-! ### `τ (-1) = -1` and (B) -/
+
+/-- (B) of R9 §2.4, case (iv), before `τ (-1) = -1` is known: for transverse `a, b` with
+`μ a ≠ 0` and `b ∈ N`, `t (a + b) = t b - τ (-1) · t a`. The proof uses `a + b = b (1 - r)`,
+`r = -a / b`, `t r = τ (-1) t a / t b`. -/
+theorem cross_add_aux (ha0 : D.μ a ≠ 0) (hb : D.N b) (h : D.Transverse a b) :
+    D.μ (a + b) * ((D.μ b - 1) * D.Q (-1) * (D.μ a - 1)) =
+      (D.μ (a + b) - 1) * (D.μ b * D.Q (-1) * (D.μ a - 1) - D.P (-1) * D.μ a * (D.μ b - 1)) := by
+  have hb0 := h.ne_zero_right
+  have hab := h.inv_right
+  have hΔab := hab.Δ_mul_ne_zero
+  have hab0 : a * b⁻¹ ≠ 0 := mul_ne_zero h.ne_zero_left (inv_ne_zero hb0)
+  have hΔr0 := h.Δ_neg_div_ne_zero
+  have E1 := hab.μ_mul
+  rw [D.μ_inv hb.Δ_ne_zero] at E1
+  have E2 := D.cross_mul hab0 D.neg_one_G.1 D.neg_one_G.2
+  rw [D.P_of_Δ_ne_zero hΔr0, D.Q_of_Δ_ne_zero hΔr0, D.P_of_Δ_ne_zero hΔab,
+    D.Q_of_Δ_ne_zero hΔab] at E2
+  set m := D.μ a
+  set s := D.μ b
+  set n := D.μ (a * b⁻¹)
+  set k := D.μ (a * b⁻¹ * -1)
+  set e₁ := D.P (-1)
+  set e₂ := D.Q (-1)
+  have he₁ : e₁ ≠ 0 := D.neg_one_G.1
+  have hn : n ≠ 0 := by
+    intro hn
+    rw [hn, zero_mul, eq_comm] at E1
+    exact mul_ne_zero ha0 (sub_ne_zero.2 (Ne.symm hb.μ_ne_one)) E1
+  have hk : k ≠ 0 := by
+    intro hk
+    rw [hk, zero_mul, zero_sub, neg_one_mul, eq_comm, neg_eq_zero] at E2
+    exact mul_ne_zero hn he₁ E2
+  have hΔ1r : D.Δ (1 - a * b⁻¹ * -1) = k • D.Δ a + (-k) • D.Δ b := by
+    rw [D.Δ_one_sub hΔr0, h.Δ_neg_div, smul_sub, neg_smul, sub_eq_add_neg]
+  have hμ1r : D.μ (1 - a * b⁻¹ * -1) = k⁻¹ := D.μ_one_sub hΔr0 hk
+  have hT : D.Transverse b (1 - a * b⁻¹ * -1) :=
+    h.of_eq (a := 0) (b := 1) (by simp) hΔ1r (by simpa using hk)
+  have E3 := hT.μ_mul_cross
+  rw [← h.add_eq_mul, hμ1r] at E3
+  set M := D.μ (a + b)
+  have E4 := cross_trans (a := k) (b := k - 1) (c := n * e₁) (d := (n - 1) * e₂)
+    (e := m * (1 - s) * e₁) (f := -(m - 1) * s * e₂) (by linear_combination E2)
+    (by linear_combination (-e₁ * e₂) * E1) (Or.inl (mul_ne_zero hn he₁))
+  have hkk : k * k⁻¹ = 1 := mul_inv_cancel₀ hk
+  have := cross_trans (a := M) (b := M - 1) (c := s) (d := (s - 1) * (1 - k))
+    (e := s * e₂ * (m - 1) - e₁ * m * (s - 1)) (f := (s - 1) * e₂ * (m - 1))
+    (by linear_combination k * E3 + ((M - 1) * s - M * (s - 1)) * hkk)
+    (by linear_combination (1 - s) * E4) (Or.inl hb.μ_ne_zero)
+  linear_combination this
+
+/-- For transverse `x, y ∈ N`: `(τ (-1) + 1) (μ x - μ y) = 0` (compare `cross_add_aux` for
+`(x, y)` and `(y, x)`). -/
+lemma neg_one_add_mul_sub_eq_zero (hx : D.N x) (hy : D.N y) (h : D.Transverse x y) :
+    (D.P (-1) + D.Q (-1)) * (D.μ x - D.μ y) = 0 := by
+  have e₁ := D.cross_add_aux hx.μ_ne_zero hy h
+  have e₂ := D.cross_add_aux hy.μ_ne_zero hx h.symm
+  rw [add_comm y x] at e₂
+  have := cross_trans
+    (a := D.μ y * D.Q (-1) * (D.μ x - 1) - D.P (-1) * D.μ x * (D.μ y - 1))
+    (b := (D.μ y - 1) * D.Q (-1) * (D.μ x - 1)) (by linear_combination -e₁) e₂
+    (ne_zero_or_sub_one_ne_zero _)
+  have hne : (D.μ y - 1) * D.Q (-1) * (D.μ x - 1) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero hy.μ_sub_one_ne_zero D.neg_one_G.2) hx.μ_sub_one_ne_zero
+  exact mul_left_cancel₀ hne (by linear_combination this)
+
+/-- R9 §2.4 (B): `τ (-1) = -1`. -/
+theorem P_neg_one : D.P (-1) = -D.Q (-1) := by
+  by_contra hne
+  have he : D.P (-1) + D.Q (-1) ≠ 0 := fun h ↦ hne (by linear_combination h)
+  have hT := D.transverse_z₁_z₂
+  have hN₁₂ := D.z₁_N.mul D.z₂_N hT
+  have h₁ := (mul_eq_zero.1 (D.neg_one_add_mul_sub_eq_zero D.z₁_N D.z₂_N hT)).resolve_left he
+  have h₂ := (mul_eq_zero.1
+    (D.neg_one_add_mul_sub_eq_zero D.z₁_N hN₁₂ hT.mul_right)).resolve_left he
+  have e := hT.μ_mul
+  rw [← sub_eq_zero.1 h₂, ← sub_eq_zero.1 h₁] at e
+  have : D.μ D.z₁ * (D.μ D.z₁ - 1) = 0 := by linear_combination e
+  exact mul_ne_zero D.z₁_N.μ_ne_zero D.z₁_N.μ_sub_one_ne_zero this
+
+/-- `t (-y) = ∞` iff `t y = ∞` (from `τ (-1) = -1`). -/
+lemma μ_mul_neg_one_eq_one_iff (hy : D.Δ y ≠ 0) : D.μ (y * -1) = 1 ↔ D.μ y = 1 := by
+  have hy' : D.Δ (y * -1) ≠ 0 := by rwa [mul_neg_one, D.Δ_neg]
+  have e := D.cross_mul (D.ne_zero_of_Δ_ne_zero hy) D.neg_one_G.1 D.neg_one_G.2
+  rw [D.P_of_Δ_ne_zero hy', D.Q_of_Δ_ne_zero hy', D.P_of_Δ_ne_zero hy, D.Q_of_Δ_ne_zero hy,
+    D.P_neg_one] at e
+  have hQ := D.neg_one_G.2
+  constructor
+  · intro h1
+    rw [h1, sub_self, zero_mul, one_mul] at e
+    exact sub_eq_zero.1 ((mul_eq_zero.1 e).resolve_right hQ)
+  · intro h1
+    rw [h1, sub_self, zero_mul, mul_zero, one_mul, eq_comm, mul_eq_zero] at e
+    rcases e with e | e
+    · exact sub_eq_zero.1 e
+    · exact absurd (neg_eq_zero.1 e) hQ
+
+variable {D}
+
+/-- R9 §2.4 (B), case (i): if `t a = t b = 0` then `t (a + b) = 0`. -/
+lemma μ_add_eq_zero (h : D.Transverse a b) (ha : D.μ a = 0) (hb : D.μ b = 0) :
+    D.μ (a + b) = 0 := by
+  have hΔa := h.Δ_ne_zero_left
+  have hΔb := h.Δ_ne_zero_right
+  have h1a := D.one_sub_ne_zero_of_Δ_ne_zero hΔa
+  have h1b := D.one_sub_ne_zero_of_Δ_ne_zero hΔb
+  have hΔ1a : D.Δ (1 - a) = 0 := (D.μ_eq_zero_iff hΔa).1 ha
+  have hΔ1b : D.Δ (1 - b) = 0 := (D.μ_eq_zero_iff hΔb).1 hb
+  -- `τ (1 - a) = τ (1 - b) = 1`
+  have ea := D.P_eq_Q h1a hΔ1a (by rwa [sub_sub_cancel])
+  have eb := D.P_eq_Q h1b hΔ1b (by rwa [sub_sub_cancel])
+  have hGa : D.G (1 - a) := ⟨D.P_ne_zero_of h1a hΔ1a (by rwa [sub_sub_cancel]),
+    ea ▸ D.P_ne_zero_of h1a hΔ1a (by rwa [sub_sub_cancel])⟩
+  have hGb : D.G (1 - b) := ⟨D.P_ne_zero_of h1b hΔ1b (by rwa [sub_sub_cancel]),
+    eb ▸ D.P_ne_zero_of h1b hΔ1b (by rwa [sub_sub_cancel])⟩
+  set c := (1 - a) * (1 - b) with hc
+  have hc0 : c ≠ 0 := mul_ne_zero h1a h1b
+  have hΔc : D.Δ c = 0 := by rw [hc, D.Δ_mul _ _ h1a h1b, hΔ1a, hΔ1b, add_zero]
+  have hGc := hGa.mul hGb
+  have ec : D.P c = D.Q c := by
+    have e := D.cross_mul h1a hGb.1 hGb.2
+    rw [← ea, ← eb] at e
+    exact mul_right_cancel₀ (mul_ne_zero hGa.1 hGb.1) e
+  have ec' : D.P c⁻¹ = D.Q c⁻¹ := by
+    have e := D.cross_inv hc0
+    rw [ec] at e
+    exact mul_right_cancel₀ hGc.2 e
+  have hGc' := hGc.inv
+  -- `t (a b) = 0`
+  have hΔab := h.Δ_mul_ne_zero
+  have eab := h.μ_mul
+  rw [ha, hb] at eab
+  have hab : D.μ (a * b) = 0 := by linear_combination -eab
+  -- `q = a b / c` has `τ q = 0`
+  have hΔq : D.Δ (a * b * c⁻¹) ≠ 0 := by
+    rwa [D.Δ_mul _ _ (mul_ne_zero h.ne_zero_left h.ne_zero_right) (inv_ne_zero hc0),
+      D.Δ_inv hc0, hΔc, neg_zero, add_zero]
+  have eq := D.cross_mul (mul_ne_zero h.ne_zero_left h.ne_zero_right) hGc'.1 hGc'.2
+  rw [D.P_of_Δ_ne_zero hΔab, hab, zero_mul, mul_zero, D.Q_of_Δ_ne_zero hΔab, hab,
+    D.P_of_Δ_ne_zero hΔq] at eq
+  have hq : D.μ (a * b * c⁻¹) = 0 := by
+    rcases mul_eq_zero.1 eq with e | e
+    · exact e
+    · exact absurd e (mul_ne_zero (by norm_num) hGc'.2)
+  have hΔ1q : D.Δ (1 - a * b * c⁻¹) = 0 := (D.μ_eq_zero_iff hΔq).1 hq
+  have key : 1 - (a + b) = (1 - a * b * c⁻¹) * c := by
+    rw [hc]
+    field_simp
+    ring
+  have hΔ1ab : D.Δ (1 - (a + b)) = 0 := by
+    rw [key]
+    rcases eq_or_ne (1 - a * b * c⁻¹) 0 with h0 | h0
+    · rw [h0, zero_mul, D.Δ_zero]
+    · rw [D.Δ_mul _ _ h0 hc0, hΔ1q, hΔc, add_zero]
+  exact (D.μ_eq_zero_iff h.Δ_add_ne_zero).2 hΔ1ab
+
+/-- R9 §2.4 (B), case (ii): if `t b = 0 ≠ t a` then `t (a + b) = t a`. -/
+lemma μ_add_cross_of_μ_eq_zero (h : D.Transverse a b) (ha : D.μ a ≠ 0) (hb : D.μ b = 0) :
+    D.μ (a + b) * (D.μ a - 1) = (D.μ (a + b) - 1) * D.μ a := by
+  have hΔa := h.Δ_ne_zero_left
+  have ha0 := h.ne_zero_left
+  have hba := h.symm.inv_right
+  have hΔba := hba.Δ_mul_ne_zero
+  have e := hba.μ_mul
+  rw [hb, D.μ_inv hΔa, zero_mul] at e
+  have hn : D.μ (b * a⁻¹) = 0 := by
+    have : D.μ (b * a⁻¹) * D.μ a = 0 := by linear_combination -e
+    exact (mul_eq_zero.1 this).resolve_right ha
+  have hΔr := h.symm.Δ_neg_div_ne_zero
+  have er := D.cross_mul (mul_ne_zero h.ne_zero_right (inv_ne_zero ha0)) D.neg_one_G.1
+    D.neg_one_G.2
+  rw [D.P_of_Δ_ne_zero hΔr, D.Q_of_Δ_ne_zero hΔba, D.P_of_Δ_ne_zero hΔba, hn, zero_mul,
+    mul_zero] at er
+  have hr : D.μ (b * a⁻¹ * -1) = 0 := by
+    rcases mul_eq_zero.1 er with e | e
+    · exact e
+    · exact absurd e (mul_ne_zero (by norm_num) D.neg_one_G.2)
+  -- `c = 1 + b / a` has `Δ c = 0 ≠ Δ (1 - c)`, so `τ c = 1`
+  set c := 1 - b * a⁻¹ * -1 with hc
+  have hΔc : D.Δ c = 0 := (D.μ_eq_zero_iff hΔr).1 hr
+  have hc0 : c ≠ 0 := D.one_sub_ne_zero_of_Δ_ne_zero hΔr
+  have hΔ1c : D.Δ (1 - c) ≠ 0 := by rwa [hc, sub_sub_cancel]
+  have ec := D.P_eq_Q hc0 hΔc hΔ1c
+  have hPc := D.P_ne_zero_of hc0 hΔc hΔ1c
+  have hac : a + b = a * c := by
+    rw [hc]
+    field_simp
+    ring
+  have e' := D.cross_mul ha0 hPc (ec ▸ hPc)
+  rw [← hac, ← ec, D.P_of_Δ_ne_zero h.Δ_add_ne_zero, D.Q_of_Δ_ne_zero h.Δ_add_ne_zero,
+    D.P_of_Δ_ne_zero hΔa, D.Q_of_Δ_ne_zero hΔa] at e'
+  exact mul_right_cancel₀ hPc (by linear_combination e')
+
+variable (D)
+
+/-- R9 §2.4 (B): for transverse `a, b`, not both with `t = ∞`, `t (a + b) = t a + t b` in
+`ℙ¹(E)`, i.e. `[μ (a + b) : μ (a + b) - 1] = [μ a (μ b - 1) + μ b (μ a - 1) : (μ a - 1)(μ b - 1)]`.
+(`Δ (a + b) ≠ 0` is `AltData.Transverse.Δ_add_ne_zero`.) -/
+theorem cross_add (h : D.Transverse a b) (h1 : D.μ a ≠ 1 ∨ D.μ b ≠ 1) :
+    D.μ (a + b) * ((D.μ a - 1) * (D.μ b - 1)) =
+      (D.μ (a + b) - 1) * (D.μ a * (D.μ b - 1) + D.μ b * (D.μ a - 1)) := by
+  by_cases ha : D.μ a = 0
+  · by_cases hb : D.μ b = 0
+    · rw [μ_add_eq_zero h ha hb, ha, hb]
+      ring
+    · have e := μ_add_cross_of_μ_eq_zero h.symm hb ha
+      rw [add_comm b a] at e
+      rw [ha]
+      linear_combination -e
+  by_cases hb : D.μ b = 0
+  · have e := μ_add_cross_of_μ_eq_zero h ha hb
+    rw [hb]
+    linear_combination -e
+  have hQ := D.neg_one_G.2
+  rcases h1 with h1 | h1
+  · have haN : D.N a := (D.N_iff).2 ⟨h.Δ_ne_zero_left, ha, h1⟩
+    have e := D.cross_add_aux hb haN h.symm
+    rw [add_comm b a, D.P_neg_one] at e
+    exact mul_left_cancel₀ hQ (by linear_combination e)
+  · have hbN : D.N b := (D.N_iff).2 ⟨h.Δ_ne_zero_right, hb, h1⟩
+    have e := D.cross_add_aux ha hbN h
+    rw [D.P_neg_one] at e
+    exact mul_left_cancel₀ hQ (by linear_combination e)
+
+/-- R9 §2.4 (B) for finite values: if `t a, t b ≠ ∞` for transverse `a, b`, then
+`t (a + b) ≠ ∞` and `t (a + b) = t a + t b`. -/
+theorem t_add (h : D.Transverse a b) (ha : D.μ a ≠ 1) (hb : D.μ b ≠ 1) :
+    D.μ (a + b) ≠ 1 ∧ D.t (a + b) = D.t a + D.t b := by
+  have ha' : D.μ a - 1 ≠ 0 := sub_ne_zero.2 ha
+  have hb' : D.μ b - 1 ≠ 0 := sub_ne_zero.2 hb
+  obtain ⟨h1, h2⟩ := div_sub_one_eq_of_cross (D.cross_add h (Or.inl ha)) (mul_ne_zero ha' hb')
+  refine ⟨h1, ?_⟩
+  rw [AltData.t, h2, AltData.t, AltData.t]
+  field_simp
+
+/-! ### (A): `τ (1 - x) = 1 - τ x` -/
+
+/-- R9 §2.4 (A), the case `Δ x = Δ (1 - x) = 0`, half of it: if `τ (1 - x) ≠ ∞` then
+`τ x ≠ ∞` and `τ x + τ (1 - x) = 1`. With `z = z₁`, `z' = z₂`, `w = (1 - x) z + z'`, compare
+`t (z + z') = t z + t z'` with `t (x z + w) = τ x t z + τ (1 - x) t z + t z'`. -/
+theorem one_sub_aux (hx0 : x ≠ 0) (hx1 : x ≠ 1) (hx : D.Δ x = 0) (h1x : D.Δ (1 - x) = 0)
+    (hQ : D.Q (1 - x) ≠ 0) :
+    D.Q x ≠ 0 ∧ D.P x * D.Q (1 - x) + D.P (1 - x) * D.Q x = D.Q x * D.Q (1 - x) := by
+  have hT := D.transverse_z₁_z₂
+  have hz := D.z₁_N
+  have hz' := D.z₂_N
+  have h1x0 : 1 - x ≠ 0 := sub_ne_zero.2 (Ne.symm hx1)
+  set z := D.z₁
+  set z' := D.z₂
+  -- `t (z + z') = t z + t z'`
+  obtain ⟨hM1, hM⟩ := D.t_add hT hz.μ_ne_one hz'.μ_ne_one
+  -- `u = (1 - x) z` has `t u = τ (1 - x) t z`
+  obtain ⟨hu, eu⟩ := D.μ_cross' h1x0 h1x hz
+  obtain ⟨hu1, htu⟩ := div_sub_one_eq_of_cross eu (mul_ne_zero hQ hz.μ_sub_one_ne_zero)
+  set u := (1 - x) * z with hu_def
+  have hΔu : D.Δ u = D.Δ z := D.Δ_mul_of_Δ_eq_zero h1x0 h1x hz.ne_zero
+  have hTu : D.Transverse u z' := hT.of_Δ_eq_left hΔu
+  -- `w = u + z'` has `t w = t u + t z'`
+  obtain ⟨hw1, htw⟩ := D.t_add hTu hu1 hz'.μ_ne_one
+  -- `x z` and `w` are transverse
+  have hr1 : D.μ (u * z'⁻¹ * -1) ≠ 1 := by
+    have hTu' := hTu.inv_right
+    rw [Ne, D.μ_mul_neg_one_eq_one_iff hTu'.Δ_mul_ne_zero]
+    intro hn
+    have e := hTu'.μ_mul
+    rw [hn, D.μ_inv hz'.Δ_ne_zero, one_mul] at e
+    have : D.μ z' * (D.μ u - 1) = 0 := by linear_combination e
+    exact mul_ne_zero hz'.μ_ne_zero (sub_ne_zero.2 hu1) this
+  have hΔxz : D.Δ (x * z) = (1 : E) • D.Δ z + (0 : E) • D.Δ z' := by
+    rw [D.Δ_mul_of_Δ_eq_zero hx0 hx hz.ne_zero]
+    simp
+  have hΔw : D.Δ (u + z') =
+      D.μ (u * z'⁻¹ * -1) • D.Δ z + (1 - D.μ (u * z'⁻¹ * -1)) • D.Δ z' := by
+    rw [hTu.Δ_add, hΔu]
+  have hTxw : D.Transverse (x * z) (u + z') :=
+    hT.of_eq hΔxz hΔw (by simpa [sub_eq_zero] using Ne.symm hr1)
+  have hsum : x * z + (u + z') = z + z' := by rw [hu_def]; ring
+  -- `τ x ≠ ∞`
+  have ex := (D.μ_cross' hx0 hx hz).2
+  have hQx : D.Q x ≠ 0 := by
+    intro hQx
+    rw [hQx, zero_mul, mul_zero, eq_comm, mul_eq_zero] at ex
+    have hxz : D.μ (x * z) = 1 := by
+      rcases ex with e | e
+      · exact sub_eq_zero.1 e
+      · exact absurd e (mul_ne_zero (D.P_ne_zero_of_Q_eq_zero hQx) hz.μ_ne_zero)
+    have es := D.cross_add hTxw (Or.inr hw1)
+    rw [hsum, hxz] at es
+    have : (D.μ (z + z') - 1) * (D.μ (u + z') - 1) = 0 := by linear_combination -es
+    rcases mul_eq_zero.1 this with e | e
+    · exact hM1 (sub_eq_zero.1 e)
+    · exact hw1 (sub_eq_zero.1 e)
+  refine ⟨hQx, ?_⟩
+  obtain ⟨hxz1, htxz⟩ := div_sub_one_eq_of_cross ex (mul_ne_zero hQx hz.μ_sub_one_ne_zero)
+  obtain ⟨-, hts⟩ := D.t_add hTxw hxz1 hw1
+  rw [hsum] at hts
+  have key : D.t (x * z) + D.t u = D.t z := by linear_combination -hts + hM - htw
+  rw [AltData.t, htxz, AltData.t, htu, AltData.t] at key
+  have hs := hz.μ_ne_zero
+  have hs1 := hz.μ_sub_one_ne_zero
+  field_simp at key
+  linear_combination key
+
+/-- R9 §2.4 (A): `τ (1 - x) = 1 - τ x` in `ℙ¹(E)` for `x ≠ 0, 1`, i.e.
+`[P (1 - x) : Q (1 - x)] = [Q x - P x : Q x]`. -/
+theorem cross_one_sub (hx0 : x ≠ 0) (hx1 : x ≠ 1) :
+    D.P (1 - x) * D.Q x = D.Q (1 - x) * (D.Q x - D.P x) := by
+  have h1x0 : 1 - x ≠ 0 := sub_ne_zero.2 (Ne.symm hx1)
+  by_cases hx : D.Δ x = 0 <;> by_cases h1x : D.Δ (1 - x) = 0
+  · by_cases hQ : D.Q (1 - x) = 0
+    · have hQx : D.Q x = 0 := by
+        by_contra hQx
+        have := (D.one_sub_aux h1x0 (by simpa using hx0) h1x (by rwa [sub_sub_cancel])
+          (by rwa [sub_sub_cancel])).1
+        exact this hQ
+      rw [hQ, hQx]
+      ring
+    · obtain ⟨-, e⟩ := D.one_sub_aux hx0 hx1 hx h1x hQ
+      linear_combination e
+  · have e := D.P_eq_Q hx0 hx h1x
+    have hμ : D.μ (1 - x) = 0 := (D.μ_eq_zero_iff h1x).2 (by rwa [sub_sub_cancel])
+    rw [D.P_of_Δ_ne_zero h1x, hμ, e]
+    ring
+  · have hμ : D.μ x = 0 := (D.μ_eq_zero_iff hx).2 h1x
+    have e := D.P_eq_Q h1x0 h1x (by rwa [sub_sub_cancel])
+    rw [D.P_of_Δ_ne_zero hx, D.Q_of_Δ_ne_zero hx, hμ, e]
+    ring
+  · have hμ : D.μ x ≠ 0 := fun h ↦ h1x ((D.μ_eq_zero_iff hx).1 h)
+    rw [D.P_of_Δ_ne_zero hx, D.Q_of_Δ_ne_zero hx, D.P_of_Δ_ne_zero h1x, D.Q_of_Δ_ne_zero h1x,
+      D.μ_one_sub hx hμ]
+    field_simp
+    ring
+
 end PlaceData
 
 end MilnorAlgDep.AlternatingPairs
