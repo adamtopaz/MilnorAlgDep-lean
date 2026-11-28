@@ -24,6 +24,8 @@ only on `propext`, `Classical.choice`, `Quot.sound`.
 | 3a | Theorem 3.1 for subspaces (no topology needed; closed version) | `Subspace.lean` | done |
 | 3b | Proposition 3.7 (centre form) | `Centre.lean` | done |
 | 4 | tame pairs without constants; comparison with `TamePair.valuationSubring` | `TamePairs.lean` | done |
+| + | layer (A), general case (AEJ Thm 2.16, index `≤ 2`) | `RigidElementsGeneral.lean` | done |
+| + | coefficients of characteristic 2; map and pair form over every prime field | `CharTwo.lean` | done |
 
 ## Notation and conventions
 
@@ -79,6 +81,18 @@ theorem RigidPair.exists_valuationSubring (rp : RigidPair T H)
       ∀ u ∈ R.principalUnitGroup, (u : K) ∈ T
 ```
 
+General case (`RigidElementsGeneral.lean`, Lean 3 `rigid_pair.exists_preadditive`, AEJ
+Prop. 2.12, Lemma 2.13; `adjoinSq H t = H ∪ t H`):
+
+```lean
+theorem RigidPair.exists_preadditive_adjoin (rp : RigidPair T H) :
+    ∃ t : K, t ≠ 0 ∧ t * t ∈ H ∧ Preadditive T (adjoinSq H t)
+theorem RigidPair.exists_valuationSubring_of_sq (rp : RigidPair T H) :
+    ∃ t : K, t ≠ 0 ∧ t * t ∈ H ∧ ∃ R : ValuationSubring K,
+      (∀ u ∈ R.unitGroup, (u : K) ∈ H ∨ (u : K) * t⁻¹ ∈ H) ∧
+      ∀ u ∈ R.principalUnitGroup, (u : K) ∈ T
+```
+
 **Layers (B), (C)** (`Collinear.lean`, `KeyClaim.lean`).
 
 ```lean
@@ -114,6 +128,20 @@ theorem isAlternatingPair_iff (h2) (hkey) (f g) : IsAlternatingPair f g ↔ ∃ 
 ```
 
 plus `exists_valuationSubring_of_isAlternating_rat`, `IsAlternatingPair.exists_valuationSubring_rat`.
+
+**Every prime field, including `𝔽₂`** (`CharTwo.lean`; Lean 3 `main_theorem_mul`,
+`main_theorem_mul_char_two`): over `𝔽₂` the pair `(ker Ψ, ker Ψ)` is rigid and the general AEJ
+theorem applies; no Key Claim is needed.
+
+```lean
+theorem exists_valuationSubring_of_isAlternating_of_isPrimeField [IsPrimeField Λ]
+    {Ψ : Additive Kˣ →+ V} (hΨ : IsAlternating Λ Ψ) (hneg : Ψ (.ofMul (-1)) = 0) :
+    ∃ R : ValuationSubring K, (∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) ∧
+      ∃ w : V, ∀ x ∈ R.unitGroup, Ψ (.ofMul x) ∈ Λ ∙ w
+theorem IsAlternatingPair.exists_valuationSubring_of_isPrimeField [IsPrimeField Λ]
+    {f g : Additive Kˣ →+ Λ} (h : IsAlternatingPair f g) (hf : f (.ofMul (-1)) = 0)
+    (hg : g (.ofMul (-1)) = 0) : ∃ R, ... -- as in the pair form
+```
 
 **Subspace form, Theorem 3.1** (`Subspace.lean`), for an arbitrary subspace `D`:
 
@@ -262,14 +290,18 @@ gives `m(R^×) = 0`; otherwise Theorem 3.1 gives rank `≤ 1` on units.
 
 ## Coefficient generality
 
-* Layer (A): no coefficients. The formalized version needs `H` 2-saturated.
+* Layer (A): no coefficients. `RigidElements.lean` needs `H` 2-saturated;
+  `RigidElementsGeneral.lean` is the general case (`Rˣ ⊆ H ∪ t H`).
 * Layer (B): any field `Λ`; needs `Ψ(-1) = 0` (automatic when `2 ≠ 0` in `Λ`).
 * Layer (C): `Λ` a prime field (`ℚ`, `𝔽_ℓ`), or `char K = p > 0` with `p ≠ 0` and `2 ≠ 0` in `Λ`.
   The main theorems take `KeyClaim K Λ` as a hypothesis, so a later generalization (for instance
   the dichotomy "rank `≤ 1` or a differential", Theorem PB of R8) only has to replace this lemma.
-* `2 ≠ 0` in `Λ`: used for `Ψ(-1) = 0` and for 2-saturation of `H` (main theorem, Prop. 3.7).
-  For `Λ = 𝔽_2` the Lean 3 proof uses the full AEJ theorem with the pair `(T, T)` and the extra
-  hypothesis `f(-1) = 0` (`main_theorem_mul_char_two`); not ported (see next steps).
+* `2 ≠ 0` in `Λ`: used for `Ψ(-1) = 0` and for 2-saturation of `H` (main theorem, Theorem 3.1
+  for subspaces, Prop. 3.7, Stage 4). For `Λ = 𝔽_2` the map form and the pair form are proved in
+  `CharTwo.lean` (with the hypothesis `Ψ(-1) = 0`, which is not automatic there), via the general
+  AEJ theorem with the pair `(T, T)`. For a non-prime field of characteristic 2 nothing is proved.
+  Theorem 3.1 for subspaces and Proposition 3.7 over `𝔽_2` are not done (Prop. 3.7 uses
+  2-saturation of `Z(D)^⊥`).
 * `ℤ/ℓ` with `ℓ` odd is covered (`ZMod ℓ` is a prime field). `ℤ/ℓⁿ`, `ℤ_ℓ`: not covered.
 * Torsion-free abelian groups `A`: a homomorphism `Kˣ → A` with `ℤ`-dependent values at
   `x, 1 - x` is the case `V = ℚ ⊗ A`, `Λ = ℚ` of the map form (not stated separately).
@@ -283,10 +315,7 @@ None.
 
 ## Next steps (for a later work package)
 
-1. The general AEJ theorem (`H` not 2-saturated; index `≤ 2`; Lean 3 `rigid_pair.exists_preadditive`,
-   `preadditive_of_exists_UU` (AEJ Prop. 2.12), `OO_p_mem_of_mem_nmem_nmem` (Lemma 2.13),
-   `mul_subgroup.adjoin_ne_zero`), and with it coefficients `𝔽_2` (Lean 3
-   `main_theorem_mul_setup.mk_rigid_pair_char_two`, `main_theorem_mul_char_two`).
+1. Theorem 3.1 for subspaces and Proposition 3.7 over `𝔽_2` (the map form over `𝔽_2` is done).
 2. The equality `H = O^× T` of 1208.0583 Theorem 4(3) (only `O^× ⊆ H` is proved here).
 3. Lemma 3.2 of 2211.14665 in full (reduction to the residue field), Lemma 3.3 (`v_I`),
    Lemma 3.6, if later applications need them.
