@@ -26,6 +26,7 @@ public import MilnorAlgDep.Foundations.PerfectClosure
 public import MilnorAlgDep.Foundations.Points
 public import MilnorAlgDep.Foundations.V
 public import MilnorAlgDep.Foundations.VOf
+public import MilnorAlgDep.Kronecker.Additivity
 public import MilnorAlgDep.Kronecker.Kaplansky
 public import MilnorAlgDep.Kronecker.Lang.Basic
 public import MilnorAlgDep.Kronecker.Lang.Collinear
