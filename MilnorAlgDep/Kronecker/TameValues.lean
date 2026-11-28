@@ -13,10 +13,11 @@ import Mathlib.Tactic.Module
 /-!
 # Tame pairs and rational values
 
-This file belongs to the working notes `notes/kronecker.tex` ("Steinberg-compatible homomorphisms:
-notes towards Kronecker dimension two"), **not** to the blueprint. It formalizes Lemma 4.1
-(`lem:values`, "Rational values") and Corollary 4.2 (`cor:values`) of the notes, in the abstract
-form in which the notes state them.
+This file belongs to the working notes `notes/kronecker.tex` (branch `kronecker`;
+"Steinberg-compatible homomorphisms: notes towards Kronecker dimension two"). It formalizes
+Lemma 4.1 (`lem:values`, "Rational values") and Corollary 4.2 (`cor:values`) of the notes, in the
+abstract form in which the notes state them. The trichotomy is also Blueprint Lemma 9.10
+(Rational values), used for the integral theorem of Blueprint Section 9.
 
 Let `k ⊆ K` be fields of characteristic `0`, `A` a `ℚ`-vector space, and `m : Kˣ → ℚ`,
 `u : Kˣ → A` homomorphisms such that

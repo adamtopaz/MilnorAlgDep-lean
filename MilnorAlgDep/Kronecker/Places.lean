@@ -11,11 +11,12 @@ import Mathlib.Tactic.Linarith
 /-!
 # The partial places are places
 
-This file belongs to the working notes `notes/kronecker.tex` ("Steinberg-compatible homomorphisms:
-notes towards Kronecker dimension two"), **not** to the blueprint. It proves Theorem 5.1
-(`thm:places`) of the notes ("The partial places are places"), following the written proof `R1`
-("R1. The partial places are places") supplied with the work package; the numbering
-"R1 Lemma 3.1" etc. refers to that text.
+This file belongs to the working notes `notes/kronecker.tex` (branch `kronecker`;
+"Steinberg-compatible homomorphisms: notes towards Kronecker dimension two"); its main results
+are also Blueprint Theorem 9.12 (Places), used for the integral theorem of Blueprint Section 9.
+It proves Theorem 5.1 (`thm:places`) of the notes ("The partial places are places"), following
+the written proof `R1` ("R1. The partial places are places") supplied with the work package; the
+numbering "R1 Lemma 3.1" etc. refers to that text.
 
 Let `P = (m, u)` be a `MilnorAlgDep.TamePair` for `k ⊆ K` of characteristic `0`. Put
 * `S = {z ≠ 0 | m z ≠ 0, m (1 + z) = 0}` (small elements, `TamePair.S`),
