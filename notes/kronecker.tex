@@ -27,7 +27,7 @@
 \newcommand{\Div}{\operatorname{Div}}
 
 \title[Towards Kronecker dimension two]{Steinberg-compatible homomorphisms:\\ notes towards Kronecker dimension two}
-\date{November 28, 2026. Working notes. Nothing here is formalized; the status of each statement is marked.}
+\date{November 28, 2026 (second version). Working notes; the status of each statement is marked.}
 
 \begin{document}
 \maketitle
@@ -53,8 +53,11 @@ The arithmetic direction is invisible to anything ``differential''.
 $(m_P,u_P)\colon L^\times_\QQ\to\QQ\oplus\kappa(P)^\times_\QQ$ (order and leading coefficient), with the tame symbol as pairing. The constants are \emph{not} divided out: they are where the extra dimension sits.
 \item \textbf{Proved (by hand).} The first step with the new object: a Steinberg-compatible $\psi$ pulls every such $P$ back to a rational-valued ``partial place'' of $K$, and intertwines evaluation at $P$ with it
 (Lemma~\ref{lem:values}). The proof is elementary; it uses that the constants are rich (multiplicatively independent integers) instead of the projective geometry of Bogomolov--Tschinkel.
-\item \textbf{Open.} Two further steps are needed for a theorem: the partial places are places (a statement of the type ``flag on lines implies valuation''), and a global reconstruction of the embedding from the places.
-For the absolute statements (Theorems C, D) one needs in addition two arithmetic inputs which are not in Mathlib: $\QQ\otimes K_2$ of the relevant constant fields vanishes, and a finiteness statement for torsion points on curves in $\mathbb G_m^2$. See Section~\ref{sec:open}.
+\item \textbf{Formalized.} Items (1) and (3), the theorem that the partial places are places (Theorem~\ref{thm:places}), and Tate's theorem $\QQ\otimes K_2(\QQ)=0$.
+\item \textbf{Proved (by hand).} The global reconstruction for rational function fields: every isomorphism $\Kr_*(F(t))\to\Kr_*(F'(s))$ which respects constants is geometric (Theorem~\ref{thm:genus0}); unconditionally, $\operatorname{Aut}\Kr_*(\QQ(t))=\QQ^\times\times PGL_2(\QQ)$.
+The additive structure of the constant field is recovered from one archimedean absolute value (Lemma~\ref{lem:rigid}).
+\item \textbf{Framework.} A notion of ``constants'' which covers the relative setting of the blueprint and the Kronecker setting uniformly (Section~\ref{sec:constants}).
+\item \textbf{Open.} Curves of positive genus, homomorphisms which are not isomorphisms, and fields which are not finitely generated. See Section~\ref{sec:open}.
 \end{enumerate}
 A quick literature search found no result covering this case: Topaz treats arbitrary fields of transcendence degree $\ge5$ with rational coefficients, and Cadoret--Pirutka finitely generated regular extensions of transcendence degree $\ge2$ of algebraically closed or finite fields.
 
@@ -175,28 +178,162 @@ In the situation of Lemma~\ref{lem:values} write $x(P)\in k\cup\{\infty,\ast\}$ 
 Applied to $(m,u)=(m_P,u_P)\circ\psi$ for a $\psi$ as in Target~\ref{tg:A}, this says that every point $P$ of $L$ induces a $k$-rational partial place $x\mapsto x(P)$ on $K$, and that $\psi$ intertwines evaluation at $P$ with it, through $\alpha=\psi|_{k^\times}$.
 This is the analogue, for the new object, of Lemma 6.5(b) of the blueprint.
 
+\section{The partial places are places}\label{sec:places}
+
+\begin{theorem}[Places; formalized, \texttt{Kronecker/Places.lean}]\label{thm:places}
+Let $k\subset K$, $m$ and $u$ be as in Lemma~\ref{lem:values}. Put
+$S=\{z\neq0 : m(z)\neq0,\ m(1+z)=0\}$ and $U=\{t\neq0 : m(t)=0,\ tS\subset S\}$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\mathcal O=S\cup U\cup\{0\}$ is a valuation ring of $K$ containing $k$, with group of units $U$. The homomorphism $m$ vanishes on $U$, so it factors through the value group, and $u$ vanishes on $1+\mathfrak m_{\mathcal O}$. Moreover $\mathcal O=K$ if and only if $m=0$.
+\item Suppose that no two elements of $K$ are algebraically independent over $k$, and $m\neq0$. Then $\ker m=U$, and there is a sign $\varepsilon\in\{\pm1\}$ with $\varepsilon\,m(x)>0$ exactly for $x\in\mathfrak m_{\mathcal O}\sm\{0\}$. So $\varepsilon m$ is a valuation of $K$, trivial on $k$, with values in $\QQ$; the rational values of Lemma~\ref{lem:values} are the residues at this valuation, and they are additive and multiplicative.
+\end{enumerate}
+\end{theorem}
+
+Part (a) is the torsion-free case of the theorem of Arason, Elman and Jacob on rigid elements; it holds in every transcendence degree. This settles problem (A) of the first version of these notes.
+
+\section{Constants}\label{sec:constants}
+
+In the blueprint the constants are a relatively algebraically closed subfield, and they are divided out. For $\QQ(t)$ in the absolute setting the right ``constants'' are the roots of unity: they are not a field, nothing visible is divided out ($\mu\otimes\QQ=0$), and the field $\QQ$ which they generate is where the second dimension sits.
+A pair $(K,S)$ is not enough to set this up, because the first step of every argument passes to the residue field of a place, and the symbols there take values in the residue field modulo \emph{its} constants.
+
+\begin{definition}[Theory of constants]\label{def:constants}
+Let $\mathfrak F$ be a class of fields which is closed under subfields, finite extensions and residue fields of valuations. A \emph{theory of constants} on $\mathfrak F$ assigns to every $F\in\mathfrak F$ a subset $\mathcal S(F)\subset F$ such that
+\begin{enumerate}[label=\textup{(C\arabic*)}]
+\setcounter{enumi}{-1}
+\item $0\in\mathcal S(F)$, and $\mathcal S(F)^\times=\mathcal S(F)\sm\{0\}$ is a subgroup of $F^\times$ which is saturated: $x^n\in\mathcal S(F)$ with $n\ge1$ implies $x\in\mathcal S(F)$;
+\item \emph{(extension)} $\mathcal S(F)=F\cap\mathcal S(F')$ for every extension $F\subset F'$ in $\mathfrak F$;
+\item \emph{(specialization)} if $\mathcal O$ is a valuation ring of $F$ which contains $\mathcal S(F)$, with residue field $\kappa$, then the residue map sends $\mathcal S(F)$ into $\mathcal S(\kappa)$.
+\end{enumerate}
+A valuation ring as in \textup{(C2)} is an \emph{$\mathcal S$-place} of $F$. The \emph{$\mathcal S$-dimension} of $F$ is the supremum of the lengths $n$ of chains $F=F_0,F_1,\dots,F_n$ in which $F_{i+1}$ is the residue field of a non-trivial $\mathcal S$-place of $F_i$.
+We write $\Kr_*(F;\mathcal S)$ for the quotient of the tensor algebra of the $\QQ$-vector space $(F^\times/\mathcal S(F)^\times)\otimes\QQ$ by the Steinberg relations $[x]\otimes[1-x]$ (in Lean: \texttt{MilnorKQ}).
+\end{definition}
+
+By (C2), a discrete $\mathcal S$-place $P$ has a tame pair $(m_P,u_P)\colon\Kr_1(F;\mathcal S)\to\QQ\oplus\Kr_1(\kappa(P);\mathcal S)$ and tame symbols $\Kr_n(F;\mathcal S)\to\Kr_{n-1}(\kappa(P);\mathcal S)$.
+
+\begin{example}\label{ex:constants}
+(1) \emph{Geometric constants.} Fix a field $k_0$, let $\mathfrak F$ be the extensions of $k_0$ and $\mathcal S(F)$ the algebraic closure of $k_0$ in $F$. The $\mathcal S$-places are the valuations trivial on $k_0$, the $\mathcal S$-dimension is $\trdeg(F|k_0)$, and $\Kr_*(F;\mathcal S)$ is the ring $\Kr_*(F|k)$ of the blueprint.
+
+(2) \emph{Kronecker constants.} Let $\mathfrak F$ be all fields and $\mathcal S(F)=\mu(F)\cup\{0\}$. Every valuation ring contains the roots of unity and maps them to roots of unity, so every valuation is an $\mathcal S$-place; $\Kr_*(F;\mathcal S)=\Kr_*(F)$ is the full rational Milnor ring; and the $\mathcal S$-dimension is the largest rank of a valuation of $F$, which is the Kronecker dimension.
+In characteristic $p$ this is example (1) for $k_0=\FF_p$.
+
+(3) The units of all valuation rings of $F$ (in characteristic $0$: the units of the ring of algebraic integers of $F$) also satisfy \textup{(C0)--(C2)}, with the same places as in (2). It is not known whether the results below extend to them; Lemma~\ref{lem:rigid} does not (multiply each element of a number field by a unit).
+\end{example}
+
+The arguments below use three properties of the constants of the fields of dimension one which occur as residue fields. In the Kronecker case each is a theorem:
+\emph{vanishing}, $\Kr_2=0$ for fields algebraic over $\QQ$ (Tate for $\QQ$; Garland for number fields);
+\emph{visibility of finite extensions} (Lemma~\ref{lem:kaplansky});
+and \emph{rigidity}: a bijection which is additive and multiplicative modulo constants is an isomorphism (Lemma~\ref{lem:rigid}). In the geometric case the role of rigidity is played by the fundamental theorem of projective geometry.
+
+\begin{conjecture}[Uniform statement]\label{tg:U}
+Let $\mathcal S$ be the geometric or the Kronecker constants, let $K,L\in\mathfrak F$, and let $\varphi\colon\Kr_*(K;\mathcal S)\to\Kr_*(L;\mathcal S)$ be a homomorphism of graded $\QQ$-algebras which is injective in degree $1$ and whose image in degree $1$ is not contained in $\Kr_1(M;\mathcal S)$ for any subfield $M\subset L$ of $\mathcal S$-dimension $\le1$ (together with the analogue of hypothesis \textup{(A4)} of the blueprint).
+Then $\varphi=r^{\deg}\circ\tau_*$ for a field embedding $\tau\colon K\to L$ and some $r\in\QQ^\times$.
+\end{conjecture}
+
+For geometric constants this is Theorem B of the blueprint; a subfield of dimension $\le1$ is one of transcendence degree $\le1$ over $k_0$, so the hypothesis is \textup{(A3)}. For Kronecker constants in characteristic $0$ it is open; Theorem~\ref{thm:genus0} is the first case.
+
+\section{Two lemmas on fields of characteristic zero}\label{sec:arith}
+
+Both are proved by hand and are being formalized (work package K3a).
+
+\begin{lemma}[Kaplansky]\label{lem:kaplansky}
+Let $F\subset E$ be fields of characteristic $0$ such that every element of $E^\times$ has a power in $F$. Then $E=F$.
+\end{lemma}
+\begin{proof}
+Let $\theta\in E\sm F$. It is algebraic and separable over $F$, so there is an $F$-embedding of $F(\theta)$ into an algebraic closure which sends $\theta$ to some $\theta'\ne\theta$. For $c\in\ZZ$ some power of $\theta+c$ lies in $F$, so $\zeta_c=(\theta'+c)/(\theta+c)$ is a root of unity, and $\zeta_c-1=(\theta'-\theta)/(\theta+c)$ shows that the $\zeta_c$ are pairwise distinct and different from $1$.
+From $\zeta_c(\theta+c)=\zeta_0\theta+c$ we get $\theta=c(1-\zeta_c)/(\zeta_c-\zeta_0)$ for $c\ne0$. So $\theta$, $\theta'=\zeta_0\theta$ and all $\zeta_c$ lie in the number field $\QQ(\zeta_0,\zeta_1)$, which has only finitely many roots of unity.
+\end{proof}
+
+\begin{lemma}[Rigidity]\label{lem:rigid}
+Let $F$ be a field of characteristic $0$ and $\sigma\colon F\to\CC$ a map with $\sigma(1)=1$, $\sigma(x)\neq0$ for $x\neq0$, and
+\[ |\sigma(xy)|=|\sigma(x)|\,|\sigma(y)|,\qquad |\sigma(x)-\sigma(y)|=|\sigma(x-y)|\qquad(x,y\in F). \]
+Then $\sigma$ is a homomorphism of fields.
+In particular, if $F'$ is a field which embeds into $\CC$ (for instance one algebraic over $\QQ$) and $\sigma\colon F\to F'$ is a bijection with $\sigma(1)=1$, $\sigma(xy)\in\mu(F')\,\sigma(x)\sigma(y)$ and $\sigma(x)-\sigma(y)\in\mu(F')\,\sigma(x-y)$, then $\sigma$ is an isomorphism of fields.
+\end{lemma}
+\begin{proof}
+Put $\varphi(x)=|\sigma(x)|$. Then $\sigma(0)=0$, $\varphi$ is multiplicative, $\varphi(-1)=1$, and $\varphi(x+y)=|\sigma(x)-\sigma(-y)|\le\varphi(x)+\varphi(y)$: an absolute value on $F$, for which $\sigma$ is an isometry into the plane.
+
+\emph{$\varphi(2)=2$.} Let $u_n=\sigma(n+1)-\sigma(n)$ for $n=0,\dots,3$, $r=\varphi(2)$, $t=\varphi(3)$. Then $|u_n|=1$, $|u_n+u_{n+1}|=r$, $|u_n+u_{n+1}+u_{n+2}|=t$ and $|u_0+u_1+u_2+u_3|=\varphi(4)=r^2$.
+Fix $w$ with $|w|=1$ and $|1+w|=r$; then $u_{n+1}/u_n\in\{w,\bar w\}$. If two consecutive quotients are equal then $t=|1+w+w^2|=|r^2-1|$, and if they differ then $t^2=|2+w|^2=1+2r^2$; the two agree only for $r=2$.
+So if $r\ne2$ the three quotients are all equal or alternate. If they alternate, $u_0+\dots+u_3=2(u_0+u_1)$ and $r^2=2r$. If they are all equal to $w$, then $r^2=|1+w|\,|1+w^2|$ gives $|1+w^2|=|1+w|$, so $w=1$ or $w$ is a primitive cube root of unity; in the second case $t=|1+w+w^2|=0$, contradicting $\sigma(3)\ne0$. Hence $r=2$.
+
+\emph{Additivity.} For $a,b\in F$ the point $\sigma(\frac{a+b}2)$ has distance $\varphi(\frac{a-b}2)=\frac12|\sigma(a)-\sigma(b)|$ from $\sigma(a)$ and from $\sigma(b)$, so it is their midpoint. With $b=0$ this gives $\sigma(a/2)=\sigma(a)/2$, and then $\sigma(a+b)=2\sigma(\frac{a+b}2)=\sigma(a)+\sigma(b)$.
+
+\emph{Multiplicativity.} Let $x\ne0$. Expanding $|\sigma(xy)+\sigma(x)|^2=|\sigma(x)|^2\,|\sigma(y)+1|^2$ shows that $z=\sigma(xy)/\sigma(x)$ has the same real part and the same absolute value as $\sigma(y)$, so $z\in\{\sigma(y),\overline{\sigma(y)}\}$.
+The sets $\{y:\sigma(xy)=\sigma(x)\sigma(y)\}$ and $\{y:\sigma(xy)=\sigma(x)\overline{\sigma(y)}\}$ are subgroups of $F$ whose union is $F$, so one of them is $F$.
+Hence $T_1=\{x:\sigma(xy)=\sigma(x)\sigma(y)\ \forall y\}$ and $T_2=\{x:\sigma(xy)=\sigma(x)\overline{\sigma(y)}\ \forall y\}$ are subgroups whose union is $F$, and one of them is $F$. If $T_2=F$ then $1\in T_2$ says that $\sigma$ is real-valued, and then $T_1=F$ as well.
+\end{proof}
+
+Only one archimedean absolute value which is trivial on the constants is used. This is the place where characteristic $0$ enters, and the analogue for a non-archimedean absolute value is false.
+
+\section{Rational function fields}\label{sec:genus0}
+
+For a field $F$ algebraic over $\QQ$ write $C\subset\Kr_1(F(t))$ for the image of $F^\times_\QQ$. Recall that $\Kr_1(F(t))=C\oplus\bigoplus_Q\QQ\,[h_Q]$ over the monic irreducible polynomials, that an element all of whose multiplicities $m_Q$ vanish lies in $C$, and that $\sum_Q\deg(Q)\,m_Q(w)=0$ for all $w$ (sum over the closed points of the projective line).
+
+\begin{theorem}[proved by hand, using Theorem~\ref{thm:places} and Lemmas~\ref{lem:kaplansky}, \ref{lem:rigid}]\label{thm:genus0}
+Let $F,F'$ be algebraic over $\QQ$, $K=F(t)$, $L=F'(s)$, and let $A\colon\Kr_*(K)\to\Kr_*(L)$ be an isomorphism of graded $\QQ$-algebras with $A(C_K)=C_L$.
+Then $A=r^{\deg}\circ\tau_*$ for an isomorphism of fields $\tau\colon K\to L$ and a unique $r\in\QQ^\times$.
+\end{theorem}
+
+\begin{lemma}\label{lem:isotropic}
+Let $K=F(t)$ as above and, for $v\in\Kr_1(K)$, let $W_v=\{w:\{v,w\}=0\}$. If $v\notin C_K$ then $W_v$ contains $w,w'$ with $\{w,w'\}\ne0$. If $v\in C_K\sm\{0\}$ then $W_v\subset C_K$.
+Consequently, if $\{C_K,C_K\}=0$ then every isomorphism of graded $\QQ$-algebras $A\colon\Kr_*(K)\to\Kr_*(L)$, $L=F'(s)$, satisfies $A(C_K)=C_L$. By Tate's theorem (formalized, \texttt{Kronecker/Tate.lean}) this applies to $K=\QQ(t)$ and arbitrary $F'$.
+\end{lemma}
+\begin{proof}
+If $v=\frac1n[x]$ with $x\notin F$, then $[1-x],[1+x]\in W_v$, and at a zero $Q$ of $1-x$ the tame symbol of $\{1-x,1+x\}$ is a non-zero multiple of $[2]\ne0$.
+If $v=[c]$ is a non-zero constant and $w=\frac1n[x]$ with $x\notin F$, then at a zero $Q$ of $x$ the tame symbol of $\{c,x\}$ is a non-zero multiple of $[c]\neq0$ in $\kappa(Q)^\times_\QQ$; so $W_v\subset C_K$. Hence the set $I_K$ of all $v\neq0$ for which all symbols of elements of $W_v$ vanish is contained in $C_K$, and it is $C_K\sm\{0\}$ if $\{C_K,C_K\}=0$ and empty otherwise.
+An isomorphism maps $I_K$ onto $I_L$. So if $\{C_K,C_K\}=0$ then $I_L$ is not empty, $I_L=C_L\sm\{0\}$ and $A(C_K)=C_L$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:genus0}]
+Write $\psi=A\circ[\,\cdot\,]$ and let $\alpha\colon F^\times_\QQ\to F'^\times_\QQ$ be the isomorphism induced by $A$ on constants. ``Point'' means closed point of the projective line.
+
+\emph{Step 1: every point $P$ of $L$ lies over a point $\pi(P)$ of $K$.} The pair $(m_P\circ\psi,\,u_P\circ\psi)$ satisfies the hypotheses of Lemma~\ref{lem:values} for $F\subset K$: $m_P$ vanishes on $C_L=A(C_K)$; on constants $u_P\circ\psi=\alpha$ is injective; and the tame symbol of $\{\psi(x),\psi(1-x)\}=0$ vanishes.
+Since $A$ is surjective in degree $1$, $m_P\circ\psi\ne0$. By Theorem~\ref{thm:places} there is a point $Q=\pi(P)$ of $K$ and $r_P\in\QQ^\times$ with $m_P\circ\psi=r_P\,v_Q$, and $u_P\circ\psi$ vanishes on $1+\mathfrak m_Q$. So there is a linear map $\rho_P\colon\kappa(Q)^\times_\QQ\to\kappa(P)^\times_\QQ$ with
+$u_P(\psi(w))=\rho_P(w(Q))$ for all units $w$ at $Q$, and $\rho_P$ restricts to $\alpha$ on $F^\times_\QQ$.
+
+\emph{Step 2: $\pi$ is bijective and the $\rho_P$ are isomorphisms.} Apply Step 1 to $A^{-1}$, with maps $\pi'$, $r'$, $\rho'$. Then $v_Q=r'_Q\,r_{\pi'Q}\,v_{\pi\pi'Q}$ on $K^\times$, so $\pi\pi'=\mathrm{id}$, and likewise $\pi'\pi=\mathrm{id}$.
+For $Q=\pi(P)$ and a unit $w$ at $Q$, $w(Q)=\rho'_Q(u_P(\psi w))=\rho'_Q\rho_P(w(Q))$; so $\rho'_Q\rho_P=\mathrm{id}$, and $\rho_P\rho'_Q=\mathrm{id}$ by symmetry.
+
+\emph{Step 3: weights.} Applying $\sum_P\deg(P)\,m_P=0$ to $\psi(h_Q)$, where $h_Q$ has divisor $Q-\deg(Q)\,\infty$, gives
+$r_P=c\cdot\deg\pi(P)/\deg P$ for all $P$, with $c=r_{P_\infty}\deg P_\infty$ and $P_\infty=\pi^{-1}(\infty)$. In particular all $r_P$ have the same sign.
+
+\emph{Step 4: rational points correspond.} If $\deg P=1$ then $\kappa(P)^\times_\QQ=F'^\times_\QQ=\rho_P(F^\times_\QQ)$, so $\kappa(Q)^\times_\QQ=F^\times_\QQ$ for $Q=\pi(P)$ because $\rho_P$ is injective. Thus every element of $\kappa(Q)^\times$ has a power in $F$, and $\deg Q=1$ by Lemma~\ref{lem:kaplansky}. By symmetry $\pi$ restricts to a bijection between the rational points.
+
+\emph{Step 5: coordinates.} Composing $A$ with an element of $PGL_2(F')$ we may assume that $\pi^{-1}$ fixes $\infty,0,1$. Define the bijection $\sigma\colon F\to F'$ by $\pi^{-1}(t=a)=(s=\sigma(a))$. By Steps 1 and 3, $\psi(t-a)$ and $c\,[s-\sigma(a)]$ have the same multiplicities at all points, so
+\[ \psi(t-a)=[\gamma_a]+c\,[s-\sigma(a)]\qquad\text{with }\gamma_a\in F'^\times_\QQ . \]
+For $b\ne a$ the function $t-b$ is a unit at $(t=a)$ with value $a-b$. Evaluating at $(s=\sigma(a))$, where $\rho=\alpha$, gives
+\[ \alpha(a-b)=[\gamma_b]+c\,[\sigma(a)-\sigma(b)] . \]
+The left side and the last term are symmetric in $a,b$, so $\gamma_a=\gamma$ does not depend on $a$; $a=1$, $b=0$ gives $\gamma=0$; and $b=0$ gives $\alpha(a)=c\,[\sigma(a)]$.
+Hence $[\sigma(a)-\sigma(b)]=[\sigma(a-b)]$ and $[\sigma(ab)]=[\sigma(a)]+[\sigma(b)]$ in $F'^\times_\QQ$: $\sigma$ is additive and multiplicative up to roots of unity. By Lemma~\ref{lem:rigid}, $\sigma$ is an isomorphism of fields.
+
+\emph{Step 6: points of higher degree.} Let $\tau\colon K\to L$ extend $\sigma$ with $\tau(t)=s$. Then $B=(c^{\deg}\tau_*)^{-1}A$ is an automorphism of $\Kr_*(K)$ which fixes $C_K$ and all $[t-a]$, with $\pi_B$ the identity on rational points and $c_B=1$.
+Let $h$ be monic irreducible of degree $d\ge2$, let $g$ be the monic irreducible polynomial of the point $\pi_B^{-1}(h)$, of degree $e\ge2$. As in Step 5, $B[h]=[\gamma_h]+\frac de[g]$ and, evaluating at $(t=a)$,
+$[h(a)]=[\gamma_h]+\frac de[g(a)]$ for all $a\in F$.
+Taking absolute values in a complex embedding of $F$: $|h(a)|^{e}=C\,|g(a)|^{d}$ for all $a\in F$, with a constant $C>0$. The squares of both sides are polynomial functions of the real and imaginary parts of $a$, and the image of $F$ is Zariski dense in $\mathbb R$ if it is real, and in $\mathbb R^2$ otherwise;
+so $h$ and $g$ have the same complex roots, $g=h$, $e=d$ and $\gamma_h=0$. Thus $B$ is the identity in degree $1$, hence $B=\mathrm{id}$.
+\end{proof}
+
+\begin{corollary}[proved by hand]\label{cor:Qt}
+Every isomorphism $\Kr_*(\QQ(t))\to\Kr_*(F'(s))$ with $F'$ algebraic over $\QQ$ is of the form $r^{\deg}\circ\tau_*$; in particular $F'=\QQ$, and $\operatorname{Aut}\Kr_*(\QQ(t))=\QQ^\times\times PGL_2(\QQ)$.
+If $\QQ\otimes K_2$ of all fields algebraic over $\QQ$ vanishes (Garland for number fields, and a limit argument), the same holds for all $F,F'$ algebraic over $\QQ$: $\operatorname{Aut}\Kr_*(F(t))=\QQ^\times\times(PGL_2(F)\rtimes\operatorname{Aut}F)$.
+\end{corollary}
+
+The first statement uses no arithmetic input beyond Tate's theorem, which is formalized. The research agent's report (\texttt{R3-absolute.md}) contains a variant which replaces Garland by Tate and Lang's theorem; it has not been checked.
+
 \section{What is open}\label{sec:open}
 
-\subsection*{(A) The partial places are places}
-One needs $x(P)+y(P)=(x+y)(P)$ and $x(P)\,y(P)=(xy)(P)$ whenever these make sense. By the argument sketched below this reduces to a sign statement: the multiplicities $m(x-x(P))$ of all $x$ with a rational value have the same sign.
-Abstractly this can fail: if $v$ is a valuation of $K$ trivial on $k$ whose value group has rational rank $2$ and $\chi\colon\Gamma_v\to\QQ$ is a character which is not monotone, then $m=\chi\circ v$ is compatible with everything in Section~\ref{sec:values}.
-Such $v$ do not exist if $\trdeg(K|k)=1$, but to use this one has to know that $m$ comes from a valuation.
-By Corollary~\ref{cor:values}(c), $m$ is a ``flag function'' on every line of the projective space $K^\times/k^\times$ over the infinite field $k$; a theorem of Bogomolov and Tschinkel (on ``flag maps''; the exact statement has to be checked against the literature) says that such a homomorphism comes from a valuation.
-Either that theorem has to be proved (and formalized), or a direct argument for function fields of curves has to be found.
+\subsection*{(B) Global reconstruction for curves of positive genus}
+Steps 1 and 2 of the proof of Theorem~\ref{thm:genus0} work for function fields of arbitrary curves $X$, $Y$ over fields algebraic over $\QQ$. The rest does not:
+\begin{itemize}
+\item \emph{Weights.} The numbers $\lambda(Q)=r_P\deg P/\deg Q$, $Q=\pi(P)$, define a homomorphism $\Div(X)\to\QQ$ which vanishes on principal divisors, hence a homomorphism on the Picard group; it is $c\cdot\deg$ plus a homomorphism $J_X(k)\to\QQ$, which has to be shown to vanish. Weil reciprocity on $Y$ gives one constraint on it (for $f,g$ with rational zeros and poles, $\sum_Q(\lambda(Q)-c)\,\partial_Q\{f,g\}=0$).
+\item \emph{Coordinates.} On the line, points are constants and the function $s-\sigma(a)$ takes the value $\sigma(b)-\sigma(a)$ at the point $\sigma(b)$; this is how the additive structure of the constant field was read off. On a curve of positive genus there is no such identification, and a divisor with a principal multiple need not be principal.
+\item A candidate for a counterexample which has not been excluded: $K=F(t)$ and $L$ the function field of a curve of genus one over an infinite algebraic field over which all rational points are torsion.
+\end{itemize}
 
-\subsection*{(B) Global reconstruction}
-Granting (A), every $x\in K\sm k$ defines fibres $F_e=\{P:x(P)=e\}$ with multiplicities, a pole set, and $\operatorname{div}\psi(x-e)=D_e-D_\infty$. One has to produce $y\in L$ and $r$ with $\psi(x-e)=r\,[y-\tau(e)]$ for all $e$, and to show that $x\mapsto y$ is additive and multiplicative.
-The issues are: integrality (the multiplicities lie in $r\ZZ$ for one $r$); principal divisors (on a curve of positive genus a divisor with a principal multiple need not be principal); the constants ($\alpha(k^\times)\subset r[l^\times]$, i.e.\ no roots of constants are needed);
-and roots of unity, since values are only known up to torsion (harmless if finite extensions of $l$ have finitely many roots of unity; over $\overline\QQ$ one seems to need a theorem on torsion points on curves in $\mathbb G_m^2$).
+\subsection*{(C) Constants are mapped to constants}
+For isomorphisms of rational function fields this is Lemma~\ref{lem:isotropic}. In general it needs $\QQ\otimes K_2=0$ for the constant field (Garland), or Tate's theorem together with Lang's theorem on torsion points on curves in $\mathbb G_m^2$ (being formalized, work package K6).
 
-\subsection*{(C) The absolute statements}
-To deduce Target~\ref{tg:D} from Target~\ref{tg:A} one needs (T1), i.e.\ that $\psi$ maps constants to constants. The natural argument is: $\psi(k_0^\times)$ is an infinite-dimensional subspace on which all symbols vanish, because $\QQ\otimes K_2(k_0)=0$ (Tate for $\QQ$, Garland in general);
-and a subspace of $L^\times_\QQ$ on which all symbols vanish and which contains a non-constant element is finite-dimensional. The proof of the latter that I see uses Lang's theorem (Ihara--Serre--Tate): a curve in $\mathbb G_m^2$ with infinitely many torsion points is a torsion coset.
-Neither input is in Mathlib.
-
-\subsection*{Sketch for (A)$\Rightarrow$ products}
-Let $z_1,z_2$ have values $e_1,e_2\in k^\times$ at $P$. Then $m(z_1z_2)=0$ and $u(z_1z_2)=\alpha(e_1e_2)$. Write $z_1z_2-e_1e_2=z_1(z_2-e_2)+e_2(z_1-e_1)=A+B$, with $m(A)=m_2\ne0$, $m(B)=m_1\ne0$, and $A+B=B\,(1-s)$ for $s=-A/B$.
-If $m_1\ne m_2$ then $m(s)\neq0$, so $m(1-s)\in\{0,m(s)\}$ and $m(A+B)\in\{m_1,m_2\}$ is not zero. If $m_1=m_2$ then $m(A+B)=m_1+m(1-s)$, which is non-zero if all multiplicities have the same sign.
-In both cases $z_1z_2$ has the rational value $e_1e_2$.
+\subsection*{(D) Homomorphisms, and fields which are not finitely generated}
+Nothing is proved beyond Sections~\ref{sec:values} and \ref{sec:places}.
 
 \end{document}
