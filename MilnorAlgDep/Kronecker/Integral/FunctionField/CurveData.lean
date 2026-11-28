@@ -5,14 +5,13 @@ public import MilnorAlgDep.Kronecker.Integral.FunctionField.Ramification
 /-!
 # Curve data for a function field of one variable
 
-Kronecker programme, integral theorem for function fields of curves (issue #35), following the
-written proof `R5` ("Integral Milnor K-rings of function fields of curves over fields algebraic
-over ℚ"), §9, items E18–E19: curve data (`MilnorAlgDep.Kronecker.CurveData`) for an algebraic
-function field of one variable `F / k` (Tau Ceti's `TauCeti.IsFunctionField k F`) of
-characteristic `0` in which `k` is algebraically closed (`IsIntegrallyClosedIn k F`, Tau Ceti's
-"exact constant field"). The constants are the image of `k`; the points are the places of
-`F / k` (`TauCeti.Place k F`), with their normalized valuations, and the degree of a point is the
-degree `[κ(P) : k]` of its residue field (`TauCeti.Place.degree`).
+§9, items E18–E19, of the proof of the integral theorem for curves (Kronecker programme,
+issue #35): curve data (`MilnorAlgDep.Kronecker.CurveData`) for an algebraic function field of
+one variable `F / k` (Tau Ceti's `TauCeti.IsFunctionField k F`) of characteristic `0` in which
+`k` is algebraically closed (`IsIntegrallyClosedIn k F`, Tau Ceti's "exact constant field").
+The constants are the image of `k`; the points are the places of `F / k` (`TauCeti.Place k F`),
+with their normalized valuations, and the degree of a point is the degree `[κ(P) : k]` of its
+residue field (`TauCeti.Place.degree`).
 
 The axioms are proved in `FunctionField/Basic.lean` ((C1), (C2), `trdeg ≤ 1`) and
 `FunctionField/Ramification.lean` ((C3)); Lemma R (C5), hence (C4), is
@@ -34,7 +33,7 @@ namespace Kronecker
 open FunctionFieldCurve TauCeti
 
 /-- **Curve data for a function field of one variable** (Kronecker programme, integral theorem,
-R5 §9, items E18–E19; issue #35). Let `F / k` be an algebraic function field of one variable
+§9, items E18–E19; issue #35). Let `F / k` be an algebraic function field of one variable
 (`TauCeti.IsFunctionField k F`) over a field `k` of characteristic `0` that is algebraically
 closed in `F` (`IsIntegrallyClosedIn k F`). Then `F`, the constants `k ⊆ F`
 (`FunctionFieldCurve.constants`), the places of `F / k` as points, with their normalized

@@ -6,11 +6,10 @@ public import MilnorAlgDep.Kronecker.Integral.Main
 /-!
 # The integral Kronecker theorem for function fields of one variable
 
-Kronecker programme, integral theorem for function fields of curves (issue #35), following the
-written proof `R5` ("Integral Milnor K-rings of function fields of curves over fields algebraic
-over ℚ"), Theorems 1 and 2, for curves of arbitrary genus: the abstract theorem
-(`MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, items E2 and E16 of R5 §9) applied to the curve
-data of function fields of one variable (`functionFieldCurveData`, items E18–E20).
+Theorems 1 and 2 of the proof of the integral theorem for curves (Kronecker programme,
+issue #35), for curves of arbitrary genus: the abstract theorem
+(`MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, items E2 and E16 of §9) applied to the curve data
+of function fields of one variable (`functionFieldCurveData`, items E18–E20 of §9).
 
 **Theorem.** Let `F / k` and `F' / k'` be algebraic function fields of one variable (Tau Ceti's
 `TauCeti.IsFunctionField`) over fields of characteristic `0` that are algebraically closed in
@@ -36,6 +35,28 @@ algebraic over `ℚ` when `k` is. The primed statements drop the hypothesis this
 * `MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField'`,
   `MilnorAlgDep.MilnorK.nonempty_ringEquiv_functionField_iff'`: the same without the hypothesis
   that `k` and `k'` are algebraically closed in `F` and `F'`.
+
+## Covered
+
+Isomorphisms of graded rings `K^M_*(F) ≃+* K^M_*(F')` between integral Milnor rings (integer
+coefficients), in characteristic `0`, where `F / k` and `F' / k'` are algebraic function fields
+of one variable, of arbitrary genus, with or without a place of degree one. Only the constant
+field `k` of the source is assumed algebraic over `ℚ`; `k'` is an arbitrary field of
+characteristic `0` (a posteriori `F' ≅ F`).
+
+## Not covered
+
+* Rational coefficients (`ℚ ⊗ K^M_*`): the proof uses that the degree-one part of `φ` is a group
+  isomorphism `Fˣ ≃* F'ˣ`.
+* Homomorphisms that are not isomorphisms: the proof uses the inverse of the degree-one part.
+* Fields that are not function fields of one variable, in particular fields that are not
+  finitely generated over their constants (for instance the algebraic closure of `ℚ(t)`).
+* Characteristic `p`.
+* Constant fields that are not algebraic over `ℚ`, for instance algebraically closed ones such
+  as `ℂ`, without the hypothesis (T1) that the degree-one part of `φ` maps the constants onto the
+  constants. With (T1), the abstract theorem `MilnorK.exists_eq_mapEquiv_of_map_mem_iff` applies
+  to the curve data `functionFieldCurveData` over any constant field of characteristic `0`; this
+  case is not stated separately here.
 -/
 
 @[expose] public section
@@ -55,13 +76,18 @@ theorem isAlgebraic_of_mem_constants {k F : Type*} [Field k] [Field F] [Algebra 
   obtain ⟨a, rfl⟩ := mem_constants.mp hc
   exact (Algebra.IsAlgebraic.isAlgebraic (R := ℚ) a).algHom (algebraMap k F).toRatAlgHom
 
+/-- The algebraic closure of `k` in `F` is algebraic over `ℚ` if `k` is. -/
+theorem isAlgebraic_algebraicClosure {k F : Type*} [Field k] [Field F] [Algebra k F] [CharZero k]
+    [Algebra.IsAlgebraic ℚ k] : Algebra.IsAlgebraic ℚ (algebraicClosure k F) :=
+  Algebra.IsAlgebraic.trans ℚ k (algebraicClosure k F)
+
 end FunctionFieldCurve
 
 variable {k F k' F' : Type*} [Field k] [Field F] [Algebra k F] [Field k'] [Field F']
   [Algebra k' F'] [CharZero k] [CharZero k']
 
 /-- **The integral Kronecker theorem for function fields, abstract form** (Kronecker programme,
-integral theorem, R5 Theorem 2 with items E16 and E18–E20 of R5 §9; issue #35). Let `F / k` and
+integral theorem, Theorem 2 with items E16 and E18–E20 of §9; issue #35). Let `F / k` and
 `F' / k'` be algebraic function fields of one variable over fields of characteristic `0`
 algebraically closed in `F` resp. `F'`, with `k` algebraic over `ℚ`, and let `ψ : Fˣ ≃* F'ˣ` be a
 group isomorphism such that `ψ` and `ψ⁻¹` are tame-compatible (with respect to the places of
@@ -88,7 +114,7 @@ variable {k F k' F' : Type*} [Field k] [Field F] [Algebra k F] [Field k'] [Field
   [Algebra k' F'] [CharZero k] [CharZero k']
 
 /-- **The integral Kronecker theorem for function fields of one variable** (Kronecker programme,
-integral theorem, R5 Theorem 2; items E2, E16 and E18–E20 of R5 §9; issue #35). Let `F / k` and
+integral theorem, Theorem 2; items E2, E16 and E18–E20 of §9; issue #35). Let `F / k` and
 `F' / k'` be algebraic function fields of one variable (`TauCeti.IsFunctionField`) over fields of
 characteristic `0` that are algebraically closed in `F` resp. `F'`, with `k` algebraic over `ℚ`.
 Then every isomorphism of graded rings `φ : K^M_*(F) ≃+* K^M_*(F')` of integral Milnor rings is
@@ -118,7 +144,7 @@ theorem existsUnique_eq_mapEquiv_functionField [Algebra.IsAlgebraic ℚ k]
   obtain ⟨τ, hτ⟩ := exists_eq_mapEquiv_functionField hF hex hF' hex' φ hφ
   exact ⟨τ, hτ, fun τ' hτ' ↦ eq_of_eq_mapEquiv_or hτ' hτ⟩
 
-/-- **The graded ring isomorphisms of integral Milnor rings of function fields** (R5 Theorem 2):
+/-- **The graded ring isomorphisms of integral Milnor rings of function fields** (Theorem 2):
 under the hypotheses of `MilnorK.exists_eq_mapEquiv_functionField`, a ring isomorphism
 `φ : K^M_*(F) ≃+* K^M_*(F')` is graded if and only if it is `τ_*` or `(-1)^deg ∘ τ_*` for a field
 isomorphism `τ : F ≃+* F'`. -/
@@ -145,13 +171,8 @@ theorem nonempty_ringEquiv_functionField_iff [Algebra.IsAlgebraic ℚ k]
 
 /-! ### Without the exactness hypothesis -/
 
-/-- The algebraic closure of `k` in `F` is algebraic over `ℚ` if `k` is. -/
-theorem isAlgebraic_algebraicClosure [Algebra.IsAlgebraic ℚ k] :
-    Algebra.IsAlgebraic ℚ (algebraicClosure k F) :=
-  Algebra.IsAlgebraic.trans ℚ k (algebraicClosure k F)
-
 /-- **The integral Kronecker theorem for function fields of one variable**, without exactness of
-the constant fields (Kronecker programme, integral theorem, R5 Theorem 2; issue #35): for
+the constant fields (Kronecker programme, integral theorem, Theorem 2; issue #35): for
 algebraic function fields of one variable `F / k`, `F' / k'` over fields of characteristic `0`,
 with `k` algebraic over `ℚ`, every isomorphism of graded rings `φ : K^M_*(F) ≃+* K^M_*(F')` is
 `τ_*` or `(-1)^deg ∘ τ_*` for a field isomorphism `τ : F ≃+* F'`. This is
@@ -165,7 +186,7 @@ theorem exists_eq_mapEquiv_functionField' [Algebra.IsAlgebraic ℚ k] (hF : IsFu
     charZero_of_injective_algebraMap (algebraMap k (algebraicClosure k F)).injective
   have : CharZero (algebraicClosure k' F') :=
     charZero_of_injective_algebraMap (algebraMap k' (algebraicClosure k' F')).injective
-  have := isAlgebraic_algebraicClosure (k := k) (F := F)
+  have := FunctionFieldCurve.isAlgebraic_algebraicClosure (k := k) (F := F)
   exact exists_eq_mapEquiv_functionField hF.algebraicClosure inferInstance hF'.algebraicClosure
     inferInstance φ hφ
 

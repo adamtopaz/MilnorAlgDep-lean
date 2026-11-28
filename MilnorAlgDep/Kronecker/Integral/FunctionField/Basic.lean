@@ -7,12 +7,11 @@ public import TauCeti.FieldTheory.FunctionField.Place.OfValuationSubring
 /-!
 # Function fields of one variable: constants, (C1) and (C2)
 
-Kronecker programme, integral theorem for function fields of curves (issue #35), following the
-written proof `R5` ("Integral Milnor K-rings of function fields of curves over fields algebraic
-over ℚ"), §9, items E18–E19: the axioms (C1) and (C2) of curve data
-(`MilnorAlgDep.Kronecker.CurveData`) for an algebraic function field of one variable `F / k` in
-the sense of Tau Ceti (`TauCeti.IsFunctionField k F`), whose points are the places of `F / k`
-(`TauCeti.Place k F`: normalized discrete valuations of `F` trivial on `k`).
+§9, items E18–E19, of the proof of the integral theorem for curves (Kronecker programme,
+issue #35): the axioms (C1) and (C2) of curve data (`MilnorAlgDep.Kronecker.CurveData`) for an
+algebraic function field of one variable `F / k` in the sense of Tau Ceti
+(`TauCeti.IsFunctionField k F`), whose points are the places of `F / k` (`TauCeti.Place k F`:
+normalized discrete valuations of `F` trivial on `k`).
 
 Everything here is a translation of theorems of Tau Ceti's function field library (Stichtenoth,
 *Algebraic Function Fields and Codes*, Chapter I) into the vocabulary of `CurveData`:

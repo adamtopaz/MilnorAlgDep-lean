@@ -1,10 +1,11 @@
 # Integral Kronecker theorem for curves
 
 Follows the proof of the integral theorem for curves (Kronecker programme, issue #35), items
-E1–E17 of its formalization list §9.
+E1–E20 of its formalization list §9 (E18–E20 in `FunctionField/`).
 
-**Status: E1–E6, E8–E10 and E12–E17 are proved, with no `sorry`** (E11 is not needed; E7 and
-E18–E22 were not part of these work packages). The final theorem (`Main.lean`):
+**Status: E1–E6, E8–E10 and E12–E17 are proved here, and E18–E20 (curve data for function fields
+of one variable) in `FunctionField/`, with no `sorry`** (E11 is not needed; E7, E21 and E22 were
+not part of these work packages). The final theorem for rational function fields (`Main.lean`):
 
 > Let `k`, `l` be fields of characteristic `0`, with `k` algebraic over `ℚ`. Every isomorphism of
 > graded rings `φ : K^M_*(k(t)) ≃+* K^M_*(l(t))` of integral Milnor rings is `τ_*` or
@@ -23,11 +24,16 @@ This is the integral Kronecker theorem for curves in the case of rational functi
 torsion points on curves). It holds for any curve data with (C5) whose constants are algebraic
 over `ℚ` (`MilnorK.exists_eq_mapEquiv_of_isAlgebraic`), and for arbitrary constant fields of
 characteristic `0` under the hypothesis (T1) that constants are mapped to constants
-(`MilnorK.exists_eq_mapEquiv_of_map_mem_iff`). Not covered: algebraically closed constant fields
-without (T1); curves of positive genus (curve data, in particular (C5), need Riemann–Roch);
-function fields that are not rational, including genus-0 curves without a rational point (they
-need curve data from Riemann–Roch; see `Kronecker/Integral/FunctionField/` once it lands);
-rational coefficients; homomorphisms that are not isomorphisms.
+(`MilnorK.exists_eq_mapEquiv_of_map_mem_iff`). Curves of positive genus and function fields that
+are not rational, including genus-0 curves without a rational point, are covered by
+`FunctionField/Main.lean`, which constructs curve data with (C5) from Riemann–Roch for every
+function field of one variable in characteristic `0`: `MilnorK.exists_eq_mapEquiv_functionField`,
+and `MilnorK.exists_eq_mapEquiv_functionField'` without the hypothesis that `k` is algebraically
+closed in `F` (see `FunctionField/README.md`). Not covered: rational coefficients; homomorphisms
+that are not isomorphisms; fields that are not function fields of one variable, in particular
+fields that are not finitely generated over their constants; characteristic `p`; constant fields
+that are not algebraic over `ℚ` (for instance algebraically closed ones such as `ℂ`) without
+(T1).
 
 ## Files
 
@@ -44,6 +50,7 @@ rational coefficients; homomorphisms that are not isomorphisms.
 | `Milnor.lean` | `MilnorK.tameSymbol`, `MilnorK.degOneEquiv`, `MilnorK.isTameCompatible_degOneEquiv(_symm)`, `MilnorK.mapEquiv`, `MilnorK.negDeg`, `MilnorK.exists_ringEquiv_eq_mapEquiv_of_isGraded` (conditional on the abstract theorem) | E2, §1.1–§1.2 |
 | `RatFunc.lean` | `RatFuncCurve.constants`, `ratFuncCurveData` (curve data for `k(t)`, points = Tau Ceti places), `ratFuncCurveData_c5`, `ratFuncCurveData_c4` | E17 |
 | `Main.lean` | `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, `MilnorK.exists_eq_mapEquiv_of_map_mem_iff`, uniqueness (`MilnorK.existsUnique_eq_mapEquiv_of_isAlgebraic`, `MilnorK.mapEquiv_ne_trans_negDeg`), `MilnorK.isGraded_iff_of_isAlgebraic`; for `k(t)`: `MilnorK.exists_eq_mapEquiv_ratFunc`, `MilnorK.existsUnique_eq_mapEquiv_ratFunc`, `MilnorK.nonempty_ringEquiv_ratFunc_iff`, `MilnorK.isGraded_iff_ratFunc_rat` (`k = l = ℚ`) | Theorems 1, 2 |
+| `FunctionField/` | `functionFieldCurveData` (curve data for a function field of one variable, points = Tau Ceti places), (C5) by Lemma R; `MilnorK.exists_eq_mapEquiv_functionField`, `MilnorK.exists_eq_mapEquiv_functionField'` and variants; see `FunctionField/README.md` | E18–E20, Theorems 1, 2 |
 
 ## Changes relative to the proof
 
@@ -66,6 +73,7 @@ rational coefficients; homomorphisms that are not isomorphisms.
 
 ## What is next
 
-* Curves of positive genus: curve data (C1)–(C3), (C5) and `not_algebraicIndependent` for the
-  function field of a smooth projective curve over `k` (Riemann–Roch for (C5)).
+* The cases listed as not covered above. (Curves of positive genus are done: curve data
+  (C1)–(C3), (C5) and `not_algebraicIndependent` for every function field of one variable in
+  characteristic `0`, with Riemann–Roch for (C5), are in `FunctionField/`.)
 * E11 (Lemma 2.3, signs when all degrees are 1) is not needed: Prop. 4.2 covers it.

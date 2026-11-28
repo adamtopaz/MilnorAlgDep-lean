@@ -8,17 +8,16 @@ public import Mathlib.Algebra.Module.Submodule.Union
 /-!
 # Function fields of one variable: Lemma R (C5), hence (C4)
 
-Kronecker programme, integral theorem for function fields of curves (issue #35), following the
-written proof `R5` ("Integral Milnor K-rings of function fields of curves over fields algebraic
-over ℚ"), §4.2 "Lemma R" and §9, item E20: for distinct places `Q₁ ≠ Q₂` of an algebraic
-function field of one variable `F / k` of characteristic `0`, with `k` algebraically closed in
-`F`, there is a function whose only pole is `Q₁`, whose zeros are all simple, and which vanishes
-at `Q₂`. This is (C5) for `functionFieldCurveData`, and (C4) follows.
+§4.2 "Lemma R" and §9, item E20, of the proof of the integral theorem for curves (Kronecker
+programme, issue #35): for distinct places `Q₁ ≠ Q₂` of an algebraic function field of one
+variable `F / k` of characteristic `0`, with `k` algebraically closed in `F`, there is a function
+whose only pole is `Q₁`, whose zeros are all simple, and which vanishes at `Q₂`. This is (C5) for
+`functionFieldCurveData`, and (C4) follows.
 
 ## Proof
 
-A valuation-level version of the proof of R5 (no pull-back divisors), with Riemann–Roch from
-Tau Ceti (`TauCeti.exists_forall_dim_eq_degree_add_one_sub_genus`: there is `c` with
+A valuation-level version of the written proof (no pull-back divisors), with Riemann's theorem
+from Tau Ceti (`TauCeti.exists_forall_dim_eq_degree_add_one_sub_genus`: there is `c` with
 `ℓ(D) = deg D + 1 - g` whenever `deg D ≥ c`; Stichtenoth Theorem 1.4.17).
 
 1. (`exists_forall_dim_sub_ofPoint_lt`) If `deg D ≥ c⁺ + g + 1`, then `L(D - R) ⊊ L(D)` for
@@ -27,9 +26,11 @@ Tau Ceti (`TauCeti.exists_forall_dim_eq_degree_add_one_sub_genus`: there is `c` 
    (`TauCeti.Divisor.dim_le_degree_add_finrank_of_riemannRochSpace_ne_bot`, and `k` is
    algebraically closed in `F`).
 
-   This repairs a step of R5's proof, which claims `ℓ(D - R) ≤ g` when `deg (D - R) < 2g - 1`;
-   Riemann–Roch and `ℓ(E) ≤ deg E + 1` only give `ℓ(D - R) ≤ 2g - 1` there (`ℓ(D - R) ≤ g` would
-   need Clifford's inequality), but the conclusion `L(D - R) ⊊ L(D)` holds by the argument above.
+   The written proof instead bounds `ℓ(D - R) ≤ g` when `deg (D - R) < 2g - 1`; that bound is
+   correct, but it uses the full Riemann–Roch theorem with a canonical divisor `W`
+   (`ℓ(E) = deg E + 1 - g + ℓ(W - E)` and `ℓ(W - E) ≤ deg (W - E) + 1`). The argument here
+   avoids canonical divisors: it uses only Riemann's theorem for divisors of large degree and
+   `ℓ(E) ≤ deg E + 1`.
 2. (`exists_mem_riemannRochSpace_forall_notMem`) `k` is infinite, so a finite-dimensional space
    `L(D)` is not the union of finitely many proper subspaces `L(D - R)`.
 3. (`exists_pair`) With `D = n Q₁ - Q₂`, `n ≫ 0`: choose `f₁ ∈ L(D)` outside `L(D - Q₁)` and
@@ -277,8 +278,8 @@ theorem exists_ord_c5_of_pair [CharZero k] (hex : IsIntegrallyClosedIn k F)
     exact h₁neg
   · rw [hordf, hψ_zero (by rw [hordφ, h₂, h₂', sub_self]) hQ₂, add_zero, h₂']
 
-/-- **Lemma R for a function field** (Kronecker programme, integral theorem, R5 §4.2 "Lemma R" and
-§9 (C5), item E20; issue #35): for an algebraic function field of one variable `F / k` of
+/-- **Lemma R for a function field** (Kronecker programme, integral theorem, §4.2 "Lemma R" and §9
+(C5), item E20; issue #35): for an algebraic function field of one variable `F / k` of
 characteristic `0`, with `k` algebraically closed in `F`, and places `Q₁ ≠ Q₂`, there is `f ≠ 0`
 whose only pole is `Q₁`, whose zeros are all simple, and which vanishes at `Q₂`. -/
 theorem exists_ord_c5 [CharZero k] (hex : IsIntegrallyClosedIn k F) {Q₁ Q₂ : Place k F}
@@ -295,8 +296,8 @@ open FunctionFieldCurve TauCeti
 variable (k F : Type*) [Field k] [Field F] [Algebra k F] [CharZero k]
   (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn k F)
 
-/-- **(C5) for a function field** (Kronecker programme, integral theorem, R5 §4.2 "Lemma R" and
-§9, item E20; issue #35): for an algebraic function field of one variable `F / k` of
+/-- **(C5) for a function field** (Kronecker programme, integral theorem, §4.2 "Lemma R" and §9,
+item E20; issue #35): for an algebraic function field of one variable `F / k` of
 characteristic `0`, with `k` algebraically closed in `F`, and points `Q₁ ≠ Q₂` of
 `functionFieldCurveData k F hF hex`, there is `f ≠ 0` whose only pole is `Q₁`, whose zeros are all
 simple, and which vanishes at `Q₂`. -/
@@ -312,8 +313,8 @@ theorem functionFieldCurveData_c5 : (functionFieldCurveData k F hF hex).C5 := by
   · rw [← CurveData.ord_eq_one_iff hf0, functionFieldCurveData_ord]
     exact hf₂
 
-/-- **(C4) for a function field** (Kronecker programme, integral theorem, R5 §1.3 "weak
-Riemann–Roch" and §9; issue #35), from (C5). -/
+/-- **(C4) for a function field** (Kronecker programme, integral theorem, §1.3 "weak Riemann–Roch"
+and §9; issue #35), from (C5). -/
 theorem functionFieldCurveData_c4 : (functionFieldCurveData k F hF hex).C4 :=
   (functionFieldCurveData_c5 k F hF hex).c4
 
