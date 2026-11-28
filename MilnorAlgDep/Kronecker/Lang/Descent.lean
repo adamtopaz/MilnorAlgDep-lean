@@ -30,19 +30,82 @@ namespace MilnorAlgDep.Lang
 
 open MvPolynomial
 
-variable {Ω : Type*} [Field Ω] [CharZero Ω]
+section CoeffMap
+
+variable {Ω : Type*} [Field Ω] {K : Type*} [Field K] [Algebra K Ω]
+
+/-- Apply a `K`-linear map `l : Ω → K` to every coefficient of a polynomial over `Ω`. -/
+noncomputable def coeffMap (l : Ω →ₗ[K] K) (P : MvPolynomial (Fin 2) Ω) :
+    MvPolynomial (Fin 2) Ω :=
+  ∑ m ∈ P.support, monomial m (algebraMap K Ω (l (P.coeff m)))
+
+theorem coeff_coeffMap (l : Ω →ₗ[K] K) (P : MvPolynomial (Fin 2) Ω) (m : Fin 2 →₀ ℕ) :
+    (coeffMap l P).coeff m = algebraMap K Ω (l (P.coeff m)) := by
+  classical
+  simp only [coeffMap, coeff_sum, coeff_monomial, Finset.sum_ite_eq']
+  split_ifs with h
+  · rfl
+  · rw [notMem_support_iff.mp h, map_zero, map_zero]
+
+theorem support_coeffMap_subset (l : Ω →ₗ[K] K) (P : MvPolynomial (Fin 2) Ω) :
+    (coeffMap l P).support ⊆ P.support := by
+  intro m hm
+  rw [mem_support_iff] at hm ⊢
+  intro h
+  rw [coeff_coeffMap, h, map_zero, map_zero] at hm
+  exact hm rfl
+
+/-- Applying `l` to the coefficients commutes with evaluation at points with coordinates in
+`K`, by `K`-linearity of `l`. -/
+theorem eval_coeffMap (l : Ω →ₗ[K] K) (P : MvPolynomial (Fin 2) Ω) (s : Fin 2 → K) :
+    eval (fun i ↦ algebraMap K Ω (s i)) (coeffMap l P) =
+      algebraMap K Ω (l (eval (fun i ↦ algebraMap K Ω (s i)) P)) := by
+  simp only [coeffMap, map_sum, eval_monomial, eval_eq (fun i ↦ algebraMap K Ω (s i)) P]
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  set x : K := ∏ i ∈ m.support, s i ^ m i
+  have hx : ∏ i ∈ m.support, algebraMap K Ω (s i) ^ m i = algebraMap K Ω x := by
+    simp [x, map_prod]
+  have hsmul : P.coeff m * algebraMap K Ω x = x • P.coeff m := by
+    rw [Algebra.smul_def, mul_comm]
+  rw [Finsupp.prod, hx, hsmul, map_smul, smul_eq_mul, map_mul, mul_comm]
+
+end CoeffMap
+
+variable {Ω : Type*} [Field Ω]
+
+/-- If `P ∣ P'`, every exponent of `P'` is one of `P`, and `P'` and `P` have the same non-zero
+coefficient at some exponent, then `P' = P`. -/
+theorem eq_of_dvd_of_support_subset {P P' : MvPolynomial (Fin 2) Ω} (hdvd : P ∣ P')
+    (hsupp : P'.support ⊆ P.support) {m₀ : Fin 2 →₀ ℕ} (hm₀ : P.coeff m₀ ≠ 0)
+    (heq : P'.coeff m₀ = P.coeff m₀) : P' = P := by
+  have hP0 : P ≠ 0 := fun h ↦ hm₀ (by simp [h])
+  have hP'0 : P' ≠ 0 := fun h ↦ hm₀ (by simp [← heq, h])
+  obtain ⟨S, hS⟩ := hdvd
+  have hS0 : S ≠ 0 := by
+    rintro rfl
+    exact hP'0 (by rw [hS, mul_zero])
+  have hdeg : P'.totalDegree ≤ P.totalDegree := totalDegree_le_of_support_subset hsupp
+  have hSdeg : S.totalDegree = 0 := by
+    rw [hS, totalDegree_mul_of_isDomain hP0 hS0] at hdeg
+    omega
+  obtain ⟨c, rfl⟩ : ∃ c, S = C c := ⟨_, totalDegree_eq_zero_iff_eq_C.mp hSdeg⟩
+  have hc : c = 1 := by
+    rw [hS, mul_comm, coeff_C_mul] at heq
+    exact (mul_eq_right₀ hm₀).mp heq
+  rw [hS, hc, C_1, mul_one]
+
+variable [CharZero Ω]
 
 /-- An irreducible bivariate polynomial with infinitely many torsion zeros is associated to one
 with algebraic coefficients. -/
 theorem exists_associated_isAlgebraic {P : MvPolynomial (Fin 2) Ω} (hP : Irreducible P)
     (hT : (torsionZeros P).Infinite) :
     ∃ P₁ : MvPolynomial (Fin 2) Ω, Associated P P₁ ∧ ∀ m, IsAlgebraic ℚ (P₁.coeff m) := by
-  classical
   let K := algebraicClosure ℚ Ω
-  -- A `K`-linear retraction `λ : Ω → K` of the inclusion.
+  -- A `K`-linear retraction `l : Ω → K` of the inclusion.
   obtain ⟨l, hl⟩ := LinearMap.exists_leftInverse_of_injective (Algebra.linearMap K Ω)
     (LinearMap.ker_eq_bot.mpr (algebraMap K Ω).injective)
-  have hl1 : ∀ x : K, l (algebraMap K Ω x) = x := fun x ↦ LinearMap.congr_fun hl x
+  have hl1 : l 1 = 1 := by simpa using LinearMap.congr_fun hl 1
   -- Normalize `P` so that the coefficient of `m₀` is `1`.
   obtain ⟨m₀, h₀⟩ : P.support.Nonempty :=
     Finset.ne_empty_iff_nonempty.mp (support_eq_empty.not.mpr hP.ne_zero)
@@ -53,18 +116,8 @@ theorem exists_associated_isAlgebraic {P : MvPolynomial (Fin 2) Ω} (hP : Irredu
     exact (isUnit_iff_ne_zero.mpr (inv_ne_zero hc)).map C
   have hc1 : P₁.coeff m₀ = 1 := by
     rw [hP₁def, coeff_C_mul, inv_mul_cancel₀ hc]
-  have hP₁0 : P₁ ≠ 0 := fun h ↦ by simp [h] at hc1
-  -- Apply `λ` to the coefficients.
-  let P' : MvPolynomial (Fin 2) Ω :=
-    ∑ m ∈ P₁.support, monomial m (algebraMap K Ω (l (P₁.coeff m)))
-  have hcoeff' : ∀ m, P'.coeff m = algebraMap K Ω (l (P₁.coeff m)) := by
-    intro m
-    simp only [P', coeff_sum, coeff_monomial, Finset.sum_ite_eq']
-    split_ifs with h
-    · rfl
-    · rw [notMem_support_iff.mp h, map_zero, map_zero]
-  -- `P'` vanishes at the torsion zeros of `P`, whose coordinates lie in `K`.
-  have hzero : ∀ t ∈ torsionZeros P, ev t P' = 0 := by
+  -- `coeffMap l P₁` vanishes at the torsion zeros of `P`, whose coordinates lie in `K`.
+  have hzero : ∀ t ∈ torsionZeros P, ev t (coeffMap l P₁) = 0 := by
     intro t ht
     have hK : ∀ i, (t i : Ω) ∈ K := by
       intro i
@@ -72,53 +125,23 @@ theorem exists_associated_isAlgebraic {P : MvPolynomial (Fin 2) Ω} (hP : Irredu
       have : ((t i : Ω)) ^ n = 1 := by rw [← Units.val_pow_eq_pow_val, htn, Units.val_one]
       exact (mem_algebraicClosure_iff' (F := ℚ)).mpr
         ⟨Polynomial.X ^ n - 1, Polynomial.monic_X_pow_sub_C 1 hn.ne', by simp [this]⟩
-    let s : Fin 2 → K := fun i ↦ ⟨t i, hK i⟩
     have hP₁t : ev t P₁ = 0 := ev_mul_eq_zero_of_dvd (dvd_mul_left P _) ht.2
-    have key : ev t P' = algebraMap K Ω (l (ev t P₁)) := by
-      simp only [ev, P', map_sum, eval_monomial, eval_eq (fun i ↦ (t i : Ω)) P₁]
-      refine Finset.sum_congr rfl fun m _ ↦ ?_
-      set x : K := ∏ i ∈ m.support, s i ^ m i
-      have hx : ∏ i ∈ m.support, (t i : Ω) ^ m i = algebraMap K Ω x := by
-        simp [x, map_prod, s]
-      have hsmul : P₁.coeff m * algebraMap K Ω x = x • P₁.coeff m := by
-        rw [Algebra.smul_def, mul_comm]
-      rw [Finsupp.prod, hx, hsmul, map_smul, smul_eq_mul, map_mul, mul_comm]
-    rw [key, hP₁t, map_zero, map_zero]
-  have hdvd : P₁ ∣ P' := hP₁.symm.dvd.trans (dvd_of_infinite hP hT (fun t ht ↦ ht.2) hzero)
-  -- Comparing degrees and the normalized coefficient, `P' = P₁`.
-  have hl_one : l 1 = 1 := by simpa using hl1 1
-  have hP'0 : P' ≠ 0 := by
-    intro h
-    have := hcoeff' m₀
-    rw [h, hc1, hl_one, map_one] at this
-    simp at this
-  have hsupp : P'.support ⊆ P₁.support := by
-    intro m hm
-    rw [mem_support_iff] at hm ⊢
-    intro h
-    rw [hcoeff', h, map_zero, map_zero] at hm
-    exact hm rfl
-  have hdeg : P'.totalDegree ≤ P₁.totalDegree := totalDegree_le_of_support_subset hsupp
-  obtain ⟨S, hS⟩ := hdvd
-  have hS0 : S ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hS
-    exact hP'0 hS
-  have hSdeg : S.totalDegree = 0 := by
-    rw [hS, totalDegree_mul_of_isDomain hP₁0 hS0] at hdeg
-    omega
-  obtain ⟨c, rfl⟩ : ∃ c, S = C c := ⟨_, totalDegree_eq_zero_iff_eq_C.mp hSdeg⟩
-  have hc1' : c = 1 := by
-    have := hcoeff' m₀
-    rw [hS, mul_comm, coeff_C_mul, hc1, hl_one, map_one, mul_one] at this
-    exact this
+    have := eval_coeffMap l P₁ fun i ↦ ⟨t i, hK i⟩
+    rw [ev] at hP₁t ⊢
+    simp only [IntermediateField.algebraMap_apply] at this
+    rw [this, hP₁t, map_zero]
+    rfl
+  -- Hence `P₁ ∣ coeffMap l P₁`, and comparing supports and the coefficient at `m₀` they agree.
+  have hdvd : P₁ ∣ coeffMap l P₁ :=
+    hP₁.symm.dvd.trans (dvd_of_infinite hP hT (fun t ht ↦ ht.2) hzero)
+  have heq : coeffMap l P₁ = P₁ := eq_of_dvd_of_support_subset hdvd
+    (support_coeffMap_subset l P₁) (by rw [hc1]; exact one_ne_zero)
+    (by rw [coeff_coeffMap, hc1, hl1, map_one])
   refine ⟨P₁, hP₁, fun m ↦ ?_⟩
-  have hm : P₁.coeff m = algebraMap K Ω (l (P₁.coeff m)) := by
-    rw [← hcoeff', hS, hc1', C_1, mul_one]
-  rw [hm]
+  rw [← heq, coeff_coeffMap]
   exact mem_algebraicClosure_iff.mp (l (P₁.coeff m)).property
 
-/-- Blueprint step 6 (descent): an irreducible bivariate polynomial with infinitely many
+/-- Step 6 of the K6 outline (descent): an irreducible bivariate polynomial with infinitely many
 torsion zeros divides a non-zero polynomial with rational coefficients. -/
 theorem exists_rat_multiple {P : MvPolynomial (Fin 2) Ω} (hP : Irreducible P)
     (hT : (torsionZeros P).Infinite) :

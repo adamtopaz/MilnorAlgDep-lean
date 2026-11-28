@@ -18,13 +18,17 @@ theorem MilnorAlgDep.Lang.lang_torsion_points {Ω : Type*} [Field Ω] [IsAlgClos
 
 ## Status
 
-See the bottom of this file ("Progress").
+**Complete.** Every file compiles without `sorry` and without warnings;
+`#print axioms MilnorAlgDep.Lang.lang_torsion_points` gives
+`[propext, Classical.choice, Quot.sound]`.
 
 ## Route: what changed relative to the suggested outline
 
 The suggested outline (after Beukers–Smyth) is correct as far as I checked (the conjugation
-claims of step 2, the degree count of step 4, `Q(ε₁X, ε₂Y) = ±Q` in step 5). The route
-formalized here is shorter in Lean and differs in four places:
+claims of step 2, the degree count of step 4, `Q(ε₁X, ε₂Y) = ±Q` in step 5; in step 5 the
+substitution for `(ε₁, ε₂) = (-1, -1)` leaves the polynomial ring and needs Laurent polynomials,
+with the lattice area of the Newton polygon as the decreasing measure). The route formalized
+here avoids that and is shorter in Lean. It differs in five places:
 
 1. **No core statement over `ℚ` with `Q` irreducible, no induction for `e = 1`.** The descent
    (step 6) only produces *some* non-zero `Q ∈ ℚ[X, Y]` with `P ∣ Q` in `Ω[X, Y]`; the whole
@@ -110,17 +114,22 @@ All files are in namespace `MilnorAlgDep.Lang`. Bivariate polynomials are
   it is impossible that for every `r` some `g` of exact order `2^{r+1}` has `scale g P ∣ Q`.
 
 ### `Collinear.lean`
-* `supportCollinear_of_infinite (hP : Irreducible P) (Q ≠ 0) (P ∣ Q.map (algebraMap ℚ Ω))
-  (torsionZeros P).Infinite : SupportCollinear P`: the two cases above.
+* `exists_infinite_fiber` (pigeonhole), `false_of_bounded`, `false_of_unbounded` (the two
+  cases), and
+  `supportCollinear_of_infinite (hP : Irreducible P) (Q ≠ 0) (P ∣ Q.map (algebraMap ℚ Ω))
+  (torsionZeros P).Infinite : SupportCollinear P`.
 
-### `Descent.lean`
-* `exists_rat_multiple (hP : Irreducible P) ((torsionZeros P).Infinite) :
+### `Descent.lean` (any field of characteristic `0`)
+* `coeffMap l P` (apply a `K`-linear `l : Ω → K` to the coefficients), `eval_coeffMap`,
+  `eq_of_dvd_of_support_subset`, `exists_associated_isAlgebraic`, and
+  `exists_rat_multiple (hP : Irreducible P) ((torsionZeros P).Infinite) :
   ∃ Q : MvPolynomial (Fin 2) ℚ, Q ≠ 0 ∧ P ∣ Q.map (algebraMap ℚ Ω)`.
   Uses `algebraicClosure ℚ Ω`, `LinearMap.exists_leftInverse_of_injective`,
   `MvPolynomial.isIntegral_iff_isIntegral_coeff`, `Ideal.under_ne_bot_of_integral_mem`.
 
-### `Coset.lean`
-* `exists_eq_of_supportCollinear (hP : Irreducible P) (SupportCollinear P)
+### `Coset.lean` (any infinite field)
+* `exists_ne_mem_support`, `infinite_range_orbit`, and
+  `exists_eq_of_supportCollinear (hP : Irreducible P) (SupportCollinear P)
   (t₀ ∈ torsionZeros P) : ∃ a b, (a, b) ≠ 0 ∧ ∃ ε, IsOfFinOrder ε ∧ ∀ t, ev t P = 0 →
   t₀^a t₁^b = ε` (end of the proof, item 5 above).
 
@@ -139,4 +148,11 @@ All files are in namespace `MilnorAlgDep.Lang`. Bivariate polynomials are
 
 ## Progress
 
-* Stage 1 (this plan): done.
+* Stage 1 (plan): done.
+* Stage 2 (statements): done.
+* Stage 3 (proofs): done; no `sorry` remains.
+
+The variant over `ℚ` of the outline (step 1: `Q ∈ ℚ[X, Y]` irreducible over `ℚ`, conclusion
+`(x^a y^b)^m = 1` on all zeros of `Q`) is not formalized: the route above does not need it, and
+deducing it from the main theorem needs the Galois conjugacy of the irreducible factors of `Q`
+over `Ω`.

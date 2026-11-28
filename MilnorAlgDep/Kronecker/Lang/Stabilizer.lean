@@ -69,8 +69,8 @@ theorem sum_totalDegree_le {R : MvPolynomial (Fin 2) Ω} (hR : R ≠ 0) {I : Fin
         rw [← totalDegree_multiset_prod _ h0,
           totalDegree_eq_of_associated (UniqueFactorizationMonoid.factors_prod hR)]
 
-/-- Blueprint step 4 (stabilizer bound): an element of the stabilizer of `P` (up to scalars) is
-killed by `D = |det3 m₀ m₁ m₂|` for any three exponents of `P`. -/
+/-- Step 4 of the K6 outline (stabilizer bound): an element of the stabilizer of `P` (up to
+scalars) is killed by `D = |det3 m₀ m₁ m₂|` for any three exponents of `P`. -/
 theorem pow_det3_eq_one {P : MvPolynomial (Fin 2) Ω} {m₀ m₁ m₂ : Fin 2 →₀ ℕ}
     (h₀ : m₀ ∈ P.support) (h₁ : m₁ ∈ P.support) (h₂ : m₂ ∈ P.support) {g : Fin 2 → Ωˣ}
     (hg : Associated (scale g P) P) : g ^ (det3 m₀ m₁ m₂).natAbs = 1 := by
