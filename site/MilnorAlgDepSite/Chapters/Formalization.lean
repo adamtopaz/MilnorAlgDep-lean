@@ -795,13 +795,12 @@ its history that has passed its security inspection), and its Lake configuration
 hand; nothing from the Tau Ceti checkout is run and no prebuilt Tau Ceti build is used, so the
 Tau Ceti modules that the library imports are compiled from source
 (`scripts/check-tauceti-pin.py` checks all this).
-Only files under `Kronecker/` import Tau Ceti: those of {ref "sec:curves"}[Chapter 9] use it
-for the theory of algebraic function fields of one variable (places, divisors, the product
-formula, Riemann's theorem, the different), for the tame symbol of a valuation and for the
-places of $`k(t)`, and two of the files listed in {cref "rem:notcovered"}[] (1) use a lemma on
-polynomials and Tau Ceti's Milnor ring.
-Apart from these, only `Milnor/Comparison/TauCeti.lean` imports it, to identify Tau Ceti's
-integral Milnor ring with ours.
+Apart from `Milnor/Comparison/TauCeti.lean`, which identifies Tau Ceti's integral Milnor ring
+with ours, only files under `Kronecker/` import Tau Ceti: those of {ref "sec:curves"}[Chapter 9]
+use it for the theory of algebraic function fields of one variable (places, divisors, the
+product formula, Riemann's theorem, the different), for the tame symbol of a valuation and for
+the places of $`k(t)`, and two of the files listed in {cref "rem:notcovered"}[] (1) use a lemma
+on polynomials and Tau Ceti's Milnor ring.
 The proofs of Theorems A–D do not use it.
 
 # Status

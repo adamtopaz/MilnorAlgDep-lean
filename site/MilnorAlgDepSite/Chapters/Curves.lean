@@ -1172,15 +1172,16 @@ all of them.
 {docstring MilnorAlgDep.MilnorK.exists_twisted_ringEquiv}
 
 :::rmk "9.31" (title := "On the formalization") (tag := "rem:curvesformal")
-All results of this chapter are formalized in the directory `MilnorAlgDep/Kronecker` of the
-repository, with no `sorry`; {cref "thm:curves"}[] and {cref "thm:curvesabstract"}[] depend only
+The numbered results of this chapter are formalized in the directory `MilnorAlgDep/Kronecker` of
+the repository, with no `sorry`; {cref "thm:curves"}[] and {cref "thm:curvesabstract"}[] depend only
 on the standard axioms.
 The formal proofs follow the order of this chapter.
 The facts about function fields used in {cref "ss:curvesff"}[] (places, the product
 formula, the classification of valuation rings, Riemann's theorem and the different) are taken
 from the Tau Ceti library, which the project uses as a dependency.
 The motivating no-go statement of {cref "ss:curvesmotivation"}[] and the results
-listed in {cref "rem:notcovered"}[] (1) and {cref "rem:twist"}[] are formalized as well.
+listed in {cref "rem:notcovered"}[] (1) and {cref "rem:twist"}[] are formalized as well, the latter
+in `MilnorAlgDep/Milnor/Integral`.
 :::
 
 The Lean docstrings in `Kronecker/Integral/` refer to the numbering of the written proof from
