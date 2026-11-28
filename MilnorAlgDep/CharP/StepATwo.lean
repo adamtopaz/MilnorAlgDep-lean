@@ -4,54 +4,40 @@ public import MilnorAlgDep.CharP.StepA
 public import MilnorAlgDep.CharP.DLogA
 
 /-!
-# Proposition 6.1 with two `ψ`-independent elements
+# Leading terms, and Proposition 6.1
 
-Blueprint Proposition 6.1 (`prop:levels`): for `H : CharPHyp K l L` with `K` perfect,
-`lev ψ(1 - s) = lev ψ(s)`, i.e. `n(s) = 0`, for every `s ∈ K \ k`.
+Blueprint Section 5.2 ("Leading terms", in `sec:leading`): the adapted transcendence basis
+(Lemma 5.1(d)), the leading term `σ_A(v)` and Lemma 5.2 (`lem:leading`); and blueprint
+Section 6.2 (`sec:stepA`): Proposition 6.1 (`prop:levels`), `lev ψ(1 - s) = lev ψ(s)`, i.e.
+`n(s) = 0`, for every `s ∈ K \ k`, with Lemmas 6.2 (`lem:small`), 6.3 (`lem:mixed`) and 6.4
+(`lem:nosmall`). Only the two elements of (A3) are used.
 
-This file replaces the blueprint's proof of Proposition 6.1. The blueprint deduces it from the
-gauge (Lemma 6.2) and the cocycle (Lemma 6.3) relations, which need three `ψ`-independent
-elements; the argument below needs only two, and none of the gauge, cocycle or quadrangle
-machinery. As the other use of the third element (Lemma 6.5(c)) also goes through with two
-(`MilnorAlgDep.CharPHyp.exists_Δhom_notMem_span`), Theorem A holds with `d = 2` in every
-characteristic.
+## Leading terms (Section 5)
 
-## The argument
+* `exists_trBasis_dlogA`, `exists_trBasis_pair`: Lemma 5.1(d), in the form used: for
+  algebraically independent `v₁, …, v_m ∈ V` there is a transcendence basis `B` *adapted* to them
+  (all `vᵢ` of height `0`, the `dlog_B vᵢ` linearly independent over `L_B`).
+* `symbolV p B v = dlog_B (p^{-ht v} • v)`: the leading term `σ_B(v)`; `symbolV_ne_zero`,
+  `symbolV_mem_span`: `eq:sigma` (in the form "leading terms of dependent elements are
+  proportional").
+* `ite_symbolV_add`: Lemma 5.2, the relation `σ₁ + σ₂ = σ₃` (stated for any `m` at most the three
+  heights); `hgtV_lt_of_add_eq`: Lemma 5.2(a); `hgtV_eq_of_add_eq`: Lemma 5.2(b).
 
-Call `x ∉ k` *small* if `n(x) > 0`. Since `n` is a difference of heights in any model
-(`hgtV_sub_hgtV`), it can be computed in a model adapted to the problem at hand.
+## Step A (Section 6.2)
 
-* Step 0 (`exists_trBasis_pair`): for `ψ`-independent `x, y` there is a transcendence basis `B`
-  of `L / l` in which `ψ(x)`, `ψ(y)` have height `0` and `σ_x = dlog_A ψ(x)`,
-  `σ_y = dlog_A ψ(y)` are linearly independent over `L_B`.
-* Step 1 (`symbolV_mem_span`): the *symbol* `symbolV p B v = dlog_A (p^{-ht v} • v)` of `v ≠ 0`
-  is a non-zero vector on the line `ω_B(Q_v)`; if `Q_v = Q_w` and `ht v = 0`, the symbol of `w`
-  lies on `L_B · dlog_A v`.
-* Step 2 (`ite_symbolV_add`, `hgtV_lt_of_add_eq`, `hgtV_eq_of_add_eq`): if `v₁ + v₂ = v₃` and
-  `m` is the least of the three heights, the symbols of those `vᵢ` of height `m` satisfy the
-  same relation (apply `dlog_A` to `p^{-m} • vᵢ ∈ W`).
-* Lemma P (`n_lt_n_mul`): if `x, y` are `ψ`-independent and small, then `n(x y) > n(x)`. Put
-  `u = x (1 - y) / (x - 1)`, so that `1 - x y = (1 - x)(1 - u)`. In the model of Step 0,
-  `dlog_A ψ(u) = σ_x` and `dlog_A ψ(x y) = σ_x + σ_y`; Step 2 for
-  `ψ(1 - x y) = ψ(1 - x) + ψ(1 - u)` (heights `n(x y)`, `n(x)`, `n(u)`, symbols on the lines
-  `σ_x + σ_y`, `σ_x`, `σ_x`) forces `n(x y) > n(x)`.
-* Lemma M (`n_mul_eq`): if `x, y` are `ψ`-independent, `x` small, `n(y) = n(1/y) = 0`, then
-  `n(x y) = n(x)`: the same relation, now with symbols on three distinct lines
-  `σ_x`, `σ_x + μ σ_y`, `σ_x + σ_y` (`μ ≠ 0, 1`), forces the heights `n(x)` and `n(x y)` to be
-  equal.
-* Lemma F (`n_eq_of_pow_eq`): `n(x) = n(x')` if `x = x'^M`, `1 - x = (1 - x')^M`; with `K`
-  perfect of characteristic `q`, every `x` has `q^N`-th roots of this kind (`exists_pow_eq`).
-* `n_pow_mul_ge`: iterating Lemma P, `n(x^m y) ≥ n(y) + m` for `ψ`-independent small `x, y`.
-* `not_vAlgIndep_of_pos`: hence there are no two `ψ`-independent small elements (apply the
-  previous point to a `q^N`-th root of `x` with `q^N > n(x y) - n(y)`).
-* `n_eq_zero`: if `n(s₀) ≠ 0`, then `s₀` or `1 - s₀` is small; with one of the two elements of
-  (A3), `r`, `ψ`-independent of it, Lemma M (if `n(r) = n(1/r) = 0`) or one of `r, 1 - r, 1/r`
-  provides a second small element `ψ`-independent of the first, a contradiction.
+Call `x ∉ k` *small* if `n(x) > 0`. By `eq:htlev` (`hgtV_sub_hgtV`), `n` is a difference of
+heights in every model (`CharPHyp.hgtV_ψK_one_sub`, the first part of `eq:nht`).
 
-## Main statements
-
-* `CharPHyp.n_eq_zero`, `CharPHyp.levDiffV_one_sub`, `CharPHyp.hgtV_one_sub`:
-  Proposition 6.1.
+* `CharPHyp.ψK_u`, `CharPHyp.ψK_one_sub_mul`: `eq:u`, from `1 - x y = (1 - x)(1 - u)` with
+  `u = x (1 - y) / (x - 1)`; `CharPHyp.u_spec`, `CharPHyp.mul_spec`: `ψ(u)` and `ψ(x y)` in an
+  adapted model.
+* `CharPHyp.n_lt_n_mul`: Lemma 6.2 (products of small elements), in the form `n(x) < n(x y)`.
+* `CharPHyp.n_mul_eq`: Lemma 6.3.
+* `CharPHyp.n_eq_of_pow_eq`, `CharPHyp.exists_pow_eq`: `eq:nroot` (first step of the proof of
+  Lemma 6.4); `CharPHyp.n_pow_mul_ge`: `eq:chain`.
+* `CharPHyp.not_vAlgIndep_of_pos`: Lemma 6.4 (no two `ψ`-independent small elements).
+* `CharPHyp.n_eq_zero`, `CharPHyp.levDiffV_one_sub`, `CharPHyp.hgtV_one_sub`: Proposition 6.1.
+  (`eq:defect` is `n_one_sub` and `n_inv_nonneg_of_n_eq_zero` in `MilnorAlgDep.CharP.StepA`.)
 -/
 
 @[expose] public section
@@ -96,9 +82,10 @@ section Symbol
 
 variable (p : ℕ) [Fact p.Prime] [CharP L p] [PerfectField L]
 
-/-- The *symbol* of `v ∈ V_{L|l}` in the model `L_B`: `dlog_A (p^{-ht v} • v)`. For `v ≠ 0`, the
-element `p^{-ht v} • v` has height `0`, so its symbol is a non-zero vector on the line
-`ω_B(Q_v)` (`symbolV_ne_zero`, `symbolV_mem_span`). -/
+/-- Blueprint Section 5.2: the *leading term* `σ_B(v) = dlog_B (p^{-h} • v)` of `v ∈ V_{L|l}` in
+the model `L_B`, where `h = ht v`. For `v ≠ 0`, the element `p^{-h} • v` has height `0`, so its
+leading term is a non-zero vector on the line `ω_B(Q_v)` (`eq:sigma`: `symbolV_ne_zero`,
+`symbolV_mem_span`). -/
 noncomputable def symbolV (B : ι → L) (v : V l L) : Ω[model l B⁄l] :=
   dlogA p B (((p : ℚ) ^ (-hgtV p B v)) • v)
 
@@ -120,7 +107,7 @@ theorem zpow_smul_mem_W (hB : IsTranscendenceBasis l B) (hv : v ≠ 0) {m : ℤ}
     (hm : m ≤ hgtV p B v) : ((p : ℚ) ^ (-m)) • v ∈ W l p B :=
   (mem_W_iff p hB).2 (Or.inr (by rw [hgtV_zpow_smul p hB hv]; omega))
 
-/-- An element of positive height lies in `W` and is killed by `dlog_A` (Lemma 6.4(b)). -/
+/-- An element of positive height lies in `W` and is killed by `dlog_A` (Lemma 5.1(b),(c)). -/
 theorem dlogA_eq_zero_of_hgtV_pos (hB : IsTranscendenceBasis l B) (hv : v ≠ 0)
     (h : 0 < hgtV p B v) : v ∈ W l p B ∧ dlogA p B v = 0 := by
   have hW : v ∈ W l p B := (mem_W_iff p hB).2 (Or.inr h.le)
@@ -129,7 +116,7 @@ theorem dlogA_eq_zero_of_hgtV_pos (hB : IsTranscendenceBasis l B) (hv : v ≠ 0)
   have := (dlogA_ne_zero_iff p hB hW hv).1 hne
   omega
 
-/-- An element of `W` with `dlog_A v ≠ 0` is non-zero of height `0` (Lemma 6.4(b)). -/
+/-- An element of `W` with `dlog_A v ≠ 0` is non-zero of height `0` (Lemma 5.1(b)). -/
 theorem hgtV_eq_zero_of_dlogA_ne_zero (hB : IsTranscendenceBasis l B) (hW : v ∈ W l p B)
     (h : dlogA p B v ≠ 0) : v ≠ 0 ∧ hgtV p B v = 0 := by
   have hv : v ≠ 0 := by
@@ -137,14 +124,14 @@ theorem hgtV_eq_zero_of_dlogA_ne_zero (hB : IsTranscendenceBasis l B) (hW : v �
     exact h (dlogA_zero p)
   exact ⟨hv, (dlogA_ne_zero_iff p hB hW hv).1 h⟩
 
-/-- The symbol of `v ≠ 0` is non-zero. -/
+/-- Blueprint `eq:sigma`: the leading term of `v ≠ 0` is non-zero. -/
 theorem symbolV_ne_zero (hB : IsTranscendenceBasis l B) (hv : v ≠ 0) : symbolV p B v ≠ 0 := by
   have h0 : hgtV p B (((p : ℚ) ^ (-hgtV p B v)) • v) = 0 := by
     rw [hgtV_zpow_smul p hB hv]
     ring
   exact (dlogA_ne_zero_iff p hB (zpow_smul_mem_W p hB hv le_rfl) (zpow_smul_ne_zero p hv _)).2 h0
 
-/-- `dlog_A (p^{-m} • v)` is the symbol of `v` if `m = ht v` and `0` if `m < ht v`. -/
+/-- `dlog_A (p^{-m} • v)` is the leading term of `v` if `m = ht v` and `0` if `m < ht v`. -/
 theorem dlogA_zpow_smul (hB : IsTranscendenceBasis l B) (hv : v ≠ 0) {m : ℤ}
     (hm : m ≤ hgtV p B v) :
     dlogA p B (((p : ℚ) ^ (-m)) • v) = if hgtV p B v = m then symbolV p B v else 0 := by
@@ -155,8 +142,8 @@ theorem dlogA_zpow_smul (hB : IsTranscendenceBasis l B) (hv : v ≠ 0) {m : ℤ}
       omega
     exact (dlogA_eq_zero_of_hgtV_pos p hB (zpow_smul_ne_zero p hv _) hpos).2
 
-/-- **Step 1** of the proof of Proposition 6.1: if `Q_v = Q_w` and `ht v = 0`, then the symbol of
-`w` lies on the line `L_B · dlog_A v` (both span `ω_B(Q_v)`, Lemma 6.4(b)). -/
+/-- Blueprint `eq:sigma`, in the form used in `eq:nht`: if `Q_v = Q_w` and `ht v = 0`, then the
+leading term of `w` lies on the line `L_B · dlog_A v` (both span `ω_B(Q_v)`, Lemma 5.1(b)). -/
 theorem symbolV_mem_span (hB : IsTranscendenceBasis l B) (h : SamePointV l v w)
     (hv : hgtV p B v = 0) : symbolV p B w ∈ (model l B) ∙ dlogA p B v := by
   have hw := h.ne_zero_right
@@ -171,15 +158,16 @@ theorem symbolV_mem_span (hB : IsTranscendenceBasis l B) (h : SamePointV l v w)
   rw [← e]
   exact Submodule.mem_span_singleton_self _
 
-/-- Step 1, for two elements of height `0` of the same point. -/
+/-- `eq:sigma` for two elements of height `0` of the same point. -/
 theorem dlogA_mem_span (hB : IsTranscendenceBasis l B) (h : SamePointV l v w)
     (hv : hgtV p B v = 0) (hw : hgtV p B w = 0) : dlogA p B w ∈ (model l B) ∙ dlogA p B v := by
   have := symbolV_mem_span p hB h hv
   rwa [symbolV, hw, neg_zero, zpow_zero, one_smul] at this
 
-/-- **Step 2** of the proof of Proposition 6.1: if `v₁ + v₂ = v₃` and `m` is at most each of the
-three heights, then the symbols of the `vᵢ` of height `m` satisfy the same relation (apply
-`dlog_A` to `p^{-m} • v₃ = p^{-m} • v₁ + p^{-m} • v₂` in `W`). -/
+/-- **Blueprint Lemma 5.2 (Leading terms)**, the relation `σ₁ + σ₂ = σ₃`: if `v₁ + v₂ = v₃` and
+`m` is at most each of the three heights, then the leading terms of the `vᵢ` of height `m`
+satisfy the same relation (apply `dlog_A` to `p^{-m} • v₃ = p^{-m} • v₁ + p^{-m} • v₂` in `W`).
+The blueprint takes `m` to be the least height. -/
 theorem ite_symbolV_add (hB : IsTranscendenceBasis l B) (h₁ : v₁ ≠ 0) (h₂ : v₂ ≠ 0)
     (h₃ : v₃ ≠ 0) (hsum : v₁ + v₂ = v₃) {m : ℤ} (hm₁ : m ≤ hgtV p B v₁) (hm₂ : m ≤ hgtV p B v₂)
     (hm₃ : m ≤ hgtV p B v₃) :
@@ -189,8 +177,9 @@ theorem ite_symbolV_add (hB : IsTranscendenceBasis l B) (h₁ : v₁ ≠ 0) (h�
   rw [← dlogA_zpow_smul p hB h₁ hm₁, ← dlogA_zpow_smul p hB h₂ hm₂, ← dlogA_zpow_smul p hB h₃ hm₃,
     ← dlogA_add p (zpow_smul_mem_W p hB h₁ hm₁) (zpow_smul_mem_W p hB h₂ hm₂), ← smul_add, hsum]
 
-/-- Step 2, first consequence (used for Lemma P): if `v₁ + v₂ = v₃`, the symbols of `v₁, v₂` lie
-in a subspace `S` and that of `v₃` does not, then `ht v₁ < ht v₃`. -/
+/-- **Blueprint Lemma 5.2(a)**: if `v₁ + v₂ = v₃`, the leading terms of `v₁, v₂` lie in a
+subspace `S` and that of `v₃` does not, then `ht v₁ < ht v₃`. (The blueprint also states
+`ht v₁ = ht v₂`, which is not needed.) -/
 theorem hgtV_lt_of_add_eq (hB : IsTranscendenceBasis l B) (h₁ : v₁ ≠ 0) (h₂ : v₂ ≠ 0)
     (h₃ : v₃ ≠ 0) (hsum : v₁ + v₂ = v₃) {S : Submodule (model l B) Ω[model l B⁄l]}
     (hs₁ : symbolV p B v₁ ∈ S) (hs₂ : symbolV p B v₂ ∈ S) (hs₃ : symbolV p B v₃ ∉ S) :
@@ -209,8 +198,9 @@ theorem hgtV_lt_of_add_eq (hB : IsTranscendenceBasis l B) (h₁ : v₁ ≠ 0) (h
   rw [ite_eq_right e₃, ite_eq_right e₁, ite_eq_left e₂, zero_add] at key
   exact absurd key.symm (symbolV_ne_zero p hB h₂)
 
-/-- Step 2, second consequence (used for Lemma M): if `v₁ + v₂ = v₃`, the symbols lie on subspaces
-`S₁, S₂, S₃` with `S₁ ∩ S₂ = S₂ ∩ S₃ = 0`, then `ht v₁ = ht v₃`. -/
+/-- **Blueprint Lemma 5.2(b)**: if `v₁ + v₂ = v₃` and the leading terms lie on subspaces
+`S₁, S₂, S₃` with `S₁ ∩ S₂ = S₂ ∩ S₃ = 0` (for lines: the line of `σ(v₂)` differs from the other
+two), then `ht v₁ = ht v₃`. (The blueprint also states `ht v₁ ≤ ht v₂`, which is not needed.) -/
 theorem hgtV_eq_of_add_eq (hB : IsTranscendenceBasis l B) (h₁ : v₁ ≠ 0) (h₂ : v₂ ≠ 0)
     (h₃ : v₃ ≠ 0) (hsum : v₁ + v₂ = v₃) {S₁ S₂ S₃ : Submodule (model l B) Ω[model l B⁄l]}
     (hs₁ : symbolV p B v₁ ∈ S₁) (hs₂ : symbolV p B v₂ ∈ S₂) (hs₃ : symbolV p B v₃ ∈ S₃)
@@ -243,10 +233,10 @@ theorem hgtV_eq_of_add_eq (hB : IsTranscendenceBasis l B) (h₁ : v₁ ≠ 0) (h
       rw [ite_eq_left e₃, ite_eq_right e₁, ite_eq_right e₂, add_zero] at key
       exact absurd key n₃
 
-/-- **Step 0** of the proof of Proposition 6.1: for an algebraically independent family `v` of
-elements of `V`, there is a transcendence basis `B` of `L / l` (containing the chosen
-representatives of the `v i`) in which every `v i` has height `0` and the `dlog_A (v i)` are
-linearly independent over `L_B`. -/
+/-- **Blueprint Lemma 5.1(d)** and the adapted transcendence basis (Section 5.1): for an
+algebraically independent family `v` of elements of `V`, there is a transcendence basis `B` of
+`L / l` (containing the chosen representatives of the `v i`) in which every `v i` has height `0`
+and the `dlog_A (v i)` are linearly independent over `L_B`. -/
 theorem exists_trBasis_dlogA {κ : Type*} {v : κ → V l L} (h : VAlgIndep l v) :
     ∃ s : Set L, IsTranscendenceBasis l ((↑) : s → L) ∧ (∀ i, hgtV p ((↑) : s → L) (v i) = 0) ∧
       LinearIndependent (model l ((↑) : s → L)) fun i ↦ dlogA p ((↑) : s → L) (v i) := by
@@ -274,8 +264,9 @@ theorem exists_trBasis_dlogA {κ : Type*} {v : κ → V l L} (h : VAlgIndep l v)
   rw [hfun, LinearIndependent.units_smul_iff]
   exact (linearIndependent_modelD ht.1).comp f hf
 
-/-- **Step 0** for a pair: for algebraically independent `v, w` there is a transcendence basis
-`B` with `ht v = ht w = 0` and `dlog_A v`, `dlog_A w` linearly independent over `L_B`. -/
+/-- A transcendence basis adapted to two elements (blueprint Section 5.1, after Lemma 5.1): for
+algebraically independent `v, w` there is a transcendence basis `B` with `ht v = ht w = 0` and
+`dlog_A v`, `dlog_A w` linearly independent over `L_B`. -/
 theorem exists_trBasis_pair {v w : V l L} (h : VAlgIndep l ![v, w]) :
     ∃ s : Set L, IsTranscendenceBasis l ((↑) : s → L) ∧ hgtV p ((↑) : s → L) v = 0 ∧
       hgtV p ((↑) : s → L) w = 0 ∧ LinearIndependent (model l ((↑) : s → L))
@@ -295,7 +286,7 @@ variable (p : ℕ) [Fact p.Prime] [CharP L p] [PerfectField L] [IsRelAlgClosed l
 
 /-! ### Heights of `ψ(1 - s)` and the element `u` -/
 
-/-- `ht ψ(1 - s) = ht ψ(s) + n(s)`, in any model. -/
+/-- Blueprint Section 6.2, by `eq:htlev`: `ht ψ(1 - s) = ht ψ(s) + n(s)`, in any model. -/
 theorem hgtV_ψK_one_sub {B : ι → L} (hB : IsTranscendenceBasis l B) {s : K} (hs : s ∉ H.k) :
     hgtV p B (H.ψK (1 - s)) = hgtV p B (H.ψK s) + H.n p s := by
   have := hgtV_sub_hgtV p hB (H.samePointV_one_sub hs)
@@ -303,7 +294,7 @@ theorem hgtV_ψK_one_sub {B : ι → L} (hB : IsTranscendenceBasis l B) {s : K} 
   omega
 
 omit [PerfectField L] [IsRelAlgClosed l L] in
-/-- `ψ(u) = ψ(x) + ψ(1 - y) - ψ(1 - x)` for `u = x (1 - y) / (x - 1)`. -/
+/-- Blueprint `eq:u`: `ψ(u) = ψ(x) + ψ(1 - y) - ψ(1 - x)` for `u = x (1 - y) / (x - 1)`. -/
 theorem ψK_u {x y : K} (hx : x ∉ H.k) (hy : 1 - y ≠ 0) :
     H.ψK (x * (1 - y) / (x - 1)) = H.ψK x + H.ψK (1 - y) - H.ψK (1 - x) := by
   have hx0 := H.ne_zero_of_notMem hx
@@ -311,7 +302,7 @@ theorem ψK_u {x y : K} (hx : x ∉ H.k) (hy : 1 - y ≠ 0) :
   rw [H.ψK_div (mul_ne_zero hx0 hy) hx1, H.ψK_mul hx0 hy, show x - 1 = -(1 - x) by ring, ψK_neg]
 
 omit [PerfectField L] [IsRelAlgClosed l L] in
-/-- `ψ(1 - x y) = ψ(1 - x) + ψ(1 - u)` for `u = x (1 - y) / (x - 1)`, from
+/-- Blueprint `eq:u`: `ψ(1 - x y) = ψ(1 - x) + ψ(1 - u)` for `u = x (1 - y) / (x - 1)`, from
 `1 - x y = (1 - x)(1 - u)`. -/
 theorem ψK_one_sub_mul {x y : K} (hx : x ∉ H.k) (hu : x * (1 - y) / (x - 1) ∉ H.k) :
     H.ψK (1 - x * y) = H.ψK (1 - x) + H.ψK (1 - x * (1 - y) / (x - 1)) := by
@@ -362,10 +353,11 @@ theorem mul_spec {x y : K} (hx : x ∉ H.k) (hy : y ∉ H.k) {B : ι → L}
   obtain ⟨h0, hh⟩ := hgtV_eq_zero_of_dlogA_ne_zero p hB hW (hd ▸ hne)
   exact ⟨fun hk ↦ h0 (H.ψK_eq_zero_iff.2 hk), hh, hd⟩
 
-/-! ### Lemmas P, M and F -/
+/-! ### Lemmas 6.2, 6.3 and 6.4 -/
 
-/-- **Lemma P** (proof of Proposition 6.1): if `x, y` are `ψ`-independent and both *small*
-(`n(x), n(y) > 0`), then `n(x y) > n(x)`. -/
+/-- **Blueprint Lemma 6.2 (Products of small elements)**: if `x, y` are `ψ`-independent and both
+*small* (`n(x), n(y) > 0`), then `n(x y) > n(x)`. (The blueprint states
+`n(x y) > max(n(x), n(y))`, which follows by symmetry.) -/
 theorem n_lt_n_mul {x y : K} (hxy : VAlgIndep l ![H.ψK x, H.ψK y]) (hx : 0 < H.n p x)
     (hy : 0 < H.n p y) : H.n p x < H.n p (x * y) := by
   have hxk : x ∉ H.k := fun hk ↦ hxy.ne_zero 0 (H.ψK_eq_zero_iff.2 hk)
@@ -383,7 +375,7 @@ theorem n_lt_n_mul {x y : K} (hxy : VAlgIndep l ![H.ψK x, H.ψK y]) (hx : 0 < H
   have hne : dlogA p ((↑) : s → L) (H.ψK x) + dlogA p ((↑) : s → L) (H.ψK y) ≠ 0 := by
     simpa using add_smul_ne_zero_of_linearIndependent hli 1
   obtain ⟨hxyk, hxy0, hxyd⟩ := H.mul_spec p hxk hyk hB hx0 hy0 hne
-  -- Step 2 for `ψ(1 - x y) = ψ(1 - x) + ψ(1 - u)`
+  -- Lemma 5.2 for `ψ(1 - x y) = ψ(1 - x) + ψ(1 - u)`
   have key := hgtV_lt_of_add_eq p hB (H.ψK_ne_zero (H.one_sub_notMem hxk))
     (H.ψK_ne_zero (H.one_sub_notMem hu)) (H.ψK_ne_zero (H.one_sub_notMem hxyk))
     (H.ψK_one_sub_mul hxk hu).symm (S := (model l ((↑) : s → L)) ∙ dlogA p _ (H.ψK x))
@@ -391,7 +383,7 @@ theorem n_lt_n_mul {x y : K} (hxy : VAlgIndep l ![H.ψK x, H.ψK y]) (hx : 0 < H
     (hud ▸ symbolV_mem_span p hB (H.samePointV_one_sub hu).symm hu0) ?_
   · rwa [H.hgtV_ψK_one_sub p hB hxk, H.hgtV_ψK_one_sub p hB hxyk, hx0, hxy0, zero_add,
       zero_add] at key
-  · -- the symbol of `ψ(1 - x y)` is a non-zero multiple of `σ_x + σ_y`
+  · -- the leading term of `ψ(1 - x y)` is a non-zero multiple of `σ_x + σ_y`
     intro hmem
     have h₃ := symbolV_mem_span p hB (H.samePointV_one_sub hxyk).symm hxy0
     rw [hxyd] at h₃
@@ -400,7 +392,7 @@ theorem n_lt_n_mul {x y : K} (hxy : VAlgIndep l ![H.ψK x, H.ψK y]) (hx : 0 < H
     · rwa [one_smul, zero_smul, add_zero]
     · rwa [one_smul, one_smul]
 
-/-- **Lemma M** (proof of Proposition 6.1): if `x, y` are `ψ`-independent, `x` is small and `y`
+/-- **Blueprint Lemma 6.3**: if `x, y` are `ψ`-independent, `x` is small and `y`
 has no defect (`n(y) = n(1/y) = 0`), then `n(x y) = n(x)`. -/
 theorem n_mul_eq {x y : K} (hxy : VAlgIndep l ![H.ψK x, H.ψK y]) (hx : 0 < H.n p x)
     (hy : H.n p y = 0) (hy' : H.n p y⁻¹ = 0) : H.n p (x * y) = H.n p x := by
@@ -440,7 +432,7 @@ theorem n_mul_eq {x y : K} (hxy : VAlgIndep l ![H.ψK x, H.ψK y]) (hx : 0 < H.n
   rw [← hμ] at hud
   have hne : σx + σy ≠ 0 := by simpa using add_smul_ne_zero_of_linearIndependent hli 1
   obtain ⟨hxyk, hxy0, hxyd⟩ := H.mul_spec p hxk hyk hB hx0 hy0 hne
-  -- Step 2 for `ψ(1 - x y) = ψ(1 - x) + ψ(1 - u)`, with symbols on three distinct lines
+  -- Lemma 5.2 for `ψ(1 - x y) = ψ(1 - x) + ψ(1 - u)`, with symbols on three distinct lines
   have key := hgtV_eq_of_add_eq p hB (H.ψK_ne_zero (H.one_sub_notMem hxk))
     (H.ψK_ne_zero (H.one_sub_notMem hu)) (H.ψK_ne_zero (H.one_sub_notMem hxyk))
     (H.ψK_one_sub_mul hxk hu).symm (S₁ := (model l ((↑) : s → L)) ∙ σx)
@@ -462,7 +454,8 @@ theorem n_mul_eq {x y : K} (hxy : VAlgIndep l ![H.ψK x, H.ψK y]) (hx : 0 < H.n
     · rwa [one_smul]
     · rwa [one_smul, one_smul]
 
-/-- **Lemma F** (proof of Proposition 6.1): if `x = x'^M` and `1 - x = (1 - x')^M` with `M ≥ 1`
+/-- Blueprint, proof of Lemma 6.4, first step (`eq:nroot`): if `x = x'^M` and
+`1 - x = (1 - x')^M` with `M ≥ 1`
 (e.g. `M` a power of the characteristic of `K`), then `n(x) = n(x')`: both arguments of the level
 difference are multiplied by `M`. -/
 theorem n_eq_of_pow_eq {x x' : K} (hx' : x' ∉ H.k) {M : ℕ} (hM : 0 < M)
@@ -476,8 +469,9 @@ theorem n_eq_of_pow_eq {x x' : K} (hx' : x' ∉ H.k) {M : ℕ} (hM : 0 < M)
 
 omit [PerfectField L] [IsRelAlgClosed l L] in
 include H in
-/-- In the perfect field `K` of characteristic `q > 0` (A4), every `x` has a `q^N`-th root `x'`,
-and then `(1 - x')^{q^N} = 1 - x`. -/
+/-- Blueprint, proof of Lemma 6.4 (`eq:nroot`): in the perfect field `K` of characteristic
+`q > 0` (A4), every `x` has a `q^N`-th root `x'`, and then `(1 - x')^{q^N} = 1 - x`. This is the
+only use of (A4) in the proof of Proposition 6.1. -/
 theorem exists_pow_eq [PerfectField K] (x : K) (N : ℕ) :
     ∃ x' : K, x' ^ ringChar K ^ N = x ∧ (1 - x') ^ ringChar K ^ N = 1 - x := by
   set q := ringChar K
@@ -488,8 +482,8 @@ theorem exists_pow_eq [PerfectField K] (x : K) (N : ℕ) :
     rw [← iterateFrobenius_def, ← coe_iterateFrobeniusEquiv, RingEquiv.apply_symm_apply]
   exact ⟨_, h₁, by rw [sub_pow_char_pow, one_pow, h₁]⟩
 
-/-- Iterating Lemma P: if `x, y` are `ψ`-independent and small, then `n(x^m y) ≥ n(y) + m`, and
-`x^m y` is `ψ`-independent of `x`. -/
+/-- Blueprint `eq:chain` (proof of Lemma 6.4), by iterating Lemma 6.2: if `x, y` are
+`ψ`-independent and small, then `n(x^m y) ≥ n(y) + m`, and `x^m y` is `ψ`-independent of `x`. -/
 theorem n_pow_mul_ge {x y : K} (hxy : VAlgIndep l ![H.ψK x, H.ψK y]) (hx : 0 < H.n p x)
     (hy : 0 < H.n p y) (m : ℕ) :
     H.n p y + m ≤ H.n p (x ^ m * y) ∧ VAlgIndep l ![H.ψK x, H.ψK (x ^ m * y)] := by
@@ -509,8 +503,8 @@ theorem n_pow_mul_ge {x y : K} (hxy : VAlgIndep l ![H.ψK x, H.ψK y]) (hx : 0 <
     rw [H.ψK_mul hz hx0]
     exact ih₂.add_of_mem_pointGroup (mem_pointGroup_pointV _)
 
-/-- There are no two `ψ`-independent small elements (proof of Proposition 6.1): for a
-`q^N`-th root `x'` of `x`, `n(x') = n(x) > 0` (Lemma F), so `n(x y) = n(x'^{q^N} y) ≥ n(y) + q^N`
+/-- **Blueprint Lemma 6.4**: there are no two `ψ`-independent small elements. For a
+`q^N`-th root `x'` of `x`, `n(x') = n(x) > 0` (`eq:nroot`), so `n(x y) = n(x'^{q^N} y) ≥ n(y) + q^N`
 for all `N`. -/
 theorem not_vAlgIndep_of_pos [PerfectField K] {x y : K} (hx : 0 < H.n p x) (hy : 0 < H.n p y) :
     ¬ VAlgIndep l ![H.ψK x, H.ψK y] := by
@@ -540,12 +534,11 @@ theorem not_vAlgIndep_of_pos [PerfectField K] {x y : K} (hx : 0 < H.n p x) (hy :
 /-- **Blueprint Proposition 6.1**: `n(s) = 0`, i.e. `lev ψ(1 - s) = lev ψ(s)`, for every
 `s ∈ K \ k`.
 
-This proof replaces the blueprint's and needs only the two elements `x 0`, `x 1` of (A3). If
-`n(s) ≠ 0`, then `x = s` or `x = 1 - s` is small, and one of `x 0`, `x 1`, say `r`, is
-`ψ`-independent of `x`. If `n(r) = n(1/r) = 0`, then `x r` is small (Lemma M) and
-`ψ`-independent of `x`; otherwise one of `r`, `1 - r`, `1/r` is small, and it lies in the point
-of `r`. Either way there are two `ψ`-independent small elements, which is impossible
-(`not_vAlgIndep_of_pos`). -/
+As in the blueprint: if `n(s) ≠ 0`, then `x = s` or `x = 1 - s` is small, and one of the two
+elements `x 0`, `x 1` of (A3), say `r`, is `ψ`-independent of `x`. If `n(r) = n(1/r) = 0`, then
+`x r` is small (Lemma 6.3) and `ψ`-independent of `x`; otherwise one of `r`, `1 - r`, `1/r` is
+small (`eq:defect`), and it lies in the point of `r`. Either way there are two `ψ`-independent
+small elements, which is impossible (`not_vAlgIndep_of_pos`). -/
 theorem n_eq_zero [PerfectField K] {s : K} (hs : s ∉ H.k) : H.n p s = 0 := by
   by_contra hn
   -- a small element `x`
@@ -563,7 +556,7 @@ theorem n_eq_zero [PerfectField K] {s : K} (hs : s ∉ H.k) : H.n p s = 0 := by
     rw [vAlgIndep_pair_iff (H.ψK_ne_zero hxk) (H.ψK_ne_zero ht), hpt]
     exact (vAlgIndep_pair_iff (H.ψK_ne_zero hxk) (H.ψK_ne_zero hrk)).1 hi
   by_cases hdef : H.n p r = 0 ∧ H.n p r⁻¹ = 0
-  · -- `r` has no defect: `x r` is small (Lemma M) and `ψ`-independent of `x`
+  · -- `r` has no defect: `x r` is small (Lemma 6.3) and `ψ`-independent of `x`
     have hxr := H.n_mul_eq p hi hx hdef.1 hdef.2
     have hind : VAlgIndep l ![H.ψK x, H.ψK (x * r)] := by
       rw [H.ψK_mul (H.ne_zero_of_notMem hxk) (H.ne_zero_of_notMem hrk), add_comm]

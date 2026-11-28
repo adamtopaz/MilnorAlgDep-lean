@@ -13,7 +13,7 @@ assumed to be zero: that is part of the conclusion).
 
 The development is in
 
-* `MilnorAlgDep.Char0.DLog`: `dlog : V_{L|l} → Ω_{L|l}` (Lemma 6.4 for `Γ = 0`);
+* `MilnorAlgDep.Char0.DLog`: `dlog : V_{L|l} → Ω_{L|l}` (Lemma 5.1 for `Γ = 0`);
 * `MilnorAlgDep.Char0.PointDeriv`: differentials of a point and the eigenvalue lemma in
   `Ω_{L|l}`;
 * `MilnorAlgDep.Char0.Delta`: `Δ = dlog ∘ ψ`, Lemma 6.5, and `τ` from the abstract Step B

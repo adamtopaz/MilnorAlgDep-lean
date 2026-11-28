@@ -7,7 +7,7 @@ public import MilnorAlgDep.StepB.Abstract
 # The adapted model, `K₀` and `Δ`
 
 Blueprint Section 6.3 (`ss:model`) with `Γ = ℤ`, and the application of the abstract Step B
-(Sections 6.4, 6.5) to it. The group `W` and `dlog_A` (Lemma 6.4) are in
+(Sections 6.4, 6.5) to it. The group `W` and `dlog_A` (Lemma 5.1) are in
 `MilnorAlgDep.CharP.DLogA`.
 
 ## The field `K₀` and `Δ` (Lemma 6.5)
@@ -25,14 +25,13 @@ For `H : CharPHyp K l L`:
 * `CharPHyp.τ p : K₀ →+* L`, the field embedding of Proposition 6.9, and
   `CharPHyp.ringChar_eq`: `char K = char L`.
 
-## Deviation from the blueprint
+## Lemma 6.5(c)
 
-Lemma 6.5(c) is proved with the two elements `x₀, x₁` of (A3) instead of three, and with four
-elements instead of all `p² + p + 1` monomials: their `Δ`'s are pairwise non-proportional, and a
-line contains at most one of them, so one of them avoids any three given lines
-(`exists_notMem_span_four`). The four elements are `x₀, x₁, x₀ x₁` and `x₀ / x₁` if `p ≠ 2`,
-`x₀ + x₁` if `p = 2` (then `Δ(x₀ + x₁) = μ Δ(x₀) + (1 - μ) Δ(x₁)` with `μ ≠ 0, 1` by
-Lemma 6.5(b)).
+As in the blueprint, Lemma 6.5(c) is proved with the two elements `x₀, x₁` of (A3) and four
+elements whose `Δ`'s are pairwise non-proportional; a line contains at most one of them, so one
+of them avoids any three given lines (`exists_notMem_span_four`). The four elements are
+`x₀, x₁, x₀ x₁` and `x₀ / x₁` if `2 ≠ 0` in `F`, `x₀ + x₁` if `2 = 0` (then
+`Δ(x₀ + x₁) = μ Δ(x₀) + (1 - μ) Δ(x₁)` with `μ ≠ 0, 1` by Lemma 6.5(b)).
 -/
 
 @[expose] public section
@@ -258,7 +257,7 @@ theorem Δhom_eq_zero_iff_one_sub (x : (H.K₀ p)ˣ) (hx : (1 : H.K₀ p) - x �
   exact not_iff_not.1 (h1.trans h2.symm)
 
 /-- (H2), **Blueprint Lemma 6.5(b)**: for primitive `x`, `Δ(1 - x) ∈ F · Δ(x)` (both span
-`ω_A(Q_x)`, by Lemma 6.4(b) and Proposition 6.1). -/
+`ω_A(Q_x)`, by Lemma 5.1(b) and Proposition 6.1). -/
 theorem Δhom_one_sub_mem_span (x : (H.K₀ p)ˣ) (hx : (1 : H.K₀ p) - x ≠ 0)
     (h : H.Δhom p (.ofMul x) ≠ 0) :
     H.Δhom p (.ofMul (Units.mk0 (1 - x) hx)) ∈ (H.F p) ∙ H.Δhom p (.ofMul x) := by
@@ -272,7 +271,7 @@ theorem Δhom_one_sub_mem_span (x : (H.K₀ p)ˣ) (hx : (1 : H.K₀ p) - x ≠ 0
   -- `ψ(x)` and `ψ(1 - x)` both have height `0` (Proposition 6.1)
   have h0 := (dlogA_ne_zero_iff p hB hW (H.ψK_ne_zero hy)).1 h
   have h1 : hgtV p (H.B p) (H.ψK (1 - y)) = 0 := by rw [H.hgtV_one_sub p hB hy, h0]
-  -- so `Δ(x)` and `Δ(1 - x)` both span `ω_A(Q_x)` (Lemma 6.4(b))
+  -- so `Δ(x)` and `Δ(1 - x)` both span `ω_A(Q_x)` (Lemma 5.1(b))
   have hspan : (H.F p) ∙ dlogA p (H.B p) (H.ψK (1 - y)) =
       (H.F p) ∙ dlogA p (H.B p) (H.ψK y) := by
     rw [span_dlogA_eq_omega p hB h1, span_dlogA_eq_omega p hB h0]

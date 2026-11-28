@@ -10,9 +10,7 @@ public import MilnorAlgDep.TheoremA
 Blueprint, Theorem D (Section 1.2), proved in Section 7.4.
 
 Let `K` and `L` be fields each of which contains two elements that are algebraically
-independent over the prime field. (The blueprint asks for three such elements when both fields
-have positive characteristic; two suffice, because Theorem A only needs `d = 2`, see
-`MilnorAlgDep.theoremA_perfect`.) Then every isomorphism of graded `ℚ`-algebras
+independent over the prime field. Then every isomorphism of graded `ℚ`-algebras
 `φ : 𝒦_*(K) → 𝒦_*(L)` is of the form `r^deg ∘ τ_*` for an isomorphism of fields `τ : K^i → L^i`
 and some `r ∈ ℚ^×`. In particular `K^i ≅ L^i`.
 
@@ -126,9 +124,8 @@ end TheoremD
 open TheoremD
 
 /-- **Blueprint Theorem D** (isomorphisms). Let `K` and `L` be fields each containing two
-elements algebraically independent over the prime field (the blueprint asks for three when both
-characteristics are positive). Let `φ : 𝒦_*(K) ≅ 𝒦_*(L)` be an isomorphism of graded
-`ℚ`-algebras (a graded algebra isomorphism; its inverse is then graded by
+elements algebraically independent over the prime field. Let `φ : 𝒦_*(K) ≅ 𝒦_*(L)` be an
+isomorphism of graded `ℚ`-algebras (a graded algebra isomorphism; its inverse is then graded by
 `MilnorKQ.IsGraded.symm`), and let `K^i`, `L^i` be perfect closures. Then there are a field
 isomorphism `τ : K^i ≅ L^i` and `r ∈ ℚ`, `r ≠ 0`, such that `φ` corresponds to `r^deg ∘ τ_*`
 under the maps `𝒦_*(K) → 𝒦_*(K^i)` and `𝒦_*(L) → 𝒦_*(L^i)` induced by the inclusions. -/

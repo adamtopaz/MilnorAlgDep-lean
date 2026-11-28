@@ -30,9 +30,9 @@ only use the relation `≈` (`MilnorAlgDep.SepEquiv`) and the *level difference*
   `levDiff_swap`, `levDiff_add_levDiff` (cocycle rule), `levDiff_frobZ_left`,
   `levDiff_frobZ_right`, `SepEquiv.levDiff_left`, `SepEquiv.levDiff_right`, and the invariance of
   levels under `s ↦ c s` (`c ∈ lˣ`), `s ↦ s ^ N` (`N` prime to `p`) and `s ↦ s⁻¹` used to define
-  `lev(v)` for `v ∈ V` (blueprint lines 406-407).
+  `lev(v)` for `v ∈ V` (blueprint Section 5).
 * `levDiff_nonneg_iff`: `lev(s) ≥ lev(t)` iff `s` is separable over `l(t)` (the "if" direction is
-  the remark of blueprint line 460).
+  the remark in the proof of blueprint Lemma A.4).
 * `SepEquiv.span_modelD_eq`: `s ≈ t` implies `L_B d s = L_B d t` in `Ω_B`.
 -/
 
@@ -147,7 +147,7 @@ theorem SepEquiv.samePoint {s t : L} (h : SepEquiv l s t) (hs : Transcendental l
   exact ⟨hs, ht, point_eq_point_of_isAlgebraic hts hst⟩
 
 /-- `c s ≈ s` for `c ∈ lˣ` (used for the well-definedness of `lev(v)`, `v ∈ V`, blueprint
-line 406). -/
+Section 5). -/
 theorem sepEquiv_algebraMap_mul {c : l} (hc : c ≠ 0) (s : L) :
     SepEquiv l (algebraMap l L c * s) s := by
   refine ⟨isSeparable_of_mem
@@ -159,14 +159,14 @@ theorem sepEquiv_algebraMap_mul {c : l} (hc : c ≠ 0) (s : L) :
   convert hmem using 1
   field_simp
 
-/-- `s⁻¹ ≈ s` (used for `lev(-v) = lev(v)`, blueprint line 407). -/
+/-- `s⁻¹ ≈ s` (used for `lev(-v) = lev(v)`, blueprint Section 5). -/
 theorem sepEquiv_inv (s : L) : SepEquiv l s⁻¹ s := by
   refine ⟨isSeparable_of_mem (inv_mem (mem_adjoin_simple_self l s)), isSeparable_of_mem ?_⟩
   rw [← inv_inv s, inv_inv s⁻¹]
   exact inv_mem (mem_adjoin_simple_self l _)
 
 /-- `s ^ N ≈ s` if `N` is prime to the characteristic, i.e. `(N : L) ≠ 0` (used for the
-well-definedness of `lev(v)`, `v ∈ V`, blueprint line 406). -/
+well-definedness of `lev(v)`, `v ∈ V`, blueprint Section 5). -/
 theorem sepEquiv_pow {N : ℕ} (hN : (N : L) ≠ 0) (s : L) : SepEquiv l (s ^ N) s := by
   refine ⟨isSeparable_of_mem (pow_mem (mem_adjoin_simple_self l s) N), ?_⟩
   rcases eq_or_ne s 0 with rfl | hs
@@ -190,7 +190,8 @@ theorem model_le_point (t : L) : model l ![t] ≤ point l t := fun _ hy ↦
 /-- If `s` is separable algebraic over `l(t)` and `t ∈ L_B`, then `s ∈ L_B` and `d s = c • d t` in
 `Ω_B` for some `c` which is separable algebraic over `l(t)`, hence lies in the point `Q_t`
 (`model_le_point`). This is the fact "`db = b_a da` with `b_a` in the field of elements separable
-over `l(a)`, which is contained in `Q_x`" of blueprint lines 535, 676-677 and 700. -/
+over `l(a)`, which is contained in `Q_x`" of the blueprint's proofs of Lemmas 6.5(b), 6.11 and
+Proposition 6.12. -/
 theorem exists_modelD_eq_smul_of_isSeparable {ι : Type*} {B : ι → L} {s t : L}
     (hs : IsSeparable l⟮t⟯ s) (ht : t ∈ model l B) :
     ∃ (c : L) (hc : c ∈ model l B), c ∈ model l ![t] ∧
@@ -225,7 +226,7 @@ theorem SepEquiv.mem_model {ι : Type*} {B : ι → L} {s t : L} (h : SepEquiv l
 
 /-- If `s ≈ t` and `s ∈ L_B`, then `t ∈ L_B` and `d s`, `d t` span the same line of `Ω_B` (by
 Lemma 2.1 (S2), each differential is a multiple of the other). In particular `d s ≠ 0` iff
-`d t ≠ 0` (used in the proofs of Lemmas 4.3 and 6.2). -/
+`d t ≠ 0` (used in the proofs of Lemmas 4.3 and A.4). -/
 theorem SepEquiv.span_modelD_eq {ι : Type*} {B : ι → L} {s t : L} (h : SepEquiv l s t)
     (hs : s ∈ model l B) :
     (model l B) ∙ modelD l B s = (model l B) ∙ modelD l B t := by
@@ -541,12 +542,12 @@ theorem SepEquiv.levDiff_right {s t t' : L} (ht : SepEquiv l t' t) (h : SamePoin
   rw [levDiff_eq_iff p ht']
   exact (levDiff_spec p h).trans ((sepEquiv_frobZ_iff p _).2 ht.symm)
 
-/-- `lev(c s) = lev(s)` for `c ∈ lˣ` (blueprint line 406). -/
+/-- `lev(c s) = lev(s)` for `c ∈ lˣ` (blueprint Section 5). -/
 theorem levDiff_algebraMap_mul_left {c : l} (hc : c ≠ 0) {s t : L} (h : SamePoint l s t) :
     levDiff l p (algebraMap l L c * s) t = levDiff l p s t :=
   (sepEquiv_algebraMap_mul hc s).levDiff_left p h
 
-/-- `lev(s ^ N) = lev(s)` for `N` prime to `p` (blueprint line 406). -/
+/-- `lev(s ^ N) = lev(s)` for `N` prime to `p` (blueprint Section 5). -/
 theorem levDiff_pow_left {N : ℕ} (hN : N.Coprime p) {s t : L} (h : SamePoint l s t) :
     levDiff l p (s ^ N) t = levDiff l p s t := by
   have hN' : (N : L) ≠ 0 := by
@@ -555,14 +556,14 @@ theorem levDiff_pow_left {N : ℕ} (hN : N.Coprime p) {s t : L} (h : SamePoint l
     exact (Fact.out : p.Prime).one_lt.ne' ((Nat.coprime_comm.1 hN).eq_one_of_dvd hpN)
   exact (sepEquiv_pow hN' s).levDiff_left p h
 
-/-- `lev(s⁻¹) = lev(s)` (blueprint line 407). -/
+/-- `lev(s⁻¹) = lev(s)` (blueprint Section 5). -/
 theorem levDiff_inv_left {s t : L} (h : SamePoint l s t) :
     levDiff l p s⁻¹ t = levDiff l p s t :=
   (sepEquiv_inv s).levDiff_left p h
 
 /-- `lev(s) ≥ lev(t)` iff `s` is separable algebraic over `l(t)`. The "if" direction is the remark
-of blueprint line 460; the "only if" direction is used in the proof of Proposition 6.12
-(line 700). -/
+in the proof of blueprint Lemma A.4; the "only if" direction is used in the proof of
+Proposition 6.12. -/
 theorem levDiff_nonneg_iff {s t : L} (h : SamePoint l s t) :
     0 ≤ levDiff l p s t ↔ IsSeparable l⟮t⟯ s := by
   have hspec := levDiff_spec p h

@@ -3,9 +3,11 @@ module
 public import MilnorAlgDep.CharP.LevelV
 
 /-!
-# The group `W` and the logarithmic derivative `dlog_A` (Lemma 6.4)
+# The lattice of a model: the group `W` and `dlog_A` (Lemma 5.1)
 
-Blueprint Section 6.3 (`ss:model`) with `Γ = ℤ`, first part: Lemma 6.4.
+Blueprint Section 5.1 ("The lattice of a model", in `sec:leading`) with `Γ = ℤ`: Lemma 5.1(a)-(c),
+for an arbitrary transcendence basis. Part (d), the adapted transcendence basis, is
+`MilnorAlgDep.exists_trBasis_dlogA` in `MilnorAlgDep.CharP.StepATwo`.
 
 Let `B` be a transcendence basis of `L / l`, `F = L_B = model l B` and `Ω = Ω_B = Ω[F⁄l]`.
 
@@ -15,7 +17,7 @@ Let `B` be a transcendence basis of `L / l`, `F = L_B = model l B` and `Ω = Ω_
   (`mem_W_iff`). With this definition `W` is visibly a subgroup.
 * `dlogA p B v = N⁻¹ • dlog a` for every representative `(N, a)` of `v ∈ W`, `a ∈ L_B`
   (`dlogA_eq`); it is `0` off `W`. `dlogAHom l p B : W l p B →+ Ω_B` is the bundled version.
-* Lemma 6.4: (a) `dlogA_eq`, `dlogA_add`; (b) `dlogA_ne_zero_iff`, `span_dlogA_eq_omega`;
+* Lemma 5.1: (a) `dlogA_eq`, `dlogA_add`; (b) `dlogA_ne_zero_iff`, `span_dlogA_eq_omega`;
   (c) `dlogA_eq_zero_iff` (`ker dlog_A = p W`), `exists_pow_nsmul_mem_W`
   (`V = ⋃ p^{-j} W`), `eq_zero_of_forall_mem_pow_nsmul_W` (`⋂ p^j W = 0`).
 
@@ -119,13 +121,13 @@ theorem modelDLog_one_sub {B : ι → L} {y : L} (hy : y ∈ model l B) (hy0 : y
 
 end ModelDLog
 
-/-! ### The group `W` and `dlog_A` (Lemma 6.4) -/
+/-! ### The group `W` and `dlog_A` (Lemma 5.1) -/
 
 section W
 
 variable (p : ℕ)
 
-/-- Blueprint Section 6.3: the subgroup `W ≤ V_{L|l}` of elements of non-negative height. We
+/-- Blueprint Section 5.1: the subgroup `W_A ≤ V_{L|l}` of elements of non-negative height. We
 define it as the set of `v` having a representative `(N, a)`, `N` prime to `p`, with `a ∈ L_B`;
 for `B` a transcendence basis this is `{0} ∪ {v ≠ 0 : ht(v) ≥ 0}` (`mem_W_iff`, from Lemma 4.3).
 -/
@@ -161,7 +163,7 @@ theorem cls_mem_W {a : Lˣ} (ha : (a : L) ∈ model l B) :
 variable (p)
 
 open Classical in
-/-- Blueprint Lemma 6.4(a): the logarithmic derivative `dlog_A : W → Ω_B`, with
+/-- Blueprint Lemma 5.1(a): the logarithmic derivative `dlog_A : W → Ω_B`, with
 `dlog_A(v) = N⁻¹ • dlog a` for every representative `(N, a)` of `v ∈ W` with `a ∈ L_B`
 (`dlogA_eq`). It is `0` off `W` (`dlogA_of_notMem`). -/
 noncomputable def dlogA (B : ι → L) (v : V l L) : Ω[model l B⁄l] :=
@@ -179,7 +181,7 @@ theorem natCast_model_ne_zero {N : ℕ} {a : Lˣ} (hv : IsVRep p v N a) :
     ((N : ℕ) : model l B) ≠ 0 := fun h ↦
   hv.natCast_ne_zero p (by simpa using congrArg Subtype.val h)
 
-/-- **Blueprint Lemma 6.4(a)**: `dlog_A(v) = N⁻¹ • da/a` for every representative `(N, a)` of
+/-- **Blueprint Lemma 5.1(a)**: `dlog_A(v) = N⁻¹ • da/a` for every representative `(N, a)` of
 `v ∈ W` (`N` prime to `p`, `a ∈ L_B`). -/
 theorem dlogA_eq {N : ℕ} {a : Lˣ} (hv : IsVRep p v N a) (ha : (a : L) ∈ model l B) :
     dlogA p B v = ((N : model l B))⁻¹ • modelDLog l B a := by
@@ -213,7 +215,7 @@ theorem dlogA_zero : dlogA p B (0 : V l L) = 0 := by
   have := dlogA_cls p h1
   rwa [cls_one, Units.val_one, modelDLog_one] at this
 
-/-- **Blueprint Lemma 6.4(a)**: `dlog_A` is additive on `W`. -/
+/-- **Blueprint Lemma 5.1(a)**: `dlog_A` is additive on `W`. -/
 theorem dlogA_add (hv : v ∈ W l p B) (hw : w ∈ W l p B) :
     dlogA p B (v + w) = dlogA p B v + dlogA p B w := by
   obtain ⟨N, a, hva, ha⟩ := mem_W_iff_exists.1 hv
@@ -234,7 +236,7 @@ theorem dlogA_add (hv : v ∈ W l p B) (hw : w ∈ W l p B) :
     smul_smul, smul_smul]
   congr 1 <;> congr 1 <;> field_simp
 
-/-- **Blueprint Lemma 6.4(a)**: `dlog_A : W → Ω_B` as a homomorphism. -/
+/-- **Blueprint Lemma 5.1(a)**: `dlog_A : W → Ω_B` as a homomorphism. -/
 noncomputable def dlogAHom (l : Type*) {L : Type*} [Field l] [Field L] [Algebra l L] (p : ℕ)
     [CharP L p] [IsRelAlgClosed l L] {ι : Type*} (B : ι → L) : W l p B →+ Ω[model l B⁄l] where
   toFun v := dlogA p B v
@@ -277,7 +279,7 @@ theorem vRep_mem_model (hv : v ∈ W l p B) : (vRep p v : L) ∈ model l B := by
       (minpoly.dvd _ _ hroot)
   exact mem_model_of_isSeparable le_rfl hsep
 
-/-- Blueprint Section 6.3: `W = {0} ∪ {v ≠ 0 : ht(v) ≥ 0}` (by Lemma 4.3(a)). -/
+/-- Blueprint Section 5.1: `W = {0} ∪ {v ≠ 0 : ht(v) ≥ 0}` (by Lemma 4.3(a)). -/
 theorem mem_W_iff (hB : IsTranscendenceBasis l B) : v ∈ W l p B ↔ v = 0 ∨ 0 ≤ hgtV p B v := by
   constructor
   · intro hv
@@ -293,7 +295,7 @@ theorem mem_W_iff (hB : IsTranscendenceBasis l B) : v ∈ W l p B ↔ v = 0 ∨ 
     exact ⟨_, _, isVRep_vRep p v,
       (mem_model_iff_hgt_nonneg p hB ((isVRep_vRep p v).transcendental p hv0)).2 h⟩
 
-/-- **Blueprint Lemma 6.4(b)**: for `v ∈ W \ 0`, `dlog_A(v) ≠ 0` iff `ht(v) = 0`. -/
+/-- **Blueprint Lemma 5.1(b)**: for `v ∈ W \ 0`, `dlog_A(v) ≠ 0` iff `ht(v) = 0`. -/
 theorem dlogA_ne_zero_iff (hB : IsTranscendenceBasis l B) (hv : v ∈ W l p B) (hv0 : v ≠ 0) :
     dlogA p B v ≠ 0 ↔ hgtV p B v = 0 := by
   have h' := isVRep_vRep p v
@@ -303,7 +305,7 @@ theorem dlogA_ne_zero_iff (hB : IsTranscendenceBasis l B) (hv : v ∈ W l p B) (
     not_or, modelDLog_eq_zero_iff hm (Units.ne_zero _)]
   simp [hN, hm]
 
-/-- **Blueprint Lemma 6.4(b)**: if `ht(v) = 0`, then `F · dlog_A(v) = ω_B(Q_v)`. (For `v = 0`
+/-- **Blueprint Lemma 5.1(b)**: if `ht(v) = 0`, then `F · dlog_A(v) = ω_B(Q_v)`. (For `v = 0`
 both sides are `0`.) -/
 theorem span_dlogA_eq_omega (hB : IsTranscendenceBasis l B) (hv : hgtV p B v = 0) :
     (model l B) ∙ dlogA p B v = omega l p B (vRep p v : L) := by
@@ -317,7 +319,7 @@ theorem span_dlogA_eq_omega (hB : IsTranscendenceBasis l B) (hv : hgtV p B v = 0
   exact Submodule.span_singleton_smul_eq (IsUnit.mk0 _ (mul_ne_zero (inv_ne_zero hN)
     (inv_ne_zero ha0))) _
 
-/-- **Blueprint Lemma 6.4(c)**: `ker dlog_A = p W`. -/
+/-- **Blueprint Lemma 5.1(c)**: `ker dlog_A = p W`. -/
 theorem dlogA_eq_zero_iff (hB : IsTranscendenceBasis l B) (hv : v ∈ W l p B) :
     dlogA p B v = 0 ↔ ∃ w ∈ W l p B, v = p • w := by
   have hp := (Fact.out : p.Prime)
@@ -337,7 +339,7 @@ theorem dlogA_eq_zero_iff (hB : IsTranscendenceBasis l B) (hv : v ∈ W l p B) :
     have e : dlogA p B (p • w) = p • dlogA p B w := map_nsmul (dlogAHom l p B) p ⟨w, hw⟩
     rw [e, ← Nat.cast_smul_eq_nsmul (model l B), CharP.cast_eq_zero, zero_smul]
 
-/-- **Blueprint Lemma 6.4(c)**: `V = ⋃_j p^{-j} W`. -/
+/-- **Blueprint Lemma 5.1(c)**: `V = ⋃_j p^{-j} W`. -/
 theorem exists_pow_nsmul_mem_W (hB : IsTranscendenceBasis l B) (v : V l L) :
     ∃ j : ℕ, p ^ j • v ∈ W l p B := by
   by_cases hv0 : v = 0
@@ -346,7 +348,7 @@ theorem exists_pow_nsmul_mem_W (hB : IsTranscendenceBasis l B) (v : V l L) :
   rw [hgtV_pow_nsmul p hB hv0]
   omega
 
-/-- **Blueprint Lemma 6.4(c)**: `⋂_j p^j W = 0`. -/
+/-- **Blueprint Lemma 5.1(c)**: `⋂_j p^j W = 0`. -/
 theorem eq_zero_of_forall_mem_pow_nsmul_W (hB : IsTranscendenceBasis l B)
     (h : ∀ j : ℕ, ∃ w ∈ W l p B, v = p ^ j • w) : v = 0 := by
   by_contra hv0

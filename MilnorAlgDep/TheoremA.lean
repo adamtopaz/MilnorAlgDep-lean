@@ -14,8 +14,7 @@ and `ψ : Kˣ → V_{L|l}` a homomorphism such that
 * (A1) `ker ψ = kˣ`;
 * (A2) for every `x ∈ K \ k`, `ψ(x)` and `ψ(1 - x)` are algebraically dependent over `l`;
 * (A3) there are `x_1, …, x_d ∈ K` with `ψ(x_1), …, ψ(x_d)` algebraically independent over `l`,
-  where `d = 2` (the blueprint asks for `d = 3` if `char L > 0`; two elements suffice, see
-  `MilnorAlgDep.CharP.StepATwo`);
+  with `d = 2`;
 * (A4) if `char L > 0`, then `char K > 0`.
 
 Then `char K = char L`, `k` is relatively algebraically closed in `K`, and there are a field
@@ -46,10 +45,8 @@ This file contains the statements (frozen interface, see `PLAN.md`):
   `MilnorAlgDep.Foundations.AlgIndep`: some, equivalently every, choice of representatives
   `N • ψ x = [a]` gives algebraically independent elements of `L`).
 * (A3) is the existence of a family `x : Fin 2 → Kˣ` with `VAlgIndep l (ψ ∘ x)`, in every
-  characteristic. The blueprint takes `d = 3` when `char L > 0`; the formal proof of
-  Proposition 6.1 (`MilnorAlgDep.CharPHyp.n_eq_zero`) and of Lemma 6.5(c)
-  (`MilnorAlgDep.CharPHyp.exists_Δhom_notMem_span`) only uses two elements, so this is a
-  strengthening of the blueprint's Theorem A.
+  characteristic. (An earlier version of the blueprint asked for three elements when
+  `char L > 0`.)
 * (A4) is `ringChar L ≠ 0 → ringChar K ≠ 0` (`ringChar` is `0` in characteristic zero).
 * "`k` is relatively algebraically closed in `K`" is `∀ x : K, IsAlgebraic k x → x ∈ k`, and
   "`τ⁻¹(l^i) = k`" is `∀ x : K, τ x ∈ l^i ↔ x ∈ k`.
@@ -88,8 +85,7 @@ Let `k ⊆ K` be a subfield, `l ⊆ L` a relatively algebraically closed subfiel
 * (A1) `ker ψ = kˣ`;
 * (A2) `ψ(x)`, `ψ(y)` are algebraically dependent over `l` (`¬ VAlgIndep`) whenever `x + y = 1`
   and `x ∉ k`;
-* (A3) some `ψ(x_1), ψ(x_2)` are algebraically independent over `l` (`d = 2` in every
-  characteristic; the blueprint asks for `d = 3` when `char L > 0`);
+* (A3) some `ψ(x_1), ψ(x_2)` are algebraically independent over `l`;
 * (A4) if `char L > 0` then `char K > 0` (`ringChar` is `0` in characteristic `0`).
 
 Then `char K = char L`, `k` is relatively algebraically closed in `K`, and there are a

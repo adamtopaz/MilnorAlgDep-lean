@@ -7,8 +7,8 @@ public import Mathlib.RingTheory.Flat.Basic
 /-!
 # Functoriality of `Ω` for field extensions
 
-Standard facts used in the blueprint around Lemma 6.10 (`lem:tauinQ`, line 656) and in the proof of
-Proposition 6.12 (line 708): for fields `l ⊆ E ⊆ E'`,
+Standard facts used in the blueprint around Lemma 6.10 (`lem:tauinQ`) and in the proof of
+Proposition 6.12: for fields `l ⊆ E ⊆ E'`,
 
 * if `E'` is separable algebraic over `E`, then `E' ⊗[E] Ω[E⁄l] ≃ Ω[E'⁄l]`
   (`MilnorAlgDep.kaehlerTensorEquivOfIsSeparable`) and `Ω[E⁄l] → Ω[E'⁄l]` is injective
@@ -84,8 +84,9 @@ theorem kaehler_map_injective_of_linearIndependent (hb : AlgebraicIndependent l 
   ext ω
   simp
 
-/-- Single generator case (blueprint line 656): if `E` is separable algebraic over `l(a)` with
-`a` transcendental over `l` and `d a ≠ 0` in `Ω[E'⁄l]`, then `Ω[E⁄l] → Ω[E'⁄l]` is injective. -/
+/-- Single generator case (blueprint, proof of Lemma 6.10): if `E` is separable algebraic over
+`l(a)` with `a` transcendental over `l` and `d a ≠ 0` in `Ω[E'⁄l]`, then `Ω[E⁄l] → Ω[E'⁄l]` is
+injective. -/
 theorem kaehler_map_injective_of_ne_zero {x : E} (hx : Transcendental l x)
     (hsep : Algebra.IsSeparable (adjoin l {x}) E) (h : D l E' (algebraMap E E' x) ≠ 0) :
     Function.Injective (map l l E E') := by

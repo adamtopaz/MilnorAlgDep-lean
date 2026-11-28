@@ -21,7 +21,7 @@ By the first part (`MilnorAlgDep.kaehler_D_eq_zero_iff_exists_pow_eq`) it suffic
 The blueprint uses a discrete valuation; we argue with differentials instead. The perfect core
 `P = ⋂ⱼ E ^ (p ^ j)` (`MilnorAlgDep.perfectCore`) is a perfect field on which `d` vanishes, so
 `Ω[E⁄l] → Ω[E⁄P]` is injective (its kernel is spanned by `d P`). Hence the `d aᵢ` remain linearly
-independent in `Ω[E⁄P]` and `a` is algebraically independent over `P`, by Lemma 4.5 over the
+independent in `Ω[E⁄P]` and `a` is algebraically independent over `P`, by Lemma A.1 over the
 perfect field `P` (`MilnorAlgDep.algebraicIndependent_of_linearIndependent_kaehler_D`). An
 element `y ∈ P` transcendental over `l` would make `(y, a)` algebraically independent over `l`,
 which is absurd as `y` is algebraic over `l(a)`.
@@ -92,7 +92,7 @@ is a `p ^ j`-th power in `E` for every `j` is algebraic over `l`.
 
 Proof: the perfect core `P = ⋂ⱼ E ^ (p ^ j)` is a perfect field and `d P = 0`, so
 `Ω[E⁄l] → Ω[E⁄P]` is injective; hence the `d aᵢ` stay linearly independent in `Ω[E⁄P]`, so `a` is
-algebraically independent over `P` (Lemma 4.5 over the perfect field `P`). If `y ∈ P` were
+algebraically independent over `P` (Lemma A.1 over the perfect field `P`). If `y ∈ P` were
 transcendental over `l`, then `(y, a)` would be algebraically independent over `l`, contradicting
 that `y` is algebraic over `l(a)`. (This replaces the discrete valuation argument of the
 blueprint.) -/

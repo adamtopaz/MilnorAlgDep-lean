@@ -9,7 +9,7 @@ public import Mathlib.FieldTheory.SeparableClosure
 The results of `MilnorAlgDep.Standard.Differentials` are stated for a field `E` over `l` with a
 family `a : ι → E`. In the blueprint they are applied to intermediate fields `E` of a big field
 `L`, given as "the elements of `L` separable algebraic over `l(a)`" (the model `L_A` of Section 4,
-and the fields `E` in the proofs of Lemma 6.3 and Proposition 6.9). This file provides the
+and the fields `E` in the proofs of Lemmas 3.5, 6.10, 6.11 and A.4). This file provides the
 translation: for `E : IntermediateField l L` containing the `aᵢ`,
 
 * `MilnorAlgDep.algebraicIndependent_restrictFamily`: `a` stays algebraically independent in `E`;

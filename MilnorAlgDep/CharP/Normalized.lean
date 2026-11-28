@@ -19,8 +19,8 @@ recorded relative to a given collinear triple `(x, y, z)`: `levelTriple l p x y 
 the unique pair with `(x, Frob^j y, Frob^k z)` normalized, so that
 `(lev x, lev y + j, lev z + k)` is a level triple of `(Q_x, Q_y, Q_z)` (Lemma 3.5,
 `isNormalized_levelTriple`, `levelTriple_eq_of_isNormalized`). For example, the integer `c(u, w)`
-of blueprint (6.2) is `(levelTriple l p a b d).1` for representatives `a, b, d` of
-`ψ(u), ψ(w), ψ(u + w)`.
+of blueprint `eq:defc` (Appendix A.3) is `(levelTriple l p a b d).1` for representatives
+`a, b, d` of `ψ(u), ψ(w), ψ(u + w)`.
 
 ## Main definitions
 
@@ -38,7 +38,7 @@ of blueprint (6.2) is `(levelTriple l p a b d).1` for representatives `a, b, d` 
 * `IsNormalized.of_sepEquiv` (the "if" part of Lemma 3.5(b)), `IsNormalized.frobZ_iff`.
 * `isNormalized_of_linearIndependent_modelD`: elements of a model with pairwise linearly
   independent differentials which are collinear form a normalized triple (the mechanism behind
-  Lemma 4.6(d); also the convenient way to check normalization in the proof of Lemma 6.2).
+  Lemma A.2(d); also the convenient way to check normalization in the proof of Lemma A.4).
 * `isNormalized_mul`: `(x, y, x y)` is normalized (used in the proof of Lemma 6.11).
 -/
 
@@ -267,9 +267,9 @@ theorem algebraicIndependent_pair_of_linearIndependent_modelD [PerfectField l] {
     ext k
     fin_cases k <;> rfl
 
-/-- Normalization via differentials (the mechanism of blueprint Lemma 4.6(d)): if `x, y, z ∈ L_B`
+/-- Normalization via differentials (the mechanism of blueprint Lemma A.2(d)): if `x, y, z ∈ L_B`
 have pairwise linearly independent differentials in `Ω_B` and `z` is algebraic over `l(x, y)`,
-then `(x, y, z)` is normalized. (Pairwise algebraic independence follows from Lemma 4.5 and
+then `(x, y, z)` is normalized. (Pairwise algebraic independence follows from Lemma A.1 and
 separability from `isSeparable_of_linearIndependent_modelD_pair`.) -/
 theorem isNormalized_of_linearIndependent_modelD [PerfectField l] {ι : Type*} {B : ι → L}
     (hx : x ∈ model l B) (hy : y ∈ model l B) (hz : z ∈ model l B)
@@ -712,7 +712,7 @@ theorem levelTriple_eq_of_isNormalized {x' y' z' : L} (h : IsNormalized l x' y' 
 
 /-- Swapping the first two points of a collinear triple negates the first entry of the level
 triple relative to the given elements: if `(a, Frob^j b, *)` is normalized, then so is
-`(b, Frob^{-j} a, *)`. (This is "`c(w, u) = -c(u, w)`", blueprint line 434.) -/
+`(b, Frob^{-j} a, *)`. (This is "`c(w, u) = -c(u, w)`", blueprint Appendix A.3.) -/
 theorem levelTriple_swap_fst {a b d : L} (h : IsCollinearTriple l a b d) :
     (levelTriple l p b a d).1 = -(levelTriple l p a b d).1 := by
   set j := (levelTriple l p a b d).1

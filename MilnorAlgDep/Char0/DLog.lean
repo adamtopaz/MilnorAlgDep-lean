@@ -6,7 +6,7 @@ public import MilnorAlgDep.Standard.Differentials.Independence
 /-!
 # The logarithmic derivative on `V_{L|l}` in characteristic zero
 
-Blueprint Lemma 6.4 (`lem:W`) read with `Γ = 0` (so `L_A = L`, `Ω = Ω_{L|l}`, `W = V`), and the
+Blueprint Lemma 5.1 (`lem:W`) read with `Γ = 0` (so `L_A = L`, `Ω = Ω_{L|l}`, `W = V`), and the
 first sentences of Section 1.3 ("The idea"): the logarithmic derivative is an injective
 homomorphism `dlog : V_{L|l} → Ω_{L|l}`, and elements of `V_{L|l}` are algebraically independent
 if and only if their logarithmic derivatives are linearly independent over `L`.
@@ -20,7 +20,7 @@ if and only if their logarithmic derivatives are linearly independent over `L`.
 
 * `dlog_smul`: `dlog` is `ℚ`-linear, `dlog (q • v) = (q : L) • dlog v`.
 * `dlog_of_nsmul_eq_cls`: `dlog v = N⁻¹ • dlogL a` for every representative `(N, a)` of `v`.
-* `dlog_eq_zero_iff`, `dlog_injective`: Blueprint Lemma 6.4(c) for `Γ = 0`; uses (V1) and
+* `dlog_eq_zero_iff`, `dlog_injective`: Blueprint Lemma 5.1(c) for `Γ = 0`; uses (V1) and
   `d a = 0 ↔ a` algebraic over `l` (characteristic `0`).
 * `vAlgIndep_iff_linearIndependent_dlog`: a family in `V l L` is algebraically independent if and
   only if its image under `dlog` is linearly independent over `L` (characteristic `0`).
@@ -118,7 +118,7 @@ theorem dlogTensor_smul (q : ℚ) (v : ℚ ⊗[ℤ] Additive (Lˣ ⧸ constUnits
   | add x y hx hy => rw [smul_add, map_add, map_add, hx, hy, smul_add]
 
 variable (l L) in
-/-- **Blueprint Lemma 6.4(a)** (`lem:W`), characteristic `0`: the logarithmic derivative
+/-- **Blueprint Lemma 5.1(a)** (`lem:W`), characteristic `0`: the logarithmic derivative
 `dlog : V_{L|l} → Ω_{L|l}`, the additive homomorphism with `dlog [a] = a⁻¹ • d a`
 (`dlog_cls`). It is `ℚ`-linear (`dlog_smul`) and, with `l` relatively algebraically closed,
 injective (`dlog_injective`). -/
@@ -152,7 +152,7 @@ theorem dlogL_eq_zero_iff_isAlgebraic {a : L} (ha : a ≠ 0) :
   have : CharZero l := (algebraMap l L).charZero
   rw [dlogL_eq_zero_iff ha, kaehler_D_eq_zero_iff_isAlgebraic]
 
-/-- **Blueprint Lemma 6.4(c)** (`lem:W`) for `Γ = 0`: `dlog v = 0` only for `v = 0`, by (V1) and
+/-- **Blueprint Lemma 5.1(c)** (`lem:W`) for `Γ = 0`: `dlog v = 0` only for `v = 0`, by (V1) and
 `d a = 0 ↔ a` algebraic over `l`. -/
 theorem dlog_eq_zero_iff [IsRelAlgClosed l L] {v : V l L} : dlog l L v = 0 ↔ v = 0 := by
   obtain ⟨N, a, hN, h⟩ := exists_nsmul_eq_cls v
@@ -168,13 +168,13 @@ theorem dlog_eq_zero_iff [IsRelAlgClosed l L] {v : V l L} : dlog l L v = 0 ↔ v
     rw [smul_zero] at h
     exact V.isAlgebraic_of_cls_eq_zero h.symm
 
-/-- **Blueprint Lemma 6.4(c)** (`lem:W`) for `Γ = 0`: `dlog` is injective. -/
+/-- **Blueprint Lemma 5.1(c)** (`lem:W`) for `Γ = 0`: `dlog` is injective. -/
 theorem dlog_injective [IsRelAlgClosed l L] : Function.Injective (dlog l L) :=
   (injective_iff_map_eq_zero (dlog l L)).2 fun _ hv ↦ dlog_eq_zero_iff.1 hv
 
 /-- Characteristic `0`: a family `v` in `V l L` is algebraically independent over `l` if and
 only if the family `dlog ∘ v` is linearly independent over `L` (blueprint Section 1.3 and the
-remark on formalization; this combines (V3) with Lemma 2.1 (S2) and Lemma 4.5). -/
+remark on formalization; this combines (V3) with Lemma 2.1 (S2) and Lemma A.1). -/
 theorem vAlgIndep_iff_linearIndependent_dlog {ι : Type*} {v : ι → V l L} :
     VAlgIndep l v ↔ LinearIndependent L fun i ↦ dlog l L (v i) := by
   have : CharZero l := (algebraMap l L).charZero

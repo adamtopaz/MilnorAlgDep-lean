@@ -297,7 +297,7 @@ theorem mem_closure_of_mem_pointGroup {v w : V l L} (hv : v ≠ 0) {N K : ℕ} {
     exact self_mem_point _
 
 /-- If `v, w` are non-zero and in different points, then `v + w` is non-zero and lies in neither
-of the two points (blueprint line 413). -/
+of the two points (blueprint Appendix A.3). -/
 theorem pointV_add_ne {v w : V l L} (hv : v ≠ 0) (hw : w ≠ 0) (hvw : pointV l v ≠ pointV l w) :
     v + w ≠ 0 ∧ pointV l (v + w) ≠ pointV l v ∧ pointV l (v + w) ≠ pointV l w := by
   have hw' : w ∉ pointGroup (pointV l v) := fun h ↦ by

@@ -7,8 +7,9 @@ public import Mathlib.Order.Int.ConditionallyCompleteOrder
 # Points in a model
 
 Blueprint, Section 4: Lemma 4.3 (points in a model), Definition 4.4 (model level, model generator,
-line of a point, height), Lemma 4.5 (`lem:lax`, lax property) for points, and "propagation"
-(lines 342-344). (Definition 4.1 and Lemma 4.2 are in `MilnorAlgDep.CharP.Model`.)
+line of a point, height), and, from blueprint Appendix A.1, Lemma A.1 (`lem:lax`, lax property)
+for points and "propagation"; the latter two are not used in the proof of Theorem A.
+(Definition 4.1 and Lemma 4.2 are in `MilnorAlgDep.CharP.Model`.)
 
 Let `B` be a transcendence basis of `L / l` and `L_B = model l B`. The blueprint attaches to a
 point `P` its model level `λ_B(P) ∈ Λ(P)` and to a level `α` its height `α - λ_B(P) ∈ ℤ`.
@@ -32,7 +33,7 @@ the point `Q_y` (`omega_eq_of_samePoint`).
 * Height calculus: `hgt_frobZ`, `hgt_sub_hgt` (`hgt y - hgt y' = lev(y) - lev(y')`),
   `hgt_apply` (elements of `B` are model generators).
 * Lines: `omega_eq_span_of_hgt_eq_zero`, `omega_eq_of_samePoint`, `omega_ne_bot`.
-* `not_linearIndependent_modelD_of_not_algebraicIndependent`: Lemma 4.5 (lax property) for
+* `not_linearIndependent_modelD_of_not_algebraicIndependent`: Lemma A.1 (lax property) for
   points.
 * `omega_le_sup_of_isAlgebraic`, `omega_eq_inf_of_isAlgebraic`: propagation.
 * Auxiliary: `bddAbove_frobZ_neg_mem_model` ((S3) for `L_B`: the set defining `hgt` is bounded
@@ -340,7 +341,7 @@ theorem omega_apply (hB : IsTranscendenceBasis l B) (i : ι) :
     omega l p B (B i) = (model l B) ∙ modelD l B (B i) :=
   omega_eq_span_of_hgt_eq_zero p (hgt_apply p hB i)
 
-/-- **Blueprint Lemma 4.5 (Lax property)**: if `y : κ → L` are transcendental and algebraically
+/-- **Blueprint Lemma A.1 (Lax property)**: if `y : κ → L` are transcendental and algebraically
 dependent over `l` (e.g. elements of distinct points `P₁, …, P_m` with `rk {P₁, …, P_m} < m`),
 then the differentials of model generators of their points are linearly dependent in `Ω_B`, i.e.
 the lines `ω_B(Q_{yₖ})` are linearly dependent. (See also the general form
@@ -361,7 +362,7 @@ theorem not_linearIndependent_modelD_of_not_algebraicIndependent (hB : IsTransce
   · rw [← mem_point_iff, point_frobZ]
     exact self_mem_point _
 
-/-- Propagation, first half (from Lemma 4.5): if a point `X = Q_x` lies on the line `⟨Q, R⟩`
+/-- Propagation, first half (from Lemma A.1): if a point `X = Q_x` lies on the line `⟨Q, R⟩`
 (`x` algebraic over `l(q, r)`) and `ω_B(Q) ≠ ω_B(R)`, then `ω_B(X) ⊆ ω_B(Q) + ω_B(R)`. -/
 theorem omega_le_sup_of_isAlgebraic (hB : IsTranscendenceBasis l B) {x q r : L}
     (hx : Transcendental l x) (hq : Transcendental l q) (hr : Transcendental l r)
@@ -387,7 +388,7 @@ theorem omega_le_sup_of_isAlgebraic (hB : IsTranscendenceBasis l B) {x q r : L}
   rw [omega, omega, omega, Submodule.span_singleton_le_iff_mem]
   exact hlax hqr
 
-/-- **Propagation** (blueprint lines 342-344): if a point `X = Q_x` is collinear with `Q₁, Q₂` and
+/-- **Propagation** (blueprint Appendix A.1): if a point `X = Q_x` is collinear with `Q₁, Q₂` and
 with `R₁, R₂`, where `ω_B(Q₁) ≠ ω_B(Q₂)`, `ω_B(R₁) ≠ ω_B(R₂)` and the planes
 `ω_B(Q₁) + ω_B(Q₂)`, `ω_B(R₁) + ω_B(R₂)` are distinct, then `ω_B(X)` is their intersection. -/
 theorem omega_eq_inf_of_isAlgebraic (hB : IsTranscendenceBasis l B) {x q₁ q₂ r₁ r₂ : L}

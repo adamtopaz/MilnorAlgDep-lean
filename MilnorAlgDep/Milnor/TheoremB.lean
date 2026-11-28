@@ -21,7 +21,7 @@ embedding `τ : K → L` with `τ⁻¹(l) = k` and `r ∈ ℚ^×` such that `φ 
 * "Homomorphism of graded `ℚ`-algebras" is a `ℚ`-algebra homomorphism `φ` with
   `MilnorKQ.IsGraded φ` (it maps degree `n` into degree `n`).
 * `φ_1 = MilnorKQ.degOne φ = π₁ ∘ φ ∘ ι : V_{K|k} → V_{L|l}`, and `ψ(x) = φ_1 [x]`.
-* (A3) and (A4) are encoded as in `theoremA_perfect` (`d = 2` in every characteristic).
+* (A3) and (A4) are encoded as in `theoremA_perfect` (two elements).
 * `τ_* = MilnorKQ.map τ _`, which needs `τ(kˣ) ⊆ lˣ`; this is obtained from `τ⁻¹(l) = k`
   (`hτ`) by `constUnits_le_comap`. `r^deg = MilnorKQ.degScale _ r`.
 * The blueprint assumes `K` and `L` perfect; only `L` is assumed perfect here (`theoremA_perfect`

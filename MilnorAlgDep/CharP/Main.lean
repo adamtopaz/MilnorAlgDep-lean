@@ -15,12 +15,13 @@ conclusion (Blueprint Proposition 6.9).
 
 The development is in
 
-* `MilnorAlgDep.CharP.LevelV`: levels and heights of elements of `V`, the hypotheses
-  `CharPHyp`, equation `eq:sum` (Section 6.1);
-* `MilnorAlgDep.CharP.StepA`: Step A: the function `n`, Lemmas 6.2 and 6.3 (Section 6.2);
-* `MilnorAlgDep.CharP.DLogA`: `W`, `dlog_A`, Lemma 6.4 (Section 6.3);
-* `MilnorAlgDep.CharP.StepATwo`: Proposition 6.1, by an argument which needs only two
-  `ψ`-independent elements (Section 6.2);
+* `MilnorAlgDep.CharP.LevelV`: levels and heights of elements of `V` (Section 5), the
+  hypotheses `CharPHyp` (Section 6.1), equation `eq:sum` (Appendix A.3);
+* `MilnorAlgDep.CharP.StepA`: the function `n` (Section 6.2), and Lemmas A.4 and A.5 of the
+  appendix, which are not used;
+* `MilnorAlgDep.CharP.DLogA`: `W`, `dlog_A`, Lemma 5.1 (Section 5.1);
+* `MilnorAlgDep.CharP.StepATwo`: leading terms, Lemma 5.2 (Section 5.2), and Step A:
+  Proposition 6.1 with Lemmas 6.2-6.4 (Section 6.2);
 * `MilnorAlgDep.CharP.AdaptedModel`: `K₀`, `Δ`, Lemma 6.5, and `τ : K₀ → L` from the abstract
   Step B (Section 6.3, Proposition 6.9);
 * `MilnorAlgDep.CharP.StepCFields`: field-theoretic lemmas for Step C: the eigenvalue lemma in a

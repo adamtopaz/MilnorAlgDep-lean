@@ -9,7 +9,7 @@ public import Mathlib.RingTheory.MvPolynomial.Expand
 # Polynomials with vanishing partial derivatives
 
 This file formalizes the part of blueprint Lemma 2.1 (`lem:standard`), (S1), used later
-(in the proof of Lemma 4.5, `lem:lax`): if all partial derivatives of `f ∈ R[Yᵢ : i ∈ σ]` vanish,
+(in the proof of Lemma A.1, `lem:lax`): if all partial derivatives of `f ∈ R[Yᵢ : i ∈ σ]` vanish,
 then
 
 * `f` is constant if `R` is a domain of characteristic `0` (`MilnorAlgDep.eq_C_of_pderiv_eq_zero`);
