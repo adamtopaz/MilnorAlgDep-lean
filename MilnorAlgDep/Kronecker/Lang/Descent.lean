@@ -30,9 +30,8 @@ namespace MilnorAlgDep.Lang
 
 open MvPolynomial
 
-variable {Ω : Type*} [Field Ω] [IsAlgClosed Ω] [CharZero Ω]
+variable {Ω : Type*} [Field Ω] [CharZero Ω]
 
-omit [IsAlgClosed Ω] in
 /-- An irreducible bivariate polynomial with infinitely many torsion zeros is associated to one
 with algebraic coefficients. -/
 theorem exists_associated_isAlgebraic {P : MvPolynomial (Fin 2) Ω} (hP : Irreducible P)
