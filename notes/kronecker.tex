@@ -231,6 +231,35 @@ Then $\varphi=r^{\deg}\circ\tau_*$ for a field embedding $\tau\colon K\to L$ and
 
 For geometric constants this is Theorem B of the blueprint; a subfield of dimension $\le1$ is one of transcendence degree $\le1$ over $k_0$, so the hypothesis is \textup{(A3)}. For Kronecker constants in characteristic $0$ it is open; Theorem~\ref{thm:genus0} is the first case.
 
+\section{Places}\label{sec:genplaces}
+
+\emph{Proposal (November 28, 2026), following a suggestion of A.~Topaz that the notion of place has to be generalized together with the notion of constants. Nothing in this section is used elsewhere yet, and the statements have not been checked beyond what is written.}
+
+For a field with constants let $H(F)=F/\mathcal S(F)^\times$ be the set of orbits, with the multiplication of $F$ and the multivalued addition
+$\alpha\boxplus\beta=\{[a+b]:a\in\alpha,\ b\in\beta\}$ (the quotient hyperfield of Krasner).
+The ring $\Kr_*(F;\mathcal S)$ depends only on $H(F)$: it is the tensor algebra of $H(F)^\times\otimes\QQ$ modulo the elements $\alpha\otimes\beta$ with $1\in\alpha\boxplus\beta$.
+In the geometric case $H(F)$ is the projective space of $F$ over the constants with its lines.
+
+\begin{definition}[Place]\label{def:place}
+A \emph{place} of $(F,\mathcal S)$ is a map $\lambda\colon H(F)\to\Lambda$ with $\lambda(0)=0$, $\lambda(\alpha\beta)=\lambda(\alpha)\lambda(\beta)$ and $\lambda(\alpha\boxplus\beta)\subset\lambda(\alpha)\boxplus\lambda(\beta)$, where $\Lambda$ is one of:
+\begin{enumerate}[label=\textup{(\Alph*)}]
+\item[\textup{(V)}] $\Gamma\cup\{\infty\}$ for an ordered abelian group $\Gamma$, with $a\boxplus b=\min(a,b)$ for $a\ne b$ and $a\boxplus a=[a,\infty]$: a valuation whose units contain $\mathcal S(F)^\times$;
+\item[\textup{(L)}] for a valuation as in \textup{(V)} with residue field $\kappa$: the quotient of $F$ by the subgroup of units whose residue lies in $\mathcal S(\kappa)$. Its group is an extension of $\Gamma$ by $\kappa^\times/\mathcal S(\kappa)^\times$; the place is ``order and leading coefficient modulo constants''. Tensored with $\QQ$ and split by a uniformizer it is the tame pair $(m_P,u_P)$ of Section~\ref{sec:values};
+\item[\textup{(A)}] $\mathbb R_{\ge0}$ with $a\boxplus b=[\,|a-b|,a+b\,]$ (that is, $\CC/U(1)$; for a real place one may take $\mathbb R/\{\pm1\}$, where $a\boxplus b=\{|a-b|,a+b\}$): an absolute value which is $1$ on $\mathcal S(F)^\times$;
+\item[\textup{(O)}] $\{0,1,-1\}$ with the addition of signs: an ordering for which $\mathcal S(F)^\times$ is positive. There are none if $-1$ is a constant, and $\QQ$-coefficients do not see them.
+\end{enumerate}
+\end{definition}
+
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Places are the primary datum.} For a family $M$ of places of types \textup{(V)}, \textup{(A)} the elements which are units at all of them satisfy \textup{(C0)}; conversely $\mathcal S$ determines the family of all its places.
+The valuations trivial on $k_0$ give the geometric constants. All valuations together with all archimedean absolute values give $\mu\cup\{0\}$: this is Kronecker's theorem. All valuations without the archimedean absolute values give Example~\ref{ex:constants}(3), for which rigidity fails.
+\item \emph{Functoriality.} Places can be composed with maps $H(F)\to H(F')$ which respect the multiplication and the multivalued addition. The hypothesis of Lemma~\ref{lem:rigid} says that $\sigma$ is such a map composed with a place of type \textup{(A)}, and the fundamental theorem of projective geometry is the corresponding statement for geometric constants.
+So Target~\ref{tg:U} splits into two statements: a homomorphism of the rings $\Kr_*$ is, up to a rational factor, induced by a map $H(K)\to H(L)$ of this kind; and such a map is induced by an embedding of fields.
+\item \emph{What the rings see.} Lemma~\ref{lem:values} and Theorem~\ref{thm:places} say that a Steinberg-compatible homomorphism pulls back the rational shadow of a place of type \textup{(L)} to one of the same type. Places of type \textup{(A)} have no such shadow: there is no bilinear symbol with values in a $\QQ$-vector space attached to an archimedean place.
+In the proof of Theorem~\ref{thm:genus0} they enter only after the geometric places have produced the map $\sigma$ on the residue fields.
+\item \emph{Product formula.} Step 3 of the proof of Theorem~\ref{thm:genus0} uses the product formula for the places of $F'(s)$ over $F'$ to determine the weights $r_P$. The analogous statement in dimension one would be the uniqueness of the product formula of a number field (Artin--Whaples).
+\end{enumerate}
+
 \section{Two lemmas on fields of characteristic zero}\label{sec:arith}
 
 Both are proved by hand and are being formalized (work package K3a).
