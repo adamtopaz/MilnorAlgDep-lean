@@ -9,9 +9,13 @@ public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
 /-!
 # Algebraic independence and Kähler differentials
 
-This file formalizes the general form of blueprint Lemma A.1 (`lem:lax`, "Lax property"): over a
-perfect field `l`, elements of `E` whose differentials are linearly independent in `Ω[E⁄l]` are
-algebraically independent (`MilnorAlgDep.algebraicIndependent_of_linearIndependent_kaehler_D`).
+This file formalizes the general fact that algebraically dependent elements have linearly
+dependent differentials (cf. Lemma 2.1 (S2) and Remark 8.3 of the blueprint): over a perfect field
+`l`, elements of `E` whose differentials are linearly independent in `Ω[E⁄l]` are algebraically
+independent (`MilnorAlgDep.algebraicIndependent_of_linearIndependent_kaehler_D`). The lax property,
+blueprint Lemma A.1 (`lem:lax`), is its version for points in a model. The general form is used
+in place of Lemma 3.1 (`MilnorAlgDep.Standard.SepCrit`), for (S3) and, in characteristic `0`,
+for the criterion `algebraicIndependent_iff_linearIndependent_kaehler_D`.
 
 The proof is the blueprint's: take a non-zero relation `f` of minimal total degree. If all
 partial derivatives of `f` vanish, then `f` is constant (characteristic `0`) or a `p`-th power
@@ -32,10 +36,11 @@ open KaehlerDifferential MvPolynomial IntermediateField
 
 variable {l E : Type*} [Field l] [Field E] [Algebra l E]
 
-/-- **Blueprint Lemma A.1 (Lax property)**, general form: over a perfect field `l`, if the
-differentials `d yᵢ` are linearly independent in the `E`-vector space `Ω[E⁄l]`, then the `yᵢ` are
-algebraically independent over `l`. Equivalently, algebraically dependent elements have linearly
-dependent differentials. -/
+/-- Algebraically dependent elements have linearly dependent differentials (the general fact
+behind blueprint Lemma 2.1 (S2), Remark 8.3 and the lax property Lemma A.1, which is its version for
+points in a model): over a perfect field `l`, if the differentials `d yᵢ` are linearly independent
+in the `E`-vector space `Ω[E⁄l]`, then the `yᵢ` are algebraically independent over `l`. It is used
+in place of Lemma 3.1 and for (S3). -/
 theorem algebraicIndependent_of_linearIndependent_kaehler_D [PerfectField l] {ι : Type*}
     {y : ι → E} (h : LinearIndependent E fun i ↦ D l E (y i)) : AlgebraicIndependent l y := by
   rw [algebraicIndependent_iff]
@@ -98,9 +103,9 @@ theorem linearIndependent_kaehler_D_of_algebraicIndependent [CharZero l] {ι : T
   let f : ι → t := fun i ↦ ⟨y i, hst (Set.mem_range_self i)⟩
   exact hli.comp f fun i j hij ↦ hy.injective (congrArg Subtype.val hij)
 
-/-- **Characteristic `0` criterion** (blueprint Lemma 2.1 (S2) and Lemma A.1 in characteristic
-`0`): if `l` has characteristic `0`, a family `y` is algebraically independent over `l` if and
-only if the differentials `d yᵢ` are linearly independent in `Ω[E⁄l]`. -/
+/-- **Characteristic `0` criterion** (blueprint Lemma 2.1 (S2) and Remark 8.3, in
+characteristic `0`): if `l` has characteristic `0`, a family `y` is algebraically independent over
+`l` if and only if the differentials `d yᵢ` are linearly independent in `Ω[E⁄l]`. -/
 theorem algebraicIndependent_iff_linearIndependent_kaehler_D [CharZero l] {ι : Type*}
     {y : ι → E} : AlgebraicIndependent l y ↔ LinearIndependent E fun i ↦ D l E (y i) :=
   ⟨linearIndependent_kaehler_D_of_algebraicIndependent,

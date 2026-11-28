@@ -94,13 +94,20 @@ $`\psi = r[\tau]` satisfying (A1) and (A2).
 
 {docstring MilnorAlgDep.theoremA_converse_perfectClosure}
 
-The hypotheses of Theorem A can be satisfied together: if a perfect field $`L` contains $`d`
-elements algebraically independent over $`l`, then $`K = L`, $`k = l` and $`\psi = [\,\cdot\,]`
-satisfy (A1)–(A4), and $`L = \QQ(X_0, X_1)` is an explicit example.
+The hypotheses of Theorem A can be satisfied together: if $`L` contains two elements
+algebraically independent over $`l`, then $`K = L`, $`k = l` and $`\psi = [\,\cdot\,]`
+satisfy (A1)–(A4).
+Explicit examples are $`L = \QQ(X_0, X_1)` in characteristic $`0` (for {name}`theoremA_perfect`)
+and $`L = \FF_p(X_0, X_1)` in characteristic $`p` (for {name}`theoremA`; this field is not
+perfect).
 
 {docstring MilnorAlgDep.theoremA_perfect_hypotheses}
 
 {docstring MilnorAlgDep.theoremA_perfect_hypotheses_ratFunc}
+
+{docstring MilnorAlgDep.theoremA_hypotheses}
+
+{docstring MilnorAlgDep.theoremA_hypotheses_ratFunc_charP}
 
 For function fields of transcendence degree at least $`2` over algebraically closed fields, a
 statement of this kind is due to {citet Bib.BT}[].
@@ -242,7 +249,7 @@ For this we run the computation above on leading terms: the same identity shows 
 discrepancy $`n(x) = \lev \psi(1-x) - \lev \psi(x)` satisfies $`n(xy) > \max(n(x), n(y))`
 whenever $`x, y` are $`\psi`-independent and $`n(x), n(y) > 0`.
 In a perfect field of positive characteristic $`q` this is impossible, because
-$`n(x^{1/q}) = n(x)`; this is the only place where (A4) is used.
+$`n(x^{1/q}) = n(x)`; this is the only place in the proof of Theorem A where (A4) is used.
 Once the levels are known to agree, the characteristic $`0` computation runs in the model.
 
 A reader interested only in characteristic $`0` can skip {ref "sec:levels"}[Chapters 3] and
@@ -291,7 +298,8 @@ non-surjective homomorphisms), so it should be read as a detailed proposal for a
 Theorems A–D, as stated there, are machine-checked, and the formal proofs follow the blueprint,
 with some simplifications which are recorded where they occur.
 Lemma 3.1 is not formalized (a criterion in terms of differentials is used instead), and
-Lemmas A.1–A.5 of {ref "sec:app"}[Appendix A] are formalized but not used.
+Lemmas A.1–A.5 of {ref "sec:app"}[Appendix A] are formalized but not used in the proofs of the
+theorems.
 An earlier version of the blueprint required three independent elements in (A3) when
 $`\chr L > 0`, and proved {cref "prop:levels"}[] with the lemmas that are now in the appendix;
 the formalization first followed that version, and then the present proof, which is shorter and
@@ -338,7 +346,8 @@ In detail:
   * {ref "ss:end"}[Section 6.7]
 *
   * Converse of Theorem A, non-vacuity of its hypotheses
-  * {name}`theoremA_converse`, {name}`theoremA_perfect_hypotheses`
+  * {name}`theoremA_converse`, {name}`theoremA_perfect_hypotheses`,
+    {name}`theoremA_hypotheses_ratFunc_charP`
   * {ref "ss:statementA"}[Section 1.1]
 *
   * Lemmas 7.1–7.3

@@ -6,7 +6,7 @@ public import MilnorAlgDep.CharP.Trichotomy
 # The quadrangle lemma
 
 Blueprint, Appendix A.2: Lemma A.3 (`lem:quadrangle`), element-wise. (In earlier versions of the
-blueprint this was Section 5 and Lemma A.3.) Like the rest of the blueprint's Appendix A, this file
+blueprint this was Section 5 and Lemma 5.1.) Like the rest of the blueprint's Appendix A, this file
 is not used in the proof of Theorem A.
 
 Points are given by transcendental elements: `A = Q_{a₀}`, …, `H = Q_{h₀}`. "`X` lies on the line

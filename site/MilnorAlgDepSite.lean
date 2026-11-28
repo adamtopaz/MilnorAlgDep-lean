@@ -47,7 +47,7 @@ same numbering, and gives the proofs as they were formalized.
 Each numbered statement is followed by the Lean declaration that formalizes it, rendered from
 the Lean sources; {ref "sec:formalization"}[Chapter 9] explains how the formalization is
 organized and where it deviates from the blueprint, and {ref "sec:app"}[Appendix A] contains the
-blueprint's appendix, which is formalized but not used.
+blueprint's appendix, which is formalized but not used in the proofs of the theorems.
 
 The blueprint is an unrefereed draft.
 Its proofs are now machine-checked in full: Theorems A, B, C and D are formalized in all

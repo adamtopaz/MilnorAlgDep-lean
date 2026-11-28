@@ -9,8 +9,9 @@ public import MilnorAlgDep.Standard.SepCrit
 
 Blueprint, Section 4: Definition 4.1 and Lemma 4.2, together with two facts about differentials
 in a model: the separability criterion (replacing Lemma 3.1, see `MilnorAlgDep.Standard.SepCrit`)
-and the lax property in its general form (Lemma A.1, `lem:lax`, from the blueprint's appendix;
-only used there).
+and the general form of the lax property in a model
+(`algebraicIndependent_of_linearIndependent_modelD`; blueprint Lemma A.1, `lem:lax`, from the
+appendix, is its version for points).
 
 Numbering: Definition 4.1 (model), Lemma 4.2 (`lem:model`), Lemma 4.3 (`lem:pointsmodel`),
 Definition 4.4 (model level, height, line); Lemma A.1 (`lem:lax`), Lemma A.2 (`lem:trichotomy`).

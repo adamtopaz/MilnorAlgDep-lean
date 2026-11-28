@@ -269,8 +269,9 @@ theorem algebraicIndependent_pair_of_linearIndependent_modelD [PerfectField l] {
 
 /-- Normalization via differentials (the mechanism of blueprint Lemma A.2(d)): if `x, y, z ∈ L_B`
 have pairwise linearly independent differentials in `Ω_B` and `z` is algebraic over `l(x, y)`,
-then `(x, y, z)` is normalized. (Pairwise algebraic independence follows from Lemma A.1 and
-separability from `isSeparable_of_linearIndependent_modelD_pair`.) -/
+then `(x, y, z)` is normalized. (Pairwise algebraic independence follows from
+`algebraicIndependent_of_linearIndependent_modelD` and separability from
+`isSeparable_of_linearIndependent_modelD_pair`.) -/
 theorem isNormalized_of_linearIndependent_modelD [PerfectField l] {ι : Type*} {B : ι → L}
     (hx : x ∈ model l B) (hy : y ∈ model l B) (hz : z ∈ model l B)
     (hxy : LinearIndependent (model l B) ![modelD l B x, modelD l B y])

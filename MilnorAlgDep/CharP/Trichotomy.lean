@@ -7,7 +7,7 @@ public import MilnorAlgDep.CharP.Normalized
 # The trichotomy
 
 Blueprint, Appendix A.1: Lemma A.2 (`lem:trichotomy`), element-wise. (In earlier versions of the
-blueprint this was Lemma A.2.) Like the rest of the blueprint's Appendix A, this file is not used
+blueprint this was Lemma 4.6.) Like the rest of the blueprint's Appendix A, this file is not used
 in the proof of Theorem A.
 
 Let `B` be a transcendence basis of `L / l`, let `(x, y, z)` be a normalized triple of three

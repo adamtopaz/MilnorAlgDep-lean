@@ -102,7 +102,8 @@ The statements of Theorems A–D and the definitions they mention ({name}`V`, th
 {name}`VOf.cls`, {name}`VAlgIndep`, and {name}`MilnorKQ` with its grading) were written and
 reviewed at the start of the formalization, before any proof, and were changed afterwards only by
 explicit decision; this text calls them the _frozen_ statements.
-The one change to their hypotheses followed the revision of the blueprint: (A3) and the
+Apart from dropping hypotheses that turned out to be unused ({ref "ss:formalAdds"}[Section 8.4]),
+the one change to their hypotheses followed the revision of the blueprint: (A3) and the
 hypotheses of Theorem D ask for two elements in every characteristic, where an earlier version of
 the blueprint asked for three in positive characteristic.
 `TheoremA.lean` contains the frozen statements of Theorem A, each proved by forwarding to a theorem
@@ -192,7 +193,8 @@ tag := "ss:table"
 *
   * converse of Theorem A (1.1)
   * {name}`theoremA_converse`, {name}`theoremA_converse_perfectClosure`,
-    {name}`theoremA_perfect_hypotheses`, {name}`theoremA_perfect_hypotheses_ratFunc`
+    {name}`theoremA_perfect_hypotheses`, {name}`theoremA_perfect_hypotheses_ratFunc`,
+    {name}`theoremA_hypotheses`, {name}`theoremA_hypotheses_ratFunc_charP`
 *
   * Theorems B, C, D
   * {name}`theoremB`, {name}`theoremB_unique`,
@@ -235,7 +237,7 @@ tag := "ss:table"
   * Lemma 2.2
   * {name}`eigenvalue_mem_primeField`
 *
-  * Lemma A.1 (lax property), general form
+  * algebraically dependent elements have dependent differentials (general form of Lemma A.1)
   * {name}`algebraicIndependent_of_linearIndependent_kaehler_D`,
     {name}`algebraicIndependent_iff_linearIndependent_kaehler_D`
 *
@@ -513,8 +515,9 @@ _Standard facts_ ({ref "sec:conv"}[Chapter 2]).
   then shows that $`P` is algebraic over $`l`.
   This also avoids the blueprint's linear disjointness step.
   The kernel of $`d` (the blueprint's "standard" first step) is proved by a $`p`-basis argument.
-* _The lax property (Lemma A.1) is proved in a general form_, for any family in any extension of
-  a perfect field, without models; in characteristic $`0` its converse holds, which gives the
+* _Algebraically dependent elements have linearly dependent differentials_, for any family in any
+  extension of a perfect field, without models (the lax property, Lemma A.1, is the version of
+  this fact for points in a model; the general form is used for (S3) and in place of Lemma 3.1); in characteristic $`0` its converse holds, which gives the
   criterion "algebraically independent if and only if the differentials are linearly
   independent".
 * _The eigenvalue lemma avoids Gauss's lemma_ ({ref "ss:eigenvalue"}[Section 2.4.5]).

@@ -20,8 +20,12 @@ It records further facts about levels: how the lines of collinear points in a mo
 level triple, and a compatibility of level triples in a plane.
 
 *This appendix is not used in the proofs of Theorems A–D.*
-All its lemmas are formalized, and none of the corresponding declarations occurs among those that
-{name}`theoremA` depends on (checked by walking the dependencies of {name}`theoremA`).
+All its lemmas are formalized, and the declarations that formalize Lemmas A.1–A.5 themselves
+({name}`not_linearIndependent_modelD_of_not_algebraicIndependent`, the trichotomy lemmas,
+{name}`quadrangle`, {name}`CharPHyp.c_eq_ν`, {name}`CharPHyp.c_add_c`) do not occur among those
+that {name}`theoremA` depends on (checked by walking the dependencies of {name}`theoremA`).
+Two auxiliary declarations shown below are used elsewhere: {name}`CharPHyp.ψK_add`, in
+{cref "lem:K0"}[] (a), and {name}`CharPHyp.n_inv_nonneg_of_n_eq_zero`, in (eq:defect).
 In an earlier version of the blueprint they were used to prove {cref "prop:levels"}[], under the
 stronger hypothesis that there are three $`\psi`-independent elements; see Remark A.6.
 We keep the assumptions and the notation of Chapters 3–5.
@@ -36,8 +40,8 @@ If $`P_1, \dots, P_m` are distinct points with $`\rk\{P_1, \dots, P_m\} < m`, th
 $`\omega_A(P_1), \dots, \omega_A(P_m)` are linearly dependent.
 :::
 
-The proof is the general form of {cref "ss:lax-general"}[], applied to $`E = L_B`; in a model it
-reads:
+The proof is that of the general fact of {cref "ss:lax-general"}[] (algebraically dependent
+elements have dependent differentials), applied to $`E = L_B`; in a model it reads:
 
 {docstring MilnorAlgDep.algebraicIndependent_of_linearIndependent_modelD}
 

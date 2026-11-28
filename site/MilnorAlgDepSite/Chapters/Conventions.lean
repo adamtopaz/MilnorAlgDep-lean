@@ -286,8 +286,9 @@ $`X^p` and $`y \in M(x^p) = M`.
 {docstring MilnorAlgDep.isAlgebraic_of_forall_exists_pow_pow_eq}
 
 So the blueprint's discrete valuation is replaced by the perfect core
-$`P = \bigcap_j E^{p^j}` ({name}`perfectCore`) and the general form of the lax
-property ({ref "ss:lax-general"}[Section 2.4.4]), applied over the perfect field $`P`.
+$`P = \bigcap_j E^{p^j}` ({name}`perfectCore`) and the fact that linearly independent
+differentials imply algebraic independence ({ref "ss:lax-general"}[Section 2.4.4]), applied over
+the perfect field $`P`.
 
 {docstring MilnorAlgDep.exists_pow_pow_eq_kaehler_D_ne_zero}
 
@@ -302,15 +303,18 @@ Lean this is part of the characteristic $`0` criterion below.
 tag := "ss:lax-general"
 %%%
 
-The lax property ({cref "lem:lax"}[]) holds in the following general form, for any family in
-any extension $`E` of a perfect field $`l`: if $`y_1, \dots, y_m \in E` have linearly independent differentials
-in $`\Omega_{E|l}`, then they are algebraically independent over $`l`.
-It is used for (S3) above and, in characteristic $`0`, gives a criterion for algebraic
-independence.
+Algebraically dependent elements have linearly dependent differentials (cf. (S2) and
+{cref "ss:onformalization"}[]), for any family in any extension $`E` of a perfect field $`l`: if
+$`y_1, \dots, y_m \in E` have linearly independent differentials in $`\Omega_{E|l}`, then they
+are algebraically independent over $`l`.
+The lax property ({cref "lem:lax"}[], in the appendix) is the version of this fact for points in
+a model.
+The general form is used for (S3) above, in place of Lemma 3.1 ({cref "ss:sepcrit"}[]), and, in
+characteristic $`0`, gives a criterion for algebraic independence.
 
 {docstring MilnorAlgDep.algebraicIndependent_of_linearIndependent_kaehler_D}
 
-_Proof (the blueprint's proof of Lemma A.1)._
+_Proof (as in the blueprint's proof of Lemma A.1)._
 Let $`f` be a non-zero relation of minimal total degree.
 If all partial derivatives of $`f` vanish, then $`f` is constant or $`f = g^p` by (S1), and $`g`
 would be a relation of smaller degree.

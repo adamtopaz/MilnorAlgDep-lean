@@ -166,9 +166,9 @@ represents $`\psi(1-s) - \psi(s)`:
 
 Let $`x, y \in K` be $`\psi`-independent.
 In the next two lemmas we fix a transcendence basis $`A` adapted to $`\psi(x), \psi(y)`
-({name}`exists_trBasis_pair`) and put $`\sigma_x = \dlog_A \psi(x)`,
-$`\sigma_y = \dlog_A \psi(y)`; these are linearly independent, so
-$`\dlog_A \psi(xy) = \sigma_x + \sigma_y \neq 0`, and therefore $`xy \notin k` and
+({name}`exists_trBasis_pair`) and put $`\xi = \dlog_A \psi(x)`,
+$`\eta = \dlog_A \psi(y)`; these are linearly independent, so
+$`\dlog_A \psi(xy) = \xi + \eta \neq 0`, and therefore $`xy \notin k` and
 $`\hgt_A \psi(xy) = 0` ({name}`CharPHyp.mul_spec`).
 Let
 $$`u = \frac{x(1-y)}{x-1}, \qquad \text{so that} \qquad 1 - xy = (1 - x)(1 - u).`
@@ -192,15 +192,15 @@ $`y`.
 
 _Proof._
 By (eq:nht) the elements $`\psi(1-x)` and $`\psi(1-y)` have positive height, so they lie in
-$`pW_A = \ker \dlog_A`, and (eq:u) gives $`\dlog_A \psi(u) = \sigma_x \neq 0`.
+$`pW_A = \ker \dlog_A`, and (eq:u) gives $`\dlog_A \psi(u) = \xi \neq 0`.
 Hence $`u \notin k` and $`\hgt_A \psi(u) = 0` ({name}`CharPHyp.u_spec`).
 By (eq:nht), applied to $`x`, $`u` and $`xy`, the elements
 $$`v_1 = \psi(1-x), \qquad v_2 = \psi(1-u), \qquad v_3 = \psi(1-xy)`
 have heights $`n(x)`, $`n(u)`, $`n(xy)`, and their leading terms are non-zero multiples of
-$`\sigma_x`, $`\sigma_x` and $`\sigma_x + \sigma_y`.
-As $`v_1 + v_2 = v_3`, {cref "lem:leading"}[] (a) with $`S = L_A\, \sigma_x` gives
+$`\xi`, $`\xi` and $`\xi + \eta`.
+As $`v_1 + v_2 = v_3`, {cref "lem:leading"}[] (a) with $`S = L_A\, \xi` gives
 $`n(x) < n(xy)`.
-(That a non-zero multiple of $`\sigma_x + \sigma_y` is not in $`L_A\, \sigma_x` is
+(That a non-zero multiple of $`\xi + \eta` is not in $`L_A\, \xi` is
 {name}`eq_zero_of_mem_span_of_mem_span`.)
 By symmetry $`n(y) < n(xy)`.
 
@@ -212,15 +212,15 @@ Then $`n(xy) = n(x)`; in particular $`xy` is small.
 {docstring MilnorAlgDep.CharPHyp.n_mul_eq}
 
 _Proof._
-By (eq:nht), $`\psi(1-y)` has height $`0` and $`\dlog_A \psi(1-y) = \mu\, \sigma_y` with
+By (eq:nht), $`\psi(1-y)` has height $`0` and $`\dlog_A \psi(1-y) = \mu\, \eta` with
 $`\mu \in L_A^\times`.
 As $`n(1/y) = 0`, also $`\psi(1-y) - \psi(y)` has height $`0`, so its image
-$`(\mu - 1)\sigma_y` under $`\dlog_A` is not zero, and $`\mu \neq 1`.
-Again $`\psi(1-x) \in pW_A`, so (eq:u) gives $`\dlog_A \psi(u) = \sigma_x + \mu\, \sigma_y \neq 0`;
+$`(\mu - 1)\eta` under $`\dlog_A` is not zero, and $`\mu \neq 1`.
+Again $`\psi(1-x) \in pW_A`, so (eq:u) gives $`\dlog_A \psi(u) = \xi + \mu\, \eta \neq 0`;
 hence $`u \notin k` and $`\hgt_A \psi(u) = 0`.
 Now the elements $`v_1, v_2, v_3` of the previous proof have heights $`n(x)`, $`n(u)`, $`n(xy)`,
-and their leading terms are non-zero multiples of $`\sigma_x`, of $`\sigma_x + \mu\, \sigma_y`
-and of $`\sigma_x + \sigma_y`.
+and their leading terms are non-zero multiples of $`\xi`, of $`\xi + \mu\, \eta`
+and of $`\xi + \eta`.
 The second of these lines is different from the other two because $`\mu \neq 0, 1` (the
 determinants are $`\mu` and $`1 - \mu`), and {cref "lem:leading"}[] (b) gives $`n(x) = n(xy)`.
 
@@ -285,8 +285,8 @@ on leading terms.
 Heuristically, $`n` behaves like a discrete valuation of $`K` ({cref "lem:small"}[] is a weak
 form of $`n(xy) = n(x) + n(y)`), and {cref "lem:nosmall"}[] expresses that a perfect field of
 positive characteristic has none.
-Hypothesis (A4) is used only in {cref "lem:nosmall"}[] (and, in the formal proof, in the reduction
-to a perfect field $`K`, {ref "ss:reductions"}[Section 6.1]).
+In the proof of Theorem A, hypothesis (A4) is used only in {cref "lem:nosmall"}[] (and, in the
+formal proof, in the reduction to a perfect field $`K`, {ref "ss:reductions"}[Section 6.1]).
 
 # The adapted model
 %%%
@@ -317,8 +317,7 @@ $`\psi`-independent.
   If $`x` is primitive, then
   $$`\Delta(1-x) = \mu(x)\, \Delta(x) \qquad \text{for a unique } \mu(x) \in F^\times,
     \text{ and } \mu(x) \in Q_x.`
-* *(c)* $`x_1, \dots, x_d` are primitive and $`\Delta(x_1), \dots, \Delta(x_d)` are linearly
-  independent.
+* *(c)* $`x_1, x_2` are primitive and $`\Delta(x_1), \Delta(x_2)` are linearly independent.
   For any three lines in $`\Omega` there is a primitive $`z` such that $`F \Delta(z)` is none of
   them.
 :::

@@ -150,8 +150,8 @@ Never write `_` or `*` outside math: they are emphasis and bold in Verso (`_emph
 Let $`K` and $`L` be fields ...
 :::
 
-:::lem "4.6" (title := "Trichotomy") (tag := "lem:trichotomy")
-Let $`P, Q, R` be distinct collinear points ...
+:::lem "5.2" (title := "Leading terms") (tag := "lem:leading")
+Let $`v_1, v_2, v_3 \in V \sm 0` with $`v_1 + v_2 = v_3` ...
 :::
 ```
 
@@ -162,9 +162,9 @@ A directive nested inside another needs more colons on the outer one (`::::thm` 
 
 ### Cross-references
 
-* `{cref "lem:trichotomy"}[]` renders "Lemma 4.6" as a link, on any page. It also works for
+* `{cref "lem:leading"}[]` renders "Lemma 5.2" as a link, on any page. It also works for
   chapter and section tags: `{cref "sec:stepA"}[]` renders "Section 6.2". With text,
-  `{cref "lem:trichotomy"}[the trichotomy]`.
+  `{cref "lem:leading"}[the lemma on leading terms]`.
 * `{ref "sec:levels"}[Chapters 3–5]` links to a tagged chapter or section with the given text.
   The text is required: `{ref "x"}[]` renders an empty, invisible link.
 * Tags are set with `%%% tag := "sec:foo" %%%` right after a heading. Statement and section tags

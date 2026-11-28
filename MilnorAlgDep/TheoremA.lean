@@ -13,8 +13,7 @@ and `ψ : Kˣ → V_{L|l}` a homomorphism such that
 
 * (A1) `ker ψ = kˣ`;
 * (A2) for every `x ∈ K \ k`, `ψ(x)` and `ψ(1 - x)` are algebraically dependent over `l`;
-* (A3) there are `x_1, …, x_d ∈ K` with `ψ(x_1), …, ψ(x_d)` algebraically independent over `l`,
-  with `d = 2`;
+* (A3) there are `x_1, x_2 ∈ K` with `ψ(x_1), ψ(x_2)` algebraically independent over `l`;
 * (A4) if `char L > 0`, then `char K > 0`.
 
 Then `char K = char L`, `k` is relatively algebraically closed in `K`, and there are a field

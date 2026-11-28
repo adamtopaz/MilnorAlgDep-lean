@@ -30,8 +30,9 @@ $`\psi(x) \neq 0`, so the dependence condition in (A2) holds trivially.
 More generally one expects that without injectivity $`\psi` is governed by a place of $`K` rather
 than an embedding; this is not treated here.
 (A3) excludes the homomorphisms whose image lies in a single point.
-Hypothesis (A4) is used only in {cref "lem:nosmall"}[], to extract roots of order a power of the
-characteristic of $`K` when $`\chr L > 0`.
+In the proof of Theorem A, hypothesis (A4) is used only in {cref "lem:nosmall"}[], to extract
+roots of order a power of the characteristic of $`K` when $`\chr L > 0`; the proof of
+{cref "thm:C"}[] uses it once more, in {cref "lem:kprime"}[].
 :::
 
 For the example: $`\psi(x) \neq 0` forces $`v(x) \neq 0`; if $`v(x) > 0` then $`v(1-x) = 0`, and if
@@ -54,8 +55,8 @@ tag := "ss:open"
 :::rmk "8.2" (title := "Open points")
 * *(1)* It is not known whether there is a homomorphism $`\psi` satisfying (A1)–(A3) with
   $`\chr K = 0 < \chr L`.
-  Hypothesis (A4) enters only through {cref "lem:nosmall"}[]; {cref "lem:small"}[] and
-  {cref "lem:mixed"}[] hold without it.
+  In the proof of Theorem A, hypothesis (A4) enters only through {cref "lem:nosmall"}[];
+  {cref "lem:small"}[] and {cref "lem:mixed"}[] hold without it.
 * *(2)* {cref "thm:C"}[] assumes $`K \neq k_0`.
   For fields algebraic over the prime field, $`\Kr_*` vanishes in positive degrees in positive
   characteristic, and in characteristic $`0` the question is of a different nature.
@@ -97,8 +98,14 @@ The appendix is not used.
 :::
 
 {ref "sec:formalization"}[Chapter 9] describes the formalization itself.
-The dependency structure above is confirmed by the formal proof: none of the declarations of
-{ref "sec:app"}[Appendix A] occurs among those that {name}`theoremA` depends on.
+The dependency structure above is confirmed by the formal proof: the declarations that formalize
+Lemmas A.1–A.5 themselves ({name}`not_linearIndependent_modelD_of_not_algebraicIndependent`, the
+trichotomy lemmas such as {name}`IsNormalized.trichotomy_lt`, {name}`quadrangle`,
+{name}`CharPHyp.c_eq_ν`, {name}`CharPHyp.c_add_c`) do not occur among those that {name}`theoremA`
+depends on.
+(Some declarations shown in {ref "sec:app"}[Appendix A] are used: the identity
+{name}`CharPHyp.ψK_add` in {cref "lem:K0"}[] (a), and {name}`CharPHyp.n_inv_nonneg_of_n_eq_zero`
+in (eq:defect).)
 Of {cref "lem:normalized"}[], the formal proof of {cref "lem:theta"}[] uses the uniqueness part
 (b) ({name}`IsNormalized.isNormalized_iff`) and an explicit normalized triple
 ({name}`isNormalized_mul`); the existence part (a) is not needed.
@@ -132,7 +139,8 @@ _Hypotheses that are not needed._
 * {cref "lem:lax"}[]: the lines of the points of any algebraically dependent family of
   transcendental elements are linearly dependent; the points need not be distinct
   ({name}`not_linearIndependent_modelD_of_not_algebraicIndependent`).
-  In its general form the lax property holds for any extension of a perfect field, without models
+  The underlying fact, that algebraically dependent elements have linearly dependent
+  differentials, holds for any extension of a perfect field, without models
   ({name}`algebraicIndependent_of_linearIndependent_kaehler_D`).
   So propagation needs no distinctness of the point $`X`.
 * {cref "lem:quadrangle"}[]: the incidences $`G \notin \{A, C, D, E\}` and

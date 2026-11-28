@@ -26,7 +26,7 @@ All statements are in the namespace `MilnorAlgDep`:
 | Theorem A, any `L` | `theoremA` | `MilnorAlgDep/TheoremA.lean` |
 | Theorem A, uniqueness (Lemma 6.13) | `theoremA_perfect_unique`, `theoremA_unique` | `MilnorAlgDep/TheoremA.lean` |
 | Converse of Theorem A | `theoremA_converse`, `theoremA_converse_perfectClosure` | `MilnorAlgDep/Converse.lean` |
-| Hypotheses of Theorem A are satisfiable | `theoremA_perfect_hypotheses`, `theoremA_perfect_hypotheses_ratFunc` | `MilnorAlgDep/Converse.lean` |
+| Hypotheses of Theorem A are satisfiable | `theoremA_perfect_hypotheses`, `theoremA_perfect_hypotheses_ratFunc` (`ℚ(X₀, X₁)`), `theoremA_hypotheses`, `theoremA_hypotheses_ratFunc_charP` (`𝔽_p(X₀, X₁)`) | `MilnorAlgDep/Converse.lean` |
 | Theorem B (relative) | `theoremB`, `theoremB_unique` | `MilnorAlgDep/Milnor/TheoremB.lean` |
 | Theorem C (absolute) | `theoremC`, `theoremC_unique` | `MilnorAlgDep/Milnor/TheoremC.lean` |
 | Theorem D (isomorphisms) | `theoremD` | `MilnorAlgDep/Milnor/TheoremD.lean` |
@@ -34,7 +34,7 @@ All statements are in the namespace `MilnorAlgDep`:
 | Lemma 5.1 (the lattice `W_A` and `dlog_A`) | `W`, `dlogA`, `dlogA_ne_zero_iff`, `span_dlogA_eq_omega`, `exists_trBasis_dlogA` | `MilnorAlgDep/CharP/DLogA.lean`, `CharP/StepATwo.lean` |
 | Lemma 5.2 (leading terms) | `symbolV`, `ite_symbolV_add`, `hgtV_lt_of_add_eq`, `hgtV_eq_of_add_eq` | `MilnorAlgDep/CharP/StepATwo.lean` |
 | Proposition 6.1, Lemmas 6.2-6.4 (Step A) | `CharPHyp.n_eq_zero`, `CharPHyp.n_lt_n_mul`, `CharPHyp.n_mul_eq`, `CharPHyp.not_vAlgIndep_of_pos` | `MilnorAlgDep/CharP/StepATwo.lean` |
-| Appendix A, Lemmas A.1-A.5 (formalized, not used for Theorems A-D) | `not_linearIndependent_modelD_of_not_algebraicIndependent`, `IsNormalized.trichotomy_lt` (and siblings), `quadrangle`, `CharPHyp.c_eq_ν`, `CharPHyp.c_add_c` | `MilnorAlgDep/CharP/Models.lean`, `Trichotomy.lean`, `Quadrangle.lean`, `StepA.lean` |
+| Appendix A, Lemmas A.1-A.5 (formalized; these declarations are not used for Theorems A-D) | `not_linearIndependent_modelD_of_not_algebraicIndependent`, `IsNormalized.trichotomy_lt` (and siblings), `quadrangle`, `CharPHyp.c_eq_ν`, `CharPHyp.c_add_c` | `MilnorAlgDep/CharP/Models.lean`, `Trichotomy.lean`, `Quadrangle.lean`, `StepA.lean` |
 
 The encodings (the group `V l L`, algebraic independence `VAlgIndep`, the rational Milnor ring
 `MilnorKQ`, perfect closures) are explained in the module docstrings of these files and in the

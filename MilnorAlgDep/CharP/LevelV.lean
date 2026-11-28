@@ -430,8 +430,8 @@ end HgtV
 /-! ### The hypotheses of Section 6 -/
 
 /-- The hypotheses of Theorem A in the case `char L > 0`, after the reduction to perfect fields
-(blueprint Section 6.1): `k ⊆ K`, `ψ : Kˣ → V_{L|l}` with (A1), (A2), (A3) with `d = 2` (the two
-elements `x i` made explicit) and (A4) (`K` has positive characteristic). The fields `K`, `L` are
+(blueprint Section 6.1): `k ⊆ K`, `ψ : Kˣ → V_{L|l}` with (A1), (A2), (A3) (the two elements
+`x i` made explicit) and (A4) (`K` has positive characteristic). The fields `K`, `L` are
 assumed perfect, `L` of characteristic `p` and `l` relatively algebraically closed, as separate
 type class arguments.
 
