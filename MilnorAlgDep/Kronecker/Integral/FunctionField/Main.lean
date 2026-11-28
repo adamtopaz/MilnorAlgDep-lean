@@ -6,10 +6,9 @@ public import MilnorAlgDep.Kronecker.Integral.Main
 /-!
 # The integral Kronecker theorem for function fields of one variable
 
-Theorems 1 and 2 of the proof of the integral theorem for curves (Kronecker programme,
-issue #35), for curves of arbitrary genus: the abstract theorem
-(`MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, items E2 and E16 of §9) applied to the curve data
-of function fields of one variable (`functionFieldCurveData`, items E18–E20 of §9).
+Blueprint Theorem 9.3, for curves of arbitrary genus: the abstract theorem
+(`MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, Blueprint Theorem 9.4) applied to the curve data
+of function fields of one variable (`functionFieldCurveData`, Blueprint Proposition 9.26).
 
 **Theorem.** Let `F / k` and `F' / k'` be algebraic function fields of one variable (Tau Ceti's
 `TauCeti.IsFunctionField`) over fields of characteristic `0` that are algebraically closed in
@@ -86,8 +85,8 @@ end FunctionFieldCurve
 variable {k F k' F' : Type*} [Field k] [Field F] [Algebra k F] [Field k'] [Field F']
   [Algebra k' F'] [CharZero k] [CharZero k']
 
-/-- **The integral Kronecker theorem for function fields, abstract form** (Kronecker programme,
-integral theorem, Theorem 2 with items E16 and E18–E20 of §9; issue #35). Let `F / k` and
+/-- **Blueprint Theorem 9.3 for group isomorphisms** (Blueprint Theorem 9.4 with
+Proposition 9.26). Let `F / k` and
 `F' / k'` be algebraic function fields of one variable over fields of characteristic `0`
 algebraically closed in `F` resp. `F'`, with `k` algebraic over `ℚ`, and let `ψ : Fˣ ≃* F'ˣ` be a
 group isomorphism such that `ψ` and `ψ⁻¹` are tame-compatible (with respect to the places of
@@ -113,13 +112,12 @@ namespace MilnorK
 variable {k F k' F' : Type*} [Field k] [Field F] [Algebra k F] [Field k'] [Field F']
   [Algebra k' F'] [CharZero k] [CharZero k']
 
-/-- **The integral Kronecker theorem for function fields of one variable** (Kronecker programme,
-integral theorem, Theorem 2; items E2, E16 and E18–E20 of §9; issue #35). Let `F / k` and
-`F' / k'` be algebraic function fields of one variable (`TauCeti.IsFunctionField`) over fields of
-characteristic `0` that are algebraically closed in `F` resp. `F'`, with `k` algebraic over `ℚ`.
-Then every isomorphism of graded rings `φ : K^M_*(F) ≃+* K^M_*(F')` of integral Milnor rings is
-`τ_*` or `(-1)^deg ∘ τ_*` (multiplication by `(-1)^n` in degree `n`, `MilnorK.negDeg`) for a
-field isomorphism `τ : F ≃+* F'`. -/
+/-- **Blueprint Theorem 9.3**, when `k` and `k'` are algebraically closed in `F` and `F'`. Let
+`F / k` and `F' / k'` be algebraic function fields of one variable (`TauCeti.IsFunctionField`) over
+fields of characteristic `0` that are algebraically closed in `F` resp. `F'`, with `k` algebraic
+over `ℚ`. Then every isomorphism of graded rings `φ : K^M_*(F) ≃+* K^M_*(F')` of integral Milnor
+rings is `τ_*` or `(-1)^deg ∘ τ_*` (multiplication by `(-1)^n` in degree `n`, `MilnorK.negDeg`) for
+a field isomorphism `τ : F ≃+* F'`. -/
 theorem exists_eq_mapEquiv_functionField [Algebra.IsAlgebraic ℚ k] (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) (hF' : IsFunctionField k' F')
     (hex' : IsIntegrallyClosedIn k' F') (φ : MilnorK F ≃+* MilnorK F')
@@ -144,7 +142,8 @@ theorem existsUnique_eq_mapEquiv_functionField [Algebra.IsAlgebraic ℚ k]
   obtain ⟨τ, hτ⟩ := exists_eq_mapEquiv_functionField hF hex hF' hex' φ hφ
   exact ⟨τ, hτ, fun τ' hτ' ↦ eq_of_eq_mapEquiv_or hτ' hτ⟩
 
-/-- **The graded ring isomorphisms of integral Milnor rings of function fields** (Theorem 2):
+/-- **The graded ring isomorphisms of integral Milnor rings of function fields** (Blueprint
+Theorem 9.3):
 under the hypotheses of `MilnorK.exists_eq_mapEquiv_functionField`, a ring isomorphism
 `φ : K^M_*(F) ≃+* K^M_*(F')` is graded if and only if it is `τ_*` or `(-1)^deg ∘ τ_*` for a field
 isomorphism `τ : F ≃+* F'`. -/
@@ -156,8 +155,8 @@ theorem isGraded_iff_functionField [Algebra.IsAlgebraic ℚ k] (hF : IsFunctionF
   ⟨exists_eq_mapEquiv_functionField hF hex hF' hex' φ,
     fun ⟨_, h⟩ ↦ isGraded_of_eq_mapEquiv_or h⟩
 
-/-- **Function fields of one variable are determined by their integral Milnor rings** (Kronecker
-programme, integral theorem; issue #35): under the hypotheses of
+/-- **Function fields of one variable are determined by their integral Milnor rings** (Blueprint
+Theorem 9.3, last statement): under the hypotheses of
 `MilnorK.exists_eq_mapEquiv_functionField`, the integral Milnor rings `K^M_*(F)` and
 `K^M_*(F')` are isomorphic as graded rings if and only if `F` and `F'` are isomorphic fields. -/
 theorem nonempty_ringEquiv_functionField_iff [Algebra.IsAlgebraic ℚ k]
@@ -172,7 +171,7 @@ theorem nonempty_ringEquiv_functionField_iff [Algebra.IsAlgebraic ℚ k]
 /-! ### Without the exactness hypothesis -/
 
 /-- **The integral Kronecker theorem for function fields of one variable**, without exactness of
-the constant fields (Kronecker programme, integral theorem, Theorem 2; issue #35): for
+the constant fields (**Blueprint Theorem 9.3**): for
 algebraic function fields of one variable `F / k`, `F' / k'` over fields of characteristic `0`,
 with `k` algebraic over `ℚ`, every isomorphism of graded rings `φ : K^M_*(F) ≃+* K^M_*(F')` is
 `τ_*` or `(-1)^deg ∘ τ_*` for a field isomorphism `τ : F ≃+* F'`. This is

@@ -9,11 +9,10 @@ public import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Order
 /-!
 # Curve data for the rational function field
 
-§9, item **E17**, of the proof of the integral theorem for curves (Kronecker programme,
-issue #35): curve data (`MilnorAlgDep.Kronecker.CurveData`) for the rational function field
-`K = k(X)` over a field `k` of characteristic `0`, with constants the image of `k`, together
-with (C4) and (C5). This makes the abstract theorem unconditional for rational function fields
-(genus 0 with a rational point).
+Blueprint Remark 9.28 (rational function fields): curve data (`MilnorAlgDep.Kronecker.CurveData`)
+for the rational function field `K = k(X)` over a field `k` of characteristic `0`, with constants
+the image of `k`, together with (C4) and (C5). This makes the abstract theorem unconditional for
+rational function fields (genus 0 with a rational point).
 
 The points are the places of `k(X)` over `k` in the sense of Tau Ceti
 (`TauCeti.Place k (RatFunc k)`: normalized discrete valuations trivial on `k`), and the degree
@@ -42,7 +41,7 @@ multiplicity of `q`, degree `deg q`).
 ## Main definitions
 
 * `MilnorAlgDep.Kronecker.RatFuncCurve.constants`: the constants `k ⊆ k(X)`, as a subfield.
-* `MilnorAlgDep.Kronecker.ratFuncCurveData`: the curve data of `k(X)` (§9, E17).
+* `MilnorAlgDep.Kronecker.ratFuncCurveData`: the curve data of `k(X)` (Blueprint Remark 9.28).
 
 ## Main statements
 
@@ -558,12 +557,12 @@ end RatFuncCurve
 
 open RatFuncCurve TauCeti
 
-/-- **Curve data for the rational function field** (Kronecker programme, integral theorem,
-§9, item E17; issue #35). For a field `k` of characteristic `0`: the field `k(X)`, the
-constants `k` (`RatFuncCurve.constants`), the places of `k(X)` over `k` as points, with their
-normalized valuations, and the degree `[κ(P) : k]` of the residue field as degree. The place of
-an irreducible polynomial `q` has degree `deg q` (`ratFuncCurveData_deg_adicOfIrreducible`) and
-the place at infinity has degree `1` (`ratFuncCurveData_deg_infty`). -/
+/-- **Curve data for the rational function field** (Blueprint Remark 9.28). For a field `k` of
+characteristic `0`: the field `k(X)`, the constants `k` (`RatFuncCurve.constants`), the places of
+`k(X)` over `k` as points, with their normalized valuations, and the degree `[κ(P) : k]` of the
+residue field as degree. The place of an irreducible polynomial `q` has degree `deg q`
+(`ratFuncCurveData_deg_adicOfIrreducible`) and the place at infinity has degree `1`
+(`ratFuncCurveData_deg_infty`). -/
 def ratFuncCurveData (k : Type*) [Field k] [CharZero k] :
     CurveData (RatFunc k) (constants k) (Place k (RatFunc k)) where
   v P := P.valuation
@@ -613,9 +612,9 @@ theorem ratFuncCurveData_ord (P : Place k (RatFunc k)) (f : RatFunc k) :
   rw [CurveData.ord, ratFuncCurveData_v, Place.ord_def]
 
 variable (k) in
-/-- (C5) for `k(X)` (Kronecker programme, integral theorem, §1.3 "Lemma R" and §9, E17;
-issue #35): for points `Q₁ ≠ Q₂` there is `f ≠ 0` whose only pole is `Q₁`, whose zeros are all
-simple, and which vanishes at `Q₂`. -/
+/-- (C5) for `k(X)` (Blueprint Remark 9.28; the analogue of Blueprint Lemma 9.27): for points
+`Q₁ ≠ Q₂` there is `f ≠ 0` whose only pole is `Q₁`, whose zeros are all simple, and which vanishes
+at `Q₂`. -/
 theorem ratFuncCurveData_c5 : (ratFuncCurveData k).C5 := by
   intro Q₁ Q₂ hne
   obtain ⟨f, hf0, hf, hf₁, hf₂⟩ := exists_ord_c5 hne
@@ -628,8 +627,7 @@ theorem ratFuncCurveData_c5 : (ratFuncCurveData k).C5 := by
     exact hf₂
 
 variable (k) in
-/-- (C4) for `k(X)` (Kronecker programme, integral theorem, §1.3 "weak Riemann–Roch" and §9,
-E17; issue #35), from (C5). -/
+/-- (C4) for `k(X)`, from (C5). -/
 theorem ratFuncCurveData_c4 : (ratFuncCurveData k).C4 :=
   (ratFuncCurveData_c5 k).c4
 

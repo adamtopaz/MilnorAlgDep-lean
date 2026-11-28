@@ -7,8 +7,7 @@ public import TauCeti.RingTheory.Valuation.Discrete.TameSymbol
 /-!
 # Tame symbols on the integral Milnor ring and tame compatibility
 
-§1.1, §1.2 and item E2 of §9 of the proof of the integral theorem for curves (Kronecker
-programme, issue #35). This file connects the integral Milnor ring `MilnorK L`
+Blueprint Section 9.3: Lemmas 9.5 and 9.6. This file connects the integral Milnor ring `MilnorK L`
 (`MilnorAlgDep.Milnor.Comparison.Integral`) with the abstract interface
 `MilnorAlgDep.Kronecker.IsTameCompatible` (`MilnorAlgDep.Kronecker.Integral.Defs`).
 
@@ -45,10 +44,10 @@ degree `n`, `MilnorK.negDeg_of_mem_grade`) has degree-one part `x ↦ (τ x)⁻�
 
 ## Assembly
 
-The abstract theorem (E16: a group isomorphism `ψ : Kˣ ≃* Lˣ` with `ψ`, `ψ⁻¹` tame-compatible
-for curve data on both sides is `τ` or `τ⁻¹` for a field isomorphism `τ`) is formalized in
-`MilnorAlgDep.Kronecker.Integral.Theorem` (`Kronecker.exists_ringEquiv_of_isAlgebraic`); this
-file does not import it.
+The abstract theorem (Blueprint Theorem 9.4: a group isomorphism `ψ : Kˣ ≃* Lˣ` with `ψ`, `ψ⁻¹`
+tame-compatible for curve data on both sides is `τ` or `τ⁻¹` for a field isomorphism `τ`) is
+formalized in `MilnorAlgDep.Kronecker.Integral.Theorem`
+(`Kronecker.exists_ringEquiv_of_isAlgebraic`); this file does not import it.
 `MilnorK.exists_ringEquiv_of_isGraded` and `MilnorK.exists_ringEquiv_eq_mapEquiv_of_isGraded`
 derive the final statement from its conclusion, taken as the hypothesis `habs`: every graded ring
 isomorphism `φ` satisfies `φ ∘ ι = ι ∘ τ` or `φ ∘ ι = ι ∘ (τ ·)⁻¹`, that is, `φ = τ_*` or
@@ -120,11 +119,10 @@ noncomputable def tameRep : MilnorK L →+* AddMonoid.End (TameModule v) :=
 theorem tameRep_ι (a : Additive Lˣ) : tameRep v (ι L a) = tameOp v a :=
   lift_ι _ _ a
 
-/-- **The tame symbol on the integral Milnor ring** (§1.2, item E2 of §9): the additive map
+/-- **The tame symbol on the integral Milnor ring** (Blueprint Lemma 9.6 (a)): the additive map
 `∂_v : K^M_*(L) → κ(v)ˣ` with `∂_v {a, b} = res ((-1)^(m n) a^n b^(-m))`, `m = ord_v a`,
 `n = ord_v b` (`MilnorK.tameSymbol_symbol`, `Valuation.tameSymbol_def`); it vanishes on `K^M_1`
-(`MilnorK.tameSymbol_ι`). Only its values on symbols are used. No hypothesis on `v` is needed.
-(Kronecker programme, integral theorem; issue #35.) -/
+(`MilnorK.tameSymbol_ι`). Only its values on symbols are used. No hypothesis on `v` is needed. -/
 noncomputable def tameSymbol : MilnorK L →+ Additive (IsLocalRing.ResidueField v.valuationSubring)ˣ
     where
   toFun x := (tameRep v x (1, 0, 0)).2.2
@@ -140,7 +138,7 @@ theorem tameSymbol_ι (a : Additive Lˣ) : tameSymbol v (ι L a) = 0 := by
   simp [tameSymbol_apply, tameRep_ι, tameOp_apply]
 
 /-- **The tame symbol of `{a, b}`** is Tau Ceti's tame symbol
-`∂_v(a, b) = res ((-1)^(m n) a^n b^(-m))` (§1.2). -/
+`∂_v(a, b) = res ((-1)^(m n) a^n b^(-m))` (Blueprint Lemma 9.6 (a)). -/
 @[simp]
 theorem tameSymbol_symbol (a b : Lˣ) :
     tameSymbol v (symbol L a b) = .ofMul (v.tameSymbol a b) := by
@@ -163,9 +161,8 @@ theorem v_sub_one_lt_one_of_unitGroupToResidueFieldUnits_eq_one
     Subgroup.coe_subtype, ValuationSubring.mem_principalUnitGroup_iff] at hu
   exact (Valuation.isEquiv_valuation_valuationSubring v).lt_one_iff_lt_one.2 hu
 
-/-- **§1.2, as used downstream.** If `{a, b} = 0` in `K^M_*(L)`, then, with `m = ord_v a`,
-`n = ord_v b`, the unit `(-1)^(m n) a^n b^(-m)` is `≡ 1` at `v`. (Kronecker programme, integral
-theorem; issue #35.) -/
+/-- **Blueprint Lemma 9.6 (a), as used downstream.** If `{a, b} = 0` in `K^M_*(L)`, then, with
+`m = ord_v a`, `n = ord_v b`, the unit `(-1)^(m n) a^n b^(-m)` is `≡ 1` at `v`. -/
 theorem v_tameUnit_sub_one_lt_one_of_symbol_eq_zero {a b : Lˣ} (h : symbol L a b = 0) :
     v ((v.tameUnit a b : L) - 1) < 1 :=
   v_sub_one_lt_one_of_unitGroupToResidueFieldUnits_eq_one v
@@ -203,9 +200,9 @@ theorem IsGraded.comp {φ : MilnorK K →+* MilnorK L} {φ' : MilnorK L →+* Mi
 
 variable (φ : MilnorK K ≃+* MilnorK L) (hφ : IsGraded (φ : MilnorK K →+* MilnorK L))
 
-/-- **§1.1: the degree-one part of a graded ring isomorphism** `φ : K^M_*(K) ≃+* K^M_*(L)`,
-as a group isomorphism `Kˣ ≃* Lˣ`; it satisfies `φ (ι x) = ι (degOneEquiv φ hφ x)`
-(`MilnorK.apply_ι_ofMul`). (Kronecker programme, integral theorem; issue #35.) -/
+/-- **Blueprint Lemma 9.5 (a): the degree-one part of a graded ring isomorphism**
+`φ : K^M_*(K) ≃+* K^M_*(L)`, as a group isomorphism `Kˣ ≃* Lˣ`; it satisfies
+`φ (ι x) = ι (degOneEquiv φ hφ x)` (`MilnorK.apply_ι_ofMul`). -/
 noncomputable def degOneEquiv : Kˣ ≃* Lˣ :=
   MulEquiv.ofBijective (MonoidHom.toAdditive.symm (degOne (φ : MilnorK K →+* MilnorK L)))
     (hφ.degOne_bijective φ.bijective)
@@ -242,8 +239,8 @@ theorem map_neg_one_eq_one_or {F : Type*} [FunLike F Kˣ Lˣ] [MonoidHomClass F 
   · exact Or.inl (Units.ext h)
   · exact Or.inr (Units.ext (by rw [h, Units.val_neg, Units.val_one]))
 
-/-- **§1.1: `ψ(-1) = -1`.** Every group isomorphism `Kˣ ≃* Lˣ` of fields maps `-1` to `-1`
-(the unique element of order two, if there is one). -/
+/-- **Blueprint Lemma 9.5 (b): `ψ(-1) = -1`.** Every group isomorphism `Kˣ ≃* Lˣ` of fields maps
+`-1` to `-1` (the unique element of order two, if there is one). -/
 theorem map_neg_one_of_mulEquiv (ψ : Kˣ ≃* Lˣ) : ψ (-1) = -1 := by
   rcases map_neg_one_eq_one_or ψ with h | h
   · have hK : (-1 : Kˣ) = 1 := ψ.injective (h.trans (map_one ψ).symm)
@@ -254,7 +251,8 @@ theorem map_neg_one_of_mulEquiv (ψ : Kˣ ≃* Lˣ) : ψ (-1) = -1 := by
     exact h.trans hL.symm
   · exact h
 
-/-- The degree-one part of a graded ring isomorphism maps `-1` to `-1` (§1.1). -/
+/-- The degree-one part of a graded ring isomorphism maps `-1` to `-1` (Blueprint
+Lemma 9.5 (b)). -/
 theorem degOneEquiv_neg_one : degOneEquiv φ hφ (-1) = -1 :=
   map_neg_one_of_mulEquiv _
 
@@ -275,10 +273,10 @@ theorem _root_.MilnorAlgDep.Kronecker.CurveData.tameUnit_eq_tameUnit {L : Type*}
 
 variable {K L : Type*} [Field K] [Field L]
 
-/-- **§1.1–§1.2, item E2 of §9: the degree-one part of a graded ring homomorphism
+/-- **Blueprint Lemma 9.6 (b): the degree-one part of a graded ring homomorphism
 `K^M_*(K) → K^M_*(L)` is tame-compatible** with respect to every curve data on `L`: the symbol
 `{z, 1 - z}` vanishes in `K^M_*(K)`, hence `{ψ z, ψ (1 - z)}` vanishes in `K^M_*(L)`, hence so does
-its tame symbol at every point. (Kronecker programme, integral theorem; issue #35.) -/
+its tame symbol at every point. -/
 theorem isTameCompatible_degOne {φ : MilnorK K →+* MilnorK L} (hφ : IsGraded φ)
     {l : Subfield L} {Y : Type*} (D : Kronecker.CurveData L l Y) :
     Kronecker.IsTameCompatible D (MonoidHom.toAdditive.symm (degOne φ)) := by
@@ -293,16 +291,15 @@ theorem isTameCompatible_degOne {φ : MilnorK K →+* MilnorK L} (hφ : IsGraded
 
 variable (φ : MilnorK K ≃+* MilnorK L) (hφ : IsGraded (φ : MilnorK K →+* MilnorK L))
 
-/-- **§1.1–§1.2: the degree-one part `ψ` of a graded ring isomorphism is tame-compatible**
-with respect to every curve data on `L`. (Kronecker programme, integral theorem; issue #35.) -/
+/-- **Blueprint Lemma 9.6 (b): the degree-one part `ψ` of a graded ring isomorphism is
+tame-compatible** with respect to every curve data on `L`. -/
 theorem isTameCompatible_degOneEquiv {l : Subfield L} {Y : Type*}
     (D : Kronecker.CurveData L l Y) :
     Kronecker.IsTameCompatible D (degOneEquiv φ hφ : Kˣ →* Lˣ) :=
   isTameCompatible_degOne hφ D
 
-/-- **§1.1–§1.2: the inverse `ψ⁻¹` of the degree-one part of a graded ring isomorphism is
-tame-compatible** with respect to every curve data on `K`. (Kronecker programme, integral theorem;
-issue #35.) -/
+/-- **Blueprint Lemma 9.6 (b): the inverse `ψ⁻¹` of the degree-one part of a graded ring
+isomorphism is tame-compatible** with respect to every curve data on `K`. -/
 theorem isTameCompatible_degOneEquiv_symm {k : Subfield K} {X : Type*}
     (D : Kronecker.CurveData K k X) :
     Kronecker.IsTameCompatible D ((degOneEquiv φ hφ).symm : Lˣ →* Kˣ) := by
@@ -333,8 +330,8 @@ theorem negDegHom_comp_negDegHom : (negDegHom L).comp (negDegHom L) = RingHom.id
     rw [RingHom.comp_apply, negDegHom_ι, map_neg, negDegHom_ι, neg_neg, RingHom.id_apply]
 
 variable (L) in
-/-- **§1.1: the automorphism `(-1)^deg`** of `K^M_*(L)`: multiplication by `(-1)^n` in degree
-`n` (`MilnorK.negDeg_of_mem_grade`), the ring automorphism with `ι a ↦ ι a⁻¹`. -/
+/-- **The automorphism `(-1)^deg`** (Blueprint Section 9.2) of `K^M_*(L)`: multiplication by
+`(-1)^n` in degree `n` (`MilnorK.negDeg_of_mem_grade`), the ring automorphism with `ι a ↦ ι a⁻¹`. -/
 noncomputable def negDeg : MilnorK L ≃+* MilnorK L :=
   RingEquiv.ofRingHom (negDegHom L) (negDegHom L) negDegHom_comp_negDegHom
     negDegHom_comp_negDegHom
@@ -378,7 +375,7 @@ theorem isGraded_mapEquiv (τ : K ≃+* L) :
     IsGraded (mapEquiv τ : MilnorK K →+* MilnorK L) :=
   isGraded_map (τ : K →+* L)
 
-/-- **§1.1, converse:** the degree-one part of `τ_*` is `τ`. -/
+/-- **Blueprint Lemma 9.5 (c):** the degree-one part of `τ_*` is `τ`. -/
 theorem degOneEquiv_mapEquiv (τ : K ≃+* L) (x : Kˣ) :
     (degOneEquiv (mapEquiv τ) (isGraded_mapEquiv τ) x : L) = τ x :=
   congrArg Units.val (degOneEquiv_eq_of_apply_ι _ _ (mapEquiv_ι τ x))
@@ -388,7 +385,7 @@ theorem isGraded_negDeg_mapEquiv (τ : K ≃+* L) :
   rw [RingEquiv.toRingHom_trans]
   exact (isGraded_mapEquiv τ).comp isGraded_negDeg
 
-/-- **§1.1, converse:** the degree-one part of `(-1)^deg ∘ τ_*` is `x ↦ (τ x)⁻¹`. -/
+/-- **Blueprint Lemma 9.5 (c):** the degree-one part of `(-1)^deg ∘ τ_*` is `x ↦ (τ x)⁻¹`. -/
 theorem degOneEquiv_negDeg_mapEquiv (τ : K ≃+* L) (x : Kˣ) :
     (degOneEquiv ((mapEquiv τ).trans (negDeg L)) (isGraded_negDeg_mapEquiv τ) x : L) =
       (τ x)⁻¹ := by
@@ -430,16 +427,16 @@ section Assembly
 variable {K L : Type*} [Field K] [Field L] {k : Subfield K} {X : Type*} {l : Subfield L}
   {Y : Type*}
 
-/-- **The integral theorem for curves, reduced to the abstract theorem** (Theorem 2 = item E16
-of §9 combined with item E2). Let `DK`, `DL` be curve data on `K` and `L`, and suppose the
-conclusion `habs` of the abstract theorem holds for them: every group isomorphism `ψ : Kˣ ≃* Lˣ`
-such that `ψ` and `ψ⁻¹` are tame-compatible is, for some field isomorphism `τ : K ≃+* L`, either
-`τ` or `x ↦ (τ x)⁻¹` on `Kˣ`. (The abstract theorem, E16,
+/-- **The integral theorem for curves, reduced to the abstract theorem** (the passage from group
+isomorphisms to graded rings in the proof of Blueprint Theorem 9.4). Let `DK`, `DL` be curve data on
+`K` and `L`, and suppose the conclusion `habs` of the abstract theorem holds for them: every group
+isomorphism `ψ : Kˣ ≃* Lˣ` such that `ψ` and `ψ⁻¹` are tame-compatible is, for some field
+isomorphism `τ : K ≃+* L`, either `τ` or `x ↦ (τ x)⁻¹` on `Kˣ`. (The abstract theorem,
 `Kronecker.exists_ringEquiv_of_isAlgebraic`, proves `habs` when `K`, `L` have characteristic `0`,
 `DK` satisfies (C5) and `k` is algebraic over `ℚ`; it is not imported here, and the unconditional
 statement is `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`.) Then every graded ring isomorphism
 `φ : K^M_*(K) ≃+* K^M_*(L)` satisfies `φ ∘ ι = ι ∘ τ` or `φ ∘ ι = ι ∘ (τ ·)⁻¹` for a field
-isomorphism `τ`. (Kronecker programme, integral theorem; issue #35.) -/
+isomorphism `τ`. -/
 theorem exists_ringEquiv_of_isGraded (DK : Kronecker.CurveData K k X)
     (DL : Kronecker.CurveData L l Y)
     (habs : ∀ ψ : Kˣ ≃* Lˣ, Kronecker.IsTameCompatible DL (ψ : Kˣ →* Lˣ) →
@@ -459,8 +456,7 @@ theorem exists_ringEquiv_of_isGraded (DK : Kronecker.CurveData K k X)
 
 /-- **Every graded ring isomorphism is `(±1)^deg ∘ τ_*`**, under the conclusion `habs` of the
 abstract theorem (see `MilnorK.exists_ringEquiv_of_isGraded`): `φ = τ_*` or
-`φ = (-1)^deg ∘ τ_*` for a field isomorphism `τ : K ≃+* L`. (Kronecker programme, integral
-theorem; issue #35.) -/
+`φ = (-1)^deg ∘ τ_*` for a field isomorphism `τ : K ≃+* L`. -/
 theorem exists_ringEquiv_eq_mapEquiv_of_isGraded (DK : Kronecker.CurveData K k X)
     (DL : Kronecker.CurveData L l Y)
     (habs : ∀ ψ : Kˣ ≃* Lˣ, Kronecker.IsTameCompatible DL (ψ : Kˣ →* Lˣ) →

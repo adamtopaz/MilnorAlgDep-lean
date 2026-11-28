@@ -7,7 +7,9 @@ public import Mathlib.RingTheory.Polynomial.UniqueFactorization
 /-!
 # Lang's theorem: stabilizers and orbit counting
 
-Work package K6, see `MilnorAlgDep/Kronecker/Lang/README.md` (step 4 of the outline, modified).
+Part of the formal proof of Lang's theorem on torsion points of curves in `𝔾_m²`
+(`Lang/Main.lean`); see `MilnorAlgDep/Kronecker/Lang/README.md` (step 4 of the outline,
+modified).
 
 * `pow_det3_eq_one`: if `scale g P` is associated to `P` and `m₀, m₁, m₂` are exponents of `P`,
   then `g ^ D = 1` for `D = |det3 m₀ m₁ m₂|`. Indeed `g^{m} = c` for all exponents `m`, so `g`
@@ -69,8 +71,8 @@ theorem sum_totalDegree_le {R : MvPolynomial (Fin 2) Ω} (hR : R ≠ 0) {I : Fin
         rw [← totalDegree_multiset_prod _ h0,
           totalDegree_eq_of_associated (UniqueFactorizationMonoid.factors_prod hR)]
 
-/-- Step 4 of the K6 outline (stabilizer bound): an element of the stabilizer of `P` (up to
-scalars) is killed by `D = |det3 m₀ m₁ m₂|` for any three exponents of `P`. -/
+/-- Step 4 of the outline in `Lang/README.md` (stabilizer bound): an element of the stabilizer of
+`P` (up to scalars) is killed by `D = |det3 m₀ m₁ m₂|` for any three exponents of `P`. -/
 theorem pow_det3_eq_one {P : MvPolynomial (Fin 2) Ω} {m₀ m₁ m₂ : Fin 2 →₀ ℕ}
     (h₀ : m₀ ∈ P.support) (h₁ : m₁ ∈ P.support) (h₂ : m₂ ∈ P.support) {g : Fin 2 → Ωˣ}
     (hg : Associated (scale g P) P) : g ^ (det3 m₀ m₁ m₂).natAbs = 1 := by

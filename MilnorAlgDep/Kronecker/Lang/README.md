@@ -1,4 +1,7 @@
-# Lang's theorem on torsion points of curves in `𝔾_m²` (work package K6)
+# Lang's theorem on torsion points of curves in `𝔾_m²`
+
+An ingredient of the approach to the reconstruction theorem with rational coefficients (Blueprint
+Remark 9.29 (1)); it is not used by Blueprint Section 9.
 
 **Theorem (Lang; Ihara–Serre–Tate).** Let `Ω` be an algebraically closed field of characteristic
 `0` and `P ∈ Ω[X, Y]` irreducible with infinitely many zeros `(ζ, ξ)`, `ζ, ξ` roots of unity.

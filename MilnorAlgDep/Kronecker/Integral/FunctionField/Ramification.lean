@@ -7,10 +7,10 @@ public import TauCeti.RingTheory.IntegralClosure.IntegrallyClosed
 /-!
 # Function fields of one variable: (C3), finite ramification
 
-§9, item E19, of the proof of the integral theorem for curves (Kronecker programme, issue #35):
-the axiom (C3) of curve data (`MilnorAlgDep.Kronecker.CurveData`) for an algebraic function field
-of one variable `F / k` of characteristic `0` in which `k` is algebraically closed. For `t ∉ k`,
-only finitely many `e ∈ k` have a place `Q` at which `t - e` vanishes to order at least `2`.
+Part of Blueprint Proposition 9.26: the axiom (C3) of curve data
+(`MilnorAlgDep.Kronecker.CurveData`) for an algebraic function field of one variable `F / k` of
+characteristic `0` in which `k` is algebraically closed. For `t ∉ k`, only finitely many `e ∈ k`
+have a place `Q` at which `t - e` vanishes to order at least `2`.
 
 ## Proof
 
@@ -81,9 +81,9 @@ theorem ord_aeval_eq_of_irreducible_of_isRoot (Q : Place k F) {t : F} {e : k}
 variable (hF : IsFunctionField k F)
 include hF
 
-/-- **(C3) for a function field** (Kronecker programme, integral theorem, §9 (C3), item E19;
-issue #35): in characteristic `0`, with `k` algebraically closed in `F`, for `t ∉ k` only finitely
-many `e ∈ k` have a place `Q` with `ord_Q (t - e) ≥ 2` (`v_Q (t - e) < exp (-1)`). -/
+/-- **(C3) for a function field** (part of Blueprint Proposition 9.26): in characteristic `0`, with
+`k` algebraically closed in `F`, for `t ∉ k` only finitely many `e ∈ k` have a place `Q` with
+`ord_Q (t - e) ≥ 2` (`v_Q (t - e) < exp (-1)`). -/
 theorem finite_setOf_exists_valuation_sub_lt [CharZero k] (hex : IsIntegrallyClosedIn k F)
     {t : F} (ht : t ∉ constants k F) :
     {e : k | ∃ Q : Place k F, Q.valuation (t - algebraMap k F e) < exp (-1)}.Finite := by

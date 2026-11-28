@@ -36,6 +36,7 @@
 \newcommand{\ra}{\rangle}
 \newcommand{\KM}{K^{M}}
 \newcommand{\Kr}{\mathcal{K}}
+\newcommand{\ord}{\operatorname{ord}}
 
 \title[Milnor $K$-theory and field embeddings]{Steinberg-compatible homomorphisms of multiplicative groups\\ and the reconstruction of fields from Milnor $K$-theory}
 \date{November 28, 2026. Working draft.}
@@ -109,6 +110,8 @@ For transcendence degree $\ge5$, Theorem~\ref{thm:D} and the analogue of Theorem
 the classification of ``alternating pairs'' by valuations and through the reconstruction of a field from its lattice of relatively algebraically closed subfields.
 The present approach avoids both: the only input from $K$-theory is the Steinberg relation $\{x,1-x\}=0$ and one family of homomorphisms out of $K_2$ (Lemma~\ref{lem:tame}).
 
+Theorem~\ref{thm:D} says nothing about fields of transcendence degree one over $\QQ$. For function fields of curves over fields algebraic over $\QQ$, Section~\ref{sec:curves}, which is new and independent of Theorems~\ref{thm:A}--\ref{thm:D}, proves the integral analogue: every isomorphism of graded rings $\KM_*(F)\to\KM_*(F')$ is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique field isomorphism $\tau\colon F\to F'$ (Theorem~\ref{thm:curves}).
+
 \subsection{The idea}
 In characteristic $0$ the proof of Theorem~\ref{thm:A} takes two pages.
 The logarithmic derivative is an injective $\QQ$-linear map $\dlog\colon V_{L|l}\to\Omega_{L|l}$, and two elements of $V_{L|l}$ are algebraically dependent if and only if their images are proportional.
@@ -130,11 +133,13 @@ The exposition is uniform in the characteristic. A reader interested only in cha
 Besides linear algebra, the proof uses the following standard material, collected in Section~\ref{sec:conv} and Lemma~\ref{lem:tame}:
 K\"ahler differentials of separably generated field extensions; Gauss' lemma and unique factorization in polynomial rings; the norm of a finite separable extension;
 and, for the $K$-theoretic statements only, the existence of an extension of a valuation to a larger field. No result about Milnor $K$-theory beyond its definition is used.
+Section~\ref{sec:curves} uses in addition the theory of algebraic function fields of one variable, as in Stichtenoth's book~\cite{St}: places, divisors, the product formula, Riemann's theorem and the finiteness of ramification.
 
 \subsection{Status}
 This is a working draft which has not been refereed. The statements go beyond the literature cited (in the transcendence degree, and in allowing non-surjective homomorphisms).
 Theorems~\ref{thm:A}--\ref{thm:D}, as stated here, have been formally verified in Lean~4 with Mathlib; the formalization and a companion text are available at \url{https://github.com/adamtopaz/MilnorAlgDep-lean}.
 The formal proofs follow this text, with some simplifications which are listed in the companion text. Lemma~\ref{lem:sepcrit} is not formalized (a criterion in terms of differentials is used instead), and Lemmas~\ref{lem:lax}--\ref{lem:cocycle} of the appendix are formalized but not used in the proofs of the theorems.
+Section~\ref{sec:curves} is new and independent of Theorems~\ref{thm:A}--\ref{thm:D}; its numbered results, Theorem~\ref{thm:curves} included, have been formally verified as well, with the theory of algebraic function fields taken from the Tau Ceti library~\cite{TC}.
 
 An earlier version of this text required three independent elements in \ref{A3} when $\chr L>0$, and proved Proposition~\ref{prop:levels} with the lemmas which are now in Appendix~\ref{sec:app}.
 The proof given in Section~\ref{sec:stepA} was found later; it is shorter and needs only two elements.
@@ -866,6 +871,439 @@ the only facts about differentials needed are that algebraically dependent eleme
 Section~\ref{sec:K} needs, in addition, the extension of valuations. The appendix is not used.
 \end{remark}
 
+\section{Function fields of curves over number fields: the integral Milnor ring}\label{sec:curves}
+
+This section is new. It is independent of Theorems~\ref{thm:A}--\ref{thm:D} and of Sections~\ref{sec:conv}--\ref{sec:remarks}: apart from the motivation it uses only the definition of $\KM_*$ given in the introduction.
+Its numbered results, and the facts about function fields quoted in Section~\ref{ss:curvesff}, have been formally verified (Remark~\ref{rem:curvesformal}); the examples in Remark~\ref{rem:twist} and the expected statement in Remark~\ref{rem:notcovered}(1) are not.
+
+\subsection{Motivation}\label{ss:curvesmotivation}
+The \emph{Kronecker dimension} of a field is its transcendence degree over the prime field, plus one in characteristic~$0$.
+Theorem~\ref{thm:D} applies to fields containing two elements which are algebraically independent over the prime field: in positive characteristic these are the fields of Kronecker dimension at least $2$, in characteristic $0$ those of Kronecker dimension at least $3$.
+The fields of Kronecker dimension two which it leaves out are the fields of characteristic $0$ and transcendence degree $1$ over $\QQ$, such as $\QQ(t)$ and the function fields of curves over number fields.
+
+The method of Theorem~\ref{thm:A} cannot reach them. Step B (Lemmas~\ref{lem:onevar}--\ref{lem:tconst} and Proposition~\ref{prop:tau}) starts from a homomorphism $\Delta$ from $K^\times$ to a vector space $\Omega$ over a field $F$ with $\Delta(-1)=0$, $\Delta(x)=0\iff\Delta(1-x)=0$, $\Delta(1-x)\in F\,\Delta(x)$, and the richness property of Lemma~\ref{lem:K0}(c), and produces a field embedding $\tau\colon K\to F$.
+For every such $\Delta$ the map $x\mapsto\tau(x)\Delta(x)$ is a derivation of $K$ with values in $\Omega$, viewed as a $K$-module through $\tau$. So $\Delta$ is a logarithmic derivative; it vanishes on all elements which are algebraic over the prime field, and $K$ contains two elements which are algebraically independent over the prime field.
+(This statement is formally verified; it is not used below.)
+Differentials do not see the arithmetic direction of a field of Kronecker dimension two.
+
+What replaces them here are the tame symbols at the discrete valuations which are trivial on the constants.
+Unlike in Theorem~\ref{thm:A}, where the constants are divided out in $V_{L|l}=(L^\times/l^\times)\otimes\QQ$, here they are kept: for a constant $c$ and a function $f$ the tame symbol of $\{c,f\}$ at a point $P$ is $c^{\ord_P f}$, and these symbols carry the arithmetic information (Proposition~\ref{prop:constants}).
+The main result, Theorem~\ref{thm:curves}, says that the integral Milnor ring of the function field of a curve over a field algebraic over $\QQ$ determines the field, and determines the isomorphisms as well.
+The analogous statement for $\Kr_*=\QQ\otimes\KM_*$ is open (Remark~\ref{rem:notcovered}).
+
+\subsection{Curve data and the statements}\label{ss:curvesstatement}
+In this section a \emph{discrete valuation} of a field $K$ is a surjective homomorphism $\ord\colon K^\times\to\ZZ$ with $\ord(x+y)\ge\min(\ord x,\ord y)$ whenever $x,y,x+y\neq0$.
+For a discrete valuation $\ord_Q$ we write $O_Q$, $\mathfrak m_Q$ and $\kappa(Q)$ for its valuation ring, maximal ideal and residue field, and $x\equiv y$ \emph{at} $Q$ if $x-y\in\mathfrak m_Q$. The principal units $1+\mathfrak m_Q$ form a subgroup of $K^\times$.
+An element $f\in K^\times$ has a \emph{zero} at $Q$ if $\ord_Qf>0$ and a \emph{pole} if $\ord_Qf<0$; its zeros are \emph{simple} if $\ord_Qf\le1$ at all of them. The points of this section have nothing to do with those of Section~\ref{sec:conv}.
+
+\begin{definition}[Curve data]\label{def:curvedata}
+Let $K$ be a field and $k\subset K$ a subfield. \emph{Curve data} on $(K,k)$ consist of a non-empty set $X$, whose elements are called \emph{points}, and for every $Q\in X$ a discrete valuation $\ord_Q$ of $K$ which vanishes on $k^\times$ and an integer $\deg Q\ge1$, such that distinct points have distinct valuation rings, no two elements of $K$ are algebraically independent over $k$, and
+\begin{enumerate}[label=\textup{(C\arabic*)}]
+\item\label{C1} for every $f\in K^\times$, $\ord_Qf\neq0$ for only finitely many $Q$; $\sum_Q\deg Q\cdot\ord_Qf=0$; and if $\ord_Qf=0$ for all $Q$, then $f\in k$;
+\item\label{C2} every valuation ring $O\neq K$ of $K$ which contains $k$ and has a cyclic value group is the valuation ring of some point;
+\item\label{C3} for every $t\in K\sm k$ there are only finitely many $e\in k$ such that $t-e$ has a zero of order at least $2$ at some point.
+\end{enumerate}
+The curve data satisfy \textup{(C5)} if for any two points $Q_1\neq Q_2$ there is $f\in K^\times$ whose only pole is $Q_1$, whose zeros are all simple, and which vanishes at $Q_2$.
+\end{definition}
+
+(The name (C5) follows the formalization, where (C4) is the weaker condition that some $f\neq0$ has poles only at $Q_1$ and a zero at $Q_2$; it follows from (C5) and is not used.)
+The function field of a curve carries curve data with (C5); see Section~\ref{ss:curvesff}.
+We record some immediate consequences of the definition.
+By \ref{C1}, an element $f\notin k$ has a zero and a pole.
+The field $k$ is algebraically closed in $K$: if $x^n+c_{n-1}x^{n-1}+\dots+c_0=0$ with $c_i\in k$ and $c_0\neq0$, then $\ord_Qx>0$ would put $c_0$ into $\mathfrak m_Q$, and $\ord_Qx<0$ would make $x^n$ the unique term of smallest order; so $\ord_Qx=0$ for all $Q$, and $x\in k$ by \ref{C1}.
+Two elements of $k$ which are congruent at a point are equal, because non-zero constants are units.
+
+For a point $P$ of curve data on $(L,l)$ and $a,b\in L^\times$, put $m=\ord_Pa$ and $n=\ord_Pb$. The element $(-1)^{mn}a^nb^{-m}$ is a unit at $P$, and its residue $\partial_P(a,b)\in\kappa(P)^\times$ is the \emph{tame symbol}.
+
+\begin{definition}[Tame compatibility]\label{def:tamecompatible}
+Let $K$ be a field and let $(L,l)$ carry curve data. A homomorphism $\psi\colon K^\times\to L^\times$ is \emph{tame-compatible} if $\partial_P(\psi(z),\psi(1-z))=1$ for every point $P$ and every $z\in K\sm\{0,1\}$; that is, $(-1)^{mn}\psi(z)^n\psi(1-z)^{-m}\equiv1$ at $P$, where $m=\ord_P\psi(z)$ and $n=\ord_P\psi(1-z)$.
+\end{definition}
+
+Recall that $\KM_*(K)$ is the quotient of the tensor algebra of $K^\times$ by the ideal generated by the elements $x\otimes(1-x)$, $x\neq0,1$; it is a graded ring with $\KM_1(K)=K^\times$, written additively, and $\{x_1,\dots,x_n\}$ denotes the image of $x_1\otimes\dots\otimes x_n$.
+A homomorphism of graded rings maps degree $n$ into degree $n$ for every $n$; its restriction $K^\times=\KM_1(K)\to\KM_1(L)=L^\times$ is a group homomorphism, the \emph{degree-one part}.
+A field isomorphism $\tau$ induces an isomorphism of graded rings $\tau_*$, and $(-1)^{\deg}$ is the automorphism of $\KM_*(L)$ which is multiplication by $(-1)^n$ in degree $n$; it maps $\{y\}$ to $\{y^{-1}\}$.
+A \emph{function field of one variable} over $k$ is a field $F\supset k$ which is finite over $k(x)$ for some $x\in F$ transcendental over $k$.
+
+\begin{theorem}[Function fields of curves]\label{thm:curves}
+Let $k$ and $k'$ be fields of characteristic $0$, with $k$ algebraic over $\QQ$, and let $F$ and $F'$ be function fields of one variable over $k$ and $k'$.
+Every isomorphism of graded rings $\varphi\colon\KM_*(F)\to\KM_*(F')$ is of the form $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique isomorphism of fields $\tau\colon F\to F'$, and only one of the two cases occurs.
+In particular, $F\cong F'$ if and only if $\KM_*(F)\cong\KM_*(F')$ as graded rings.
+\end{theorem}
+
+There is no hypothesis on the genus, $k$ need not be algebraically closed in $F$, and $F$ need not have a place of degree one; only the constants of the source are assumed to be algebraic over $\QQ$.
+For example, the graded automorphisms of $\KM_*(\QQ(t))$ are the $\tau_*$ and the $(-1)^{\deg}\circ\tau_*$ for the field automorphisms $\tau$ of $\QQ(t)$.
+Theorem~\ref{thm:curves} follows from an abstract form, for fields with curve data.
+
+\begin{theorem}[Abstract form]\label{thm:curvesabstract}
+Let $(K,k)$ and $(L,l)$ be fields of characteristic $0$ with curve data, and assume that the curve data on $K$ satisfy \textup{(C5)}.
+Let $\psi\colon K^\times\to L^\times$ be a group isomorphism such that $\psi$ and $\psi^{-1}$ are tame-compatible, and assume that $k$ is algebraic over $\QQ$, or that $\psi(k^\times)=l^\times$.
+Then there is an isomorphism of fields $\tau\colon K\to L$ such that $\psi(x)=\tau(x)$ for all $x\in K^\times$, or $\psi(x)=\tau(x)^{-1}$ for all $x\in K^\times$.
+Consequently every isomorphism of graded rings $\varphi\colon\KM_*(K)\to\KM_*(L)$ is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique field isomorphism $\tau\colon K\to L$, provided $k$ is algebraic over $\QQ$, or the degree-one part of $\varphi$ maps $k^\times$ onto $l^\times$.
+\end{theorem}
+
+The proof occupies Sections~\ref{ss:curvesdegone}--\ref{ss:curvesadd}; Section~\ref{ss:curvesff} constructs curve data for function fields.
+In outline: the degree-one part $\psi$ of $\varphi$ is tame-compatible (Section~\ref{ss:curvesdegone}); at each point $P$ of $L$ the order and the class of $\psi$ form a \emph{tame pair}, whose kernel is the unit group of a valuation ring of $K$ (Section~\ref{ss:curvesplaces}); if $k$ is algebraic over $\QQ$, $\psi$ maps constants to constants (Section~\ref{ss:curvesconst}); this yields a bijection $\pi$ between the points of $L$ and $K$ with $\ord_P\circ\psi=\pm\ord_{\pi(P)}$ and exact control of residues (Section~\ref{ss:curvespoints}); the signs agree (Section~\ref{ss:curvessigns}); and then $\psi$, extended by $0\mapsto0$, is additive (Section~\ref{ss:curvesadd}).
+
+\subsection{Degree one and the tame symbol}\label{ss:curvesdegone}
+
+\begin{lemma}[Degree one]\label{lem:degone}
+Let $K,L$ be fields and $\varphi\colon\KM_*(K)\to\KM_*(L)$ an isomorphism of graded rings.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\varphi^{-1}$ is graded, and the degree-one part $\psi\colon K^\times\to L^\times$ of $\varphi$, which satisfies $\varphi\{x\}=\{\psi(x)\}$, is a group isomorphism. The degree-one part of $\varphi^{-1}$ is $\psi^{-1}$, and $\varphi$ is determined by $\psi$.
+\item Every group isomorphism $K^\times\to L^\times$ maps $-1$ to $-1$.
+\item For a field isomorphism $\tau\colon K\to L$ the degree-one parts of $\tau_*$ and of $(-1)^{\deg}\circ\tau_*$ are $\tau$ and $x\mapsto\tau(x)^{-1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The relations of $\KM_*$ are homogeneous of degree $2$, so $\KM_1(K)=K^\times$ and $\KM_*(K)$ is the direct sum of its homogeneous parts. Since $\varphi$ is bijective and maps $\KM_n(K)$ into $\KM_n(L)$ for every $n$, it maps $\KM_n(K)$ onto $\KM_n(L)$. As $\KM_*$ is generated by degree one, $\varphi$ is determined by $\psi$.
+(b) If $2\neq0$ in $K$, then $-1$ is the only element of order $2$ in $K^\times$; so $L^\times$ has exactly one element of order $2$, and it is $-1$. If $2=0$ in $K$, then $K^\times$, hence $L^\times$, has no element of order $2$, so $2=0$ in $L$ too, and $-1=1$ on both sides.
+(c) is clear, since $-\{y\}=\{y^{-1}\}$.
+\end{proof}
+
+\begin{lemma}[Integral tame symbol]\label{lem:inttame}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $\ord$ be a discrete valuation of a field $L$ with residue field $\kappa$, and for $a,b\in L^\times$ let $\partial(a,b)\in\kappa^\times$ be the residue of $(-1)^{mn}a^nb^{-m}$, where $m=\ord a$ and $n=\ord b$. There is a homomorphism $\KM_2(L)\to\kappa^\times$ mapping $\{a,b\}$ to $\partial(a,b)$.
+\item Let $(L,l)$ carry curve data, and let $\varphi\colon\KM_*(K)\to\KM_*(L)$ be a homomorphism of graded rings. Then its degree-one part $\psi\colon K^\times\to L^\times$ is tame-compatible. If $\varphi$ is an isomorphism and $(K,k)$ carries curve data, then $\psi^{-1}$ is tame-compatible as well.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Choose $\varpi$ with $\ord\varpi=1$ and write $a=\varpi^m\alpha$, $b=\varpi^n\beta$ with units $\alpha,\beta$. Then $\partial(a,b)$ is the residue of $(-1)^{mn}\alpha^n\beta^{-m}$, which is visibly bimultiplicative in $(a,b)$.
+It remains to show $\partial(a,1-a)=1$ for $a\neq0,1$; let $m=\ord a$, $n=\ord(1-a)$.
+If $m>0$, then $n=0$ and $1-a\equiv1$, so $\partial(a,1-a)=\overline{1-a}^{\,-m}=1$.
+If $m<0$, then $n=m$ and $(-1)^{m^2}a^m(1-a)^{-m}=\bigl(-a/(1-a)\bigr)^m$, where $-a/(1-a)=1-1/(1-a)\equiv1$.
+If $m=0<n$, then $a\equiv1$ and $\partial(a,1-a)=\bar a^{\,n}=1$. If $m=n=0$, then $\partial(a,1-a)=1$.
+(b) For $z\neq0,1$ we have $\{\psi(z),\psi(1-z)\}=\varphi\{z,1-z\}=0$, so its tame symbol at every point vanishes by (a). The second statement follows by Lemma~\ref{lem:degone}(a).
+\end{proof}
+
+\begin{lemma}\label{lem:tamecons}
+Let $\psi\colon K^\times\to L^\times$ be tame-compatible, $P$ a point of $L$, $z\in K\sm\{0,1\}$, $m=\ord_P\psi(z)$ and $n=\ord_P\psi(1-z)$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $n=0$, then $\psi(1-z)^m\equiv1$ at $P$.
+\item In the $\QQ$-vector space $V_P=(L^\times/(1+\mathfrak m_P))\otimes\QQ$, with $[y]$ the class of $y\in L^\times$, we have $n\,[\psi(z)]=m\,[\psi(1-z)]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For $n=0$ the unit of Definition~\ref{def:tamecompatible} is $\psi(1-z)^{-m}$. (b) The class of the unit $(-1)^{mn}\psi(z)^n\psi(1-z)^{-m}$ vanishes, and so does the class of $-1$, which has finite order.
+\end{proof}
+
+The group $V_P$ is $(\kappa(P)^\times\times\ZZ)\otimes\QQ$ after the choice of a uniformizer, the second coordinate being the order; in (b) no uniformizer is needed.
+
+\subsection{Tame pairs and places}\label{ss:curvesplaces}
+
+\begin{definition}[Tame pair]\label{def:tamepair}
+Let $k\subset K$ be fields and $A$ a $\QQ$-vector space. A \emph{tame pair} for $k\subset K$ consists of homomorphisms $m\colon K^\times\to\QQ$ and $u\colon K^\times\to A$ such that
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $m(c)=0$ for $c\in k^\times$, and $u(c)=0$ for $c\in k^\times$ only if $c$ is a root of unity;
+\item $m(1-z)\,u(z)=m(z)\,u(1-z)$ for all $z\in K\sm\{0,1\}$.
+\end{enumerate}
+\end{definition}
+
+Note that $m(-1)=0$ and $u(-1)=0$, and that by (i) the restriction of $u$ to $k^\times$ induces an injective map $k^\times\otimes\QQ\to A$.
+We call $\psi\colon K^\times\to L^\times$ \emph{torsion-injective} on a subfield $F\subset K$ if $\psi(c)=1$ for $c\in F^\times$ only when $c$ is a root of unity.
+
+\begin{lemma}[The tame pair at a point]\label{lem:tamepairpoint}
+Let $(L,l)$ carry curve data, $\psi\colon K^\times\to L^\times$ be tame-compatible, $P$ a point of $L$, and $F\subset K$ a subfield with $\psi(F^\times)\subset l^\times$ on which $\psi$ is torsion-injective.
+Then $m=\ord_P\circ\psi$ and $u=[\psi(\cdot)]\colon K^\times\to V_P$ form a tame pair for $F\subset K$.
+\end{lemma}
+
+\begin{proof}
+(i) For $c\in F^\times$, $\psi(c)$ is a constant, so $m(c)=0$. If $u(c)=0$, then $\psi(c)^N\equiv1$ at $P$ for some $N\ge1$; as $\psi(c)^N$ is a constant, $\psi(c^N)=1$, and $c$ is a root of unity. (ii) is Lemma~\ref{lem:tamecons}(b).
+\end{proof}
+
+\begin{lemma}[Rational values]\label{lem:values}
+Let $(m,u)$ be a tame pair for $k\subset K$, where $K$ has characteristic $0$, and let $x\in K\sm k$. Then exactly one of the following holds:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $m(x-e)=0$ for all $e\in k$;
+\item there is exactly one $e_0\in k$ with $m(x-e_0)\neq0$;
+\item $m(x-e)$ is non-zero and independent of $e\in k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $m_e=m(x-e)$ and $u_e=u(x-e)$. For $e\neq e'$ in $k$, hypothesis (ii) for $z=(x-e)/(e'-e)$, for which $1-z=(e'-x)/(e'-e)$, gives
+\[ m_{e'}\,(u_e-c)=m_e\,(u_{e'}-c),\qquad c=u(e'-e). \]
+Let $e_1,e_2\in k$ be distinct, $s\in k\sm\{0,1\}$, $e_3=e_1+s(e_2-e_1)$, and $m_i=m_{e_i}$. Multiplying the three relations for the pairs $(e_1,e_2)$, $(e_1,e_3)$, $(e_2,e_3)$ by $m_3$, $-m_2$, $m_1$ and adding, the $u_{e_i}$ cancel; as $u(e_3-e_1)=u(e_2-e_1)+u(s)$ and $u(e_3-e_2)=u(e_2-e_1)+u(s-1)$, and the three coefficients add up to $0$, we obtain
+\[ m_2(m_3-m_1)\,u(s)=m_1(m_3-m_2)\,u(s-1). \]
+\emph{Step 1.} Let $s\ge3$ be an integer. If $i\,u(s)+j\,u(s-1)=0$ with integers $i,j$, then $s^i(s-1)^j$ is a root of unity in $\QQ$, so it is $\pm1$, and $i=j=0$ because $s$ and $s-1$ are coprime and at least $2$. So $u(s)$ and $u(s-1)$ are linearly independent, and $m_2(m_3-m_1)=0=m_1(m_3-m_2)$. Hence: \emph{if $m_{e_1}\neq0$ and $m_{e_2}\neq0$, then $m_{e_1}=m_{e_2}=m_{e_1+s(e_2-e_1)}$ for every integer $s\ge3$.}
+
+\emph{Step 2.} Suppose $m_{e_1}$ and $m_{e_2}$ are non-zero, hence equal to some $\mu\neq0$, and that $m_e=0$ for some $e\in k$. The displayed identity for $e_3=e$ reads $\mu^2(u(s)-u(s-1))=0$, so $s/(s-1)$ is a root of unity; with $\gamma=1/s=(e_2-e_1)/(e-e_1)$, the element $1-\gamma$ is a root of unity. By Step 1 the same holds for the pair $(e_1,e_1+3(e_2-e_1))$, for which $\gamma$ becomes $3\gamma$: so $1-3\gamma$ is a root of unity too.
+Then $\gamma$ is algebraic over $\QQ$, and in a complex embedding of $\QQ(\gamma)$, writing $\gamma=a+bi$, we get $a^2+b^2=2a$ and $9(a^2+b^2)=6a$, so $a=b=0$; but $\gamma\neq0$.
+So if $m_e\neq0$ for two values of $e$, then $m_e\neq0$ for all $e\in k$, and all $m_e$ are equal by Step 1. This is the trichotomy.
+\end{proof}
+
+\begin{corollary}\label{cor:values}
+Let $(m,u)$ be a tame pair for $k\subset K$, where $K$ has characteristic $0$, and $z\in K^\times$ with $m(z)\neq0$. Then $m(1+z)\in\{0,m(z)\}$. If $m(1+z)=0$, then $m(1+cz)=0$ for every $c\in k^\times$.
+\end{corollary}
+
+\begin{proof}
+Since $m(z)\neq0$, $z\notin k$, and case (a) of Lemma~\ref{lem:values} does not hold for $x=z$ ($e=0$). In case (c), $m(1+z)=m(z-(-1))=m(z)$. In case (b) the exceptional value is $e_0=0$; then $m(1+cz)=m(c)+m(z-(-1/c))=0$ for every $c\in k^\times$. If $m(1+z)=0$ we are in case (b).
+\end{proof}
+
+\begin{theorem}[Places]\label{thm:places}
+Let $(m,u)$ be a tame pair for $k\subset K$, where $K$ has characteristic $0$. Put
+\[ S=\{z\in K^\times:m(z)\neq0,\ m(1+z)=0\},\qquad N=\{t\in K^\times:m(t)=0\}, \]
+\[ U=\{t\in N:tS\subset S\},\qquad O=S\cup U\cup\{0\}. \]
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $O$ is a valuation ring of $K$ containing $k$, $m$ vanishes on $O^\times$, and $O=K$ if and only if $m=0$.
+\item If no two elements of $K$ are algebraically independent over $k$, then $O^\times=N$; and if moreover $m\neq0$, there is $\varepsilon\in\{1,-1\}$ such that, for $x\in K^\times$, $\varepsilon\,m(x)>0$ if and only if $x\in\mathfrak m_O$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $B=\{z\in K^\times:m(z)\neq0,\ m(1+z)=m(z)\}$. We use the following consequences of Corollary~\ref{cor:values}.
+(1) $K^\times$ is the disjoint union of $S$, $B$ and $N$.
+(2) $S^{-1}=B$: if $z\in S$ then $m(1+z^{-1})=m(1+z)-m(z)=m(z^{-1})$, and if $z\in B$ then $m(1+z^{-1})=0$.
+(3) $k^\times S\subset S$; in particular $-S=S$ and, by (2), $-B=B$. So $m(1-z)=0$ for $z\in S$, and $m(1-z)=m(z)$ for $z\in B$.
+
+(4) \emph{If $x,y\in S$ and $m(xy)\neq0$, then $xy\in S$.} Write $1-xy=(1-x)(1+w)$ with $w=x(1-y)/(1-x)$; then $m(w)=m(x)$ and $m(1-xy)=m(1+w)\in\{0,m(x)\}$. If $xy\in B$, then $m(1-xy)=m(x)+m(y)$, which is neither $0$ (as $m(xy)\neq0$) nor $m(x)$ (as $m(y)\neq0$). So $xy\in S$ by (1). In particular $x^2\in S$ for $x\in S$.
+
+(5) \emph{If $x,s\in S$, then $x(1+s)\in S$.} Note $m(x(1+s))=m(x)\neq0$, so $x(1+s)\in S\cup B$. Suppose first that $m(x)+m(s)\neq0$. Write $1-x(1+s)=(1-x)(1+w)$ with $w=-xs/(1-x)$; then $m(w)=m(x)+m(s)\neq0$ and $m(1-x(1+s))=m(1+w)\in\{0,m(x)+m(s)\}$. If $x(1+s)$ were in $B$, this would be $m(x)$, which is impossible.
+Now suppose $m(x)+m(s)=0$. By (3), $s/2\in S$, and the first case (with $m(s)+m(s/2)=2m(s)\neq0$) gives $s(1+s/2)\in S$; hence $s'=2s(1+s/2)=(1+s)^2-1\in S$, with $m(s')=m(s)$. Since $x^2\in S$ by (4) and $m(x^2)+m(s')=2m(x)+m(s)=m(x)\neq0$, the first case gives $(x(1+s))^2=x^2(1+s')\in S$. If $x(1+s)$ were in $B$, then $(x(1+s))^{-1}\in S$, its square would lie in $S$ by (4), and $(x(1+s))^2$ would lie in $B$ by (2): a contradiction.
+
+(6) \emph{If $x,y\in S$, then $m(1+x+y)=0$; hence $x+y\notin B$.} Indeed $(1+y)^{-1}=1+y'$ with $y'=-y/(1+y)\in S$, and $1+x+y=(1+y)(1+x(1+y'))$ with $x(1+y')\in S$ by (5).
+
+Now we show that $O$ is a valuation ring. We have $1\in U$, $k^\times\subset U$ by (3), $1+S\subset U$ by (5), and $UU\subset U$, $SU\subset S$.
+\emph{If $x,y\in S$ and $m(xy)=0$, then $xy\in U$:} let $z\in S$; if $m(y)+m(z)=0$, then $m(xz)=2m(x)\neq0$, so $xz\in S$ and $xzy\in S$ by (4); otherwise $yz\in S$ and $x(yz)\in S$ by (4). Together with (4) this shows $OO\subset O$.
+\emph{If $t\in N\sm U$, then $t^{-1}\in U$:} there is $y\in S$ with $ty\notin S$, so $ty\in B$ and $w=(ty)^{-1}\in S$ with $m(w)=-m(y)$. For $z\in S$ we have $t^{-1}z=wyz$; if $m(y)+m(z)=0$, then $m(wz)=2m(z)\neq0$, so $wz\in S$ and $(wz)y\in S$; otherwise $yz\in S$ and $w(yz)\in S$, by (4). With (1) and (2) it follows that $t\in O$ or $t^{-1}\in O$ for every $t\in K^\times$.
+\emph{If $a\in U$, then $1+a\in O$:} suppose $1+a\neq0$. If $m(1+a)=0$ and $1+a\notin U$, there is $y\in S$ with $(1+a)y=y+ay\in B$, contradicting (6) since $ay\in S$. If $m(1+a)\neq0$ and $1+a\in B$, then $-(1+a)^{-1}\in S$, so $m(1-(1+a)^{-1})=0$; but $1-(1+a)^{-1}=a/(1+a)$ has $m=-m(1+a)\neq0$.
+So $1+O\subset O$, and $x+y=x(1+y/x)$ shows that $O$ is closed under addition, as $y/x$ or $x/y$ lies in $O$; also $-1\in O$. Thus $O$ is a valuation ring, and $k\subset O$.
+If $x$ and $x^{-1}$ lie in $O$, then $x\notin S$ (as $S^{-1}=B$ is disjoint from $O$), so $x\in U\subset N$. If $m\neq0$, some $z$ lies in $S\cup B$, and $z$ or $z^{-1}$ lies in $B$, outside $O$; if $m=0$, then $S=\emptyset$ and $U=K^\times$. This proves (a); note also $S\subset\mathfrak m_O$.
+
+(b) Let $x,z\in S$ with $m(x)>0>m(z)$. Write $v$ for the valuation of $O$, additively, so that $v>0$ on $\mathfrak m_O\sm\{0\}$. Since $m$ vanishes on $O^\times$, elements with the same value under $v$ have the same $m$. If $v(x^iz^j)=v(x^{i'}z^{j'})$ with $i>i'$, then $im(x)+jm(z)=i'm(x)+j'm(z)$ forces $j>j'$, and $x^iz^j=x^{i'}z^{j'}\cdot x^{i-i'}z^{j-j'}$ with $v(x^{i-i'}z^{j-j'})>0$ has strictly larger value; and if $i=i'$, then $jm(z)=j'm(z)$ forces $j=j'$; so distinct monomials $x^iz^j$ have distinct values. In a non-trivial polynomial relation $\sum c_{ij}x^iz^j=0$ over $k$, the coefficients are units, so one term has value strictly smaller than all others, which is impossible. Hence $x$ and $z$ are algebraically independent over $k$.
+Under the hypothesis of (b), therefore, $m$ has constant sign on $S$. If $t\in N\sm U$, the elements $y$ and $w$ constructed above lie in $S$ and $m(w)=-m(y)$, a contradiction; so $U=N$, and $N=O^\times$ by (a), since $N=N^{-1}$. Then $\mathfrak m_O\sm\{0\}$ consists of elements with $m\neq0$ which lie in $O$, so it is $S$. If $m\neq0$, then $S\neq\emptyset$; let $\varepsilon$ be the sign of $m$ on $S$. Then $\varepsilon m>0$ on $S$, $\varepsilon m<0$ on $B=S^{-1}$ and $m=0$ on $N$.
+\end{proof}
+
+\subsection{Constants are mapped to constants}\label{ss:curvesconst}
+
+\begin{lemma}\label{lem:numbers}
+Let $z$ be an element of a field of characteristic $0$ such that $(1-z)/(1+z)$ and $(1-z^2)/(1+z^2)$ are roots of unity. Then $z=0$.
+\end{lemma}
+
+\begin{proof}
+Let $w=(1-z)/(1+z)$. Then $w\neq-1$, as $2\neq0$, so $z=(1-w)/(1+w)$ is algebraic over $\QQ$. In a complex embedding of $\QQ(z)$, $|1-z|=|1+z|$ and $|1-z^2|=|1+z^2|$, so $z$ and $z^2$ have real part $0$; writing $z=bi$, this gives $-b^2=0$ and $z=0$.
+\end{proof}
+
+In the following proposition, $(L,l)$ carries curve data, $K$ is a field of characteristic $0$, $\psi\colon K^\times\to L^\times$ is tame-compatible and torsion-injective on $K$, and $M_0=\psi^{-1}(l^\times)\cup\{0\}$.
+
+\begin{proposition}[Constants]\label{prop:constants}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $M_0$ contains the roots of unity. If $z\in M_0\sm\{0\}$ is not a root of unity, then $1-z\in M_0$.
+\item If $F\subset M_0$ is a subfield, then $M_0$ contains every element of $K$ algebraic over $F$.
+\item If $M_0$ contains a non-zero element which is not a root of unity, then $M_0$ is a subfield of $K$, algebraically closed in $K$, which contains every element algebraic over $\QQ$.
+\item Let $K$ carry curve data with constants $k$, and assume $\psi(K^\times)\not\subset l^\times$. If $k$ is algebraic over $\QQ$ and $M_0$ contains a non-zero element which is not a root of unity, or if $\psi(k^\times)\subset l^\times$, then $\psi^{-1}(l^\times)=k^\times$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $\zeta$ is a root of unity, then $\psi(\zeta)$ has finite order, so $\ord_P\psi(\zeta)=0$ for all $P$, and $\psi(\zeta)\in l$ by \ref{C1}.
+Let $z\in M_0\sm\{0\}$ be no root of unity, $c=\psi(z)\in l^\times$, $P$ a point and $n=\ord_P\psi(1-z)$. As $\ord_Pc=0$, tame compatibility says $c^n\equiv1$ at $P$; since $c^n$ is a constant, $c^n=1$, so $\psi(z^n)=1$ and $n=0$. Thus $\ord_P\psi(1-z)=0$ for all $P$, and $\psi(1-z)\in l$ by \ref{C1}.
+
+(b) Let $x\in K^\times$ be algebraic over $F$, and $P$ a point of $L$. By Lemma~\ref{lem:tamepairpoint}, $(\ord_P\circ\psi,[\psi(\cdot)])$ is a tame pair for $F\subset K$; let $O$ be its valuation ring (Theorem~\ref{thm:places}(a)). It contains $F$ and is integrally closed, so it contains $x$ and $x^{-1}$, and $\ord_P\psi(x)=0$. As $P$ is arbitrary, $\psi(x)\in l$.
+
+(c) Note that $M_0\sm\{0\}$ is a subgroup of $K^\times$. Let $y\in M_0\sm\{0\}$ be no root of unity. By (a) applied to $y$ and $-y$, the elements $1-y$, $1+y$ and $w_y=(1-y)/(1+y)$ lie in $M_0\sm\{0\}$. If $w_y$ is not a root of unity, then $1-w_y=2y/(1+y)\in M_0$ by (a), hence $2\in M_0$. By Lemma~\ref{lem:numbers}, applied to a non-zero $z\in M_0$ which is no root of unity, $w_z$ or $w_{z^2}$ is not a root of unity; so $2\in M_0$.
+If an integer $n\ge2$ lies in $M_0$, then so does $1+n=1-(-n)$ by (a). Hence $\QQ\subset M_0$, and by (b) $M_0$ contains every element algebraic over $\QQ$, in particular $1-\zeta$ for every root of unity $\zeta\neq1$.
+Now let $x,y\in M_0\sm\{0\}$ with $x+y\neq0$, and $w=-y/x\neq1$. Then $1-w\in M_0$, by (a) if $w$ is not a root of unity and by the previous sentence otherwise, and $x+y=x(1-w)\in M_0$. So $M_0$ is a subfield; it is algebraically closed in $K$ by (b).
+
+(d) In the first case $k\subset M_0$ by (c). In the second case $k\subset M_0$ by assumption, and $1-\zeta\in k\subset M_0$ for every root of unity $\zeta\neq1$, since $k$ is algebraically closed in $K$; the argument at the end of (c) and (b) show that $M_0$ is a subfield, algebraically closed in $K$. In both cases, if $M_0$ contained some $x\notin k$, then $x$ would be transcendental over $k$; since no two elements of $K$ are algebraically independent over $k$, every element of $K$ would be algebraic over $k(x)\subset M_0$, so $M_0=K$ by (b), contrary to $\psi(K^\times)\not\subset l^\times$. So $M_0=k$.
+\end{proof}
+
+\begin{corollary}[Constants are mapped to constants]\label{cor:T1}
+Let $(K,k)$ and $(L,l)$ be fields of characteristic $0$ with curve data, $k$ algebraic over $\QQ$, and $\psi\colon K^\times\to L^\times$ a tame-compatible group isomorphism. Then $\psi(k^\times)=l^\times$.
+\end{corollary}
+
+\begin{proof}
+$\psi$ is injective. A uniformizer at a point of $L$ is not a constant, so $\psi(K^\times)\not\subset l^\times$ as $\psi$ is onto. The element $z=\psi^{-1}(2)$ is not a root of unity, since $2^N\neq1$ for $N\ge1$, and $\psi(z)=2\in l^\times$. By Proposition~\ref{prop:constants}(d), $\psi^{-1}(l^\times)=k^\times$, and $\psi(k^\times)=l^\times$ as $\psi$ is onto.
+\end{proof}
+
+\subsection{The correspondence of points}\label{ss:curvespoints}
+
+\begin{lemma}[Principal units]\label{lem:oneunits}
+Let $(K,k)$ carry curve data, $2\neq0$ in $K$, and $Q$ a point. Every $w\in1+\mathfrak m_Q$ is a product $(1-z_1)(1-z_2)$ with $\ord_Qz_1=\ord_Qz_2=1$.
+\end{lemma}
+
+\begin{proof}
+Let $y=1-w\in\mathfrak m_Q$ and $\ord_Q\varpi=1$. If $\ord_Q(y-\varpi)=1$ put $z_1=\varpi$; otherwise $\ord_Q(y-\varpi)\ge2$, and $z_1=-\varpi$ satisfies $\ord_Q(y-z_1)=\ord_Q((y-\varpi)+2\varpi)=1$. Then $w=(1-z_1)(1-z_2)$ with $z_2=(y-z_1)/(1-z_1)$, and $\ord_Qz_2=1$.
+\end{proof}
+
+\begin{lemma}[The point under a point]\label{lem:pointunder}
+Let $(K,k)$ and $(L,l)$ carry curve data, $\chr K=0$, and let $\psi\colon K^\times\to L^\times$ be tame-compatible and torsion-injective, with $\psi(k^\times)\subset l^\times$. Let $P$ be a point of $L$ such that $\ord_P\circ\psi\neq0$. Then there are a point $Q$ of $K$ and an integer $r\neq0$ with $\ord_P\psi(x)=r\ord_Qx$ for all $x\in K^\times$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:tamepairpoint}, $m=\ord_P\circ\psi$ and $u=[\psi(\cdot)]$ form a tame pair for $k\subset K$, with $m\neq0$. By Theorem~\ref{thm:places}(b) its valuation ring $O$ is not $K$, contains $k$, has unit group $\ker m$, and there is a sign $\varepsilon$ with $\varepsilon m>0$ exactly on $\mathfrak m_O\sm\{0\}$.
+The values of $m$ form a subgroup of $\ZZ$; choose $x_0$ with $\varepsilon m(x_0)>0$ such that every value of $m$ is a multiple of $m(x_0)$. For $x\in K^\times$ with $m(x)=n\,m(x_0)$, the element $x/x_0^n$ lies in $\ker m=O^\times$; so the value group of $O$ is cyclic, generated by the value of $x_0$, and $O=O_Q$ for a point $Q$ by \ref{C2}.
+Then $\ord_Qx=n\ord_Qx_0$. As $x_0\in\mathfrak m_Q$, applying this to a uniformizer at $Q$ gives $\ord_Qx_0=1$. Hence $\ord_Qx=n$ and $\ord_P\psi(x)=m(x_0)\ord_Qx$, with $r=m(x_0)\neq0$.
+\end{proof}
+
+\begin{lemma}[Exactness]\label{lem:exact}
+In the situation of Lemma~\ref{lem:pointunder}, if $r=\pm1$, then $\psi(1+\mathfrak m_Q)\subset1+\mathfrak m_P$.
+\end{lemma}
+
+\begin{proof}
+Let $\ord_Qz=1$. Then $\ord_P\psi(z)=r$ and $\ord_P\psi(1-z)=r\ord_Q(1-z)=0$, so $\psi(1-z)^r\equiv1$ at $P$ by Lemma~\ref{lem:tamecons}(a), and therefore $\psi(1-z)\equiv1$ because $r=\pm1$. By Lemma~\ref{lem:oneunits} these elements $1-z$ generate $1+\mathfrak m_Q$.
+\end{proof}
+
+\begin{proposition}[Local correspondence]\label{prop:localcorr}
+Let $(K,k)$ and $(L,l)$ be fields of characteristic $0$ with curve data, with sets of points $X$ and $Y$, and let $\psi\colon K^\times\to L^\times$ be a group isomorphism such that $\psi$ and $\psi^{-1}$ are tame-compatible and $\psi(k^\times)=l^\times$. Then there are a bijection $\pi\colon Y\to X$ and signs $r_P\in\{1,-1\}$ such that, for every $P\in Y$ and $x\in K^\times$,
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\ord_P\psi(x)=r_P\ord_{\pi(P)}x$;
+\item $\psi(x)\equiv1$ at $P$ if and only if $x\equiv1$ at $\pi(P)$;
+\item if $x\equiv c$ at $\pi(P)$ for some $c\in k^\times$, then $\psi(x)\equiv\psi(c)$ at $P$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For every $P$, $\ord_P\circ\psi\neq0$ because $\psi$ is onto. Lemma~\ref{lem:pointunder} gives $\pi(P)\in X$ and $r_P\neq0$ with (i), and, applied to $\psi^{-1}$, $\pi'(Q)\in Y$ and $r'_Q\neq0$ with $\ord_Q\psi^{-1}(y)=r'_Q\ord_{\pi'(Q)}y$. Then
+\[ \ord_Qx=r'_Q\,r_{\pi'(Q)}\ord_{\pi\pi'(Q)}x\qquad(x\in K^\times). \]
+If two points $Q,Q_0$ satisfy $\ord_Q=t\ord_{Q_0}$ for an integer $t$, then $t=\pm1$ (evaluate at a uniformizer of $Q$); $t=-1$ is impossible, since for $\ord_{Q_0}x=1$ the element $1+x$ would have order $0$ at $Q_0$ and order $-1$ at $Q$; and for $t=1$ the valuation rings agree, so $Q=Q_0$.
+Hence $\pi\pi'=\mathrm{id}$ and $r'_Qr_{\pi'(Q)}=1$; symmetrically $\pi'\pi=\mathrm{id}$, so $\pi$ is bijective and $r_P=\pm1$.
+(ii) is Lemma~\ref{lem:exact} for $\psi$ at $(P,\pi(P))$ and for $\psi^{-1}$ at $(\pi(P),P)$. For (iii) apply (ii) to $x/c$: then $\psi(x)/\psi(c)\equiv1$ at $P$, and $\psi(c)$ is a constant, hence a unit.
+\end{proof}
+
+\subsection{All signs agree}\label{ss:curvessigns}
+
+\begin{lemma}\label{lem:fibreone}
+In the situation of Proposition~\ref{prop:localcorr}, let $x\in K^\times$ with $\psi(x)\neq1$. Then
+\[ \sum_{P:\ x\equiv1\text{ at }\pi(P)}\deg P\ \le\ \sum_P\deg P\cdot\max(-\ord_P\psi(x),0). \]
+\end{lemma}
+
+\begin{proof}
+Let $g=\psi(x)$. If $x\equiv1$ at $\pi(P)$, then $g\equiv1$ at $P$, so $1-g$ vanishes at $P$. So the left side is at most $\sum_P\deg P\cdot\max(\ord_P(1-g),0)$, which equals $\sum_P\deg P\cdot\max(-\ord_P(1-g),0)$ by \ref{C1} on $L$. Finally $1-g$ and $g$ have the same poles, with the same orders.
+\end{proof}
+
+\begin{proposition}[Signs]\label{prop:signs}
+In the situation of Proposition~\ref{prop:localcorr}, assume that the curve data on $K$ satisfy \textup{(C5)}. Then all $r_P$ are equal.
+\end{proposition}
+
+\begin{proof}
+Suppose $r_{P_+}=1$ and $r_{P_-}=-1$, and put $Q_\pm=\pi(P_\pm)$; then $Q_+\neq Q_-$. By (C5) there is $f$ whose only pole is $Q_-$, whose zeros are simple, and which vanishes at $Q_+$; in particular $f\notin k$. By \ref{C3}, and since $k$ is infinite, there is $e\in k^\times$ such that $f-e$ has only simple zeros. Put $g=f/e$. Then $g$ and $1-g=-(f-e)/e$ have only simple zeros, their only pole is $Q_-$, and $\ord_{Q_+}g=1$.
+
+For $P\in Y$ let $a(P)=\deg P$ if $1-g$ vanishes at $\pi(P)$ and $a(P)=0$ otherwise; let $b(P)=\deg P$ if $g$ vanishes at $\pi(P)$ and $b(P)=0$ otherwise; and let $s(P)=0$ if $r_P=1$ and $s(P)=1$ if $r_P=-1$.
+Since $\ord_P\psi(g)=r_P\ord_{\pi(P)}g$, the element $\psi(g)$ has no pole at $P_-$, and at $P\neq P_-$ it has a pole exactly when $r_P=-1$ and $g$ vanishes at $\pi(P)$, of order $1$. So $\deg P\cdot\max(-\ord_P\psi(g),0)=s(P)b(P)$ for all $P$. Moreover $\psi(g)\neq1$, as $\ord_{P_+}\psi(g)=1$; and $g\equiv1$ at $\pi(P)$ means that $1-g$ vanishes there. Lemma~\ref{lem:fibreone} for $x=g$ gives $\sum_Pa(P)\le\sum_Ps(P)b(P)$.
+In the same way, Lemma~\ref{lem:fibreone} for $x=1-g$ (with $\ord_{P_-}\psi(1-g)>0$, so $\psi(1-g)\neq1$) gives $\sum_Pb(P)\le\sum_Ps(P)a(P)$. Adding,
+\[ \sum_P(1-s(P))\bigl(a(P)+b(P)\bigr)\le0 . \]
+All terms are $\ge0$, and the term at $P_+$ is $\deg P_+>0$. This contradiction proves the claim.
+\end{proof}
+
+\subsection{Additivity}\label{ss:curvesadd}
+In this subsection $(K,k)$ and $(L,l)$ are fields of characteristic $0$ with curve data, $\psi\colon K^\times\to L^\times$ is a group isomorphism with $\psi(k^\times)=l^\times$, and $\pi\colon Y\to X$ is a bijection satisfying (i)--(iii) of Proposition~\ref{prop:localcorr} with $r_P=1$ for all $P$, so that $\ord_P\psi(x)=\ord_{\pi(P)}x$. Tame compatibility is not used. We extend $\psi$ to $K$ by $\psi(0)=0$; recall $\psi(-1)=-1$ (Lemma~\ref{lem:degone}(b)).
+
+\begin{lemma}[Generic additivity]\label{lem:genadd}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $f\in K\sm k$ and $1-f$ has only simple zeros, then $\psi(1-f)=1-\psi(f)$.
+\item If $t\in K\sm k$, $e\in k^\times$, and $t-e$ has only simple zeros, then $\psi(t-e)=\psi(t)-\psi(e)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $g=\psi(f)$, $h=\psi(1-f)$ and $y=h/(1-g)$; note $g\neq1$. We claim that $\ord_Py\le0$ for every $P$. Let $Q=\pi(P)$.
+If $\ord_Qf<0$, then $\ord_P(1-g)=\ord_Pg=\ord_Qf=\ord_Q(1-f)=\ord_Ph$.
+If $\ord_Qf>0$, then $\ord_Ph=\ord_Q(1-f)=0$ and $\ord_P(1-g)=0$.
+If $\ord_Qf=0$ and $f\not\equiv1$ at $Q$, then $\ord_Ph=0$ and $\ord_P(1-g)\ge0$.
+If $\ord_Qf=0$ and $f\equiv1$ at $Q$, then $\ord_Q(1-f)=1$ because the zeros of $1-f$ are simple, so $\ord_Ph=1$; and $g\equiv1$ at $P$ by Proposition~\ref{prop:localcorr}(ii), so $\ord_P(1-g)\ge1$.
+By \ref{C1} on $L$, $\ord_Py=0$ for all $P$, and $y$ is a constant. Now $f$ has a zero $Q_0$; at $P_0=\pi^{-1}(Q_0)$ we have $1-f\equiv1$, so $h\equiv1$, and $g\equiv0$, so $1-g\equiv1$. Hence $y\equiv1$ at $P_0$, and $y=1$.
+(b) Apply (a) to $f=t/e$, for which $1-f=-(t-e)/e$: then $\psi(t-e)=\psi(-e)\,\psi(1-t/e)=-\psi(e)\bigl(1-\psi(t)/\psi(e)\bigr)$.
+\end{proof}
+
+\begin{lemma}[The constants]\label{lem:constadd}
+$\psi(e_2-e_1)=\psi(e_2)-\psi(e_1)$ for all $e_1,e_2\in k$. So $\psi$ restricts to a field isomorphism $k\to l$.
+\end{lemma}
+
+\begin{proof}
+We may assume $e_1\neq e_2$ and $e_1,e_2\neq0$, since $\psi(-e)=-\psi(e)$. Let $Q$ be a point and $t_0$ a uniformizer at $Q$; then $t_0\notin k$. By \ref{C3}, and since $k$ is infinite, there is $c\in k^\times$ such that $t_0-(e_1-e_2)/c$ has only simple zeros. Put $t=e_2+ct_0\notin k$. Then $t-e_1=c\bigl(t_0-(e_1-e_2)/c\bigr)$ has only simple zeros, and Lemma~\ref{lem:genadd}(b) gives $\psi(t-e_1)=\psi(t)-\psi(e_1)$.
+Let $P=\pi^{-1}(Q)$. Since $t\equiv e_2$ and $t-e_1\equiv e_2-e_1$ at $Q$, Proposition~\ref{prop:localcorr}(iii) gives $\psi(t)\equiv\psi(e_2)$ and $\psi(t-e_1)\equiv\psi(e_2-e_1)$ at $P$. Hence $\psi(e_2-e_1)\equiv\psi(e_2)-\psi(e_1)$ at $P$, and both sides are constants, so they are equal.
+\end{proof}
+
+\begin{lemma}[A M\"obius substitution]\label{lem:moebius}
+$\psi(t-e)=\psi(t)-\psi(e)$ for all $t\in K\sm k$ and $e\in k$.
+\end{lemma}
+
+\begin{proof}
+Let $e\neq0$ and $t'=1/(t-e)\notin k$. For $e'\in k^\times$ put $e''=e+1/e'$; then
+\[ t'-e'=-e'\,\frac{t-e''}{t-e}. \]
+By \ref{C3}, applied to $t$ and to $t'$, and since $e'\mapsto e''$ is injective, we can choose $e'\in k^\times$ with $e'\neq-1/e$ (so $e''\neq0$) such that $t'-e'$ and $t-e''$ have only simple zeros. Lemma~\ref{lem:genadd}(b) for $(t',e')$ and $(t,e'')$, and Lemma~\ref{lem:constadd} ($\psi(e'')=\psi(e)+\psi(e')^{-1}$), give
+\[ \frac1{\psi(t-e)}-\psi(e')=\psi(t'-e')=-\psi(e')\,\frac{\psi(t)-\psi(e)-\psi(e')^{-1}}{\psi(t-e)} . \]
+Multiplying by $\psi(t-e)$ gives $\psi(e')\bigl(\psi(t-e)-\psi(t)+\psi(e)\bigr)=0$.
+\end{proof}
+
+\begin{proposition}[The field isomorphism]\label{prop:fieldiso}
+In the situation of Proposition~\ref{prop:localcorr}, assume that the curve data on $K$ satisfy \textup{(C5)}. Then there is a field isomorphism $\tau\colon K\to L$ with $\psi=\tau$ on $K^\times$, or $\psi=\tau^{-1}$ (that is, $\psi(x)=\tau(x)^{-1}$) on $K^\times$.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:signs} all $r_P$ are equal. If they are all $-1$, replace $\psi$ by $x\mapsto\psi(x)^{-1}$; this is again a group isomorphism mapping $k^\times$ onto $l^\times$, and it satisfies (i)--(iii) of Proposition~\ref{prop:localcorr} with the same $\pi$ and the signs $-r_P$. So assume $r_P=1$ for all $P$.
+For $t\neq0,-1$ we have $\psi(1+t)=1+\psi(t)$: by Lemma~\ref{lem:constadd} if $t\in k$, and by Lemma~\ref{lem:moebius} with $e=-1$ if $t\notin k$. Then $\psi(x+y)=\psi(x)\,\psi(1+y/x)=\psi(x)+\psi(y)$ for $x\neq0$, $x+y\neq0$, and the remaining cases are trivial. So $\psi$, extended by $\psi(0)=0$, is a bijective ring homomorphism.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:curvesabstract}]
+If $k$ is algebraic over $\QQ$, then $\psi(k^\times)=l^\times$ by Corollary~\ref{cor:T1}. So Proposition~\ref{prop:localcorr} applies, and Proposition~\ref{prop:fieldiso} gives $\tau$.
+Let $\varphi$ be an isomorphism of graded rings. By Lemmas~\ref{lem:degone} and~\ref{lem:inttame}, its degree-one part $\psi$ is a group isomorphism and $\psi$, $\psi^{-1}$ are tame-compatible. So $\psi=\tau$ or $\psi=\tau^{-1}$ on $K^\times$, and $\varphi=\tau_*$ or $\varphi=(-1)^{\deg}\circ\tau_*$ by Lemma~\ref{lem:degone}(a), (c).
+If $\varphi$ is also $\tau'_*$ or $(-1)^{\deg}\circ\tau'_*$, the degree-one parts show that $\tau=\tau'$, or that $\tau(x)\tau'(x)=1$ for all $x\in K^\times$; the latter is impossible because $\tau(2)\tau'(2)=4$.
+\end{proof}
+
+\subsection{Curve data for function fields}\label{ss:curvesff}
+Let $k$ be a field of characteristic $0$ and $F$ a function field of one variable over $k$, and assume first that $k$ is algebraically closed in $F$.
+The \emph{places} of $F|k$ are the discrete valuations of $F$ which vanish on $k^\times$; the degree of a place $P$ is $\deg P=[\kappa(P):k]$. We use the following standard facts \cite{St}: every non-zero $f\in F$ has finitely many zeros and poles, and $\sum_P\deg P\cdot\ord_Pf=0$; an element without zeros and poles is algebraic over $k$; every valuation ring $O$ with $k\subset O\subsetneq F$ is the valuation ring of a place; $F$ is finite and separable over $k(t)$ for every $t\in F\sm k$, and only finitely many places of $F$ are ramified over $k(t)$; and Riemann's theorem: if $\ell(D)$ denotes the dimension of the Riemann--Roch space $\mathcal L(D)=\{f\in F^\times:\operatorname{div}f+D\ge0\}\cup\{0\}$ of a divisor $D$, there are an integer $g\ge0$ (the genus) and an integer $c$ with $\ell(D)=\deg D+1-g$ whenever $\deg D\ge c$; moreover $\ell(E)\le\deg E+1$ whenever $\mathcal L(E)\neq0$.
+
+\begin{proposition}[Function fields carry curve data]\label{prop:ffcurvedata}
+The places of $F|k$, with their degrees, are curve data on $(F,k)$, and these curve data satisfy \textup{(C5)}.
+\end{proposition}
+
+\begin{proof}
+There are places (every $t\notin k$ has a zero), distinct places have distinct valuation rings, and $\trdeg(F|k)=1$. \ref{C1} holds because an element without zeros and poles is algebraic over $k$, hence lies in $k$; this is where we use that $k$ is algebraically closed in $F$. \ref{C2} is the statement about valuation rings (the value group need not be assumed cyclic).
+\ref{C3}: let $t\notin k$; it is transcendental over $k$. Let $T$ be the finite set of places $Q$ with $\ord_Qt\ge0$ which are ramified over $k(t)$, that is, at which no element $q(t)$, $q\in k[X]$ irreducible, has order $1$. If $\ord_Q(t-e)\ge2$ for some $e\in k$, then $Q\in T$: we have $\ord_Qt\ge0$; for irreducible $q$ with $q(e)\neq0$ the element $q(t)\equiv q(e)$ is a unit at $Q$, and if $q(e)=0$ then $q(t)$ is a constant multiple of $t-e$. Since $t$ is congruent at $Q$ to at most one constant, each $Q\in T$ accounts for at most one $e$.
+(C5) is Lemma~\ref{lem:lemmaR}.
+\end{proof}
+
+\begin{lemma}\label{lem:lemmaR}
+For two places $Q_1\neq Q_2$ of $F|k$ there is $f\in F^\times$ whose only pole is $Q_1$, whose zeros are all simple, and which vanishes at $Q_2$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1.} Let $c\ge0$ be as in Riemann's theorem. If $\deg D\ge c+g+1$, then $\mathcal L(D-R)\neq\mathcal L(D)$ for every place $R$. Indeed $\ell(D)=\deg D+1-g\ge c+2$. If $\deg(D-R)\ge c$, then $\ell(D-R)=\ell(D)-\deg R$. Otherwise either $\mathcal L(D-R)=0$, or $\ell(D-R)\le\deg(D-R)+1\le c<\ell(D)$.
+
+\emph{Step 2.} Since $k$ is infinite, a finite-dimensional vector space over $k$ is not a union of finitely many proper subspaces.
+
+\emph{Step 3.} Let $D=nQ_1-Q_2$ with $n$ so large that $\deg D\ge c+g+1$ and $n\deg Q_1>\deg Q_2$. By Steps 1 and 2 there is $f_1\in\mathcal L(D)$ outside $\mathcal L(D-Q_1)\cup\mathcal L(D-Q_2)$: so $\ord_{Q_1}f_1=-n$, $\ord_{Q_2}f_1=1$, and $\ord_Rf_1\ge0$ for $R\neq Q_1,Q_2$. By the product formula and $n\deg Q_1>\deg Q_2$, $f_1$ has a zero $R_0\notin\{Q_1,Q_2\}$. Again by Steps 1 and 2 there is $f_2\in\mathcal L(D)$ outside $\mathcal L(D-R)$ for $R=Q_1,Q_2$ and for the finitely many zeros $R$ of $f_1$; so $f_2$ has the same orders as $f_1$ at $Q_1$ and $Q_2$, and is a unit at the zeros of $f_1$ other than $Q_2$.
+
+\emph{Step 4.} The function $\phi=f_1/f_2$ vanishes at $R_0$, so it is not constant; it is a unit at $Q_1$ and $Q_2$. By \ref{C3}, and since $\phi$ is congruent to at most one constant at each place, there is $e\in k^\times$ such that $\phi-e$ has no zero of order $\ge2$ and does not vanish at $Q_1$ or $Q_2$. Put $f=f_1-ef_2=f_2(\phi-e)$.
+Then $\ord_{Q_1}f=-n$, $\ord_{Q_2}f=1$, and $f\in\mathcal L(D)$ has no other poles. Let $R\neq Q_1,Q_2$ be a zero of $f$. If $f_1$ vanishes at $R$, then $f_2$ is a unit at $R$ and $\ord_Rf=\ord_R(\phi-e)=1$. If $f_1$ is a unit at $R$, then $f_2$ cannot vanish at $R$ (otherwise $\phi-e$ would have a pole at $R$ of order $\ord_Rf_2$, and $\ord_Rf=0$), so again $\ord_Rf=\ord_R(\phi-e)=1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:curves}]
+Let $\tilde k$ be the algebraic closure of $k$ in $F$. It is algebraic over $\QQ$, it is algebraically closed in $F$, and $F$ is a function field of one variable over $\tilde k$. The same holds for the algebraic closure of $k'$ in $F'$. By Proposition~\ref{prop:ffcurvedata}, Theorem~\ref{thm:curvesabstract} applies.
+\end{proof}
+
+\begin{remark}[Rational function fields]\label{rem:ratfunc}
+For $F=k(t)$ the curve data and (C5) can be written down directly: by Ostrowski's theorem the places are those of the irreducible polynomials and the place at infinity; for \ref{C3}, a multiple zero of $p-eq$ ($t=p/q$ in lowest terms) at an irreducible polynomial $r$ makes $r$ divide the Wronskian $pq'-p'q\neq0$; and the functions required by (C5) are written down using products of distinct linear polynomials. The formalization proves the case of rational function fields in this elementary way as well.
+\end{remark}
+
+\subsection{Remarks}
+
+\begin{remark}[What is not covered]\label{rem:notcovered}
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Rational coefficients.} For isomorphisms of graded $\QQ$-algebras $\Kr_*(F)\to\Kr_*(F')$ the expected conclusion is $\varphi=r^{\deg}\circ\tau_*$; this is not proved here. The proof above uses in an essential way that $\psi$ takes values in $L^\times$ and not in $L^\times\otimes\QQ$: to extend $\psi$ by $0\mapsto0$, to compare residues exactly (Lemma~\ref{lem:exact}, which needs $r_P=\pm1$), and in Proposition~\ref{prop:constants}. Theorem~\ref{thm:places} is already a statement about tame pairs with values in an arbitrary $\QQ$-vector space. Further ingredients of an approach with rational coefficients are formally verified, but they are not used here: Tate's theorem that $\QQ\otimes K_2(\QQ)=0$; Lang's theorem on torsion points of curves in $\GG_m^2$; a rigidity statement for maps from a field of characteristic $0$ to a field embeddable into $\mathbb{C}$ which are additive and multiplicative up to roots of unity; and a theorem of Kaplansky (an extension $E\supset F$ of fields of characteristic $0$ in which every non-zero element has a non-zero power in $F$ is trivial).
+\item \emph{Homomorphisms which are not isomorphisms.} The proof uses $\psi^{-1}$: its tame compatibility, the bijection of points and the signs $r_P=\pm1$.
+\item \emph{Other fields.} Fields which are not function fields of one variable over their constants, for instance fields which are not finitely generated over them, such as an algebraic closure of $\QQ(t)$; and fields of positive characteristic.
+\item \emph{Constants not algebraic over $\QQ$.} If $k$ is not algebraic over $\QQ$, for instance $k=\mathbb{C}$, Theorem~\ref{thm:curvesabstract} still applies to every $\varphi$ whose degree-one part maps $k^\times$ onto $l^\times$, but without this hypothesis nothing is proved here. Function fields over such constant fields contain two elements algebraically independent over $\QQ$, so Theorem~\ref{thm:D} and Remark~\ref{rem:twist} apply to them.
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[The integral form of Theorem~\ref{thm:D}, and twists]\label{rem:twist}
+Let $K$ and $L$ be fields each of which contains two elements algebraically independent over the prime field, and $\varphi\colon\KM_*(K)\to\KM_*(L)$ an isomorphism of graded rings. Theorem~\ref{thm:D}, applied to $\QQ\otimes\varphi$, gives a field isomorphism $\tau\colon K^i\to L^i$ and $r\in\QQ^\times$ such that $\varphi$ and $r^{\deg}\circ\tau_*$ agree after passing to $\Kr_*(L^i)$.
+If moreover $L^\times/\mu(L)$ is not $\ell$-divisible for any prime $\ell$ different from the characteristic, then $\varphi\{x\}=\{\zeta(x)\,\tau_0(x)^\varepsilon\}$ for a field isomorphism $\tau_0\colon K\to L$, a sign $\varepsilon=\pm1$, and a homomorphism $\zeta\colon K^\times\to L^\times$ with values in the roots of unity. Both statements are formally verified.
+The twist $\zeta$ cannot be removed in general. Let $K$ be a field with $2\neq0$, containing an element transcendental over the prime field, with a valuation ring $A$ such that every element of $1+\mathfrak m_A$ is a square, and let $\chi\colon K^\times\to\{\pm1\}$ be a non-trivial character which is trivial on $A^\times$. Then $x\mapsto\chi(x)x$ extends to a graded ring automorphism of $\KM_*(K)$ which is not of the form $(\pm1)^{\deg}\circ\tau_*$ for any field automorphism $\tau$ (this is also formally verified). Examples are $K=\QQ_p$ for odd $p$ and $K=k((t))$ with $\chr k\neq2$, with $\chi=(-1)^{v}$ for the discrete valuation $v$; that these fields satisfy the hypotheses is standard and not formalized.
+Theorem~\ref{thm:curves} shows that no such twist exists for function fields of curves over fields algebraic over $\QQ$, which have many discrete valuations: the proof uses the tame symbols at all of them.
+\end{remark}
+
+\begin{remark}[On the formalization]\label{rem:curvesformal}
+The numbered results of this section are formalized in the directory \texttt{MilnorAlgDep/Kronecker} of the repository, with no \texttt{sorry}; Theorems~\ref{thm:curves} and~\ref{thm:curvesabstract} depend only on the standard axioms. The formal proofs follow the order of this section; Corollary~\ref{cor:T1} and Proposition~\ref{prop:fieldiso} have no separate formal statement: the former is proved inside the formal version of Theorem~\ref{thm:curvesabstract} for group isomorphisms with $k$ algebraic over $\QQ$, the latter inside the version with $\psi(k^\times)=l^\times$ (its case $r_P=1$ is a separate formal statement). The facts about function fields used in Section~\ref{ss:curvesff} (places, the product formula, the classification of valuation rings, Riemann's theorem and the different) are taken from the Tau Ceti library~\cite{TC}, which the project uses as a dependency. The motivating no-go statement of Section~\ref{ss:curvesmotivation} and the results listed in Remark~\ref{rem:notcovered}(1) and Remark~\ref{rem:twist} are formalized as well, the latter in \texttt{MilnorAlgDep/Milnor/Integral}.
+\end{remark}
+
+\clearpage
 \appendix
 \section{Level triples in a model}\label{sec:app}
 
@@ -1022,6 +1460,8 @@ By Lemma~\ref{lem:gauge}, $\nu(s)=0$ excludes $n(s)>0$. Hence $n(s)\le0$ for all
 
 \begin{thebibliography}{9}
 \bibitem{BT} F.~Bogomolov and Yu.~Tschinkel, \emph{Milnor $K_2$ and field homomorphisms}, Surveys in Differential Geometry \textbf{13} (2009), 223--244.
+\bibitem{St} H.~Stichtenoth, \emph{Algebraic Function Fields and Codes}, 2nd edition, Graduate Texts in Mathematics \textbf{254}, Springer, 2009.
+\bibitem{TC} Tau Ceti, a library of formalized mathematics in Lean built on Mathlib.\\ \url{https://github.com/TauCetiProject/TauCeti}, commit \texttt{fba9bfbf453bcf0d77efdde60fbce2376c2e35a8}.
 \bibitem{T} A.~Topaz, \emph{Algebraic dependence and Milnor $K$-theory}, preprint, arXiv:2211.14665.
 \end{thebibliography}
 

@@ -9,7 +9,8 @@ public import TauCeti.RingTheory.Polynomial.Localization
 /-!
 # Lang's theorem: two plane curves without common component meet in finitely many points
 
-Work package K6, see `MilnorAlgDep/Kronecker/Lang/README.md` (step 3 of the outline).
+Part of the formal proof of Lang's theorem on torsion points of curves in `𝔾_m²`
+(`Lang/Main.lean`); see `MilnorAlgDep/Kronecker/Lang/README.md` (step 3 of the outline).
 
 `finite_common_zeros`: if `A, B ∈ F[X, Y]` are relatively prime, they have finitely many
 common zeros in `F²`. We eliminate `Y`: in `F[X][Y]` the images of `A` and `B` stay relatively

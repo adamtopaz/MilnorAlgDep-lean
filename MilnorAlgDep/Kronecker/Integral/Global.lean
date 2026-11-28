@@ -8,25 +8,29 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # From the local theory to a field isomorphism
 
-§3 (items E14, E15 of §9) of the proof of the integral theorem for curves (Kronecker programme,
-issue #35): Lemma 3.1 (generic additivity), Lemma 3.2 (the constants), Lemma 3.3 (all fibres,
-by a Möbius substitution) and §3.4.
+Blueprint Section 9.8: Lemma 9.22 (generic additivity), Lemma 9.23 (the constants), Lemma 9.24
+(all fibres, by a Möbius substitution) and the case `r_P = 1` of Proposition 9.25.
 
 Setting: curve data `DK`, `DL`, a local correspondence `C` for `ψ : Kˣ →* Lˣ`
-(`Kronecker.LocalCorrespondence`, the output of Lemma 2.2) with **all `r_P = 1`**, `ψ`
-bijective, `ψ (kˣ) ⊆ lˣ`, characteristic `0`. Write `ψ₀ = Kronecker.ext0 ψ` for `ψ` extended by
+(`Kronecker.LocalCorrespondence`, the output of Blueprint Proposition 9.19) with **all `r_P = 1`**,
+`ψ` bijective, `ψ (kˣ) ⊆ lˣ`, characteristic `0`. Write `ψ₀ = Kronecker.ext0 ψ` for `ψ` extended by
 `0 ↦ 0`.
 
 ## Main statements
 
-* `Kronecker.LocalCorrespondence.ext0_one_sub`: **Lemma 3.1**: if `1 - f` has only simple
-  zeros (`f ∉ k`), then `ψ₀ (1 - f) = 1 - ψ₀ f` (this is `Kronecker.coe_map_one_sub_of_fibre`).
-* `Kronecker.LocalCorrespondence.ext0_sub_of_simple`: (A) of §3: `ψ₀ (t - e) = ψ₀ t - ψ₀ e`
+* `Kronecker.LocalCorrespondence.ext0_one_sub`: **Blueprint Lemma 9.22 (a)**: if `1 - f` has only
+  simple zeros (`f ∉ k`), then `ψ₀ (1 - f) = 1 - ψ₀ f` (this is
+  `Kronecker.coe_map_one_sub_of_fibre`).
+* `Kronecker.LocalCorrespondence.ext0_sub_of_simple`: Blueprint Lemma 9.22 (b):
+  `ψ₀ (t - e) = ψ₀ t - ψ₀ e`
   for `t ∉ k`, `e ∈ kˣ` with `t - e` having only simple zeros.
-* `Kronecker.LocalCorrespondence.ext0_add_of_mem`: **Lemma 3.2**: `ψ₀` is additive on `k`.
-* `Kronecker.LocalCorrespondence.ext0_sub_of_notMem`: **Lemma 3.3**: `ψ₀ (t - e) = ψ₀ t - ψ₀ e`
+* `Kronecker.LocalCorrespondence.ext0_add_of_mem`: **Blueprint Lemma 9.23**: `ψ₀` is additive on
+  `k`.
+* `Kronecker.LocalCorrespondence.ext0_sub_of_notMem`: **Blueprint Lemma 9.24**:
+  `ψ₀ (t - e) = ψ₀ t - ψ₀ e`
   for all `t ∉ k`, `e ∈ k`.
-* `Kronecker.LocalCorrespondence.exists_ringEquiv`: **§3.4**: `ψ₀` is a field isomorphism.
+* `Kronecker.LocalCorrespondence.exists_ringEquiv`: **Blueprint Proposition 9.25** in the case
+  `r_P = 1`: `ψ₀` is a field isomorphism.
 -/
 
 @[expose] public section
@@ -122,9 +126,10 @@ include hr
 theorem v_map_of_r_eq_one (P : Y) (x : Kˣ) : DL.v P (ψ x : L) = DK.v (C.π P) x := by
   rw [v_eq_exp_neg_ord (ψ x).ne_zero, C.ord_map, hr, one_mul, v_eq_exp_neg_ord x.ne_zero]
 
-/-- **Lemma 3.1**, item E14 (Kronecker programme, integral theorem; issue #35): if all
+/-- **Blueprint Lemma 9.22 (a)** (Generic additivity): if all
 `r_P = 1`, `f ∉ k` and `1 - f` has only simple zeros, then `ψ₀ (1 - f) = 1 - ψ₀ f`. This is
-`Kronecker.coe_map_one_sub_of_fibre`, whose hypotheses are the conclusions of Lemma 2.2 and
+`Kronecker.coe_map_one_sub_of_fibre`, whose hypotheses are the conclusions of Blueprint
+Proposition 9.19 and
 (C1) on `L`. -/
 theorem ext0_one_sub {f : K} (hf : f ∉ k)
     (hsimple : ∀ Q, DK.v Q (1 - f) < 1 → DK.v Q (1 - f) = exp (-1)) :
@@ -141,7 +146,7 @@ theorem ext0_one_sub {f : K} (hf : f ∉ k)
   rw [ext0_of_ne_zero (sub_ne_zero.2 hf1.symm), ext0_of_ne_zero hf0]
   exact h
 
-/-- (A) of §3 (Kronecker programme, integral theorem; issue #35): if all `r_P = 1`, `t ∉ k`,
+/-- **Blueprint Lemma 9.22 (b)**: if all `r_P = 1`, `t ∉ k`,
 `e ∈ kˣ` and `t - e` has only simple zeros, then `ψ₀ (t - e) = ψ₀ t - ψ₀ e`. -/
 theorem ext0_sub_of_simple (hψ : ψ (-1) = -1) {t e : K} (ht : t ∉ k) (he : e ∈ k)
     (he0 : e ≠ 0) (hsimple : ∀ Q, DK.v Q (t - e) < 1 → DK.v Q (t - e) = exp (-1)) :
@@ -167,11 +172,11 @@ lemma ext0_mem {e : K} (he : e ∈ k) : ext0 ψ e ∈ l := by
   · rw [ext0_of_ne_zero he0]
     exact hT1 _ he
 
-/-- **Lemma 3.2**, item E15 (Kronecker programme, integral theorem; issue #35):
-`ψ₀ (e₂ - e₁) = ψ₀ e₂ - ψ₀ e₁` for `e₁, e₂ ∈ k`. Choose `t₀ ∉ k` with a zero `Q` and `c ∈ kˣ`
-such that `t = e₂ + c t₀` has `t - e₁` with only simple zeros (C3); then (A) gives
-`ψ₀ (t - e₁) = ψ₀ t - ψ₀ e₁`, and evaluating at the point over `Q` (Lemma 2.2 (3)) gives
-`ψ₀ (e₂ - e₁) ≡ ψ₀ e₂ - ψ₀ e₁`, an equality of constants. -/
+/-- **Blueprint Lemma 9.23** (The constants): `ψ₀ (e₂ - e₁) = ψ₀ e₂ - ψ₀ e₁` for `e₁, e₂ ∈ k`.
+Choose `t₀ ∉ k` with a zero `Q` and `c ∈ kˣ` such that `t = e₂ + c t₀` has `t - e₁` with only simple
+zeros (C3); then Blueprint Lemma 9.22 (b) gives `ψ₀ (t - e₁) = ψ₀ t - ψ₀ e₁`, and evaluating at the
+point over `Q` (Blueprint Proposition 9.19 (iii)) gives `ψ₀ (e₂ - e₁) ≡ ψ₀ e₂ - ψ₀ e₁`, an equality
+of constants. -/
 theorem ext0_sub_of_mem {e₁ e₂ : K} (he₁ : e₁ ∈ k) (he₂ : e₂ ∈ k) :
     ext0 ψ (e₂ - e₁) = ext0 ψ e₂ - ext0 ψ e₁ := by
   rcases eq_or_ne e₁ e₂ with rfl | hne
@@ -243,17 +248,17 @@ theorem ext0_sub_of_mem {e₁ e₂ : K} (he₁ : e₁ ∈ k) (he₂ : e₂ ∈ k
   exact eq_of_mem_of_v_sub_lt_one (ext0_mem hT1 (sub_mem he₂ he₁))
     (sub_mem (ext0_mem hT1 he₂) (ext0_mem hT1 he₁)) h3
 
-/-- **Lemma 3.2**, item E15 (Kronecker programme, integral theorem; issue #35): `ψ₀` is
+/-- **Blueprint Lemma 9.23**: `ψ₀` is
 additive on `k`, so `ψ₀ : k → l` is a field isomorphism onto its image. -/
 theorem ext0_add_of_mem {a b : K} (ha : a ∈ k) (hb : b ∈ k) :
     ext0 ψ (a + b) = ext0 ψ a + ext0 ψ b := by
   have := C.ext0_sub_of_mem hr hψ hT1 (neg_mem hb) ha
   rwa [sub_neg_eq_add, ext0_neg hψ, sub_neg_eq_add] at this
 
-/-- **Lemma 3.3**, item E15 (Kronecker programme, integral theorem; issue #35):
-`ψ₀ (t - e) = ψ₀ t - ψ₀ e` for all `t ∉ k` and `e ∈ k`. With `t' = 1 / (t - e)` and
-`e'' = e + 1 / e'`, `t' - e' = -e' (t - e'') / (t - e)`; choose `e' ∈ kˣ` such that `t' - e'` and
-`t - e''` have only simple zeros (C3), apply (A) to both and compare, using Lemma 3.2. -/
+/-- **Blueprint Lemma 9.24** (A Möbius substitution): `ψ₀ (t - e) = ψ₀ t - ψ₀ e` for all `t ∉ k` and
+`e ∈ k`. With `t' = 1 / (t - e)` and `e'' = e + 1 / e'`, `t' - e' = -e' (t - e'') / (t - e)`; choose
+`e' ∈ kˣ` such that `t' - e'` and `t - e''` have only simple zeros (C3), apply Blueprint Lemma 9.22
+(b) to both and compare, using Blueprint Lemma 9.23. -/
 theorem ext0_sub_of_notMem {t e : K} (ht : t ∉ k) (he : e ∈ k) :
     ext0 ψ (t - e) = ext0 ψ t - ext0 ψ e := by
   rcases eq_or_ne e 0 with rfl | he0
@@ -308,7 +313,7 @@ theorem ext0_sub_of_notMem {t e : K} (ht : t ∉ k) (he : e ∈ k) :
   exact sub_eq_zero.1 ((mul_eq_zero.1 key).resolve_left hS)
 
 omit hψ in
-/-- **§3.4**, item E15 (Kronecker programme, integral theorem; issue #35): if all `r_P = 1`,
+/-- **Blueprint Proposition 9.25**, case `r_P = 1` (the end of its proof): if all `r_P = 1`,
 `ψ` is bijective and `ψ (kˣ) ⊆ lˣ`, then `ψ` extended by `0 ↦ 0` is a field isomorphism. -/
 theorem exists_ringEquiv (hbij : Bijective ψ) : ∃ τ : K ≃+* L, ∀ x : Kˣ, τ x = ψ x := by
   have hψ := map_neg_one_of_injective (two_ne_zero : (2 : K) ≠ 0) hbij.1

@@ -6,10 +6,9 @@ public import MilnorAlgDep.Kronecker.Integral.Constants
 /-!
 # The integral Kronecker theorem for curves
 
-Item E16 of §9 of the proof of the integral theorem for curves (Kronecker programme, issue #35).
-This file proves the abstract theorem for constants algebraic over `ℚ`
-(`Kronecker.exists_ringEquiv_of_isAlgebraic`), and for arbitrary constant fields of
-characteristic `0` under the hypothesis (T1) that constants are mapped to constants
+Blueprint Theorem 9.4 for group isomorphisms. This file proves the abstract theorem for constants
+algebraic over `ℚ` (`Kronecker.exists_ringEquiv_of_isAlgebraic`), and for arbitrary constant fields
+of characteristic `0` under the hypothesis (T1) that constants are mapped to constants
 (`Kronecker.exists_ringEquiv_of_map_mem_iff`). The case of algebraically closed constants
 without (T1) is not formalized.
 
@@ -25,11 +24,14 @@ without (T1) is not formalized.
 
 ## Remarks
 
-* Only (C5) on `K` is used (for the signs, Proposition 4.2), and only `k` needs to be algebraic
-  over `ℚ` (for (T1), Proposition 4.1 (d) applied to `ψ`).
-* The proof: Lemma 2.2 (`Kronecker.exists_localCorrespondence`), Proposition 4.2
-  (`Kronecker.LocalCorrespondence.r_eq_r`), and Proposition 3.5
+* Only (C5) on `K` is used (for the signs, Blueprint Proposition 9.21), and only `k` needs to be
+  algebraic over `ℚ` (for (T1), Blueprint Proposition 9.14 (d) applied to `ψ`).
+* The proof: Blueprint Proposition 9.19 (`Kronecker.exists_localCorrespondence`), Blueprint
+  Proposition 9.21 (`Kronecker.LocalCorrespondence.r_eq_r`), and Blueprint Proposition 9.25,
+  which has no separate declaration: it is the proof of `Kronecker.exists_ringEquiv_of_map_mem_iff`
   (`Kronecker.LocalCorrespondence.exists_ringEquiv`, applied to `ψ` or to `x ↦ (ψ x)⁻¹`).
+  Blueprint Corollary 9.15 has no separate declaration either: it is the first half of the proof
+  of `Kronecker.exists_ringEquiv_of_isAlgebraic`.
 -/
 
 @[expose] public section
@@ -57,12 +59,12 @@ def LocalCorrespondence.inv {ψ : Kˣ →* Lˣ} (C : LocalCorrespondence DK DL �
     simp only [MonoidHom.coe_comp, comp_apply, invMonoidHom_apply, inv_mem_iff,
       C.map_mem_oneUnits_iff]
 
-/-- **The integral Kronecker theorem for curves, abstract form with hypothesis (T1)** (Kronecker
-programme, integral theorem, Proposition 3.5 with Lemma 2.2 and Proposition 4.2; item E16 of
-§9; issue #35). Let `(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with (C5)
-(Lemma R) on `K`, and let `ψ : Kˣ ≃* Lˣ` be a group isomorphism such that `ψ` and `ψ⁻¹` are
-tame-compatible and `ψ (kˣ) = lˣ`. Then there is a field isomorphism `τ : K ≃+* L` with
-`ψ x = τ x` for all `x`, or `ψ x = (τ x)⁻¹` for all `x`. -/
+/-- **Blueprint Theorem 9.4** for group isomorphisms, with the hypothesis (T1) `ψ (kˣ) = lˣ`; its
+proof is the proof of Blueprint Proposition 9.25 (with Proposition 9.19 and Proposition 9.21).
+Let `(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with (C5) on `K`, and let
+`ψ : Kˣ ≃* Lˣ` be a group isomorphism such that `ψ` and `ψ⁻¹` are tame-compatible and `ψ (kˣ) = lˣ`.
+Then there is a field isomorphism `τ : K ≃+* L` with `ψ x = τ x` for all `x`, or `ψ x = (τ x)⁻¹` for
+all `x`. -/
 theorem exists_ringEquiv_of_map_mem_iff [CharZero K] [CharZero L] (DK : CurveData K k X)
     (DL : CurveData L l Y) (hC5 : DK.C5) (ψ : Kˣ ≃* Lˣ)
     (hψ : IsTameCompatible DL ψ.toMonoidHom) (hψ' : IsTameCompatible DK ψ.symm.toMonoidHom)
@@ -86,12 +88,12 @@ theorem exists_ringEquiv_of_map_mem_iff [CharZero K] [CharZero L] (DK : CurveDat
     rw [hτ]
     simp
 
-/-- **The integral Kronecker theorem for curves over constants algebraic over `ℚ`**, abstract
-form (Kronecker programme, integral theorem, Theorem 2; item E16 of §9; issue #35). Let
-`(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with (C5) (Lemma R) on `K` and every
+/-- **Blueprint Theorem 9.4** for group isomorphisms, for constants algebraic over `ℚ`. Let
+`(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with (C5) on `K` and every
 element of `k` algebraic over `ℚ`, and let `ψ : Kˣ ≃* Lˣ` be a group isomorphism such that `ψ` and
 `ψ⁻¹` are tame-compatible. Then there is a field isomorphism `τ : K ≃+* L` with `ψ x = τ x` for
-all `x`, or `ψ x = (τ x)⁻¹` for all `x`. Hypothesis (T1) is a consequence (Corollary 4.1'). -/
+all `x`, or `ψ x = (τ x)⁻¹` for all `x`. Hypothesis (T1) is a consequence: this is Blueprint
+Corollary 9.15, proved here (with `Kronecker.map_mem_iff_mem` applied to `ψ⁻¹ 2`). -/
 theorem exists_ringEquiv_of_isAlgebraic [CharZero K] [CharZero L] (DK : CurveData K k X)
     (DL : CurveData L l Y) (hkQ : ∀ c ∈ k, IsAlgebraic ℚ c) (hC5 : DK.C5) (ψ : Kˣ ≃* Lˣ)
     (hψ : IsTameCompatible DL ψ.toMonoidHom) (hψ' : IsTameCompatible DK ψ.symm.toMonoidHom) :

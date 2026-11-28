@@ -8,7 +8,8 @@ public import TauCeti.RingTheory.MilnorK.Basic
 /-!
 # Tate's theorem: the rational `K₂` of `ℚ` vanishes
 
-Work package K5 of the Kronecker programme (issue #35): `ℚ ⊗ K₂(ℚ) = 0`, that is, every symbol
+An ingredient of the approach to the reconstruction theorem with rational coefficients (Blueprint
+Remark 9.29 (1)), not used by Blueprint Section 9: `ℚ ⊗ K₂(ℚ) = 0`, that is, every symbol
 `{a, b}` of two non-zero rational numbers vanishes in the rational Milnor ring
 `MilnorKQ (⊥ : Subgroup ℚˣ) = ℚ ⊗ K^M_*(ℚ)`. This is the rational form of Tate's computation of
 `K₂(ℚ)` (Milnor, *Introduction to algebraic K-theory*, §11): `K₂(ℚ)` is a torsion group.
@@ -60,8 +61,7 @@ variable {W : Type*} [AddCommGroup W]
 /-- A *Steinberg symbol on `ℚ`* with values in an abelian group `W`: a function `s : ℚ → ℚ → W`
 which is additive in each variable on non-zero rational numbers and satisfies the Steinberg
 relation `s a b = 0` for non-zero `a, b` with `a + b = 1`. A biadditive function on `ℚˣ × ℚˣ`
-with the Steinberg relation, extended by zero, is one (`Tate.isSteinbergSymbol_extendByZero`).
-(Work package K5 of the Kronecker programme, issue #35.) -/
+with the Steinberg relation, extended by zero, is one (`Tate.isSteinbergSymbol_extendByZero`). -/
 structure IsSteinbergSymbol (s : ℚ → ℚ → W) : Prop where
   mul_left {a b : ℚ} (c : ℚ) : a ≠ 0 → b ≠ 0 → s (a * b) c = s a c + s b c
   mul_right (a : ℚ) {b c : ℚ} : b ≠ 0 → c ≠ 0 → s a (b * c) = s a b + s a c
@@ -281,8 +281,7 @@ theorem eq_zero_of_natCast_right {a : ℚ} (h : ∀ n : ℕ, 0 < n → s a n = 0
     exact h _ (Int.natAbs_pos.2 hnum)
 
 /-- **Tate's theorem**, abstract torsion-free form: a Steinberg symbol on `ℚ` with values in a
-torsion-free abelian group vanishes. (Work package K5 of the Kronecker programme, issue #35;
-Milnor, *Introduction to algebraic K-theory*, §11.) -/
+torsion-free abelian group vanishes. (Tate; Milnor, *Introduction to algebraic K-theory*, §11.) -/
 theorem eq_zero {a b : ℚ} (ha : a ≠ 0) (hb : b ≠ 0) : s a b = 0 :=
   hs.eq_zero_of_natCast_left htf
     (fun _ hn ↦ hs.eq_zero_of_natCast_right htf (fun _ hm ↦ hs.natCast_eq_zero htf hn hm) hb) ha
@@ -321,8 +320,7 @@ theorem isSteinbergSymbol_extendByZero {s : ℚˣ → ℚˣ → W}
 
 /-- **Tate's theorem**, abstract torsion-free form for units: a function `s : ℚˣ → ℚˣ → W` into a
 torsion-free abelian group which is additive in each variable and satisfies the Steinberg relation
-vanishes identically. (Work package K5 of the Kronecker programme, issue #35; Milnor,
-*Introduction to algebraic K-theory*, §11.) -/
+vanishes identically. (Tate; Milnor, *Introduction to algebraic K-theory*, §11.) -/
 theorem steinberg_rat_eq_zero (htf : ∀ n : ℕ, 0 < n → ∀ w : W, n • w = 0 → w = 0)
     {s : ℚˣ → ℚˣ → W} (hl : ∀ a b c, s (a * b) c = s a c + s b c)
     (hr : ∀ a b c, s a (b * c) = s a b + s a c) (hst : ∀ a b : ℚˣ, (a : ℚ) + b = 1 → s a b = 0)
@@ -343,8 +341,7 @@ theorem nsmul_eq_zero_quotient_torsion {n : ℕ} (hn : 0 < n) (w : W ⧸ AddComm
 
 /-- **Tate's theorem**, abstract integral form: every value of a function `s : ℚˣ → ℚˣ → W` into
 an abelian group which is additive in each variable and satisfies the Steinberg relation is
-torsion. (Work package K5 of the Kronecker programme, issue #35; Milnor, *Introduction to algebraic
-K-theory*, §11.) -/
+torsion. (Tate; Milnor, *Introduction to algebraic K-theory*, §11.) -/
 theorem steinberg_rat_torsion {s : ℚˣ → ℚˣ → W} (hl : ∀ a b c, s (a * b) c = s a c + s b c)
     (hr : ∀ a b c, s a (b * c) = s a b + s a c) (hst : ∀ a b : ℚˣ, (a : ℚ) + b = 1 → s a b = 0)
     (a b : ℚˣ) : ∃ n : ℕ, 0 < n ∧ n • s a b = 0 := by
@@ -366,8 +363,7 @@ open VOf
 
 /-- **Tate's theorem** (rational form): every symbol `{a, b}` of two non-zero rational numbers
 vanishes in `MilnorKQ H`, for every subgroup `H ≤ ℚˣ`. For `H = ⊥` this says `ℚ ⊗ K₂(ℚ) = 0`.
-(Work package K5 of the Kronecker programme, issue #35; Milnor, *Introduction to algebraic
-K-theory*, §11.) -/
+(Tate; Milnor, *Introduction to algebraic K-theory*, §11.) -/
 theorem symbol_rat_eq_zero (H : Subgroup ℚˣ) (a b : ℚˣ) : symbol H a b = 0 := by
   refine Tate.steinberg_rat_eq_zero (fun n hn w hw ↦ ?_) (fun a b c ↦ ?_) (fun a b c ↦ ?_)
     (fun a b hab ↦ symbol_eq_zero H hab) a b
@@ -385,8 +381,7 @@ theorem ι_mul_ι_rat_eq_zero {H : Subgroup ℚˣ} (v w : VOf H) : ι H v * ι H
 
 /-- **Tate's theorem** (rational form, graded version): the degree `n` part of `MilnorKQ H`
 vanishes for `n ≥ 2`, for every subgroup `H ≤ ℚˣ`; for `H = ⊥` this says `ℚ ⊗ K^M_n(ℚ) = 0`.
-(Work package K5 of the Kronecker programme, issue #35; Milnor, *Introduction to algebraic
-K-theory*, §11.) -/
+(Tate; Milnor, *Introduction to algebraic K-theory*, §11.) -/
 theorem grade_rat_eq_bot (H : Subgroup ℚˣ) {n : ℕ} (hn : 2 ≤ n) : grade H n = ⊥ := by
   have h2 : grade H 2 = ⊥ := by
     refine eq_bot_iff.2 ?_
@@ -400,15 +395,14 @@ variable {K : Type*} [Field K] [CharZero K]
 
 /-- Tate's theorem in a field `K` of characteristic zero: the symbol of the images in `K` of two
 non-zero rational numbers vanishes in `MilnorKQ H`, for every subgroup `H ≤ Kˣ` (in particular in
-`MilnorKQ ⊥ = ℚ ⊗ K^M_*(K)`). (Work package K5 of the Kronecker programme, issue #35.) -/
+`MilnorKQ ⊥ = ℚ ⊗ K^M_*(K)`). -/
 theorem symbol_algebraMap_rat_eq_zero (H : Subgroup Kˣ) (a b : ℚˣ) :
     symbol H (Units.map (algebraMap ℚ K : ℚ →* K) a) (Units.map (algebraMap ℚ K : ℚ →* K) b) =
       0 := by
   rw [← map_symbol (H₀ := ⊥) (algebraMap ℚ K) bot_le, symbol_rat_eq_zero, map_zero]
 
 /-- Tate's theorem in a field `K` of characteristic zero: if `a, b ∈ Kˣ` are (images of)
-rational numbers, then `{a, b} = 0` in `MilnorKQ H`, for every subgroup `H ≤ Kˣ`.
-(Work package K5 of the Kronecker programme, issue #35.) -/
+rational numbers, then `{a, b} = 0` in `MilnorKQ H`, for every subgroup `H ≤ Kˣ`. -/
 theorem symbol_eq_zero_of_mem_range_ratCast (H : Subgroup Kˣ) {a b : Kˣ}
     (ha : (a : K) ∈ Set.range ((↑) : ℚ → K)) (hb : (b : K) ∈ Set.range ((↑) : ℚ → K)) :
     symbol H a b = 0 := by
@@ -435,8 +429,7 @@ end MilnorKQ
 namespace Tate
 
 /-- Tate's theorem for Tau Ceti's Milnor ring: every symbol `{a, b}` in `TauCeti.MilnorK ℚ` is
-torsion. (Work package K5 of the Kronecker programme, issue #35; Milnor, *Introduction to algebraic
-K-theory*, §11.) -/
+torsion. (Tate; Milnor, *Introduction to algebraic K-theory*, §11.) -/
 theorem tauCeti_symbol_rat_torsion (a b : ℚˣ) :
     ∃ n : ℕ, 0 < n ∧ n • TauCeti.MilnorK.symbol [a, b] = 0 := by
   simp only [TauCeti.MilnorK.symbol_cons, TauCeti.MilnorK.symbol_nil, mul_one]
@@ -446,8 +439,8 @@ theorem tauCeti_symbol_rat_torsion (a b : ℚˣ) :
     (fun a b hab ↦ TauCeti.MilnorK.ofUnit_mul_ofUnit_of_add_eq_one hab) a b
 
 /-- Tate's theorem for Tau Ceti's Milnor ring: `K₂(ℚ)` is a torsion group, i.e. every element of
-the degree two part `TauCeti.MilnorK.degree ℚ 2` is torsion. (Work package K5 of the Kronecker
-programme, issue #35; Milnor, *Introduction to algebraic K-theory*, §11.) -/
+the degree two part `TauCeti.MilnorK.degree ℚ 2` is torsion. (Tate; Milnor, *Introduction to
+algebraic K-theory*, §11.) -/
 theorem tauCeti_degree_two_rat_torsion {x : TauCeti.MilnorK ℚ}
     (hx : x ∈ TauCeti.MilnorK.degree ℚ 2) : ∃ n : ℕ, 0 < n ∧ n • x = 0 := by
   rw [← isOfFinAddOrder_iff_nsmul_eq_zero, ← AddCommGroup.mem_torsion]

@@ -6,17 +6,16 @@ public import Mathlib.Algebra.CharZero.Infinite
 public import Mathlib.Algebra.Module.Submodule.Union
 
 /-!
-# Function fields of one variable: Lemma R (C5), hence (C4)
+# Function fields of one variable: Blueprint Lemma 9.27 (C5), hence (C4)
 
-§4.2 "Lemma R" and §9, item E20, of the proof of the integral theorem for curves (Kronecker
-programme, issue #35): for distinct places `Q₁ ≠ Q₂` of an algebraic function field of one
+Blueprint Lemma 9.27: for distinct places `Q₁ ≠ Q₂` of an algebraic function field of one
 variable `F / k` of characteristic `0`, with `k` algebraically closed in `F`, there is a function
 whose only pole is `Q₁`, whose zeros are all simple, and which vanishes at `Q₂`. This is (C5) for
 `functionFieldCurveData`, and (C4) follows.
 
 ## Proof
 
-A valuation-level version of the written proof (no pull-back divisors), with Riemann's theorem
+The proof of Blueprint Lemma 9.27, at the level of valuations, with Riemann's theorem
 from Tau Ceti (`TauCeti.exists_forall_dim_eq_degree_add_one_sub_genus`: there is `c` with
 `ℓ(D) = deg D + 1 - g` whenever `deg D ≥ c`; Stichtenoth Theorem 1.4.17).
 
@@ -26,11 +25,10 @@ from Tau Ceti (`TauCeti.exists_forall_dim_eq_degree_add_one_sub_genus`: there is
    (`TauCeti.Divisor.dim_le_degree_add_finrank_of_riemannRochSpace_ne_bot`, and `k` is
    algebraically closed in `F`).
 
-   The written proof instead bounds `ℓ(D - R) ≤ g` when `deg (D - R) < 2g - 1`; that bound is
-   correct, but it uses the full Riemann–Roch theorem with a canonical divisor `W`
-   (`ℓ(E) = deg E + 1 - g + ℓ(W - E)` and `ℓ(W - E) ≤ deg (W - E) + 1`). The argument here
-   avoids canonical divisors: it uses only Riemann's theorem for divisors of large degree and
-   `ℓ(E) ≤ deg E + 1`.
+   One could instead bound `ℓ(D - R) ≤ g` when `deg (D - R) < 2g - 1`, with the full Riemann–Roch
+   theorem and a canonical divisor `W` (`ℓ(E) = deg E + 1 - g + ℓ(W - E)` and
+   `ℓ(W - E) ≤ deg (W - E) + 1`). The argument here avoids canonical divisors: it uses only
+   Riemann's theorem for divisors of large degree and `ℓ(E) ≤ deg E + 1`.
 2. (`exists_mem_riemannRochSpace_forall_notMem`) `k` is infinite, so a finite-dimensional space
    `L(D)` is not the union of finitely many proper subspaces `L(D - R)`.
 3. (`exists_pair`) With `D = n Q₁ - Q₂`, `n ≫ 0`: choose `f₁ ∈ L(D)` outside `L(D - Q₁)` and
@@ -45,7 +43,8 @@ from Tau Ceti (`TauCeti.exists_forall_dim_eq_degree_add_one_sub_genus`: there is
 
 ## Main statements
 
-* `MilnorAlgDep.Kronecker.FunctionFieldCurve.exists_ord_c5`: Lemma R, with `Place.ord`.
+* `MilnorAlgDep.Kronecker.FunctionFieldCurve.exists_ord_c5`: Blueprint Lemma 9.27, with
+  `Place.ord`.
 * `MilnorAlgDep.Kronecker.functionFieldCurveData_c5`,
   `MilnorAlgDep.Kronecker.functionFieldCurveData_c4`: (C5) and (C4) for `functionFieldCurveData`.
 -/
@@ -99,8 +98,8 @@ include hF
 
 /-! ### Riemann–Roch spaces -/
 
-/-- Step 1 of Lemma R: once `deg D` is large, `L(D - R) ⊊ L(D)` for every place `R`, in the form
-`ℓ(D - R) < ℓ(D)`. -/
+/-- Step 1 of the proof of Blueprint Lemma 9.27: once `deg D` is large, `L(D - R) ⊊ L(D)` for every
+place `R`, in the form `ℓ(D - R) < ℓ(D)`. -/
 theorem exists_forall_dim_sub_ofPoint_lt (hex : IsIntegrallyClosedIn k F) :
     ∃ N : ℤ, ∀ D : Divisor k F, N ≤ Divisor.degree D → ∀ R : Place k F,
       Divisor.dim (D - WeilDivisor.ofPoint R) < Divisor.dim D := by
@@ -120,8 +119,8 @@ theorem exists_forall_dim_sub_ofPoint_lt (hex : IsIntegrallyClosedIn k F) :
       rw [isIntegrallyClosedIn_iff_finrank_algebraicClosure_eq_one.mp hex] at this
       omega
 
-/-- Step 2 of Lemma R: over an infinite field, if `L(D - R) ⊊ L(D)` for all `R` in a finite set
-`T`, some element of `L(D)` lies in none of the `L(D - R)`, `R ∈ T`. -/
+/-- Step 2 of the proof of Blueprint Lemma 9.27: over an infinite field, if `L(D - R) ⊊ L(D)` for
+all `R` in a finite set `T`, some element of `L(D)` lies in none of the `L(D - R)`, `R ∈ T`. -/
 theorem exists_mem_riemannRochSpace_forall_notMem [Infinite k] (D : Divisor k F)
     (T : Finset (Place k F))
     (hT : ∀ R ∈ T, Divisor.dim (D - WeilDivisor.ofPoint R) < Divisor.dim D) :
@@ -142,9 +141,9 @@ theorem exists_mem_riemannRochSpace_forall_notMem [Infinite k] (D : Divisor k F)
   obtain ⟨f, hf⟩ := Submodule.exists_forall_notMem_of_forall_ne_top p hp
   exact ⟨f, f.property, fun R hR h ↦ hf ⟨R, hR⟩ h⟩
 
-/-- Step 3 of Lemma R: two functions `f₁`, `f₂` with poles only at `Q₁`, of the same order, both
-with a simple zero at `Q₂`, such that `f₂` is a unit at every zero of `f₁` other than `Q₂`, and
-`f₁` has such a zero. -/
+/-- Step 3 of the proof of Blueprint Lemma 9.27: two functions `f₁`, `f₂` with poles only at `Q₁`,
+of the same order, both with a simple zero at `Q₂`, such that `f₂` is a unit at every zero of `f₁`
+other than `Q₂`, and `f₁` has such a zero. -/
 theorem exists_pair (hex : IsIntegrallyClosedIn k F) [Infinite k] {Q₁ Q₂ : Place k F}
     (hne : Q₁ ≠ Q₂) :
     ∃ f₁ f₂ : F, f₁ ≠ 0 ∧ f₂ ≠ 0 ∧ Q₁.ord f₁ = Q₁.ord f₂ ∧ Q₁.ord f₂ < 0 ∧
@@ -210,9 +209,9 @@ theorem exists_pair (hex : IsIntegrallyClosedIn k F) [Infinite k] {Q₁ Q₂ : P
     rw [hprinc, Divisor.degree_neg] at this
     omega
 
-/-- Step 4 of Lemma R: from a pair `f₁`, `f₂` as in `exists_pair`, the function
-`f = f₁ - e f₂ = f₂ (f₁ / f₂ - e)`, for a suitable constant `e`, has its only pole at `Q₁`, a
-simple zero at `Q₂`, and only simple zeros. -/
+/-- Step 4 of the proof of Blueprint Lemma 9.27: from a pair `f₁`, `f₂` as in `exists_pair`, the
+function `f = f₁ - e f₂ = f₂ (f₁ / f₂ - e)`, for a suitable constant `e`, has its only pole at `Q₁`,
+a simple zero at `Q₂`, and only simple zeros. -/
 theorem exists_ord_c5_of_pair [CharZero k] (hex : IsIntegrallyClosedIn k F)
     {Q₁ Q₂ : Place k F} {f₁ f₂ : F} (hf₁ : f₁ ≠ 0) (hf₂ : f₂ ≠ 0)
     (h₁ : Q₁.ord f₁ = Q₁.ord f₂) (h₁neg : Q₁.ord f₂ < 0) (h₂ : Q₂.ord f₁ = 1)
@@ -278,8 +277,7 @@ theorem exists_ord_c5_of_pair [CharZero k] (hex : IsIntegrallyClosedIn k F)
     exact h₁neg
   · rw [hordf, hψ_zero (by rw [hordφ, h₂, h₂', sub_self]) hQ₂, add_zero, h₂']
 
-/-- **Lemma R for a function field** (Kronecker programme, integral theorem, §4.2 "Lemma R" and §9
-(C5), item E20; issue #35): for an algebraic function field of one variable `F / k` of
+/-- **Blueprint Lemma 9.27**: for an algebraic function field of one variable `F / k` of
 characteristic `0`, with `k` algebraically closed in `F`, and places `Q₁ ≠ Q₂`, there is `f ≠ 0`
 whose only pole is `Q₁`, whose zeros are all simple, and which vanishes at `Q₂`. -/
 theorem exists_ord_c5 [CharZero k] (hex : IsIntegrallyClosedIn k F) {Q₁ Q₂ : Place k F}
@@ -296,11 +294,10 @@ open FunctionFieldCurve TauCeti
 variable (k F : Type*) [Field k] [Field F] [Algebra k F] [CharZero k]
   (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn k F)
 
-/-- **(C5) for a function field** (Kronecker programme, integral theorem, §4.2 "Lemma R" and §9,
-item E20; issue #35): for an algebraic function field of one variable `F / k` of
-characteristic `0`, with `k` algebraically closed in `F`, and points `Q₁ ≠ Q₂` of
-`functionFieldCurveData k F hF hex`, there is `f ≠ 0` whose only pole is `Q₁`, whose zeros are all
-simple, and which vanishes at `Q₂`. -/
+/-- **(C5) for a function field** (Blueprint Lemma 9.27, in the language of curve data): for an
+algebraic function field of one variable `F / k` of characteristic `0`, with `k` algebraically
+closed in `F`, and points `Q₁ ≠ Q₂` of `functionFieldCurveData k F hF hex`, there is `f ≠ 0` whose
+only pole is `Q₁`, whose zeros are all simple, and which vanishes at `Q₂`. -/
 theorem functionFieldCurveData_c5 : (functionFieldCurveData k F hF hex).C5 := by
   intro Q₁ Q₂ hne
   obtain ⟨f, hf0, hf, hf₁, hf₂⟩ := exists_ord_c5 hF hex hne
@@ -313,8 +310,7 @@ theorem functionFieldCurveData_c5 : (functionFieldCurveData k F hF hex).C5 := by
   · rw [← CurveData.ord_eq_one_iff hf0, functionFieldCurveData_ord]
     exact hf₂
 
-/-- **(C4) for a function field** (Kronecker programme, integral theorem, §1.3 "weak Riemann–Roch"
-and §9; issue #35), from (C5). -/
+/-- **(C4) for a function field**, from (C5). -/
 theorem functionFieldCurveData_c4 : (functionFieldCurveData k F hF hex).C4 :=
   (functionFieldCurveData_c5 k F hF hex).c4
 

@@ -9,7 +9,9 @@ public import Mathlib.RingTheory.Polynomial.IsIntegral
 /-!
 # Lang's theorem: descent to rational coefficients
 
-Work package K6, see `MilnorAlgDep/Kronecker/Lang/README.md` (step 6 of the outline, modified).
+Part of the formal proof of Lang's theorem on torsion points of curves in `𝔾_m²`
+(`Lang/Main.lean`); see `MilnorAlgDep/Kronecker/Lang/README.md` (step 6 of the outline,
+modified).
 
 Let `P ∈ Ω[X, Y]` be irreducible with infinitely many torsion zeros.
 
@@ -141,8 +143,8 @@ theorem exists_associated_isAlgebraic {P : MvPolynomial (Fin 2) Ω} (hP : Irredu
   rw [← heq, coeff_coeffMap]
   exact mem_algebraicClosure_iff.mp (l (P₁.coeff m)).property
 
-/-- Step 6 of the K6 outline (descent): an irreducible bivariate polynomial with infinitely many
-torsion zeros divides a non-zero polynomial with rational coefficients. -/
+/-- Step 6 of the outline in `Lang/README.md` (descent): an irreducible bivariate polynomial with
+infinitely many torsion zeros divides a non-zero polynomial with rational coefficients. -/
 theorem exists_rat_multiple {P : MvPolynomial (Fin 2) Ω} (hP : Irreducible P)
     (hT : (torsionZeros P).Infinite) :
     ∃ Q : MvPolynomial (Fin 2) ℚ, Q ≠ 0 ∧ P ∣ Q.map (algebraMap ℚ Ω) := by

@@ -6,9 +6,10 @@ public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 /-!
 # A theorem of Kaplansky in characteristic `0`
 
-Work package K3a of the Kronecker programme (issue #35): Lemma `lem:kaplansky` of the working
-notes `notes/kronecker.tex` (branch `kronecker`). It is not part of the blueprint
-`milnor-k-fields.tex`. This is one of the two places where the arithmetic of the constant field
+Lemma `lem:kaplansky` of the working notes `notes/kronecker.tex` (branch `kronecker`), on the
+version of the reconstruction theorem with rational coefficients. It is not part of the blueprint
+`milnor-k-fields.tex` and is not used by its Section 9 (it is mentioned in Blueprint
+Remark 9.29 (1)). This is one of the two places where the arithmetic of the constant field
 enters the reconstruction of `F(t)` from its rational Milnor K-ring ("visibility of finite
 extensions").
 
@@ -161,11 +162,10 @@ end Kaplansky
 
 open Kaplansky
 
-/-- **Theorem K** (Kaplansky; notes Lemma 8.1 (`lem:kaplansky`)), algebra form (work package
-K3a of the Kronecker programme, issue #35). Let `E` be a field extension of a field `K` of
-characteristic `0`. If every non-zero element of `E` has a non-zero power in the image of `K`,
-then `algebraMap K E` is surjective. See I. Kaplansky, *A theorem on division rings*,
-Canad. J. Math. 3 (1951). -/
+/-- **Theorem K** (Kaplansky; notes Lemma 8.1 (`lem:kaplansky`), branch `kronecker`), algebra
+form. Let `E` be a field extension of a field `K` of characteristic `0`. If every non-zero element
+of `E` has a non-zero power in the image of `K`, then `algebraMap K E` is surjective. See I.
+Kaplansky, *A theorem on division rings*, Canad. J. Math. 3 (1951). -/
 theorem surjective_algebraMap_of_pow_mem {K E : Type*} [Field K] [CharZero K] [Field E]
     [Algebra K E] (h : ∀ x : E, x ≠ 0 → ∃ n : ℕ, n ≠ 0 ∧ x ^ n ∈ (algebraMap K E).range) :
     Function.Surjective (algebraMap K E) := by
@@ -189,10 +189,10 @@ theorem surjective_algebraMap_of_pow_mem {K E : Type*} [Field K] [CharZero K] [F
   simp only [map_sub, map_pow, map_add, aeval_X, aeval_C, map_natCast] at e₁ e₂
   linear_combination e₂ - e₁
 
-/-- **Theorem K** (Kaplansky; notes Lemma 8.1 (`lem:kaplansky`); work package K3a of the
-Kronecker programme, issue #35). Let `E` be a field of characteristic `0` and `F` a subfield.
-If every non-zero `x : E` has a power `x ^ n ∈ F` with `n ≠ 0`, then `F = E`. See
-I. Kaplansky, *A theorem on division rings*, Canad. J. Math. 3 (1951). -/
+/-- **Theorem K** (Kaplansky; notes Lemma 8.1 (`lem:kaplansky`), branch `kronecker`). Let `E` be
+a field of characteristic `0` and `F` a subfield. If every non-zero `x : E` has a power `x ^ n ∈ F`
+with `n ≠ 0`, then `F = E`. See I. Kaplansky, *A theorem on division rings*, Canad. J. Math. 3
+(1951). -/
 theorem subfield_eq_top_of_forall_pow_mem {E : Type*} [Field E] [CharZero E] (F : Subfield E)
     (h : ∀ x : E, x ≠ 0 → ∃ n : ℕ, n ≠ 0 ∧ x ^ n ∈ F) : F = ⊤ := by
   have hs := surjective_algebraMap_of_pow_mem (K := F) (E := E) fun x hx ↦ by
@@ -202,9 +202,9 @@ theorem subfield_eq_top_of_forall_pow_mem {E : Type*} [Field E] [CharZero E] (F 
   obtain ⟨a, rfl⟩ := hs x
   exact a.property
 
-/-- **Theorem K**, contrapositive form (notes Lemma 8.1 (`lem:kaplansky`); work package K3a of
-the Kronecker programme, issue #35): if the subfield `F` of the field `E` of characteristic `0`
-is proper, some non-zero `x : E` has no non-zero power in `F`. -/
+/-- **Theorem K**, contrapositive form (notes Lemma 8.1 (`lem:kaplansky`), branch `kronecker`):
+if the subfield `F` of the field `E` of characteristic `0` is proper, some non-zero `x : E` has no
+non-zero power in `F`. -/
 theorem exists_forall_pow_notMem_of_ne_top {E : Type*} [Field E] [CharZero E] {F : Subfield E}
     (hF : F ≠ ⊤) : ∃ x : E, x ≠ 0 ∧ ∀ n : ℕ, n ≠ 0 → x ^ n ∉ F := by
   by_contra! h
