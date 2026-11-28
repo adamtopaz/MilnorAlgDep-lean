@@ -6,6 +6,8 @@ public import MilnorAlgDep.AlternatingPairs.CharTwo
 public import MilnorAlgDep.AlternatingPairs.Collinear
 public import MilnorAlgDep.AlternatingPairs.KeyClaim
 public import MilnorAlgDep.AlternatingPairs.Main
+public import MilnorAlgDep.AlternatingPairs.Multiplier
+public import MilnorAlgDep.AlternatingPairs.Place
 public import MilnorAlgDep.AlternatingPairs.RigidElements
 public import MilnorAlgDep.AlternatingPairs.RigidElementsGeneral
 public import MilnorAlgDep.AlternatingPairs.Subspace
