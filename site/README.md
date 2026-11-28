@@ -16,7 +16,8 @@ python3 -m http.server --directory site/_out/html-multi 8000   # then open http:
 
 `build.sh` does the following:
 
-1. `check-deps.py`: checks that the dependency pins agree with the root package (see below).
+1. `python3 -I check-deps.py`: checks that the dependency pins agree with the root package (see
+   below).
 2. `lake build`: elaborates the document, including every `lean` block, `{docstring}` and
    `{name}`. This is where almost all errors are reported, with file and line.
 3. `lake run verso/versoMain SiteMain.lean --output _out`: renders HTML into
@@ -24,7 +25,8 @@ python3 -m http.server --directory site/_out/html-multi 8000   # then open http:
    `site/build.sh --verbose`.
 4. `check-math.js`: renders every formula with the bundled KaTeX and fails on a TeX error (Verso
    does not report these; the browser would just show red text). Skipped if `node` is missing.
-5. `check-links.py`: checks every internal link and anchor as served under `/MilnorAlgDep-lean/`.
+5. `python3 -I check-links.py`: checks every internal link and anchor as served under
+   `/MilnorAlgDep-lean/`.
 
 The first build compiles Verso (about 2 minutes on the development machine, 32 cores); after
 that a rebuild takes a few seconds plus the time to elaborate the chapters you changed.

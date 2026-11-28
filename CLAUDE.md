@@ -153,9 +153,10 @@ order:
 4. Only then the first `lake` command: `lake update TauCeti`. Then the full check,
    `python3 -I scripts/check-tauceti-pin.py`, until it passes (it also compares whatever
    `lake update` wrote to the manifests).
-5. `lake exe mathlib/cache get`, `lake build`, the Verso bump (`site/README.md`, "Updating
-   dependencies") and `site/build.sh`; the full check once more; open a PR. After the merge,
-   switch the main checkout (above).
+5. `lake exe mathlib/cache get`, `lake build`, and the Verso bump (`site/README.md`,
+   "Updating dependencies"). Run the full check right after `lake update verso` in `site/`,
+   before `site/build.sh`; then `site/build.sh`, and open a PR. After the merge, switch the main
+   checkout (above).
 
 `MilnorAlgDep/Milnor/Comparison/TauCeti.lean` identifies Tau Ceti's Milnor K-ring with ours.
 
