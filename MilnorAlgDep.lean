@@ -1,5 +1,10 @@
 module
 
+public import MilnorAlgDep.AlternatingPairs.Basic
+public import MilnorAlgDep.AlternatingPairs.Collinear
+public import MilnorAlgDep.AlternatingPairs.KeyClaim
+public import MilnorAlgDep.AlternatingPairs.Main
+public import MilnorAlgDep.AlternatingPairs.RigidElements
 public import MilnorAlgDep.Char0.DLog
 public import MilnorAlgDep.Char0.Delta
 public import MilnorAlgDep.Char0.Main

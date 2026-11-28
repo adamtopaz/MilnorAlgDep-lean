@@ -13,15 +13,17 @@ the Key Claim for `n = 1`). This directory is **not** part of the blueprint
 | Stage | Content | File | Status |
 |---|---|---|---|
 | 1 | this plan | `README.md` | done |
-| 2a | layer (A): rigid elements give a valuation (coefficient-free) | `RigidElements.lean` | todo |
-| 2b | layer (B): collinearity and additive coordinates (any coefficient field) | `Collinear.lean` | todo |
-| 2c | layer (C): the Key Claim (prime coefficient fields; char `p` variant) | `KeyClaim.lean` | todo |
-| 2d | map form (Claim 11.1 of 1208.0583), converse, pair form | `Main.lean` | todo |
+| 2a | layer (A): rigid elements give a valuation (coefficient-free) | `RigidElements.lean` | done |
+| 2b | layer (B): collinearity and additive coordinates (any coefficient field) | `Collinear.lean` | done |
+| 2c | layer (C): the Key Claim (prime coefficient fields; char `p` variant) | `KeyClaim.lean` | done |
+| 2d | map form (Claim 11.1 of 1208.0583), converse, pair form | `Main.lean` | done |
 | 3a | Theorem 3.1 for subspaces (no topology; closed version) | `Subspace.lean` | todo |
 | 3b | Proposition 3.7 (centre form) | `Centre.lean` | todo |
 | 4 | tame pairs without constants; comparison with `TamePair.valuationSubring` | `TamePairs.lean` | todo |
 
 (The table is updated at every push; see the bottom of this file for the remaining `sorry`s.)
+Definitions shared by all files are in `Basic.lean`. Statements below are the targets; the
+proved versions in the `.lean` files may differ in inessential details (names of hypotheses).
 
 ## Notation and conventions
 
