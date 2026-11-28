@@ -47,11 +47,13 @@ degree `n`, `MilnorK.negDeg_of_mem_grade`) has degree-one part `x ↦ (τ x)⁻�
 ## Assembly
 
 The abstract theorem (R5 E16: a group isomorphism `ψ : Kˣ ≃* Lˣ` with `ψ`, `ψ⁻¹` tame-compatible
-for curve data on both sides is `τ` or `τ⁻¹` for a field isomorphism `τ`) is not yet formalized.
+for curve data on both sides is `τ` or `τ⁻¹` for a field isomorphism `τ`) is
+`MilnorAlgDep.Kronecker.Integral.Theorem`; this file does not import it.
 `MilnorK.exists_ringEquiv_of_isGraded` and `MilnorK.exists_ringEquiv_eq_mapEquiv_of_isGraded`
 derive the final statement from its conclusion, taken as the hypothesis `habs`: every graded ring
 isomorphism `φ` satisfies `φ ∘ ι = ι ∘ τ` or `φ ∘ ι = ι ∘ (τ ·)⁻¹`, that is, `φ = τ_*` or
-`φ = (-1)^deg ∘ τ_*`.
+`φ = (-1)^deg ∘ τ_*`. The unconditional statements are in
+`MilnorAlgDep.Kronecker.Integral.Main`.
 -/
 
 @[expose] public section
@@ -432,9 +434,10 @@ variable {K L : Type*} [Field K] [Field L] {k : Subfield K} {X : Type*} {l : Sub
 of R5 §9 combined with item E2). Let `DK`, `DL` be curve data on `K` and `L`, and suppose the
 conclusion `habs` of the abstract theorem holds for them: every group isomorphism `ψ : Kˣ ≃* Lˣ`
 such that `ψ` and `ψ⁻¹` are tame-compatible is, for some field isomorphism `τ : K ≃+* L`, either
-`τ` or `x ↦ (τ x)⁻¹` on `Kˣ`. (The abstract theorem, R5 E16, is expected to prove `habs` when
-`K`, `L` have characteristic `0`, `DK`, `DL` satisfy (C5) and `k`, `l` are algebraic over `ℚ`; it
-is not yet available, so its conclusion is a hypothesis here.) Then every graded ring isomorphism
+`τ` or `x ↦ (τ x)⁻¹` on `Kˣ`. (The abstract theorem, R5 E16,
+`Kronecker.exists_ringEquiv_of_isAlgebraic`, proves `habs` when `K`, `L` have characteristic `0`,
+`DK` satisfies (C5) and `k` is algebraic over `ℚ`; it is not imported here, and the unconditional
+statement is `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`.) Then every graded ring isomorphism
 `φ : K^M_*(K) ≃+* K^M_*(L)` satisfies `φ ∘ ι = ι ∘ τ` or `φ ∘ ι = ι ∘ (τ ·)⁻¹` for a field
 isomorphism `τ`. (Kronecker programme, integral theorem; issue #35.) -/
 theorem exists_ringEquiv_of_isGraded (DK : Kronecker.CurveData K k X)

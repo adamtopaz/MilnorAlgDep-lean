@@ -32,6 +32,7 @@ public import MilnorAlgDep.Kronecker.Integral.Constants
 public import MilnorAlgDep.Kronecker.Integral.Defs
 public import MilnorAlgDep.Kronecker.Integral.Global
 public import MilnorAlgDep.Kronecker.Integral.Local
+public import MilnorAlgDep.Kronecker.Integral.Main
 public import MilnorAlgDep.Kronecker.Integral.Milnor
 public import MilnorAlgDep.Kronecker.Integral.RatFunc
 public import MilnorAlgDep.Kronecker.Integral.Signs
