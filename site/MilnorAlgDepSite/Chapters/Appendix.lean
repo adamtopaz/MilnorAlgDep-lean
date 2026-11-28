@@ -76,8 +76,7 @@ Only the first half, the inclusion, is used, in the proof of {cref "lem:quadrang
 
 When $`\Gamma \neq 0` the converse of {cref "lem:lax"}[] fails: if $`a, b \in A` are distinct,
 then $`Q_a` and $`Q_{a + \Frob(b)}` are distinct points with the same line $`L_A\, da`.
-(The blueprint omits "distinct": for $`a = b`, $`a + a^p` lies in $`Q_a`. This example is not
-formalized.)
+(For $`a = b` the element $`a + a^p` lies in $`Q_a`. This example is not formalized.)
 The next lemma describes exactly what happens on a collinear triple.
 
 :::lem "A.2" (title := "Trichotomy") (tag := "lem:trichotomy")

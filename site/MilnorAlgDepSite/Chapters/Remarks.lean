@@ -80,7 +80,7 @@ tag := "ss:onformalization"
 The logical structure is as follows.
 {ref "sec:conv"}[Chapter 2] is standard field theory.
 {ref "sec:levels"}[Chapters 3]–{ref "sec:leading"}[5] concern a single extension $`L|l` in
-characteristic $`p` and are used only through {cref "lem:normalized"}[] (existence and uniqueness
+characteristic $`p` and are used only through {cref "lem:normalized"}[] (uniqueness
 of level triples), {cref "lem:pointsmodel"}[] (points in a model), {cref "lem:W"}[] (the lattice
 of a model) and {cref "lem:leading"}[] (leading terms).
 Level triples enter the proof of Theorem A only in {cref "lem:theta"}[], and leading terms only
