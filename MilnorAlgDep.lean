@@ -35,7 +35,10 @@ public import MilnorAlgDep.Kronecker.Lang.Descent
 public import MilnorAlgDep.Kronecker.Lang.FiniteIntersection
 public import MilnorAlgDep.Kronecker.Lang.Main
 public import MilnorAlgDep.Kronecker.Lang.Stabilizer
+public import MilnorAlgDep.Kronecker.NoGo
+public import MilnorAlgDep.Kronecker.Places
 public import MilnorAlgDep.Kronecker.Rigidity
+public import MilnorAlgDep.Kronecker.TameValues
 public import MilnorAlgDep.Kronecker.Tate
 public import MilnorAlgDep.Milnor.Basic
 public import MilnorAlgDep.Milnor.Comparison
