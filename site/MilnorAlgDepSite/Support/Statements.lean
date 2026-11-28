@@ -17,8 +17,9 @@ Let $`v_1, v_2, v_3 \in V \sm 0` with $`v_1 + v_2 = v_3` ...
 renders as a box headed **Lemma 5.2 (Leading terms).** The label is given explicitly: use the
 blueprint's numbering. The optional `tag` registers the statement as a cross-reference target
 (use the blueprint's `\label`), and `{cref "lem:leading"}[]` anywhere in the document, on any
-page, renders as a link with the text "Lemma 5.2"; `{cref "lem:leading"}[the lemma on leading terms]` uses
-the given text instead. Tagged statements also appear in the page's local table of contents.
+page, renders as a link with the text "Lemma 5.2";
+`{cref "lem:leading"}[the lemma on leading terms]` uses the given text instead.
+Tagged statements also appear in the page's local table of contents.
 
 `cref` also accepts the tag of a chapter or section (`tag := "sec:stepA"` in its `%%%` metadata)
 and then generates "Chapter 6" or "Section 6.2". Statement tags and section tags share one

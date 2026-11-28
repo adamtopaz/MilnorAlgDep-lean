@@ -517,9 +517,9 @@ _Standard facts_ ({ref "sec:conv"}[Chapter 2]).
   The kernel of $`d` (the blueprint's "standard" first step) is proved by a $`p`-basis argument.
 * _Algebraically dependent elements have linearly dependent differentials_, for any family in any
   extension of a perfect field, without models (the lax property, Lemma A.1, is the version of
-  this fact for points in a model; the general form is used for (S3) and in place of Lemma 3.1); in characteristic $`0` its converse holds, which gives the
-  criterion "algebraically independent if and only if the differentials are linearly
-  independent".
+  this fact for points in a model; the general form is used for (S3) and in place of Lemma 3.1);
+  in characteristic $`0` its converse holds, which gives the criterion "algebraically independent
+  if and only if the differentials are linearly independent".
 * _The eigenvalue lemma avoids Gauss's lemma_ ({ref "ss:eigenvalue"}[Section 2.4.5]).
   It works with the minimal polynomial over $`l(a)`, and identifies the eigenvalues of the Euler
   operator on $`l(a)` as differences of orders of vanishing at $`0`.
