@@ -12,8 +12,8 @@ import Mathlib.Tactic.Linarith
 # The partial places are places
 
 This file belongs to the working notes `notes/kronecker.tex` ("Steinberg-compatible homomorphisms:
-notes towards Kronecker dimension two"), **not** to the blueprint. It settles problem (A) of
-Section 5 of the notes ("The partial places are places"), following the written proof `R1`
+notes towards Kronecker dimension two"), **not** to the blueprint. It proves Theorem 5.1
+(`thm:places`) of the notes ("The partial places are places"), following the written proof `R1`
 ("R1. The partial places are places") supplied with the work package; the numbering
 "R1 Lemma 3.1" etc. refers to that text.
 
@@ -1048,7 +1048,8 @@ lemma valuation_sub_mul_lt_one (hx : x ∉ k) (hy : y ∉ k) (h : P.HasValue x e
       (mem_valuationSubring_of_mem h'.mem)) hvx)
 
 /-- **R1 Corollary 5.3** (the partial place is a place), sums: `(x + y)(P) = x(P) + y(P)` when
-`x(P), y(P) ∈ k` and `x + y ∉ k`. -/
+`x(P), y(P) ∈ k` and `x + y ∉ k`. The case `x ∈ k` (with the convention `x(P) = x`) follows from
+`hasValue_affine_iff`. -/
 theorem HasValue.add (hx : x ∉ k) (hy : y ∉ k) (h : P.HasValue x e) (h' : P.HasValue y e')
     (hxy : x + y ∉ k) : P.HasValue (x + y) (e + e') :=
   (hasValue_iff_valuation_lt_one halg hxy (add_mem h.mem h'.mem)).2
@@ -1062,7 +1063,8 @@ theorem HasValue.add_eq (hx : x ∉ k) (hy : y ∉ k) (h : P.HasValue x e) (h' :
     (valuation_sub_add_lt_one halg hx hy h h'))
 
 /-- **R1 Corollary 5.3** (the partial place is a place), products: `(x y)(P) = x(P) y(P)` when
-`x(P), y(P) ∈ k` and `x y ∉ k`. -/
+`x(P), y(P) ∈ k` and `x y ∉ k`. The case `x ∈ k` (with the convention `x(P) = x`) follows from
+`hasValue_affine_iff`. -/
 theorem HasValue.mul (hx : x ∉ k) (hy : y ∉ k) (h : P.HasValue x e) (h' : P.HasValue y e')
     (hxy : x * y ∉ k) : P.HasValue (x * y) (e * e') :=
   (hasValue_iff_valuation_lt_one halg hxy (mul_mem h.mem h'.mem)).2

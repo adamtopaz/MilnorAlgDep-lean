@@ -1,7 +1,7 @@
 # Integral Kronecker theorem for curves
 
-Issue #35. Follows the written proof R5 ("Integral Milnor K-rings of function fields of curves
-over fields algebraic over ℚ"), items E1–E17 of its formalization list §9.
+Follows the proof of the integral theorem for curves (Kronecker programme, issue #35), items
+E1–E17 of its formalization list §9.
 
 **Status: E1–E6, E8–E10 and E12–E17 are proved, with no `sorry`** (E11 is not needed; E7 and
 E18–E22 were not part of these work packages). The final theorem (`Main.lean`):
@@ -18,16 +18,20 @@ theorem MilnorK.exists_eq_mapEquiv_ratFunc {k l : Type*} [Field k] [Field l] [Ch
       φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg (RatFunc l))
 ```
 
-This is the integral Kronecker theorem for curves in genus zero, with no arithmetic input (no
-`ℚ ⊗ K₂` of the constants, no torsion points on curves). It holds for any curve data with (C5)
-(`MilnorK.exists_eq_mapEquiv_of_isAlgebraic`), and for arbitrary constant fields of
-characteristic `0` under (T1) (`MilnorK.exists_eq_mapEquiv_of_map_mem_iff`). Not covered: curves
-of positive genus (curve data, in particular (C2) and (C5), need Riemann–Roch), rational
-coefficients, homomorphisms that are not isomorphisms.
+This is the integral Kronecker theorem for curves in the case of rational function fields
+(genus 0 with a rational point), with no arithmetic input (no `ℚ ⊗ K₂` of the constants, no
+torsion points on curves). It holds for any curve data with (C5) whose constants are algebraic
+over `ℚ` (`MilnorK.exists_eq_mapEquiv_of_isAlgebraic`), and for arbitrary constant fields of
+characteristic `0` under the hypothesis (T1) that constants are mapped to constants
+(`MilnorK.exists_eq_mapEquiv_of_map_mem_iff`). Not covered: algebraically closed constant fields
+without (T1); curves of positive genus (curve data, in particular (C5), need Riemann–Roch);
+function fields that are not rational, including genus-0 curves without a rational point (they
+need curve data from Riemann–Roch; see `Kronecker/Integral/FunctionField/` once it lands);
+rational coefficients; homomorphisms that are not isomorphisms.
 
 ## Files
 
-| File | Content | R5 |
+| File | Content | Statements |
 |---|---|---|
 | `Defs.lean` | `CurveData`, `CurveData.C4`, `CurveData.C5`, `C5.c4`, `ord`, `oneUnits`, `tameUnit`, `IsTameCompatible`, its consequences `zpow_mem_oneUnits` and `smul_cls_eq` | §1.3, §9 |
 | `Basic.lean` | constants congruent at a point are equal, product formula `∑ᶠ deg · ord = 0`, zeros and poles of non-constants, `exists_eq_one_sub_mul_one_sub`, `map_mem_of_oneUnits`, `eq_of_ord_eq_mul` | E1 |
@@ -41,9 +45,9 @@ coefficients, homomorphisms that are not isomorphisms.
 | `RatFunc.lean` | `RatFuncCurve.constants`, `ratFuncCurveData` (curve data for `k(t)`, points = Tau Ceti places), `ratFuncCurveData_c5`, `ratFuncCurveData_c4` | E17 |
 | `Main.lean` | `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, `MilnorK.exists_eq_mapEquiv_of_map_mem_iff`, uniqueness (`MilnorK.existsUnique_eq_mapEquiv_of_isAlgebraic`, `MilnorK.mapEquiv_ne_trans_negDeg`), `MilnorK.isGraded_iff_of_isAlgebraic`; for `k(t)`: `MilnorK.exists_eq_mapEquiv_ratFunc`, `MilnorK.existsUnique_eq_mapEquiv_ratFunc`, `MilnorK.nonempty_ringEquiv_ratFunc_iff`, `MilnorK.isGraded_iff_ratFunc_rat` (`k = l = ℚ`) | Theorems 1, 2 |
 
-## Changes relative to R5
+## Changes relative to the proof
 
-* `CurveData` has two fields not in R5 §9: `nonempty` (without points `K = k`, and the theorem
+* `CurveData` has two fields not in §9: `nonempty` (without points `K = k`, and the theorem
   fails for `K = k`, `L = l`) and `not_algebraicIndependent` (`trdeg (K | k) ≤ 1`, needed by the
   places theorem in Lemma 2.2 (1)).
 * E3: `u = [ψ (·)]` in `VOf (1 + 𝔪_P) = ℚ ⊗ (Lˣ ⧸ (1 + 𝔪_P))`, no uniformizer and no residue field.

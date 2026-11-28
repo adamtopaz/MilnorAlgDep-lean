@@ -6,8 +6,8 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 /-!
 # The integral local theory
 
-Kronecker programme, integral theorem for function fields of curves (issue #35), R5 Lemma 2.2
-(items E8, E9, E10 of R5 §9).
+Lemma 2.2 (items E8, E9, E10 of §9) of the proof of the integral theorem for curves (Kronecker
+programme, issue #35).
 
 Let `DK`, `DL` be curve data for `(K, k)` and `(L, l)`, and `ψ : Kˣ →* Lˣ` tame-compatible,
 torsion-injective, with `ψ (kˣ) ⊆ lˣ`.
@@ -88,7 +88,7 @@ lemma exists_eq_mul_of_ne_zero (φ : Kˣ → ℤ) (hφ : ∀ x y, φ (x * y) = �
       · obtain ⟨n, hn⟩ := hmul x
         exact ⟨-n, by rw [hn, hinv]; ring⟩
 
-/-- **R5 Lemma 2.2 (1)**, item E8 (Kronecker programme, integral theorem; issue #35). Let `ψ`
+/-- **Lemma 2.2 (1)**, item E8 (Kronecker programme, integral theorem; issue #35). Let `ψ`
 be tame-compatible and torsion-injective with `ψ (kˣ) ⊆ lˣ`, and `P` a point of `L` at which
 `ord_P ∘ ψ ≠ 0`. Then there are a point `Q` of `K` and `r ∈ ℤ ∖ 0` with
 `ord_P (ψ x) = r · ord_Q x` for all `x`.
@@ -178,7 +178,7 @@ section Forward
 
 variable {DK : CurveData K k X} {DL : CurveData L l Y} {ψ : Kˣ →* Lˣ}
 
-/-- **R5 Lemma 2.2 (3)**, forward direction (Kronecker programme, integral theorem; issue #35):
+/-- **Lemma 2.2 (3)**, forward direction (Kronecker programme, integral theorem; issue #35):
 if `ord_P ∘ ψ = r · ord_Q` with `r = ±1`, then `ψ (1 + 𝔪_Q) ⊆ 1 + 𝔪_P`. For `ord_Q z = 1`, the
 tame symbol of `{ψ z, ψ (1 - z)}` at `P` is `ψ (1 - z) (P) ^ (-r)` (one entry is a unit), which
 is trivial; so `ψ (1 - z) ≡ 1` exactly, because `r = ±1`. Then use E1. -/
@@ -198,7 +198,7 @@ theorem map_mem_oneUnits_of_ord_eq (h2 : (2 : K) ≠ 0) (hψ : IsTameCompatible 
 
 end Forward
 
-/-- The output of R5 Lemma 2.2 (items E9, E10; Kronecker programme, integral theorem;
+/-- The output of Lemma 2.2 (items E9, E10; Kronecker programme, integral theorem;
 issue #35): a bijection `π` from the points of `L` to the points of `K` and signs `r_P = ±1`
 with `ord_P ∘ ψ = r_P · ord_{π P}`, such that `ψ w ≡ 1` at `P` if and only if `w ≡ 1` at `π P`. -/
 structure LocalCorrespondence (DK : CurveData K k X) (DL : CurveData L l Y) (ψ : Kˣ →* Lˣ) where
@@ -206,9 +206,13 @@ structure LocalCorrespondence (DK : CurveData K k X) (DL : CurveData L l Y) (ψ 
   π : Y → X
   /-- The ramification sign `r_P`. -/
   r : Y → ℤ
+  /-- `π` is a bijection from the points of `L` to the points of `K`. -/
   bijective : Bijective π
+  /-- Every ramification sign `r_P` is `1` or `-1`. -/
   r_eq : ∀ P, r P = 1 ∨ r P = -1
+  /-- `ord_P ∘ ψ = r_P · ord_{π P}`. -/
   ord_map : ∀ (P : Y) (x : Kˣ), DL.ord P (ψ x : L) = r P * DK.ord (π P) x
+  /-- Exactness: `ψ x ≡ 1` at `P` if and only if `x ≡ 1` at `π P`. -/
   map_mem_oneUnits_iff : ∀ (P : Y) (x : Kˣ), ψ x ∈ DL.oneUnits P ↔ x ∈ DK.oneUnits (π P)
 
 namespace LocalCorrespondence
@@ -220,7 +224,7 @@ theorem v_map_eq_one_iff (P : Y) (x : Kˣ) : DL.v P (ψ x : L) = 1 ↔ DK.v (C.�
   rw [← ord_eq_zero_iff (ψ x).ne_zero, ← ord_eq_zero_iff x.ne_zero, C.ord_map]
   rcases C.r_eq P with h | h <;> simp [h]
 
-/-- R5 Lemma 2.2 (3): for a unit `w` at `π P` with residue `c ∈ kˣ`, `ψ w` has residue `ψ c`.
+/-- Lemma 2.2 (3): for a unit `w` at `π P` with residue `c ∈ kˣ`, `ψ w` has residue `ψ c`.
 (Kronecker programme, integral theorem; issue #35.) -/
 theorem v_map_sub_lt_one (hT1 : ∀ c : Kˣ, (c : K) ∈ k → (ψ c : L) ∈ l) (P : Y) {w c : Kˣ}
     (hc : (c : K) ∈ k) (hw : DK.v (C.π P) ((w : K) - c) < 1) :
@@ -238,7 +242,7 @@ theorem v_map_sub_lt_one (hT1 : ∀ c : Kˣ, (c : K) ∈ k → (ψ c : L) ∈ l)
 
 end LocalCorrespondence
 
-/-- **R5 Lemma 2.2 (2), (3)**, items E9 and E10 (Kronecker programme, integral theorem;
+/-- **Lemma 2.2 (2), (3)**, items E9 and E10 (Kronecker programme, integral theorem;
 issue #35). Let `ψ : Kˣ ≃* Lˣ` be a group isomorphism such that `ψ` and `ψ⁻¹` are
 tame-compatible and `ψ (kˣ) = lˣ`, in characteristic `0`. Then there are a bijection `π` from the
 points of `L` to the points of `K` and signs `r_P = ±1` with `ord_P ∘ ψ = r_P · ord_{π P}`, and
