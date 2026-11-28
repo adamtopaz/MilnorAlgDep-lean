@@ -28,6 +28,7 @@ public import MilnorAlgDep.Foundations.V
 public import MilnorAlgDep.Foundations.VOf
 public import MilnorAlgDep.Kronecker.Kaplansky
 public import MilnorAlgDep.Kronecker.Rigidity
+public import MilnorAlgDep.Kronecker.Tate
 public import MilnorAlgDep.Milnor.Basic
 public import MilnorAlgDep.Milnor.Comparison
 public import MilnorAlgDep.Milnor.Comparison.Integral
