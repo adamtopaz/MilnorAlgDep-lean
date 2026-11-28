@@ -4,8 +4,10 @@ keywords = ["math"]
 defaultTargets = ["MilnorAlgDep"]
 # Never read Lake's machine-wide artifact cache (in the toolchain directory, or `LAKE_CACHE_DIR`).
 # Lake reads it by default for every package that does not configure this itself, so it could
-# supply Tau Ceti artifacts that were not compiled from source here. Dependencies inherit this
-# setting; `scripts/check-tauceti-pin.py` checks it.
+# supply Tau Ceti artifacts that were not compiled from source here. A dependency without its
+# own setting falls back to the setting of the *workspace root*: this one when `lake` runs here,
+# `site/lakefile.toml` when it runs in `site/` (which sets it too). `scripts/check-tauceti-pin.py`
+# requires it in both lakefiles.
 enableArtifactCache = false
 
 [leanOptions]
