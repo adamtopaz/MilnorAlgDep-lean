@@ -39,14 +39,14 @@ MilnorAlgDep/
     Points.lean           points Q_a, Q_v, G_Q, (V3)          2.1, 2.3
     PerfectClosure.lean   l^i, V_{L|l} = V_{L^i|l^i}          2.3.1
   Standard/
-    Differentials/        (S1)-(S3), Lemma 4.5 (general)      2.4
+    Differentials/        (S1)-(S3), Lemma A.1 (general)      2.4
     Eigenvalue.lean       Lemma 2.2                           2.4.5
     SepCrit.lean          separability criterion (Lemma 3.1)  3.2
   StepB/
     Basic.lean            μ, t, Lemmas 6.6, 6.7               6.4
     Abstract.lean         Lemma 6.8, (P3), Prop. 6.9          6.5
   Char0/
-    DLog.lean             dlog, Lemma 6.4 (Γ = 0)             6.3.1
+    DLog.lean             dlog, Lemma 5.1 (Γ = 0)             6.3.1
     PointDeriv.lean       differentials of a point            6.3.1
     Delta.lean            Δ, Lemma 6.5, τ                     6.3.1, 6.5
     StepC.lean            Lemmas 6.10-6.12 (Γ = 0)            6.6.1
@@ -56,13 +56,13 @@ MilnorAlgDep/
     Model.lean            Def. 4.1, Lemma 4.2, criterion      3.2, 4.1
     Levels.lean           ≈, levDiff, Lemma 3.2               3.3
     Normalized.lean       Def. 3.4, Lemma 3.5, levelTriple    3.4
-    Models.lean           hgt, ω, Lemmas 4.3, 4.5             4.2, 4.3
-    Trichotomy.lean       Lemma 4.6                           4.4
-    Quadrangle.lean       Lemma 5.1                           5
-    LevelV.lean           levDiffV, hgtV, CharPHyp, (eq:sum)  6.1.1
-    StepA.lean            n, Lemmas 6.2, 6.3                  6.2
-    DLogA.lean            W, dlog_A, Lemma 6.4                6.3.2
-    StepATwo.lean         Prop. 6.1 with two elements         6.2.1
+    Models.lean           hgt, ω, Lemmas 4.3, A.1             4.2, 4.3, A.1
+    Trichotomy.lean       Lemma A.2 (appendix)                A.1
+    Quadrangle.lean       Lemma A.3 (appendix)                A.2
+    LevelV.lean           levDiffV, hgtV, CharPHyp, (eq:sum)  5, 6.1.1, A.3
+    StepA.lean            n; Lemmas A.4, A.5 (appendix)       6.2, A.3
+    DLogA.lean            W, dlog_A, Lemma 5.1                5.1
+    StepATwo.lean         Lemma 5.2, Prop. 6.1, Lem. 6.2-6.4  5.2, 6.2
     AdaptedModel.lean     K₀, Lemma 6.5, τ                    6.3.2, 6.5
     StepCFields.lean      eigenvalue lemma, norm argument     6.6.2
     StepC.lean            (eq:roots), Lemmas 6.10-6.12        6.5.1, 6.6.2
@@ -102,9 +102,9 @@ The statements of Theorems A–D and the definitions they mention ({name}`V`, th
 {name}`VOf.cls`, {name}`VAlgIndep`, and {name}`MilnorKQ` with its grading) were written and
 reviewed at the start of the formalization, before any proof, and were changed afterwards only by
 explicit decision; this text calls them the _frozen_ statements.
-The one change to the hypotheses of Theorems A–D, made after the whole blueprint had been
-formalized, is a strengthening: (A3) asks for two elements in every characteristic instead of
-three in positive characteristic ({ref "ss:stepAtwo"}[Section 6.2.1]).
+The one change to their hypotheses followed the revision of the blueprint: (A3) and the
+hypotheses of Theorem D ask for two elements in every characteristic, where an earlier version of
+the blueprint asked for three in positive characteristic.
 `TheoremA.lean` contains the frozen statements of Theorem A, each proved by forwarding to a theorem
 with the same statement ({ref "ss:assembly"}[Section 6.7.1]).
 
@@ -235,7 +235,7 @@ tag := "ss:table"
   * Lemma 2.2
   * {name}`eigenvalue_mem_primeField`
 *
-  * Lemma 4.5, general form
+  * Lemma A.1 (lax property), general form
   * {name}`algebraicIndependent_of_linearIndependent_kaehler_D`,
     {name}`algebraicIndependent_iff_linearIndependent_kaehler_D`
 *
@@ -278,47 +278,46 @@ tag := "ss:table"
   * {name}`hgt`, {name}`hgt_sub_hgt`, {name}`omega`,
     {name}`omega_eq_of_samePoint`
 *
-  * Lemma 4.5 for points, propagation
-  * {name}`not_linearIndependent_modelD_of_not_algebraicIndependent`,
-    {name}`omega_le_sup_of_isAlgebraic`, {name}`omega_eq_inf_of_isAlgebraic`
+  * Chapter 5: levels and heights of elements of $`V`, (eq:htlev)
+  * {name}`IsVRep`, {name}`levDiffV`, {name}`levDiffV_eq`, {name}`levDiffV_smul_left`,
+    {name}`hgtV`, {name}`hgtV_sub_hgtV`
 *
-  * Lemma 4.6
-  * {name}`IsNormalized.trichotomy_lt`, {name}`IsNormalized.trichotomy_eq_of_omega_ne`,
-    {name}`IsNormalized.trichotomy_eq_of_omega_eq`, {name}`IsNormalized.hgt_le_of_hgt_le`,
-    {name}`isNormalized_of_hgt_eq_zero`, {name}`IsNormalized.hgt_eq_of_omega_ne`
+  * Lemma 5.1 (a)–(c), $`\Gamma = \ZZ`
+  * {name}`W`, {name}`mem_W_iff`, {name}`dlogA`, {name}`dlogA_eq`, {name}`dlogA_add`,
+    {name}`dlogA_ne_zero_iff`, {name}`span_dlogA_eq_omega`, {name}`dlogA_eq_zero_iff`,
+    {name}`exists_pow_nsmul_mem_W`, {name}`eq_zero_of_forall_mem_pow_nsmul_W`
 *
-  * Lemma 5.1
-  * {name}`quadrangle`, {name}`levelTriple_fst_add_levelTriple_fst`
+  * Lemma 5.1 (d), adapted transcendence bases
+  * {name}`exists_trBasis_dlogA`, {name}`exists_trBasis_pair`
+*
+  * leading terms, (eq:sigma), Lemma 5.2
+  * {name}`symbolV`, {name}`symbolV_ne_zero`, {name}`symbolV_mem_span`, {name}`ite_symbolV_add`,
+    {name}`hgtV_lt_of_add_eq`, {name}`hgtV_eq_of_add_eq`
 *
   * Section 6.1
   * {name}`extendPsi`, {name}`theoremA_perfect_of_isPRadical`,
     {name}`theoremA_perfect_aux`, {name}`theoremA_aux`
 *
-  * Section 6.1, $`\Gamma = \ZZ`: hypotheses, levels and heights in $`V`
-  * {name}`CharPHyp`, {name}`IsVRep`, {name}`levDiffV`, {name}`levDiffV_eq`,
-    {name}`levDiffV_smul_left`, {name}`hgtV`
+  * Section 6.1, $`\Gamma = \ZZ`: hypotheses
+  * {name}`CharPHyp`, {name}`CharPHyp.ψK`, {name}`CharPHyp.ρ`
 *
-  * (eq:sum) and its consequences
-  * {name}`CharPHyp.ψK_add`, {name}`CharPHyp.pointV_ψK_one_sub_neg_div`,
-    {name}`CharPHyp.isCollinearTriple_add`, {name}`CharPHyp.isAlgebraic_ρ_add`
-*
-  * (eq:nohom)
-  * {name}`nohom`
-*
-  * $`n`, $`c` (eq:defc), Lemma 6.2
-  * {name}`CharPHyp.n`, {name}`CharPHyp.c`, {name}`CharPHyp.ν`, {name}`CharPHyp.c_eq_ν`,
-    {name}`isNormalized_of_coords`
-*
-  * Lemma 6.3
-  * {name}`CharPHyp.c_add_c`
-*
-  * Proposition 6.1 (two elements)
-  * {name}`exists_trBasis_pair`, {name}`symbolV`, {name}`ite_symbolV_add`,
-    {name}`CharPHyp.n_lt_n_mul`, {name}`CharPHyp.n_mul_eq`, {name}`CharPHyp.n_eq_of_pow_eq`,
-    {name}`CharPHyp.not_vAlgIndep_of_pos`, {name}`CharPHyp.n_eq_zero`,
+  * Proposition 6.1; $`n`, (eq:nht), (eq:defect), (eq:u)
+  * {name}`CharPHyp.n`, {name}`CharPHyp.hgtV_ψK_one_sub`, {name}`CharPHyp.n_one_sub`,
+    {name}`CharPHyp.n_inv_nonneg_of_n_eq_zero`, {name}`CharPHyp.ψK_u`,
+    {name}`CharPHyp.ψK_one_sub_mul`, {name}`CharPHyp.n_eq_zero`,
     {name}`CharPHyp.levDiffV_one_sub`, {name}`CharPHyp.hgtV_one_sub`
 *
-  * Lemma 6.4, $`\Gamma = 0`
+  * Lemma 6.2
+  * {name}`CharPHyp.n_lt_n_mul`
+*
+  * Lemma 6.3
+  * {name}`CharPHyp.n_mul_eq`
+*
+  * Lemma 6.4, (eq:nroot), (eq:chain)
+  * {name}`CharPHyp.not_vAlgIndep_of_pos`, {name}`CharPHyp.n_eq_of_pow_eq`,
+    {name}`CharPHyp.exists_pow_eq`, {name}`CharPHyp.n_pow_mul_ge`
+*
+  * Lemma 5.1, $`\Gamma = 0`
   * {name}`dlog`, {name}`dlog_injective`,
     {name}`exists_mem_pointV_dlog_eq_smul`
 *
@@ -326,14 +325,8 @@ tag := "ss:table"
   * {name}`Char0Hyp.data_Δ_eq_zero_iff`, {name}`Char0Hyp.μ_mem_pointV`,
     {name}`Char0Hyp.exists_Δhom_notMem_span`
 *
-  * adapted model, $`W`, $`\dlog_A` (6.3)
-  * {name}`CharPHyp.trBasis`, {name}`CharPHyp.F`, {name}`W`, {name}`mem_W_iff`,
-    {name}`dlogA`
-*
-  * Lemma 6.4, $`\Gamma = \ZZ`
-  * {name}`dlogA_eq`, {name}`dlogA_add`, {name}`dlogA_ne_zero_iff`,
-    {name}`span_dlogA_eq_omega`, {name}`dlogA_eq_zero_iff`, {name}`exists_pow_nsmul_mem_W`,
-    {name}`eq_zero_of_forall_mem_pow_nsmul_W`
+  * adapted model (6.3)
+  * {name}`CharPHyp.trBasis`, {name}`CharPHyp.F`
 *
   * $`K_0`, $`\Delta` (6.3), Lemma 6.5, $`\Gamma = \ZZ`
   * {name}`CharPHyp.K₀`, {name}`CharPHyp.Δhom`, {name}`CharPHyp.Δhom_eq_zero_iff_one_sub`,
@@ -449,6 +442,32 @@ tag := "ss:table"
   * proof of Theorem D
   * {name}`MilnorKQ.IsGraded.symm`, {name}`TheoremD.exists_eq_of_degOne_bijective`,
     {name}`TheoremD.bijective_of_smul_cls_map_eq`
+*
+  * Lemma A.1 for points, propagation
+  * {name}`not_linearIndependent_modelD_of_not_algebraicIndependent`,
+    {name}`omega_le_sup_of_isAlgebraic`, {name}`omega_eq_inf_of_isAlgebraic`
+*
+  * Lemma A.2
+  * {name}`IsNormalized.trichotomy_lt`, {name}`IsNormalized.trichotomy_eq_of_omega_ne`,
+    {name}`IsNormalized.trichotomy_eq_of_omega_eq`, {name}`IsNormalized.hgt_le_of_hgt_le`,
+    {name}`isNormalized_of_hgt_eq_zero`, {name}`IsNormalized.hgt_eq_of_omega_ne`
+*
+  * Lemma A.3
+  * {name}`quadrangle`, {name}`levelTriple_fst_add_levelTriple_fst`
+*
+  * (eq:sum) and its consequences (A.3)
+  * {name}`CharPHyp.ψK_add`, {name}`CharPHyp.pointV_ψK_one_sub_neg_div`,
+    {name}`CharPHyp.isCollinearTriple_add`, {name}`CharPHyp.isAlgebraic_ρ_add`
+*
+  * $`c` (eq:defc), Lemma A.4
+  * {name}`CharPHyp.c`, {name}`CharPHyp.ν`, {name}`CharPHyp.c_eq_ν`,
+    {name}`isNormalized_of_coords`
+*
+  * Lemma A.5
+  * {name}`CharPHyp.c_add_c`
+*
+  * Remark A.6
+  * not formalized, except the triviality of homomorphisms $`K^\times \to \ZZ`: {name}`nohom`
 :::
 
 # Deviations from the blueprint
@@ -494,7 +513,7 @@ _Standard facts_ ({ref "sec:conv"}[Chapter 2]).
   then shows that $`P` is algebraic over $`l`.
   This also avoids the blueprint's linear disjointness step.
   The kernel of $`d` (the blueprint's "standard" first step) is proved by a $`p`-basis argument.
-* _The lax property (Lemma 4.5) is proved in a general form_, for any family in any extension of
+* _The lax property (Lemma A.1) is proved in a general form_, for any family in any extension of
   a perfect field, without models; in characteristic $`0` its converse holds, which gives the
   criterion "algebraically independent if and only if the differentials are linearly
   independent".
@@ -502,7 +521,7 @@ _Standard facts_ ({ref "sec:conv"}[Chapter 2]).
   It works with the minimal polynomial over $`l(a)`, and identifies the eigenvalues of the Euler
   operator on $`l(a)` as differences of orders of vanishing at $`0`.
 
-_Levels, models, quadrangle_ ({ref "sec:levels"}[Chapters 3–5]).
+_Levels and models_ ({ref "sec:levels"}[Chapters 3–5]).
 
 * _Element-wise formulation_ ({cref "ss:elementwise"}[]).
   There is no torsor of levels $`\Lambda(P)`: the formalization uses the relation $`\approx`
@@ -520,54 +539,34 @@ _Levels, models, quadrangle_ ({ref "sec:levels"}[Chapters 3–5]).
   minimal polynomial, coordinate derivations and (S3)).
   No irreducible multivariate relation occurs in the formal proofs: Lemma 3.2 is proved in the
   model of the one-element family $`(t)`, Lemma 3.5 (a) in the models of $`(x, y)` and
-  $`(x, z_0)`, Lemma 3.5 (b) with the span statements of (S2), and the trichotomy from "each of
-  $`dx, dy, dz` lies in the span of the other two".
+  $`(x, z_0)`, Lemma 3.5 (b) with the span statements of (S2), and the trichotomy (Lemma A.2)
+  from "each of $`dx, dy, dz` lies in the span of the other two".
 * _Models are defined for any family_ $`B` ({name}`model`), not only for transcendence bases, and
   the differential {name}`modelD` is a total function, $`0` outside the model.
 * _Lemma 4.3_ is proved from two facts, that the height is constant on $`\approx`-classes and
   that $`\hgt(\Frob^j y) = \hgt(y) + j`, instead of the blueprint's case analysis.
-* _Lemma 4.5_ holds for any algebraically dependent family of transcendental elements, so
-  propagation needs no distinctness hypothesis.
-* _Lemma 4.6 (c)_ holds under the weaker hypothesis $`i \leq j`
-  ({name}`IsNormalized.hgt_le_of_hgt_le`).
-* _Lemma 5.1_ is stated for seven elements and six normalized triples ({name}`quadrangle`) and
-  proved in coordinates with respect to {name}`modelBasis`; the incidences
-  $`G \notin \{A, C, D, E\}`, $`H \notin \{A, B, C, G\}` come out of the distinctness of the lines
-  instead of being proved first, and only the inclusion half of propagation is used.
-  The consequence used for Lemma 6.3 is {name}`levelTriple_fst_add_levelTriple_fst`.
-
 _Theorem A_ ({ref "sec:main"}[Chapter 6]).
 
-* _Levels of elements of_ $`V` ({ref "ss:notationP"}[Section 6.1.1]).
-  As in Chapters 3–5, only level differences {name}`levDiffV` `p v w` $`= \lev(v) - \lev(w)` and
+* _Levels of elements of_ $`V` ({ref "sec:leading"}[Chapter 5]).
+  As in Chapters 3 and 4, only level differences {name}`levDiffV` `p v w` $`= \lev(v) - \lev(w)` and
   heights {name}`hgtV` are defined, through fixed representatives prime to $`p`; one rule,
   $`\lev(qv) = \lev(v) + v_p(q)` for $`q \in \QQ^\times`, covers the blueprint's remarks on
   $`pv`, $`-v` and $`Nv`.
   $`\psi` is extended to $`K` by $`\psi(0) = 0` ({name}`CharPHyp.ψK`).
-* _(eq:sum) is used in an unconditional form_: $`Q_{x+y}` lies on $`\la Q_x, Q_y \ra` whenever
-  $`x, y, x + y \neq 0` ({name}`CharPHyp.isAlgebraic_ρ_add`).
-  This gives the incidences of {cref "lem:cocycle"}[] directly, and the blueprint's proof of
-  $`G \neq B` there is not needed.
-* _Lemma 6.2._
-  The function $`\nu` is defined by the case formula of the lemma, which becomes the identity
-  $`c(u, w) = \nu(-u/w)` ({name}`CharPHyp.c_eq_ν`).
-  In all three cases normality is checked by one criterion, pairwise linearly independent
-  differentials in the model of two elements ({name}`isNormalized_of_coords`), instead of the
-  irreducible relation of the triple and Lemma 3.1.
-* _Proposition 6.1._
-  The blueprint's proof, through (eq:nu) and (eq:nohom), needs three independent elements.
-  The formal proof is a different argument with two ({ref "ss:stepAtwo"}[Section 6.2.1]): the
-  level discrepancy $`n` is a difference of heights in a model adapted to two elements, the
-  identity $`1 - xy = (1 - x)(1 - u)` gives $`n(xy) > n(x)` for independent $`x, y` with
-  $`n(x), n(y) > 0`, and $`q`-th roots in $`K` make this impossible.
-  So Theorem A holds with $`d = 2` in every characteristic.
-* _Lemmas 6.4 and 6.5._
+* _Lemma 5.2_ is stated for any $`m` at most the three heights, and its parts (a) and (b) record
+  only the conclusions that are used ($`h_1 < h_3`, resp. $`h_1 = h_3`); in (b) the lines are
+  replaced by subspaces meeting in $`0`.
+* _(eq:defect)_: $`n(1/s) \geq 0` for $`n(s) = 0` is proved with representatives, from the
+  separability of $`e/a` over $`l(a)`, instead of an adapted model
+  ({name}`CharPHyp.n_inv_nonneg_of_n_eq_zero`).
+* _Lemma 6.4_: (eq:nroot) is one statement for $`x = x'^M`, $`1 - x = (1 - x')^M`
+  ({name}`CharPHyp.n_eq_of_pow_eq`), with the roots from `iterateFrobeniusEquiv`.
+* _Lemma 5.1._
   $`W` is defined as the set of elements with a representative in $`L_A` ({name}`W`), which is
   visibly a subgroup, and identified with $`\{0\} \cup \{\hgt \geq 0\}` afterwards
   ({name}`mem_W_iff`).
-  In Lemma 6.5 (c) four elements $`x_1, x_2, x_1 x_2` and $`x_1/x_2` or $`x_1 + x_2` (for
-  $`p \neq 2` and $`p = 2`) replace the $`p^2 + p + 1` lines of $`\mathbf P^2(\FF_p)` and the
-  third element ({name}`exists_notMem_span_four`).
+  Part (d) is formalized together with the existence of an adapted transcendence basis
+  ({name}`exists_trBasis_dlogA`).
 * _Lemma 6.8 and Proposition 6.9._
   $`\tau` is defined on $`\mathcal N` with one fixed primitive element $`z_0`, and its
   multiplicativity on $`\mathcal N` is never needed separately; $`\tau(-1) = -1` is obtained from
@@ -579,6 +578,29 @@ _Theorem A_ ({ref "sec:main"}[Chapter 6]).
   injectivity of $`\Omega_{Q_a|l} \to \Omega_{L|l}`; the richness hypothesis (H3) comes from the
   elements $`x_1 x_2^n`; in Lemmas 6.10 and 6.11 representatives may have different
   denominators.
+
+_The appendix_ ({ref "sec:app"}[Appendix A]; not used for Theorems A–D).
+
+* _Lemma A.1_ holds for any algebraically dependent family of transcendental elements, so
+  propagation needs no distinctness hypothesis.
+* _Lemma A.2 (c)_ holds under the weaker hypothesis $`i \leq j`
+  ({name}`IsNormalized.hgt_le_of_hgt_le`).
+* _Lemma A.3_ is stated for seven elements and six normalized triples ({name}`quadrangle`) and
+  proved in coordinates with respect to {name}`modelBasis`; the incidences
+  $`G \notin \{A, C, D, E\}`, $`H \notin \{A, B, C, G\}` come out of the distinctness of the lines
+  instead of being proved first, and only the inclusion half of propagation is used.
+  The consequence used for Lemma A.5 is {name}`levelTriple_fst_add_levelTriple_fst`.
+* _(eq:sum) is used in an unconditional form_: $`Q_{x+y}` lies on $`\la Q_x, Q_y \ra` whenever
+  $`x, y, x + y \neq 0` ({name}`CharPHyp.isAlgebraic_ρ_add`).
+  This gives the incidences of {cref "lem:cocycle"}[] directly, and the blueprint's proof of
+  $`G \neq B` there is not needed.
+* _Lemma A.4._
+  The function $`\nu` is defined by the case formula of the lemma, which becomes the identity
+  $`c(u, w) = \nu(-u/w)` ({name}`CharPHyp.c_eq_ν`).
+  In all three cases normality is checked by one criterion, pairwise linearly independent
+  differentials in the model of two elements ({name}`isNormalized_of_coords`), instead of the
+  irreducible relation of the triple and Lemma 3.1.
+* _Remark A.6_ is not formalized.
 * _Representatives in characteristic_ $`p`.
   A common denominator for several representatives is used only in {cref "lem:gauge"}[]
   ({name}`exists_isVRep₃`).

@@ -51,7 +51,7 @@ The matroid gives the basic facts about points quickly:
 {docstring MilnorAlgDep.point_inf_point_eq_bot}
 
 Flats of higher rank, lines and collinearity are used only in positive characteristic
-({ref "sec:levels"}[Chapters 3–5], {cref "ss:notationP"}[] and {cref "sec:stepA"}[]); the
+({ref "sec:levels"}[Chapters 3–5], {cref "ss:notationP"}[] and {ref "sec:app"}[Appendix A]); the
 formalization does not
 define them, but states everything in terms of elements ({cref "ss:elementwise"}[]): for
 instance "$`Q_x` lies on the line $`\la Q_y, Q_z \ra`" is "$`x` is algebraic over $`l(y, z)`".
@@ -310,7 +310,7 @@ independence.
 
 {docstring MilnorAlgDep.algebraicIndependent_of_linearIndependent_kaehler_D}
 
-_Proof (the blueprint's proof of Lemma 4.5)._
+_Proof (the blueprint's proof of Lemma A.1)._
 Let $`f` be a non-zero relation of minimal total degree.
 If all partial derivatives of $`f` vanish, then $`f` is constant or $`f = g^p` by (S1), and $`g`
 would be a relation of smaller degree.

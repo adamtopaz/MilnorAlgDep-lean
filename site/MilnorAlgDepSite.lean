@@ -4,11 +4,12 @@ import MilnorAlgDepSite.Chapters.Introduction
 import MilnorAlgDepSite.Chapters.Conventions
 import MilnorAlgDepSite.Chapters.Levels
 import MilnorAlgDepSite.Chapters.Models
-import MilnorAlgDepSite.Chapters.Quadrangle
+import MilnorAlgDepSite.Chapters.Leading
 import MilnorAlgDepSite.Chapters.TheoremA
 import MilnorAlgDepSite.Chapters.MilnorK
 import MilnorAlgDepSite.Chapters.Remarks
 import MilnorAlgDepSite.Chapters.Formalization
+import MilnorAlgDepSite.Chapters.Appendix
 import MilnorAlgDepSite.Chapters.References
 
 open Verso.Genre Manual
@@ -38,14 +39,15 @@ characteristic, a bookkeeping of Frobenius twists.
 As a consequence, every homomorphism between rational Milnor $`K`-rings of fields which is
 injective in degree one and non-degenerate comes from an embedding of fields
 ({cref "thm:B"}[], {cref "thm:C"}[]).
-In particular a field of absolute transcendence degree at least $`2` is determined up to purely inseparable extensions by $`\QQ \otimes \KM_*`
-({cref "thm:D"}[]).
+In particular a field of absolute transcendence degree at least $`2` is determined up to purely
+inseparable extensions by $`\QQ \otimes \KM_*` ({cref "thm:D"}[]).
 
 The text follows the blueprint `blueprint/milnor-k-fields.tex`, chapter by chapter and with the
 same numbering, and gives the proofs as they were formalized.
 Each numbered statement is followed by the Lean declaration that formalizes it, rendered from
-the Lean sources; {ref "sec:formalization"}[the last chapter] explains how the formalization is
-organized and where it deviates from the blueprint.
+the Lean sources; {ref "sec:formalization"}[Chapter 9] explains how the formalization is
+organized and where it deviates from the blueprint, and {ref "sec:app"}[Appendix A] contains the
+blueprint's appendix, which is formalized but not used.
 
 The blueprint is an unrefereed draft.
 Its proofs are now machine-checked in full: Theorems A, B, C and D are formalized in all
@@ -63,7 +65,7 @@ collects these places.
 
 {include 1 MilnorAlgDepSite.Chapters.Models}
 
-{include 1 MilnorAlgDepSite.Chapters.Quadrangle}
+{include 1 MilnorAlgDepSite.Chapters.Leading}
 
 {include 1 MilnorAlgDepSite.Chapters.TheoremA}
 
@@ -72,5 +74,7 @@ collects these places.
 {include 1 MilnorAlgDepSite.Chapters.Remarks}
 
 {include 1 MilnorAlgDepSite.Chapters.Formalization}
+
+{include 1 MilnorAlgDepSite.Chapters.Appendix}
 
 {include 1 MilnorAlgDepSite.Chapters.References}

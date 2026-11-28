@@ -418,8 +418,8 @@ So the degree one part of $`\varphi` is bijective:
 
 {docstring MilnorAlgDep.MilnorKQ.degOne_bijective}
 
-Both $`\varphi_1` and $`\varphi_1^{-1}` are surjective, so (A3), with two elements, holds for
-$`\varphi` and for $`\varphi^{-1}`:
+Both $`\varphi_1` and $`\varphi_1^{-1}` are surjective, so (A3) holds for $`\varphi` and for
+$`\varphi^{-1}`:
 
 {docstring MilnorAlgDep.TheoremD.exists_eq_of_degOne_bijective}
 

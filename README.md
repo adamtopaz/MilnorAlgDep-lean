@@ -11,10 +11,12 @@ depend only on the standard axioms `propext`, `Classical.choice` and `Quot.sound
 ## What is proved
 
 Theorem A: a homomorphism `ψ : Kˣ → (Lˣ/lˣ) ⊗ ℚ` which is injective modulo constants, sends `x`
-and `1 - x` to algebraically dependent classes, and has enough algebraically independent values,
-is a rational multiple of the map induced by a field embedding of `K` into the perfect closure of
+and `1 - x` to algebraically dependent classes, and has two algebraically independent values, is
+a rational multiple of the map induced by a field embedding of `K` into the perfect closure of
 `L`. Consequently homomorphisms of rational Milnor K-rings that are injective in degree one come
-from field embeddings (Theorems B, C, D).
+from field embeddings (Theorems B, C, D). Two independent elements suffice in every
+characteristic; an earlier version of the blueprint asked for three in positive characteristic,
+and proved Proposition 6.1 with the lemmas that are now in its Appendix A.
 
 All statements are in the namespace `MilnorAlgDep`:
 
@@ -29,6 +31,10 @@ All statements are in the namespace `MilnorAlgDep`:
 | Theorem C (absolute) | `theoremC`, `theoremC_unique` | `MilnorAlgDep/Milnor/TheoremC.lean` |
 | Theorem D (isomorphisms) | `theoremD` | `MilnorAlgDep/Milnor/TheoremD.lean` |
 | `ℚ ⊗ K^M_*(L) ≅ 𝒦_*(L)`, and `𝒦_*(L\|l)` as a quotient of `𝒦_*(L)` | `MilnorK.ratEquiv`, `MilnorKQ.relQuotEquiv` | `MilnorAlgDep/Milnor/Comparison/` |
+| Lemma 5.1 (the lattice `W_A` and `dlog_A`) | `W`, `dlogA`, `dlogA_ne_zero_iff`, `span_dlogA_eq_omega`, `exists_trBasis_dlogA` | `MilnorAlgDep/CharP/DLogA.lean`, `CharP/StepATwo.lean` |
+| Lemma 5.2 (leading terms) | `symbolV`, `ite_symbolV_add`, `hgtV_lt_of_add_eq`, `hgtV_eq_of_add_eq` | `MilnorAlgDep/CharP/StepATwo.lean` |
+| Proposition 6.1, Lemmas 6.2-6.4 (Step A) | `CharPHyp.n_eq_zero`, `CharPHyp.n_lt_n_mul`, `CharPHyp.n_mul_eq`, `CharPHyp.not_vAlgIndep_of_pos` | `MilnorAlgDep/CharP/StepATwo.lean` |
+| Appendix A, Lemmas A.1-A.5 (formalized, not used for Theorems A-D) | `not_linearIndependent_modelD_of_not_algebraicIndependent`, `IsNormalized.trichotomy_lt` (and siblings), `quadrangle`, `CharPHyp.c_eq_ν`, `CharPHyp.c_add_c` | `MilnorAlgDep/CharP/Models.lean`, `Trichotomy.lean`, `Quadrangle.lean`, `StepA.lean` |
 
 The encodings (the group `V l L`, algebraic independence `VAlgIndep`, the rational Milnor ring
 `MilnorKQ`, perfect closures) are explained in the module docstrings of these files and in the
@@ -36,8 +42,10 @@ companion text. The rational Milnor rings are defined by generators and relation
 of the table relates them to the blueprint's definitions.
 
 The blueprint is an unrefereed draft. The formalization found no error in it; the places where
-the formal proofs differ from the blueprint's (mostly simplifications) are listed in Chapter 9 of
-the companion text.
+the formal proofs differ from the blueprint's (mostly simplifications) are listed in the
+Formalization chapter of the companion text. Remark A.6 of the blueprint (the original proof of
+Proposition 6.1, with three elements) is not formalized; Lemma 3.1 is replaced by a criterion
+with differentials.
 
 ## Building
 

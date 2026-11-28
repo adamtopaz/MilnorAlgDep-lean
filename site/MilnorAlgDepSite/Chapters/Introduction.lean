@@ -59,12 +59,8 @@ $`r' = p^{-j} r` for some integer $`j`, where $`p` is the characteristic exponen
 characteristic $`0` the pair is unique.
 :::
 
-The blueprint asks in (A3) for $`d` elements, where $`d = 2` if $`\chr L = 0` and $`d = 3` if
-$`\chr L > 0`.
-The formalization proves the theorem with two elements in every characteristic: the blueprint uses
-the third element only in the proof of {cref "prop:levels"}[] and in {cref "lem:K0"}[] (c), and
-both go through with two ({ref "ss:stepAtwo"}[Section 6.2.1], {ref "ss:modelP"}[Section 6.3.2]).
-This strengthening is new; it answers the first open point of the blueprint ({cref "ss:open"}[]).
+An earlier version of the blueprint asked in (A3) for three elements when $`\chr L > 0`, and
+proved {cref "prop:levels"}[] with the lemmas that are now in {ref "sec:app"}[Appendix A].
 
 In Lean, Theorem A is stated for a perfect field $`L` (then $`L^i = L` and $`l^i = l`) and for an
 arbitrary field $`L`, and the uniqueness clause is stated separately, again for a perfect and for
@@ -189,9 +185,7 @@ In particular $`K^i \cong L^i`.
 
 {docstring MilnorAlgDep.theoremD}
 
-The blueprint asks for three such elements unless one of the fields has characteristic $`0`;
-since Theorem A only needs two elements in (A3), two suffice in every characteristic, and the
-formal statement asks for families indexed by `Fin 2`.
+Both families of algebraically independent elements are indexed by `Fin 2`.
 An isomorphism of graded algebras is an algebra isomorphism `φ` which is graded (`hφ`).
 Its inverse is then graded too ({name}`MilnorKQ.IsGraded.symm`), because the Milnor ring is the
 direct sum of its graded pieces ({name}`MilnorKQ.gradedAlgebra`).
@@ -239,22 +233,21 @@ version of {cref "lem:twovar"}[].
 
 In characteristic $`p` the group $`V_{L|l}` is $`p`-divisible and has no logarithmic derivative.
 One has to choose a non-perfect _model_ $`L_A \subset L` and use $`\Omega_{L_A|l}`, which only
-sees the elements of the correct Frobenius _level_.
+sees the elements of the correct Frobenius _level_: in the model every $`v \neq 0` has a
+_height_ $`h \in \ZZ`, and what is defined is its _leading term_ $`\dlog_A(p^{-h} v)`.
+Leading terms are additive as long as they do not cancel ({cref "lem:leading"}[]).
 The whole difficulty is to show that $`\psi(x)` and $`\psi(1-x)` have the same level
 ({cref "prop:levels"}[]).
-In the blueprint this is where three independent elements and hypothesis (A4) are used: a
-configuration of seven points shows that the level discrepancy is a homomorphism
-$`K^\times \to \ZZ`, which must vanish because $`K^\times` is divisible by the characteristic.
-The formal proof uses a shorter argument with two independent elements
-({ref "ss:stepAtwo"}[Section 6.2.1]): the level discrepancy is a difference of heights in any
-model, and in a model adapted to two elements the identity above shows that it grows along
-products of elements where it is positive, which is incompatible with the divisibility of
-$`K^\times` by the characteristic.
-Once this is known, the characteristic $`0` computation runs in the model.
+For this we run the computation above on leading terms: the same identity shows that the level
+discrepancy $`n(x) = \lev \psi(1-x) - \lev \psi(x)` satisfies $`n(xy) > \max(n(x), n(y))`
+whenever $`x, y` are $`\psi`-independent and $`n(x), n(y) > 0`.
+In a perfect field of positive characteristic $`q` this is impossible, because
+$`n(x^{1/q}) = n(x)`; this is the only place where (A4) is used.
+Once the levels are known to agree, the characteristic $`0` computation runs in the model.
 
-A reader interested only in characteristic $`0` can skip {ref "sec:levels"}[Chapters 3–5],
-{cref "sec:stepA"}[], {cref "ss:roots"}[] and the parts of {ref "sec:main"}[Chapter 6] marked
-"characteristic p", read $`L_A = L` everywhere, and ignore all statements about levels, heights
+A reader interested only in characteristic $`0` can skip {ref "sec:levels"}[Chapters 3] and
+{ref "sec:models"}[4], the second half of {ref "sec:leading"}[Chapter 5], {cref "sec:stepA"}[],
+{cref "ss:roots"}[] and the parts of {ref "sec:main"}[Chapter 6] marked "characteristic p", read $`L_A = L` everywhere, and ignore all statements about levels, heights
 and Frobenius.
 This is also how the formalization is organized: the characteristic $`0` case of Theorem A is a
 separate proof ({name}`theoremA_perfect_of_charZero`), and the two cases share only
@@ -295,9 +288,14 @@ tag := "ss:status"
 The blueprint is an unrefereed working draft.
 The statements go beyond the literature cited (in the transcendence degree, and in allowing
 non-surjective homomorphisms), so it should be read as a detailed proposal for a proof.
-Its proofs are now machine-checked in full, except that {cref "prop:levels"}[] is proved by a
-different argument, which needs only two independent elements; so the formal Theorems A–D are
-stronger than the blueprint's in positive characteristic ($`d = 2` instead of $`3`).
+Theorems A–D, as stated there, are machine-checked, and the formal proofs follow the blueprint,
+with some simplifications which are recorded where they occur.
+Lemma 3.1 is not formalized (a criterion in terms of differentials is used instead), and
+Lemmas A.1–A.5 of {ref "sec:app"}[Appendix A] are formalized but not used.
+An earlier version of the blueprint required three independent elements in (A3) when
+$`\chr L > 0`, and proved {cref "prop:levels"}[] with the lemmas that are now in the appendix;
+the formalization first followed that version, and then the present proof, which is shorter and
+needs only two elements.
 
 The library `MilnorAlgDep` contains no `sorry`, and the main theorems depend only on the three
 standard axioms of Lean and Mathlib.
@@ -361,12 +359,12 @@ The two characteristics are proved separately: the case split on `ringChar L` in
 {name}`theoremA_perfect_of_charZero`, whose proof does not use the files for positive
 characteristic, and fields of positive characteristic to {name}`theoremA_core_charP`.
 
-In positive characteristic the blueprint names as the steps carrying most of the weight, and the
-first places to look for a mistake, {cref "lem:trichotomy"}[], {cref "lem:quadrangle"}[],
-{cref "lem:gauge"}[], {cref "lem:cocycle"}[] and {cref "prop:rational"}[].
+In positive characteristic the steps carrying most of the weight are {cref "lem:leading"}[],
+Lemmas {cref "lem:small"}[6.2]–{cref "lem:nosmall"}[6.4] and {cref "prop:rational"}[].
+An earlier version of the blueprint singled out {cref "lem:trichotomy"}[],
+{cref "lem:quadrangle"}[], {cref "lem:gauge"}[] and {cref "lem:cocycle"}[], which are now in the
+appendix and not used.
 All of them are formalized, and none needed a correction.
-The first four are no longer used by the formal proof of Theorem A, whose proof of
-{cref "prop:levels"}[] takes a different route ({ref "ss:stepAtwo"}[Section 6.2.1]).
 The formalization found no error in the statements and proofs of the blueprint (the only
 inaccuracy is a missing "distinct" in an example, {cref "ss:lax"}[]); it found hypotheses that are
 not needed and arguments that can be simplified, which are recorded where they occur and

@@ -14,15 +14,9 @@ set_option pp.rawOnError true
 tag := "sec:remarks"
 %%%
 
-The blueprint ends with remarks on its hypotheses and on open questions; they are reproduced
-here, followed by what the formalization has found about the hypotheses of individual statements.
-The blueprint's third remark, on formalization, is superseded by
-{ref "sec:formalization"}[Chapter 9].
-It says that the characteristic $`0` proof only needs two facts about differentials
-({cref "ss:lax-general"}[]); the formal proof needs one more, (S2) for a point $`Q_a`, which
-gives $`\mu(x) \in Q_x` and the derivation to which the eigenvalue lemma is applied
-({cref "ss:model0"}[]), as in the blueprint's own proofs of {cref "lem:K0"}[] and
-{cref "lem:tauinQ"}[].
+The blueprint ends with remarks on its hypotheses, on open questions and on the logical
+structure of the proof; they are reproduced here, followed by what the formalization has found
+about the hypotheses of individual statements.
 
 # The hypotheses of Theorem A
 %%%
@@ -36,8 +30,8 @@ $`\psi(x) \neq 0`, so the dependence condition in (A2) holds trivially.
 More generally one expects that without injectivity $`\psi` is governed by a place of $`K` rather
 than an embedding; this is not treated here.
 (A3) excludes the homomorphisms whose image lies in a single point.
-Hypothesis (A4) is used only to know that $`K^\times` has no non-zero homomorphism to $`\ZZ` when
-$`\chr L > 0`.
+Hypothesis (A4) is used only in {cref "lem:nosmall"}[], to extract roots of order a power of the
+characteristic of $`K` when $`\chr L > 0`.
 :::
 
 For the example: $`\psi(x) \neq 0` forces $`v(x) \neq 0`; if $`v(x) > 0` then $`v(1-x) = 0`, and if
@@ -46,11 +40,8 @@ In the formal statement of (A2), "dependent" includes the case that one of the t
 $`0` ({cref "ss:reading"}[]), so such a $`\psi` satisfies the formal (A2) as well.
 
 When $`\chr L = 0`, (A4) is vacuous.
-The blueprint's use of (A4), "every homomorphism $`K^\times \to \ZZ` is trivial", is (eq:nohom) in
-Step A ({name}`nohom`).
-The formal proof of {cref "prop:levels"}[] does not use (eq:nohom); it uses the same input,
-that $`K` is perfect of positive characteristic $`q`, to take $`q^N`-th roots in $`K`
-({name}`CharPHyp.exists_pow_eq`, {ref "ss:stepAtwo"}[Section 6.2.1]).
+In the formal proof of {cref "lem:nosmall"}[], (A4) gives the $`q^N`-th roots
+({name}`CharPHyp.exists_pow_eq`).
 The formal reduction to a perfect field $`K` also uses (A4), to know that the characteristic of
 $`K` is a prime $`q` when $`\chr L > 0` ({name}`theoremA_perfect_aux`); this use comes from the
 way the formal proof is organized and could be avoided by a case split on $`\chr K`.
@@ -61,26 +52,60 @@ tag := "ss:open"
 %%%
 
 :::rmk "8.2" (title := "Open points")
-* *(1)* In positive characteristic the proof needs three $`\psi`-independent elements, for the
-  seven-point configuration of {cref "lem:quadrangle"}[] in the proof of Lemma 6.3.
-  It is not known whether {cref "thm:A"}[] holds with $`d = 2` in positive characteristic.
-  (Answered by the formalization, see below.)
-* *(2)* It is not known whether there is a homomorphism $`\psi` satisfying (A1)–(A3) with
+* *(1)* It is not known whether there is a homomorphism $`\psi` satisfying (A1)–(A3) with
   $`\chr K = 0 < \chr L`.
-  Hypothesis (A4) enters only through the triviality of homomorphisms $`K^\times \to \ZZ`.
-* *(3)* {cref "thm:C"}[] assumes $`K \neq k_0`.
+  Hypothesis (A4) enters only through {cref "lem:nosmall"}[]; {cref "lem:small"}[] and
+  {cref "lem:mixed"}[] hold without it.
+* *(2)* {cref "thm:C"}[] assumes $`K \neq k_0`.
   For fields algebraic over the prime field, $`\Kr_*` vanishes in positive degrees in positive
   characteristic, and in characteristic $`0` the question is of a different nature.
 :::
 
-The first point is settled: {cref "thm:A"}[] holds with $`d = 2` in positive characteristic.
-{cref "prop:levels"}[] has a proof with two $`\psi`-independent elements which does not use
-Lemmas 6.2, 6.3 and 5.1 ({ref "ss:stepAtwo"}[Section 6.2.1]), and {cref "lem:K0"}[] (c) holds
-with two elements ({ref "ss:modelP"}[Section 6.3.2]).
-The formal statements of Theorems A–D therefore ask for two elements in every characteristic
-((A3) is indexed by `Fin 2`, and so are the families in {name}`theoremD`).
-They keep the other hypotheses: (A4) is `ringChar L ≠ 0 → ringChar K ≠ 0`, and
+The formal statements keep these hypotheses: (A4) is `ringChar L ≠ 0 → ringChar K ≠ 0`, and
 {name}`theoremC` assumes an element of $`K` transcendental over the prime field.
+In the formal proof, too, {cref "lem:small"}[] and {cref "lem:mixed"}[]
+({name}`CharPHyp.n_lt_n_mul`, {name}`CharPHyp.n_mul_eq`) do not use (A4) (the field `K` is not
+assumed perfect there), while {name}`CharPHyp.not_vAlgIndep_of_pos` assumes `[PerfectField K]`
+and uses (A4).
+An earlier version of the blueprint had a further open point, whether {cref "thm:A"}[] holds with
+two elements in positive characteristic; it is settled by the proof of {cref "prop:levels"}[] in
+{ref "sec:stepA"}[Section 6.2].
+
+# On formalization
+%%%
+tag := "ss:onformalization"
+%%%
+
+:::rmk "8.3" (title := "On formalization")
+The logical structure is as follows.
+{ref "sec:conv"}[Chapter 2] is standard field theory.
+{ref "sec:levels"}[Chapters 3]–{ref "sec:leading"}[5] concern a single extension $`L|l` in
+characteristic $`p` and are used only through {cref "lem:normalized"}[] (existence and uniqueness
+of level triples), {cref "lem:pointsmodel"}[] (points in a model), {cref "lem:W"}[] (the lattice
+of a model) and {cref "lem:leading"}[] (leading terms).
+Level triples enter the proof of Theorem A only in {cref "lem:theta"}[], and leading terms only
+in {cref "lem:small"}[] and {cref "lem:mixed"}[].
+In characteristic $`0` the proof of Theorem A consists of
+Lemmas {cref "lem:onevar"}[6.6]–{cref "lem:tconst"}[6.8], {cref "prop:tau"}[], {cref "lem:R"}[],
+Lemmas {cref "lem:tauinQ"}[6.10], {cref "lem:theta"}[6.11], the first case of
+{cref "prop:rational"}[] and {cref "lem:unique"}[], with $`F = L`, $`K_0 = K`,
+$`\mathcal N = k^\times`, $`\Delta = \dlog \circ \psi`; the only facts about differentials needed
+are that algebraically dependent elements have proportional differentials and that $`da = 0`
+implies $`a \in l`.
+{ref "sec:K"}[Chapter 7] needs, in addition, the extension of valuations.
+The appendix is not used.
+:::
+
+{ref "sec:formalization"}[Chapter 9] describes the formalization itself.
+The dependency structure above is confirmed by the formal proof: none of the declarations of
+{ref "sec:app"}[Appendix A] occurs among those that {name}`theoremA` depends on.
+Of {cref "lem:normalized"}[], the formal proof of {cref "lem:theta"}[] uses the uniqueness part
+(b) ({name}`IsNormalized.isNormalized_iff`) and an explicit normalized triple
+({name}`isNormalized_mul`); the existence part (a) is not needed.
+In characteristic $`0` the formal proof needs one more fact about differentials, (S2) for a point
+$`Q_a`, which gives $`\mu(x) \in Q_x` and the derivation to which the eigenvalue lemma is applied
+({cref "ss:model0"}[]), as in the blueprint's own proofs of {cref "lem:K0"}[] and
+{cref "lem:tauinQ"}[].
 
 # What the formalization adds
 %%%
@@ -89,14 +114,12 @@ tag := "ss:formalAdds"
 
 The formalization found no false statement and no gap in the statements and proofs of the
 blueprint.
-It found a stronger theorem: {cref "thm:A"}[], and with it Theorems B, C and D, holds with two
-independent elements in every characteristic ({ref "ss:stepAtwo"}[Section 6.2.1]).
-With the new proof of {cref "prop:levels"}[], {cref "lem:trichotomy"}[], {cref "lem:quadrangle"}[],
-Lemmas 6.2 and 6.3 and (eq:nohom) are no longer needed for Theorem A; they are formalized
-nonetheless.
 Every numbered statement is formalized, except Lemma 3.1, whose uses are replaced by a different
-argument ({cref "ss:sepcrit"}[]), and Lemma 4.2 (b), which is formalized for $`j = 0`, the case
-used; every proof was checked, in both characteristics.
+argument ({cref "ss:sepcrit"}[]), Lemma 4.2 (b), which is formalized for $`j = 0`, the case
+used, and Remarks 5.3 and A.6; every proof was checked, in both characteristics.
+(The proof of {cref "prop:levels"}[] by leading terms was found while the earlier version of the
+blueprint, with three elements, was being formalized; that version's proof, now Remark A.6, was
+formalized first and has since been replaced.)
 It did find hypotheses that are not needed, steps that can be shortened, and standard tools that
 can be avoided.
 
@@ -105,7 +128,7 @@ _Hypotheses that are not needed._
 * {cref "lem:trichotomy"}[] (c): $`i \leq j` implies $`k \geq i`; neither $`i = j` nor
   $`\omega_A(P) = \omega_A(Q)` is needed ({name}`IsNormalized.hgt_le_of_hgt_le`).
   Apart from a missing "distinct" in the example after {cref "lem:lax"}[] ({cref "ss:lax"}[]),
-  no inaccuracy was found in Chapters 3–5.
+  no inaccuracy was found in Chapters 3–5 and the appendix.
 * {cref "lem:lax"}[]: the lines of the points of any algebraically dependent family of
   transcendental elements are linearly dependent; the points need not be distinct
   ({name}`not_linearIndependent_modelD_of_not_algebraicIndependent`).
@@ -137,15 +160,13 @@ _Hypotheses that are not needed._
 
 _Steps that can be shortened._
 
-* {cref "prop:levels"}[]: a direct argument with two elements, in a model adapted to them,
-  replaces Lemmas 6.2, 6.3 and the homomorphism $`\nu` ({name}`CharPHyp.n_eq_zero`).
-* {cref "lem:K0"}[] (c): four elements $`x_1, x_2, x_1 x_2` and $`x_1/x_2` (if $`p \neq 2`) or
-  $`x_1 + x_2` (if $`p = 2`) suffice, instead of $`p^2 + p + 1` lines and three elements
-  ({name}`exists_notMem_span_four`).
+* {cref "lem:leading"}[] (a), (b): only the conclusions $`h_1 < h_3` and $`h_1 = h_3` are used.
+* (eq:defect): $`n(1/s) \geq 0` for $`n(s) = 0` follows from the separability of $`e/a` over
+  $`l(a)`, without an adapted model ({name}`CharPHyp.n_inv_nonneg_of_n_eq_zero`).
 * {cref "prop:rational"}[]: the integers $`r_j` need not be compatible; of the factorization of the
   norm only one valuation is needed, and the degree (the order at $`\infty`) will do; and the
   factorization $`MN = p^\beta n'` is unnecessary ({ref "ss:stepCP"}[Section 6.6.2]).
-* Representatives "with a common $`N`" are only needed in {cref "lem:gauge"}[]; in
+* Representatives "with a common $`N`" are only needed in {cref "lem:gauge"}[] (appendix); in
   {cref "lem:K0"}[], {cref "lem:tauinQ"}[] and {cref "lem:theta"}[] the formal proofs use the
   chosen representatives, with different denominators.
 

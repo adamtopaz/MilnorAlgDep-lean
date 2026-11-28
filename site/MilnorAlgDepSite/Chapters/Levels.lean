@@ -14,17 +14,16 @@ set_option pp.rawOnError true
 tag := "sec:levels"
 %%%
 
-In {ref "sec:levels"}[Chapters 3]–{ref "sec:quadrangle"}[5], $`L` is a perfect field of
+In {ref "sec:levels"}[Chapters 3]–{ref "sec:leading"}[5], $`L` is a perfect field of
 characteristic exponent $`p`, $`l \subset L` is a relatively algebraically closed (hence perfect)
 subfield, and $`\Gamma = \Gamma(L)`.
 "Point" and "line" refer to $`L|l` as in {cref "ss:points"}[].
 Two transcendental elements of a point are compared by how far apart they are in the Frobenius
 direction: this is their level.
-These chapters are only needed in positive characteristic.
-Since the formal proof of {cref "prop:levels"}[] takes a different route
-({ref "ss:stepAtwo"}[Section 6.2.1]), {cref "lem:trichotomy"}[] and
-{ref "sec:quadrangle"}[Chapter 5] are no longer used by the formal proof of Theorem A; they are
-formalized nonetheless.
+These chapters are only needed in positive characteristic (the first half of
+{ref "sec:leading"}[Chapter 5] also covers characteristic $`0`).
+Further facts about levels, the lax property, the trichotomy and the quadrangle lemma, are in
+{ref "sec:app"}[Appendix A], which is not used in the proof of Theorem A.
 
 All results of these three chapters except Lemma 3.1 are formalized (Lemma 4.2 (b) only for
 $`j = 0`, the case used), for $`p` prime; so $`\Gamma = \ZZ`, and $`\Frob^j` is
@@ -87,7 +86,7 @@ elements and integers only.
   ({name}`omega`).
 
 The following table is the complete dictionary for
-{ref "sec:levels"}[Chapters 3]–{ref "sec:quadrangle"}[5].
+{ref "sec:levels"}[Chapters 3]–{ref "sec:leading"}[5] and the appendix.
 Here $`s, t, x, y, z` are transcendental elements of $`L` and $`B` is a family of elements of $`L`.
 
 :::table +header
@@ -227,7 +226,7 @@ In a model the criterion reads:
 The case of two elements is {name}`isSeparable_of_linearIndependent_modelD_pair`.
 Together with the lax property it gives the following test for normalized triples (defined in
 {cref "ss:normalized"}[]), which is used in {cref "lem:normalized"}[] and
-{cref "lem:trichotomy"}[]:
+{cref "lem:trichotomy"}[] (in the appendix):
 
 {docstring MilnorAlgDep.isNormalized_of_linearIndependent_modelD}
 
@@ -320,7 +319,8 @@ $`\lev(s^{-1}) = \lev(s)` ({name}`levDiff_algebraMap_mul_left`,
 $`\approx`-equivalent.
 
 The order on levels has a direct description, which the blueprint states in the proof of
-{cref "lem:gauge"}[]:
+{cref "lem:gauge"}[] (in the appendix); the formal proof uses it in (eq:defect) and in
+{cref "prop:rational"}[]:
 
 {docstring MilnorAlgDep.levDiff_nonneg_iff}
 
