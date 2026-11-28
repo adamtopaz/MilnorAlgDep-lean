@@ -14,56 +14,83 @@ concurrency:
   # Never cancel a run on main: it may be deploying the site.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Lake never downloads build archives (Reservoir builds, GitHub releases, artifact caches) for
+# any package; the only build products downloaded are Mathlib's, by `lake exe mathlib/cache get`.
+env:
+  LAKE_NO_CACHE: "1"
+
+# Actions are pinned by commit SHA (the tag they had when pinned is in the comment).
 jobs:
   # The Lean library (`lake build` at the root).
   #
-  # Tau Ceti (see "Tau Ceti" in CLAUDE.md): it may only be used at a commit at or behind its
-  # `security-audit` branch, pinned by full SHA; `check-tauceti-pin.sh` checks this before any
-  # `lake` command, in both jobs. Nothing from the Tau Ceti checkout is ever run: no `scripts/`,
-  # no `lake exe` targets, no test or lint drivers (hence `test: false`, `lint: false`), and its
-  # prebuilt olean cache is never downloaded; `lake build` compiles the Tau Ceti modules we
-  # import from source. Mathlib's own cache (`lake exe cache get`) is used as before.
+  # Tau Ceti (see "Tau Ceti" in CLAUDE.md) may only be used at a commit at or behind its
+  # `security-audit` branch, pinned by full SHA. In both jobs `scripts/check-tauceti-pin.py`
+  # checks this, and the ways Lake could be redirected, after the caches are restored and before
+  # any `lake` command. Nothing from the Tau Ceti checkout is ever run (no scripts, executables,
+  # test or lint drivers). Tau Ceti is required by git URL (no Reservoir scope), its reviewed
+  # lakefile configures no release or cache download, Lake's artifact cache is disabled in both
+  # workspaces, and `LAKE_NO_CACHE` is set: `lake build` compiles the Tau Ceti modules we import
+  # from source. Mathlib's cache is fetched with `lake exe mathlib/cache get`, package-qualified
+  # so that it can never resolve to an executable of another package.
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/3cc76985a1becb3c03cd65c1c5007e6f186ae474/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # Dependency checkouts and builds, from earlier runs of this workflow on this branch or main.
+      - name: Restore the Lake directory
+        id: lake-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
 
       - name: Check the Tau Ceti pin
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/check-tauceti-pin.sh
+        run: python3 -I scripts/check-tauceti-pin.py
 
-      - uses: leanprover/lean-action@v1
+      - name: Fetch the Mathlib cache
+        run: lake exe mathlib/cache get
+
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
         with:
+          use-mathlib-cache: false
+          use-github-cache: false
           test: false
           lint: false
+
+      - name: Save the Lake directory
+        if: success() && steps.lake-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
 
   # The Verso companion text in `site/` (see site/README.md). Built for every push and pull
   # request; deployed to GitHub Pages from main by the `deploy` job.
   site:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Check the Tau Ceti pin
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: scripts/check-tauceti-pin.sh
-
-      # Before any `lake` command: the site shares `.lake/packages` with the root package.
-      - name: Check the site's dependency pins
-        run: python3 site/check-deps.py
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/3cc76985a1becb3c03cd65c1c5007e6f186ae474/elan-init.sh \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       # Verso and its dependencies (sources and build); changes only with site/lake-manifest.json.
       - name: Restore the Verso build
         id: verso-cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             .lake/packages/verso
@@ -74,7 +101,7 @@ jobs:
 
       # The MilnorAlgDep modules the text imports, and the text itself (Lake rebuilds what changed).
       - name: Restore the project build
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             .lake/build
@@ -82,21 +109,30 @@ jobs:
           key: site-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'site/lake-manifest.json') }}-${{ github.sha }}
           restore-keys: site-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'site/lake-manifest.json') }}-
 
+      - name: Check the Tau Ceti pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/check-tauceti-pin.py
+
+      # Before any `lake` command: the site shares `.lake/packages` with the root package.
+      - name: Check the site's dependency pins
+        run: python3 -I site/check-deps.py
+
       # The only Mathlib download: the site package reuses the root's `.lake/packages`.
       - name: Fetch the Mathlib cache
-        run: lake exe cache get
+        run: lake exe mathlib/cache get
 
       - name: Build and render the site
         run: site/build.sh
 
       - name: Upload the site
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: site/_out/html-multi
 
       - name: Save the Verso build
         if: always() && steps.verso-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             .lake/packages/verso
@@ -107,7 +143,7 @@ jobs:
 
       - name: Save the project build
         if: always()
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             .lake/build
@@ -130,4 +166,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
