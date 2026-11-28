@@ -118,8 +118,6 @@ The files under `CharP/` are listed in dependency order.
 No file contains a `sorry`.
 Every file is a Lean module and starts with a docstring saying which part of the blueprint it
 formalizes; every declaration corresponding to a numbered statement has a docstring naming it.
-(The files of Chapter 9 name the statements of the written proof from which they were
-formalized; {cref "rem:curvesformal"}[] explains the correspondence.)
 The root module `MilnorAlgDep` imports all files.
 Hovering over a name in this text shows its type and documentation; clicking it jumps to its
 documentation.
@@ -514,8 +512,10 @@ The statements of {ref "sec:curves"}[Chapter 9]:
 *
   * Theorem 9.3
   * {name}`MilnorK.exists_eq_mapEquiv_functionField'`,
-    {name}`MilnorK.existsUnique_eq_mapEquiv_functionField`,
-    {name}`MilnorK.nonempty_ringEquiv_functionField_iff'`, {name}`MilnorK.eq_of_eq_mapEquiv_or`
+    {name}`MilnorK.nonempty_ringEquiv_functionField_iff'`; uniqueness:
+    {name}`MilnorK.eq_of_eq_mapEquiv_or`, {name}`MilnorK.mapEquiv_ne_trans_negDeg` (and
+    {name}`MilnorK.existsUnique_eq_mapEquiv_functionField` when the constants are algebraically
+    closed in the fields)
 *
   * Theorem 9.4
   * {name}`Kronecker.exists_ringEquiv_of_isAlgebraic`,
@@ -542,7 +542,9 @@ The statements of {ref "sec:curves"}[Chapter 9]:
     {name}`TamePair.const_mul_mem_S`
 *
   * Theorem 9.12
-  * {name}`TamePair.valuationSubring`, {name}`TamePair.exists_sign_valuation`
+  * {name}`TamePair.valuationSubring`, {name}`TamePair.valuation_eq_one_iff`,
+    {name}`TamePair.exists_sign`, {name}`TamePair.valuation_lt_one_iff_pos`,
+    {name}`TamePair.exists_sign_valuation`
 *
   * Lemma 9.13, Proposition 9.14
   * {name}`Kronecker.eq_zero_of_div_pow_eq_one`, {name}`Kronecker.InConst.one_sub`,
@@ -558,7 +560,8 @@ The statements of {ref "sec:curves"}[Chapter 9]:
   * {name}`Kronecker.LocalCorrespondence.finsum_zero_le_finsum_pole`,
     {name}`Kronecker.LocalCorrespondence.r_eq_r`
 *
-  * Lemmas 9.22–9.24, Proposition 9.25
+  * Lemmas 9.22–9.24, Proposition 9.25 (no separate declaration: the proof of
+    {name}`Kronecker.exists_ringEquiv_of_map_mem_iff`; its case $`r_P = 1` is the last name)
   * {name}`Kronecker.coe_map_one_sub_of_fibre`, {name}`Kronecker.LocalCorrespondence.ext0_one_sub`,
     {name}`Kronecker.LocalCorrespondence.ext0_sub_of_mem`,
     {name}`Kronecker.LocalCorrespondence.ext0_sub_of_notMem`,
@@ -689,7 +692,9 @@ _Theorem A_ ({ref "sec:main"}[Chapter 6]).
 _Function fields of curves_ ({ref "sec:curves"}[Chapter 9]).
 
 * Chapter 9 was written after its formalization, and follows the formal proofs; there are no
-  deviations to record.
+  deviations to record. {cref "cor:T1"}[] and {cref "prop:fieldiso"}[] have no separate Lean
+  declaration: they are proved inside {name}`Kronecker.exists_ringEquiv_of_isAlgebraic` and
+  {name}`Kronecker.exists_ringEquiv_of_map_mem_iff`.
 
 _The appendix_ ({ref "sec:app"}[Appendix A]; not used for Theorems A–D).
 
@@ -790,7 +795,8 @@ tag := "ss:taucetidep"
 The project depends on [Tau Ceti](https://github.com/TauCetiProject/TauCeti), a Lean library
 built on Mathlib, and through it on Mathlib: the versions of Mathlib and of Lean are the ones
 Tau Ceti pins.
-Tau Ceti is pinned by commit SHA to a commit at or behind its `security-audit` branch (the part of
+Tau Ceti is pinned by commit SHA (currently `fba9bfbf453bcf0d77efdde60fbce2376c2e35a8`, recorded in
+`lakefile.toml`) to a commit at or behind its `security-audit` branch (the part of
 its history that has passed its security inspection), and its Lake configuration is reviewed by
 hand; nothing from the Tau Ceti checkout is run and no prebuilt Tau Ceti build is used, so the
 Tau Ceti modules that the library imports are compiled from source

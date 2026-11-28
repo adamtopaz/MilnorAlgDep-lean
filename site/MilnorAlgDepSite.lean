@@ -58,8 +58,8 @@ blueprint's appendix, which is formalized but not used in the proofs of the theo
 
 The blueprint is an unrefereed draft.
 Its proofs are now machine-checked in full: Theorems A, B, C and D are formalized in all
-characteristics, and so is the theorem of Chapter 9, with no `sorry` and no axioms beyond the
-standard ones ({ref "ss:status"}[Section 1.5]).
+characteristics, and the theorem of Chapter 9 (in characteristic $`0`) is formalized as well, with
+no `sorry` and no axioms beyond the standard ones ({ref "ss:status"}[Section 1.5]).
 The formalization found no error in the statements and proofs of the blueprint; where the formal
 proofs are simpler or differ from it, the text says so, and {ref "ss:deviations"}[Section 10.4]
 collects these places.

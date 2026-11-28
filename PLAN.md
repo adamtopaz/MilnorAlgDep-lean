@@ -93,8 +93,11 @@ for function fields of curves; its exposition is also Chapter 9 of the companion
 `k` algebraic over `ℚ`, and `F`, `F'` function fields of one variable over them. Every
 isomorphism of graded rings `K^M_*(F) → K^M_*(F')` of integral Milnor rings is `τ_*` or
 `(-1)^deg ∘ τ_*` for a unique field isomorphism `τ : F → F'`:
-`MilnorK.exists_eq_mapEquiv_functionField'`, `MilnorK.existsUnique_eq_mapEquiv_functionField`,
-`MilnorK.nonempty_ringEquiv_functionField_iff'` (`Kronecker/Integral/FunctionField/Main.lean`).
+`MilnorK.exists_eq_mapEquiv_functionField'`, `MilnorK.nonempty_ringEquiv_functionField_iff'`
+(`Kronecker/Integral/FunctionField/Main.lean`); uniqueness and exclusion of the mixed case:
+`MilnorK.eq_of_eq_mapEquiv_or`, `MilnorK.mapEquiv_ne_trans_negDeg` (`Kronecker/Integral/Main.lean`;
+packaged as `MilnorK.existsUnique_eq_mapEquiv_functionField` when `k`, `k'` are algebraically closed
+in `F`, `F'`).
 Abstract form over curve data: `Kronecker.exists_ringEquiv_of_isAlgebraic`,
 `Kronecker.exists_ringEquiv_of_map_mem_iff`, `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`,
 `MilnorK.exists_eq_mapEquiv_of_map_mem_iff` (`Kronecker/Integral/Theorem.lean`, `Main.lean`);
@@ -124,9 +127,6 @@ on the branch `kronecker`.
 - A `ℚ_p` instance (`p` odd) for the hypotheses of `MilnorK.exists_twisted_ringEquiv`.
 - The rational-coefficient theorem for function fields of curves.
 - Homomorphisms of Milnor rings that are not isomorphisms.
-- The docstrings in `Kronecker/Integral/` cite the numbering of the written proof they were
-  formalized from; they could cite blueprint Section 9 instead (the site gives the
-  correspondence).
 
 ```
 MilnorAlgDep/

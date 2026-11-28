@@ -278,6 +278,10 @@ extensions, Gauss' lemma and unique factorization in polynomial rings, the norm 
 separable extension, and, for the $`K`-theoretic statements only, the existence of an extension
 of a valuation to a larger field.
 No result about Milnor $`K`-theory beyond its definition is used.
+{ref "sec:curves"}[Chapter 9] uses in addition the theory of algebraic function fields of one
+variable, as in Stichtenoth's book (_Algebraic Function Fields and Codes_, 2nd edition, Springer,
+2009): places, divisors, the product formula, Riemann's theorem and the finiteness of
+ramification; in the formalization it comes from the Tau Ceti library ({cref "ss:taucetidep"}[]).
 
 Gauss' lemma, unique factorization and the norm are needed only in positive characteristic
 ({cref "lem:sepcrit"}[] and {cref "prop:rational"}[]).
@@ -385,7 +389,7 @@ inaccuracy is a missing "distinct" in an example, {cref "ss:lax"}[]); it found h
 not needed and arguments that can be simplified, which are recorded where they occur and
 collected in {cref "ss:formalAdds"}[] and {ref "ss:deviations"}[Section 10.4].
 
-{ref "sec:curves"}[Chapter 9] is new and independent of Theorems A–D; its results are
+{ref "sec:curves"}[Chapter 9] is new and independent of Theorems A–D; its numbered results are
 machine-checked as well, with the theory of algebraic function fields taken from the Tau Ceti
 library ({cref "ss:taucetidep"}[]).
 Its main statements depend on the same three axioms:

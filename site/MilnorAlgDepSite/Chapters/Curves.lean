@@ -19,8 +19,10 @@ This chapter is new: it corresponds to Section 9 of the blueprint, which was add
 proofs of Theorems A–D had been formalized.
 It is independent of Theorems A–D and of {ref "sec:conv"}[Chapters 2–8]: apart from the
 motivation it uses only the definition of $`\KM_*`.
-Everything in it is machine-checked, including the facts about function fields quoted in
-{cref "ss:curvesff"}[], which come from the Tau Ceti library ({cref "ss:taucetidep"}[]).
+Every numbered result in it is machine-checked, and so are the facts about function fields
+quoted in {cref "ss:curvesff"}[], which come from the Tau Ceti library ({cref "ss:taucetidep"}[]);
+the examples in {cref "rem:twist"}[] and the expected statement in {cref "rem:notcovered"}[] (1)
+are not formalized.
 The formal development lives in `MilnorAlgDep/Kronecker/` (directories `Integral/` and
 `Integral/FunctionField/`, files `TameValues.lean`, `Places.lean`, `Additivity.lean`), and the
 formal proofs follow the order of this chapter.
@@ -147,7 +149,8 @@ $`\KM_1(K) = K^\times`, written additively, and $`\{x_1, \dots, x_n\}` denotes t
 $`x_1 \otimes \dots \otimes x_n`.
 In Lean it is {name}`MilnorK` ({ref "ss:milnorRing"}[Chapter 7]).
 A homomorphism of graded rings maps degree $`n` into degree $`n` for every $`n`
-({name}`MilnorK.IsGraded`).
+({name}`MilnorK.IsGraded`); its restriction $`K^\times = \KM_1(K) \to \KM_1(L) = L^\times` is a
+group homomorphism, the _degree-one part_ ({name}`MilnorK.degOne`).
 A field isomorphism $`\tau` induces an isomorphism of graded rings $`\tau_*`
 ({name}`MilnorK.mapEquiv`), and $`(-1)^{\deg}` is the automorphism of $`\KM_*(L)` which is
 multiplication by $`(-1)^n` in degree $`n` ({name}`MilnorK.negDeg`); it maps $`\{y\}` to
@@ -170,7 +173,7 @@ In particular, $`F \cong F'` if and only if $`\KM_*(F) \cong \KM_*(F')` as grade
 
 {docstring MilnorAlgDep.MilnorK.nonempty_ringEquiv_functionField_iff'}
 
-Uniqueness holds for any two fields of characteristic $`0`, and so do the exclusion of the mixed
+Uniqueness holds for any two fields of characteristic $`0`, and so does the exclusion of the mixed
 case:
 
 {docstring MilnorAlgDep.MilnorK.eq_of_eq_mapEquiv_or}
@@ -236,9 +239,9 @@ tag := "ss:curvesdegone"
 :::lem "9.5" (title := "Degree one") (tag := "lem:degone")
 Let $`K, L` be fields and $`\varphi \colon \KM_*(K) \to \KM_*(L)` an isomorphism of graded rings.
 
-* *(a)* $`\varphi^{-1}` is graded, and $`\varphi` restricts to a group isomorphism
-  $`\psi \colon K^\times \to L^\times`, the _degree-one part_ of $`\varphi`, with
-  $`\varphi\{x\} = \{\psi(x)\}`.
+* *(a)* $`\varphi^{-1}` is graded, and the degree-one part
+  $`\psi \colon K^\times \to L^\times` of $`\varphi`, which satisfies
+  $`\varphi\{x\} = \{\psi(x)\}`, is a group isomorphism.
   The degree-one part of $`\varphi^{-1}` is $`\psi^{-1}`, and $`\varphi` is determined by
   $`\psi`.
 * *(b)* Every group isomorphism $`K^\times \to L^\times` maps $`-1` to $`-1`.
@@ -343,7 +346,7 @@ tag := "ss:curvesplaces"
 %%%
 
 :::defn "9.8" (title := "Tame pair") (tag := "def:tamepair")
-Let $`k \subset K` be fields of characteristic $`0` and $`A` a $`\QQ`-vector space.
+Let $`k \subset K` be fields and $`A` a $`\QQ`-vector space.
 A _tame pair_ for $`k \subset K` consists of homomorphisms $`m \colon K^\times \to \QQ` and
 $`u \colon K^\times \to A` such that
 
@@ -354,6 +357,8 @@ $`u \colon K^\times \to A` such that
 
 {docstring MilnorAlgDep.TamePair}
 
+As in the formalization, no characteristic is assumed in the definition; the results below
+assume characteristic $`0` where it is needed.
 Note that $`m(-1) = 0` and $`u(-1) = 0`, and that by (i) the restriction of $`u` to $`k^\times`
 induces an injective map $`k^\times \otimes \QQ \to A`.
 We call $`\psi \colon K^\times \to L^\times` _torsion-injective_ on a subfield $`F \subset K` if
@@ -376,7 +381,8 @@ constant, $`\psi(c^N) = 1`, and $`c` is a root of unity.
 {docstring MilnorAlgDep.Kronecker.tamePair}
 
 :::lem "9.10" (title := "Rational values") (tag := "lem:values")
-Let $`(m, u)` be a tame pair for $`k \subset K` and $`x \in K \sm k`.
+Let $`(m, u)` be a tame pair for $`k \subset K`, where $`K` has characteristic $`0`, and let
+$`x \in K \sm k`.
 Then exactly one of the following holds:
 
 * *(a)* $`m(x - e) = 0` for all $`e \in k`;
@@ -433,7 +439,8 @@ Step 2 is
 {docstring MilnorAlgDep.eq_zero_of_pow_eq_one_of_pow_eq_one}
 
 :::cor "9.11" (tag := "cor:values")
-Let $`(m, u)` be a tame pair for $`k \subset K` and $`z \in K^\times` with $`m(z) \neq 0`.
+Let $`(m, u)` be a tame pair for $`k \subset K`, where $`K` has characteristic $`0`, and
+$`z \in K^\times` with $`m(z) \neq 0`.
 Then $`m(1+z) \in \{0, m(z)\}`.
 If $`m(1+z) = 0`, then $`m(1 + cz) = 0` for every $`c \in k^\times`.
 :::
@@ -452,7 +459,7 @@ In the notation of the next theorem the second statement is
 {name}`TamePair.const_mul_mem_S`.
 
 :::thm "9.12" (title := "Places") (tag := "thm:places")
-Let $`(m, u)` be a tame pair for $`k \subset K`.
+Let $`(m, u)` be a tame pair for $`k \subset K`, where $`K` has characteristic $`0`.
 Put
 $$`S = \{z \in K^\times : m(z) \neq 0,\ m(1+z) = 0\}, \qquad N = \{t \in K^\times : m(t) = 0\},`
 $$`U = \{t \in N : tS \subset S\}, \qquad O = S \cup U \cup \{0\}.`
@@ -533,7 +540,8 @@ $`m`.
 If $`v(x^iz^j) = v(x^{i'}z^{j'})` with $`i > i'`, then
 $`i\,m(x) + j\,m(z) = i'm(x) + j'm(z)` forces $`j > j'`, and
 $`x^iz^j = x^{i'}z^{j'} \cdot x^{i-i'}z^{j-j'}` with $`v(x^{i-i'}z^{j-j'}) > 0` has strictly
-larger value; so distinct monomials $`x^iz^j` have distinct values.
+larger value, and if $`i = i'`, then $`j\,m(z) = j'm(z)` forces $`j = j'`; so distinct monomials
+$`x^iz^j` have distinct values.
 In a non-trivial polynomial relation $`\sum c_{ij}x^iz^j = 0` over $`k`, the coefficients are
 units, so one term has value strictly smaller than all others, which is impossible.
 Hence $`x` and $`z` are algebraically independent over $`k`.
@@ -549,6 +557,15 @@ Then $`\varepsilon m > 0` on $`S`, $`\varepsilon m < 0` on $`B = S^{-1}` and $`m
 In Lean the set $`B` is `TamePair.L` ("large"), and $`O` is built from its carrier:
 
 {docstring MilnorAlgDep.TamePair.valuationSubring}
+
+{docstring MilnorAlgDep.TamePair.valuation_eq_one_iff}
+
+{docstring MilnorAlgDep.TamePair.exists_sign}
+
+{docstring MilnorAlgDep.TamePair.valuation_lt_one_iff_pos}
+
+The bundled form, with the description of the rational values by the valuation (which the blueprint
+does not need):
 
 {docstring MilnorAlgDep.TamePair.exists_sign_valuation}
 
@@ -669,8 +686,8 @@ $`\psi(z) = 2 \in l^\times`.
 By {cref "prop:constants"}[] (d), $`\psi^{-1}(l^\times) = k^\times`, and
 $`\psi(k^\times) = l^\times` as $`\psi` is onto.
 
-This argument is the first half of the proof of
-{name}`Kronecker.exists_ringEquiv_of_isAlgebraic`, which applies
+{cref "cor:T1"}[] has no separate Lean declaration: this argument is the first half of the proof
+of {name}`Kronecker.exists_ringEquiv_of_isAlgebraic`, which applies
 {name}`Kronecker.map_mem_iff_mem` to $`z = \psi^{-1}(2)`.
 
 # The correspondence of points
@@ -804,22 +821,22 @@ By (C5) there is $`f` whose only pole is $`Q_-`, whose zeros are simple, and whi
 $`Q_+`; in particular $`f \notin k`.
 By (C3), and since $`k` is infinite, there is $`e \in k^\times` such that $`f - e` has only
 simple zeros.
-Put $`F = f/e`.
-Then $`F` and $`1 - F = -(f-e)/e` have only simple zeros, their only pole is $`Q_-`, and
-$`\ord_{Q_+} F = 1`.
+Put $`g = f/e`.
+Then $`g` and $`1 - g = -(f-e)/e` have only simple zeros, their only pole is $`Q_-`, and
+$`\ord_{Q_+} g = 1`.
 
-For $`P \in Y` let $`a(P) = \deg P` if $`1 - F` vanishes at $`\pi(P)` and $`a(P) = 0`
-otherwise; let $`b(P) = \deg P` if $`F` vanishes at $`\pi(P)` and $`b(P) = 0` otherwise; and let
+For $`P \in Y` let $`a(P) = \deg P` if $`1 - g` vanishes at $`\pi(P)` and $`a(P) = 0`
+otherwise; let $`b(P) = \deg P` if $`g` vanishes at $`\pi(P)` and $`b(P) = 0` otherwise; and let
 $`s(P) = 0` if $`r_P = 1` and $`s(P) = 1` if $`r_P = -1`.
-Since $`\ord_P \psi(F) = r_P \ord_{\pi(P)} F`, the element $`\psi(F)` has no pole at $`P_-`, and
-at $`P \neq P_-` it has a pole exactly when $`r_P = -1` and $`F` vanishes at $`\pi(P)`, of order
+Since $`\ord_P \psi(g) = r_P \ord_{\pi(P)} g`, the element $`\psi(g)` has no pole at $`P_-`, and
+at $`P \neq P_-` it has a pole exactly when $`r_P = -1` and $`g` vanishes at $`\pi(P)`, of order
 $`1`.
-So $`\deg P \cdot \max(-\ord_P \psi(F), 0) = s(P)b(P)` for all $`P`.
-Moreover $`\psi(F) \neq 1`, as $`\ord_{P_+} \psi(F) = 1`; and $`F \equiv 1` at $`\pi(P)` means
-that $`1 - F` vanishes there.
-{cref "lem:fibreone"}[] for $`x = F` gives $`\sum_P a(P) \leq \sum_P s(P)b(P)`.
-In the same way, {cref "lem:fibreone"}[] for $`x = 1 - F` (with
-$`\ord_{P_-} \psi(1-F) > 0`, so $`\psi(1-F) \neq 1`) gives
+So $`\deg P \cdot \max(-\ord_P \psi(g), 0) = s(P)b(P)` for all $`P`.
+Moreover $`\psi(g) \neq 1`, as $`\ord_{P_+} \psi(g) = 1`; and $`g \equiv 1` at $`\pi(P)` means
+that $`1 - g` vanishes there.
+{cref "lem:fibreone"}[] for $`x = g` gives $`\sum_P a(P) \leq \sum_P s(P)b(P)`.
+In the same way, {cref "lem:fibreone"}[] for $`x = 1 - g` (with
+$`\ord_{P_-} \psi(1-g) > 0`, so $`\psi(1-g) \neq 1`) gives
 $`\sum_P b(P) \leq \sum_P s(P)a(P)`.
 Adding,
 $$`\sum_P (1 - s(P))\bigl(a(P) + b(P)\bigr) \leq 0.`
@@ -932,6 +949,10 @@ $`t \in k`, and by {cref "lem:moebius"}[] with $`e = -1` if $`t \notin k`.
 Then $`\psi(x + y) = \psi(x)\,\psi(1 + y/x) = \psi(x) + \psi(y)` for $`x \neq 0`,
 $`x + y \neq 0`, and the remaining cases are trivial.
 So $`\psi`, extended by $`\psi(0) = 0`, is a bijective ring homomorphism.
+
+{cref "prop:fieldiso"}[] has no separate Lean declaration: it is the proof of
+{name}`Kronecker.exists_ringEquiv_of_map_mem_iff` (see {cref "thm:curvesabstract"}[]), which reduces to
+the case $`r_P = 1`:
 
 {docstring MilnorAlgDep.Kronecker.LocalCorrespondence.exists_ringEquiv}
 
@@ -1176,6 +1197,10 @@ The numbered results of this chapter are formalized in the directory `MilnorAlgD
 the repository, with no `sorry`; {cref "thm:curves"}[] and {cref "thm:curvesabstract"}[] depend only
 on the standard axioms.
 The formal proofs follow the order of this chapter.
+{cref "cor:T1"}[] and {cref "prop:fieldiso"}[] have no separate Lean declaration: they are proved
+inside {name}`Kronecker.exists_ringEquiv_of_isAlgebraic` and
+{name}`Kronecker.exists_ringEquiv_of_map_mem_iff` respectively (the case $`r_P = 1` of the latter
+is {name}`Kronecker.LocalCorrespondence.exists_ringEquiv`).
 The facts about function fields used in {cref "ss:curvesff"}[] (places, the product
 formula, the classification of valuation rings, Riemann's theorem and the different) are taken
 from the Tau Ceti library, which the project uses as a dependency.
@@ -1184,8 +1209,6 @@ listed in {cref "rem:notcovered"}[] (1) and {cref "rem:twist"}[] are formalized 
 in `MilnorAlgDep/Milnor/Integral`.
 :::
 
-The Lean docstrings in `Kronecker/Integral/` refer to the numbering of the written proof from
-which the formalization was made (for instance "Lemma 2.2" for {cref "prop:localcorr"}[] and
-"Proposition 4.1" for {cref "prop:constants"}[]); the correspondence is given by the links in
-this chapter, and the two `README.md` files in `Kronecker/Integral/` describe the files.
+The Lean docstrings cite the statements of this chapter as "Blueprint Lemma 9.18" and so on, and
+the two `README.md` files in `Kronecker/Integral/` list the files with their blueprint statements.
 For `#print axioms`, see {cref "ss:formalStatus"}[].

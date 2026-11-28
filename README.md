@@ -68,10 +68,10 @@ degree one, and `k'` is any field of characteristic `0`. All names are in the na
 
 | Blueprint | Lean | File |
 |-----------|------|------|
-| Theorem 9.3 | `MilnorK.exists_eq_mapEquiv_functionField'`, `MilnorK.existsUnique_eq_mapEquiv_functionField`, `MilnorK.nonempty_ringEquiv_functionField_iff'` | `MilnorAlgDep/Kronecker/Integral/FunctionField/Main.lean` |
+| Theorem 9.3 | `MilnorK.exists_eq_mapEquiv_functionField'`, `MilnorK.nonempty_ringEquiv_functionField_iff'`; uniqueness of `τ` and exclusion of the mixed case: `MilnorK.eq_of_eq_mapEquiv_or`, `MilnorK.mapEquiv_ne_trans_negDeg` (packaged as `MilnorK.existsUnique_eq_mapEquiv_functionField` when `k`, `k'` are algebraically closed in `F`, `F'`) | `MilnorAlgDep/Kronecker/Integral/FunctionField/Main.lean`, `Kronecker/Integral/Main.lean` |
 | Theorem 9.4 (abstract form, for curve data) | `Kronecker.exists_ringEquiv_of_isAlgebraic`, `Kronecker.exists_ringEquiv_of_map_mem_iff`, `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, `MilnorK.exists_eq_mapEquiv_of_map_mem_iff` | `MilnorAlgDep/Kronecker/Integral/Theorem.lean`, `Main.lean` |
 | Remark 9.28 (rational function fields) | `MilnorK.exists_eq_mapEquiv_ratFunc`, `MilnorK.isGraded_iff_ratFunc_rat` (the graded automorphisms of `K^M_*(ℚ(t))`) | `MilnorAlgDep/Kronecker/Integral/Main.lean` |
-| Theorem 9.12 (places theorem for tame pairs) | `TamePair.valuationSubring`, `TamePair.exists_sign_valuation` | `MilnorAlgDep/Kronecker/Places.lean` |
+| Theorem 9.12 (places theorem for tame pairs) | (a) `TamePair.valuationSubring`, `TamePair.mem_valuationSubring_of_mem`, `TamePair.m_eq_zero_of_valuation_eq_one`, `TamePair.valuationSubring_eq_top_iff`; (b) `TamePair.valuation_eq_one_iff`, `TamePair.exists_sign`, `TamePair.valuation_lt_one_iff_pos` (bundled: `TamePair.exists_sign_valuation`) | `MilnorAlgDep/Kronecker/Places.lean` |
 | Lemma 9.27 (Lemma R) | `Kronecker.FunctionFieldCurve.exists_ord_c5` | `MilnorAlgDep/Kronecker/Integral/FunctionField/LemmaR.lean` |
 
 The theory of algebraic function fields (places, divisors, the product formula, Riemann's
@@ -152,6 +152,7 @@ import MilnorAlgDep
 #print axioms MilnorAlgDep.theoremD
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField'
 #print axioms MilnorAlgDep.MilnorK.existsUnique_eq_mapEquiv_functionField
+#print axioms MilnorAlgDep.MilnorK.eq_of_eq_mapEquiv_or
 #print axioms MilnorAlgDep.MilnorK.nonempty_ringEquiv_functionField_iff'
 ```
 
