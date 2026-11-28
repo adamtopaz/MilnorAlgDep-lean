@@ -30,6 +30,11 @@ public import MilnorAlgDep.Kronecker.Additivity
 public import MilnorAlgDep.Kronecker.Integral.Basic
 public import MilnorAlgDep.Kronecker.Integral.Constants
 public import MilnorAlgDep.Kronecker.Integral.Defs
+public import MilnorAlgDep.Kronecker.Integral.FunctionField.Basic
+public import MilnorAlgDep.Kronecker.Integral.FunctionField.CurveData
+public import MilnorAlgDep.Kronecker.Integral.FunctionField.LemmaR
+public import MilnorAlgDep.Kronecker.Integral.FunctionField.Main
+public import MilnorAlgDep.Kronecker.Integral.FunctionField.Ramification
 public import MilnorAlgDep.Kronecker.Integral.Global
 public import MilnorAlgDep.Kronecker.Integral.Local
 public import MilnorAlgDep.Kronecker.Integral.Main

@@ -65,16 +65,23 @@ arbitrary constant fields of characteristic `0` this is the hypothesis (T1) of
 
 ## Not covered
 
-* Curves of positive genus: the abstract theorem applies to any curve data with (C5), but curve
-  data are constructed only for rational function fields; for a curve of positive genus they need
-  Riemann–Roch (in particular for (C5), Lemma R).
-* Function fields that are not rational, including genus-0 curves without a rational point (they
-  need curve data from Riemann–Roch; see `Kronecker/Integral/FunctionField/` once it lands).
+Curves of positive genus and function fields that are not rational, including genus-0 curves
+without a rational point, are covered by `Kronecker/Integral/FunctionField/Main.lean`: it
+constructs curve data with (C5) from Riemann–Roch for every function field of one variable in
+characteristic `0` and applies the abstract theorem (`MilnorK.exists_eq_mapEquiv_functionField`,
+and `MilnorK.exists_eq_mapEquiv_functionField'` without the hypothesis that `k` is algebraically
+closed in `F`). Not covered:
+
 * Rational coefficients (`ℚ ⊗ K^M_*`): the proof uses that the degree-one part of `φ` is a group
   isomorphism `Kˣ ≃* Lˣ` (not a map to `Lˣ ⊗ ℚ`), for instance to extend it by `0 ↦ 0` to a map
   `K → L`.
 * Homomorphisms which are not isomorphisms: the proof uses the inverse `ψ⁻¹` of the degree-one
   part (its tame compatibility, and the bijection of points).
+* Fields that are not function fields of one variable, in particular fields that are not
+  finitely generated over their constants.
+* Characteristic `p`.
+* Constant fields that are not algebraic over `ℚ`, for instance algebraically closed ones such
+  as `ℂ`, without the hypothesis (T1) of `MilnorK.exists_eq_mapEquiv_of_map_mem_iff`.
 -/
 
 @[expose] public section
