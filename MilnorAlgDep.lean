@@ -32,6 +32,7 @@ public import MilnorAlgDep.Kronecker.Integral.Constants
 public import MilnorAlgDep.Kronecker.Integral.Defs
 public import MilnorAlgDep.Kronecker.Integral.Global
 public import MilnorAlgDep.Kronecker.Integral.Local
+public import MilnorAlgDep.Kronecker.Integral.RatFunc
 public import MilnorAlgDep.Kronecker.Integral.Signs
 public import MilnorAlgDep.Kronecker.Integral.TamePair
 public import MilnorAlgDep.Kronecker.Integral.Theorem
