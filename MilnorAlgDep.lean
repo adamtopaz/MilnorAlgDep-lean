@@ -7,6 +7,7 @@ public import MilnorAlgDep.AlternatingPairs.KeyClaim
 public import MilnorAlgDep.AlternatingPairs.Main
 public import MilnorAlgDep.AlternatingPairs.RigidElements
 public import MilnorAlgDep.AlternatingPairs.Subspace
+public import MilnorAlgDep.AlternatingPairs.TamePairs
 public import MilnorAlgDep.Char0.DLog
 public import MilnorAlgDep.Char0.Delta
 public import MilnorAlgDep.Char0.Main
