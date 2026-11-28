@@ -1,0 +1,18 @@
+# Tau Ceti files outside the scope of Tau Ceti's security audit, reviewed by hand.
+#
+# Tau Ceti's audit covers only `TauCeti/` and `TauCeti.lean` (their `docs/security-audit.md`);
+# its Lake configuration is not audited. `scripts/check-tauceti-pin.py` requires:
+#   * the Tau Ceti pin in `lakefile.toml` to equal `pin` below, and
+#   * the git blob SHA of `lakefile.toml` at that commit to equal `lakefile.toml` below
+#     (and no `lakefile.lean` at the root of that commit).
+# Only the supervisor edits this file, after reading the new `lakefile.toml` in full (see the
+# pin-bump procedure in CLAUDE.md, section "Tau Ceti").
+#
+# Reviewed 2026-11-28: name, defaultTargets, testDriver/lintDriver (only for `lake test`/`lake
+# lint` in Tau Ceti itself), platformIndependent, `mathlib` required at `master` (overridden by
+# our pin), one `lean_lib` (globs, leanOptions), four `lean_exe` from `scripts/` (built only on
+# request; we never build or run them). No preferReleaseBuild, downloadCacheService,
+# cache_service, enableArtifactCache, moreLeanArgs, moreServerArgs, plugins, dynlibs,
+# precompileModules, extraDepTargets, script, hooks; no lakefile.lean.
+pin fba9bfbf453bcf0d77efdde60fbce2376c2e35a8
+lakefile.toml ba0096aa31b8917da8fa2081e9144919a1bfcb02

@@ -28,10 +28,32 @@ git fetch origin && git checkout -b <your-branch> origin/main   # branch name gi
 ```
 
 The script symlinks `.lake/packages` to the main checkout so Mathlib is never downloaded or
-rebuilt. Never run `lake update`, `lake exe cache get`, or `lake clean`, and never edit
-`lakefile.toml`, `lake-manifest.json` or `lean-toolchain` unless your brief says so.
+rebuilt. It refuses if the main checkout's Mathlib or Tau Ceti is not at the revision your
+branch's `lake-manifest.json` pins; then tell the supervisor and do not run `lake`. Never run
+`lake update`, `lake exe mathlib/cache get` (or any other cache download, including Lake's own
+`lake cache`), or `lake clean`, and never edit `lakefile.toml`, `lake-manifest.json`,
+`lean-toolchain` or `scripts/tauceti-reviewed.txt` unless your brief says so.
 If a build starts compiling Mathlib files, stop it immediately and report. (Compiling a few
 Tau Ceti modules is expected the first time a file importing them is built: no cache has them.)
+
+*Supervisor only: switching the main checkout to new pins* (after the PR changing them is
+merged, and only when no agent is running, since every worktree shares its `.lake/packages`):
+
+```bash
+cd /home/adam/projects/autoformalization/MilnorAlgDep
+git checkout main && git pull --ff-only origin main
+python3 -I scripts/check-tauceti-pin.py --pre-update  # before any lake command
+lake exe mathlib/cache get     # moves the packages to the manifest, unpacks Mathlib
+python3 -I scripts/check-tauceti-pin.py               # full check, now with the Tau Ceti checkout
+lake build                     # our library and the Tau Ceti modules, from source
+site/build.sh                  # Verso at the new tag, into the shared packages
+scripts/mk-root.sh && git status --short MilnorAlgDep.lean
+```
+
+The first check is `--pre-update` because the old Tau Ceti checkout (if any) is still at the old
+pin; the second sees the new one. If `mk-root.sh` changes the root file, that is a bug in the
+merged PR: fix it by a PR, do not commit on `main`. Worktrees still on a branch with the old pins
+must be rebased before they run `lake` again.
 
 ## Building
 
@@ -74,23 +96,66 @@ Tau Ceti modules is expected the first time a file importing them is built: no c
 
 Tau Ceti is developed largely by AI agents. Its branch `security-audit` is a cursor marking the
 prefix of its `main` that has passed their security inspection (`docs/security-audit.md` in the
-Tau Ceti repository). The rules, from the project owner, are not negotiable:
+Tau Ceti repository). That inspection is narrow. In their words: "TauCetiWorker's explicit
+`security-audit` phase examines only `TauCeti/` and `TauCeti.lean` for IO and executable
+metaprogramming beyond macros and notation." and "Scripts, workflows, Lake configuration,
+dependency pins and other human-reviewed infrastructure are excluded." It does not cover build
+artifacts either. So Tau Ceti's Lake configuration is reviewed by hand here
+(`scripts/tauceti-reviewed.txt`), and its build products are never used. The rules, from the
+project owner, are not negotiable:
 
-- **Only commits at or behind `security-audit` may ever be used.**
+- **Only commits at or behind `security-audit` may ever be used**, and only the audit bootstrap
+  `8eecb48e9b51da99ca119f190a64ca43c100795b` or its descendants (their document: earlier
+  commits are "grandfathered, not individually audited").
 - Tau Ceti is pinned by full commit SHA in `lakefile.toml` (`rev = "<sha>"`), never by branch or
-  tag, and `lake-manifest.json` must record the same SHA. `scripts/check-tauceti-pin.sh` checks
-  this, the ancestry against `security-audit`, and that Mathlib and the toolchain are the ones
-  Tau Ceti pins; CI runs it before any `lake` command.
-- **Only the supervisor bumps the pin** (and runs `scripts/check-tauceti-pin.sh` before any
-  `lake` command after doing so). Work-package agents never change it.
+  tag, and `lake-manifest.json` must record the same SHA.
+- `python3 -I scripts/check-tauceti-pin.py` checks the rules: URLs and SHAs in `lakefile.toml`
+  and both manifests, ancestry against `security-audit` and the bootstrap, that the
+  `lakefile.toml` of Tau Ceti at the pin is the reviewed blob and that there is no
+  `lakefile.lean`, that Mathlib, its dependencies and the toolchain are exactly Tau Ceti's,
+  every field of both manifests and every key of both of our lakefiles (allow-lists), the
+  local checkout, and the ways Lake can be redirected without touching our lakefile or manifest
+  (package overrides files, `lake --packages`, `LAKE_PKG_URL_MAP`, Reservoir and cache
+  endpoints, the artifact cache, CI flags). CI runs it before any `lake` command. A new key in
+  a lakefile or a new field in a manifest fails until the script's allow-list is updated.
+- **Only the supervisor bumps the pin**, by the procedure below. Work-package agents never
+  change it, nor `scripts/tauceti-reviewed.txt`.
 - **Never run anything from the Tau Ceti checkout** (`.lake/packages/TauCeti`): not its
   `scripts/` (in particular not `scripts/lake-cache-get.sh`), not its `lake exe` targets, not
   its test or lint drivers, and no `lake` command with that directory as working directory.
 - **Never download Tau Ceti's prebuilt olean cache**: the audit covers sources, not artifacts.
-  The Tau Ceti modules we import are compiled from source by `lake build`. (Mathlib's cache,
-  `lake exe cache get`, is fine.)
-- Reading its sources is fine. Tau Ceti's own agent instructions (`.claude/CLAUDE.md` in its
-  checkout) are for agents working on Tau Ceti and do not apply here.
+  The Tau Ceti modules we import are compiled from source by `lake build`. Never run Lake's own
+  `lake cache get`, and keep `enableArtifactCache = false` in both `lakefile.toml` and
+  `site/lakefile.toml` (otherwise Lake reads its machine-wide artifact cache; a dependency falls
+  back to the setting of the workspace root, which is `site/` when `lake` runs there).
+  (Mathlib's cache is fine; always write it package-qualified, `lake exe mathlib/cache get`, so
+  that it cannot resolve to an executable of another package.)
+- Reading its sources is fine. Tau Ceti's own agent instructions (`.claude/CLAUDE.md`,
+  `AGENTS.md`, `COORDINATION.md` in its checkout) are for agents working on Tau Ceti and do not
+  apply here (they are outside its audit, too).
+
+*Bumping the pin (supervisor only).* Work in a separate clone or worktree with its own `.lake`
+(never one whose `.lake/packages` is a symlink to the shared checkout), on a new branch, in this
+order:
+
+1. Pick a commit at or behind `security-audit`. Inspect its root files through the GitHub API,
+   without a checkout: there must be no `lakefile.lean` and no `.lake`; compare its
+   `lakefile.toml` with the reviewed blob (`gh api repos/TauCetiProject/TauCeti/git/trees/<sha>`
+   gives the blob SHA). If it changed, read the new one in full; the check script's message
+   lists what to look for (cache and release downloads, extra Lean or linker arguments,
+   plugins, precompiled modules, extra targets, executables, scripts, hooks).
+2. By hand: the Tau Ceti and Mathlib `rev` in `lakefile.toml` (Mathlib from Tau Ceti's
+   `lake-manifest.json` at the new commit), the entries of `lake-manifest.json` and
+   `site/lake-manifest.json` (Tau Ceti, and the others copied from Tau Ceti's manifest), both
+   `lean-toolchain` files, and `scripts/tauceti-reviewed.txt` (pin and blob).
+3. Run `python3 -I scripts/check-tauceti-pin.py --pre-update` until it passes. It checks
+   everything except the local Tau Ceti checkout, which is still at the old pin.
+4. Only then the first `lake` command: `lake update TauCeti`. Then the full check,
+   `python3 -I scripts/check-tauceti-pin.py`, until it passes (it also compares whatever
+   `lake update` wrote to the manifests).
+5. `lake exe mathlib/cache get`, `lake build`, the Verso bump (`site/README.md`, "Updating
+   dependencies") and `site/build.sh`; the full check once more; open a PR. After the merge,
+   switch the main checkout (above).
 
 `MilnorAlgDep/Milnor/Comparison/TauCeti.lean` identifies Tau Ceti's Milnor K-ring with ours.
 
