@@ -18,12 +18,14 @@ Checks (each failure is reported; the exit status is 1 if there is any):
    corresponding flags or variables in the CI files and the scripts CI runs. The text scan is a
    tripwire for accidents, not a security boundary: changes to workflows and scripts are
    reviewed by diff.
-2. Symlinks. No symlink is tracked by git, and no `.lean` file or symlink under `MilnorAlgDep/`
-   or `site/` resolves to a path outside the repository or inside a `.lake` directory (the
-   library glob would build it).
+2. Symlinks and hard links. No symlink is tracked by git, no `.lean` file or symlink under
+   `MilnorAlgDep/` or `site/` resolves to a path outside the repository or inside a `.lake`
+   directory (the library glob would build it), and no `.lean` file there has another hard
+   link.
 3. Our Lake configuration. No `lakefile.lean` in the root or `site/` (Lake would prefer it).
-   Both `lakefile.toml` files have exactly the expected contents (below); only the pins (the
-   `rev` of Tau Ceti and Mathlib, Verso's tag = the toolchain version) vary. No string in
+   Both `lakefile.toml` files have exactly the expected contents (below, compared with types:
+   `0` is not `false`); only the pins (the `rev` of Tau Ceti and Mathlib, Verso's tag = the
+   toolchain version) vary. Any change to a lakefile needs a matching edit here. No string in
    either contains `«` or `»` (Lake decodes them in names, which could point a library at a
    file inside a dependency).
 4. Both manifests, field by field. Top-level fields as expected (`packagesDir` is
@@ -44,14 +46,17 @@ Checks (each failure is reported; the exit status is 1 if there is any):
    Tau Ceti, and the toolchain is Tau Ceti's.
 6. The local checkout `.lake/packages/TauCeti`, if present (skipped with `--pre-update`):
    `HEAD` is the pin and its tree is the one GitHub reports; no tracked file is modified,
-   marked assume-unchanged or skip-worktree, or under `.lake`; `lakefile.toml` is the reviewed
-   blob; no `lakefile.lean`. Its build directory holds no trace of an unpacked cache: no `.ltar`
-   file (a module archive, which Lake only writes when packing for or restoring from a cache)
-   and no `.trace` file without the `inputs` and `log` fields that `lake build` always writes
-   (Mathlib-style cache tools unpack stripped traces). Compiled Tau Ceti modules that nothing in
-   this tree imports are a failure with `--ci` (CI never restores this directory from a cache,
-   so it only holds what the job compiled) and a warning otherwise (branches sharing one
-   `.lake/packages` legitimately leave them).
+   marked assume-unchanged or skip-worktree, or under `.lake`, and no untracked or ignored file
+   outside `.lake`; `lakefile.toml` is the reviewed blob; no `lakefile.lean`. Its build
+   directory holds no trace of a cache: no `.ltar` file (a module archive, which Lake only
+   writes when packing for or restoring from a cache), no `.trace` with `synthetic: true` (Lake
+   writes those when it restores a module from its artifact cache, `BuildMetadata.ofFetch`),
+   and no `.trace` without the `inputs` and `log` fields that `lake build` always writes
+   (Mathlib-style cache tools unpack stripped traces). An unreadable or truncated trace (a
+   build killed mid-write) is a warning, a failure with `--ci`. Compiled Tau Ceti modules that
+   nothing in this tree imports are a failure with `--ci` (CI deletes this directory after
+   restoring its cache and before saving it, so it only holds what the job compiled) and a
+   warning otherwise (branches sharing one `.lake/packages` legitimately leave them).
 
 Usage: python3 -I scripts/check-tauceti-pin.py [--pre-update] [--ci]
 
@@ -178,9 +183,11 @@ TEXT_FORBIDDEN = [
 ] + [(re.compile(re.escape(v)), f"`{v}`") for v in ENV_FORBIDDEN + ENV_TRUE_FORBIDDEN]
 SCANNED_SCRIPTS = ["site/build.sh", "site/check-deps.py", "site/check-math.js",
                    "site/check-links.py"]
-# The one allowed mention of the Tau Ceti checkout in CI: excluding its build directory from the
-# `.lake` cache, so that CI always compiles the Tau Ceti modules from source.
-CACHE_EXCLUSION = "!.lake/packages/TauCeti/.lake"
+# The one allowed mention of the Tau Ceti checkout in CI: deleting its build directory after the
+# `.lake` cache is restored and before it is saved, so that CI always compiles the Tau Ceti
+# modules from source. (A negative `path` pattern in actions/cache does not exclude anything
+# below a matched directory: actions/cache#1356.)
+CACHE_EXCLUSION = "run: rm -rf .lake/packages/TauCeti/.lake"
 
 errors = []
 warnings = []
@@ -246,6 +253,17 @@ def strings(value):
     elif isinstance(value, list):
         for v in value:
             yield from strings(v)
+
+
+def same(a, b):
+    """Equality that also compares types: `0` is not `False`, `3` is not `3.0`."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, (list, tuple)):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    return a == b
 
 
 def check_no_guillemets(where, value):
@@ -336,13 +354,17 @@ def check_symlinks():
             why = suspicious(p)
             if why:
                 fail(f"{rel(p)} {why}; the library glob would build it")
+        if p.suffix == ".lean" and not p.is_symlink() and p.exists() \
+                and os.lstat(p).st_nlink > 1:
+            fail(f"{rel(p)} has {os.lstat(p).st_nlink} hard links: its contents may be shared "
+                 "with a file elsewhere (for example inside .lake)")
 
 
 # 3. Our Lake configuration ----------------------------------------------------------------------
 
 def check_exact(path, conf, expected):
     for key in sorted(set(conf) | set(expected)):
-        if conf.get(key) != expected.get(key):
+        if not same(conf.get(key), expected.get(key)):
             fail(f"{rel(path)}: {key} is {conf.get(key)!r}, expected exactly "
                  f"{expected.get(key)!r} (a change must also be made, after review, in "
                  "scripts/check-tauceti-pin.py)")
@@ -368,7 +390,7 @@ def check_lakefiles():
                     revs[name] = r.get("rev")
             want = [{"name": n, "git": u, "rev": revs.get(n, "<full commit SHA>")}
                     for n, u in shape]
-            if reqs != want or not all(isinstance(v, str) and SHA.fullmatch(v)
+            if not same(reqs, want) or not all(isinstance(v, str) and SHA.fullmatch(v)
                                        for v in revs.values()):
                 fail(f"{rel(path)}: requirements are {reqs}, expected exactly mathlib then "
                      f"TauCeti, by git URL and full commit SHA: {want}")
@@ -376,7 +398,7 @@ def check_lakefiles():
             verso_tag = toolchain.rpartition(":")[2]
             want = [{"name": "MilnorAlgDep", "path": ".."},
                     {"name": "verso", "git": VERSO_URL, "rev": verso_tag}]
-            if reqs != want:
+            if not same(reqs, want):
                 fail(f"{rel(path)}: requirements are {reqs}, expected exactly {want}")
     tc_rev = revs.get("TauCeti") if SHA.fullmatch(revs.get("TauCeti") or "") else None
     ml_rev = revs.get("mathlib") if SHA.fullmatch(revs.get("mathlib") or "") else None
@@ -428,7 +450,7 @@ def load_manifest(path, name, packages_dir):
     expected = {"version": MANIFEST_VERSION, "packagesDir": packages_dir, "name": name,
                 "lakeDir": ".lake", "fixedToolchain": False}
     for k, v in expected.items():
-        if m.get(k) != v:
+        if not same(m.get(k), v):
             fail(f"{where}: {k} is {m.get(k)!r}, expected {v!r}")
     entries = {}
     for e in m.get("packages", []):
@@ -461,7 +483,7 @@ def check_manifests(tc_rev, ml_rev):
             got = (e.get("type"), e.get("url"), e.get("rev"), e.get("inputRev"),
                    e.get("scope"), e.get("inherited"))
             want = ("git", url, rev, rev, "", inherited)
-            if got != want:
+            if not same(got, want):
                 fail(f"{rel(path)}: '{name}' is (type, url, rev, inputRev, scope, inherited) = "
                      f"{got}, expected {want}")
             if config and e.get("configFile") != config:
@@ -479,12 +501,12 @@ def check_manifests(tc_rev, ml_rev):
             want = {"type": "path", "scope": "", "name": "MilnorAlgDep",
                     "manifestFile": "lake-manifest.json", "inherited": False, "dir": "..",
                     "copy": False, "configFile": "lakefile.toml"}
-            if e != want:
+            if not same(e, want):
                 fail(f"{rel(site_path)}: MilnorAlgDep entry is {e}, expected {want}")
         elif name in root:
             r = root[name]
-            if without(e, "inherited", "scope", "inputRev") != without(r, "inherited", "scope",
-                                                                        "inputRev"):
+            if not same(without(e, "inherited", "scope", "inputRev"),
+                        without(r, "inherited", "scope", "inputRev")):
                 fail(f"{rel(site_path)}: '{name}' differs from lake-manifest.json: {e} vs {r}")
             if e.get("inherited") is not True or e.get("scope") not in ("", r.get("scope")):
                 fail(f"{rel(site_path)}: '{name}' must be inherited, with scope '' or "
@@ -492,7 +514,7 @@ def check_manifests(tc_rev, ml_rev):
         elif name in VERSO_PACKAGES:
             if e.get("type") != "git" or e.get("url") != VERSO_PACKAGES[name]:
                 fail(f"{rel(site_path)}: '{name}' must be git {VERSO_PACKAGES[name]}")
-            if e.get("scope") != "" or e.get("inherited") != (name != "verso"):
+            if e.get("scope") != "" or not same(e.get("inherited"), name != "verso"):
                 fail(f"{rel(site_path)}: '{name}' has scope {e.get('scope')!r}, inherited "
                      f"{e.get('inherited')!r}")
     return root
@@ -540,8 +562,8 @@ def check_upstream(tc_rev, ml_rev, root_pkgs, rec):
     for name, p in tc_pkgs.items():
         q = root_pkgs.get(name)
         ignore = ("inherited", "inputRev") if name == "mathlib" else ("inherited",)
-        if q is None or without(q, *ignore) != without(p, *ignore) \
-                or q.get("inherited") != p.get("inherited"):
+        if q is None or not same(without(q, *ignore), without(p, *ignore)) \
+                or not same(q.get("inherited"), p.get("inherited")):
             fail(f"Tau Ceti's manifest has '{name}' = {p}; lake-manifest.json has {q}")
     extra = sorted(set(root_pkgs) - set(tc_pkgs) - {"TauCeti"})
     if extra:
@@ -585,10 +607,11 @@ def check_checkout(tc_rev, tree_sha, rec, ci):
     if local_tree != tree_sha:
         fail(f".lake/packages/TauCeti: the tree of HEAD is {local_tree}, GitHub reports "
              f"{tree_sha} for the pin")
-    modified = git(tc, "status", "--porcelain", "--untracked-files=no").strip()
-    if modified:
-        fail(".lake/packages/TauCeti has modified tracked files:\n    "
-             + modified.replace("\n", "\n    "))
+    changed = git(tc, "status", "--porcelain", "--untracked-files=all", "--ignored", "--",
+                  ".", ":(exclude).lake").strip()
+    if changed:
+        fail(".lake/packages/TauCeti has modified, untracked or ignored files outside .lake:\n"
+             "    " + changed.replace("\n", "\n    "))
     flagged = [line for line in git(tc, "ls-files", "-v").splitlines() if not line.startswith("H ")]
     if flagged:
         fail(f".lake/packages/TauCeti has {len(flagged)} index entries that are not plain "
@@ -608,19 +631,36 @@ def check_checkout(tc_rev, tree_sha, rec, ci):
         fail(f".lake/packages/TauCeti/.lake holds {len(ltars)} .ltar module archive(s), e.g. "
              f"{ltars[:3]}: Lake only writes them when packing for or restoring from a cache. "
              "Tau Ceti's prebuilt cache must never be used; tell the supervisor.")
-    stripped = []
-    for p in build.rglob("*.trace"):
+    stripped, synthetic, broken = [], [], []
+    for p in sorted(build.rglob("*.trace")):
+        name = str(p.relative_to(build))
         try:
             trace = json.loads(p.read_text())
         except (OSError, ValueError):
-            trace = {}
+            broken.append(name)
+            continue
         if not (isinstance(trace, dict) and "inputs" in trace and "log" in trace):
-            stripped.append(str(p.relative_to(build)))
+            stripped.append(name)
+        elif trace.get("synthetic") is not False:
+            synthetic.append(name)
     if stripped:
         fail(f".lake/packages/TauCeti/.lake holds {len(stripped)} trace file(s) without the "
-             f"`inputs` and `log` that `lake build` writes, e.g. {sorted(stripped)[:3]}: they "
-             "come from an unpacked cache. Tau Ceti's prebuilt cache must never be used; tell "
-             "the supervisor.")
+             f"`inputs` and `log` that `lake build` writes, e.g. {stripped[:3]}: they come "
+             "from an unpacked cache. Tau Ceti's prebuilt cache must never be used; tell the "
+             "supervisor.")
+    if synthetic:
+        fail(f".lake/packages/TauCeti/.lake holds {len(synthetic)} trace file(s) that are not "
+             f"`synthetic: false`, e.g. {synthetic[:3]}: Lake writes `synthetic: true` when it "
+             "restores a module from its artifact cache instead of compiling it. Tau Ceti's "
+             "build products must never come from a cache; tell the supervisor.")
+    if broken:
+        msg = (f".lake/packages/TauCeti/.lake holds {len(broken)} unreadable or truncated "
+               f"trace file(s), e.g. {broken[:3]} (a build killed mid-write?): delete "
+               ".lake/packages/TauCeti/.lake and rebuild.")
+        if ci:
+            fail(msg)
+        else:
+            warnings.append(msg)
 
     sources = [ROOT / "MilnorAlgDep.lean", *(ROOT / "MilnorAlgDep").rglob("*.lean"),
                *(p for p in (ROOT / "site").rglob("*.lean")
@@ -638,8 +678,8 @@ def check_checkout(tc_rev, tree_sha, rec, ci):
     stray = sorted(built - closure)
     if stray and ci:
         fail(f".lake/packages/TauCeti/.lake/build holds {len(stray)} compiled Tau Ceti "
-             f"module(s) that nothing in this tree imports: {stray[:5]}. In CI this directory "
-             "is never restored from a cache, so they did not come from this build.")
+             f"module(s) that nothing in this tree imports: {stray[:5]}. CI deletes this "
+             "directory after restoring the cache, so they did not come from this build.")
     elif stray:
         warnings.append(
             f".lake/packages/TauCeti/.lake/build holds {len(stray)} compiled Tau Ceti module(s) "
