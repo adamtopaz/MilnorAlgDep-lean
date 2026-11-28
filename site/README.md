@@ -5,7 +5,7 @@ This directory holds the source of the companion text published at
 `blueprint/milnor-k-fields.tex` in which each numbered statement is followed by the Lean
 declaration that formalizes it, rendered from the Lean sources (signature, docstring, hovers,
 links). It is written in [Verso](https://github.com/leanprover/verso)'s `Manual` genre and pinned
-to Verso `v4.36.0`, the tag that matches the project's Lean version.
+to Verso `v4.37.0-rc1`, the tag that matches the project's Lean version.
 
 ## Build and preview
 
@@ -234,7 +234,8 @@ examples. Verso markup has no comments.
 
 ## Updating dependencies
 
-The site follows the root package. When Mathlib (and with it Lean) is bumped at the root:
+The site follows the root package. When the Tau Ceti pin (and with it Mathlib and Lean) is bumped
+at the root:
 
 1. Set `rev` of `verso` in `site/lakefile.toml` to the Verso tag of the new Lean version
    (`git ls-remote --tags https://github.com/leanprover/verso`).
@@ -244,7 +245,7 @@ The site follows the root package. When Mathlib (and with it Lean) is bumped at 
    `site/lean-toolchain`. Only do this after the root's `.lake/packages` is at the new revisions,
    i.e. after a root `lake build`. `MilnorAlgDep` must stay the first `[[require]]` in
    `site/lakefile.toml`, so that `plausible` and `Cli`, which Verso also requires, come from the
-   root manifest.
+   root manifest. Tau Ceti is inherited in the same way; its pin is never set here.
 3. Run `python3 site/check-deps.py`, then `site/build.sh`. Commit `site/lakefile.toml`,
    `site/lake-manifest.json` and `site/lean-toolchain`.
 
@@ -254,9 +255,10 @@ Until then CI's site job fails at `check-deps.py`, with a message saying what di
 
 `.github/workflows/lean_action_ci.yml` has three jobs:
 
-* `build`: the Lean library (`leanprover/lean-action`), unchanged.
-* `site`: `check-deps.py`, `lake exe cache get` at the root (the only Mathlib download), then
-  `site/build.sh`; uploads `site/_out/html-multi` as the Pages artifact. Verso's build and the
+* `build`: `scripts/check-tauceti-pin.sh` (the Tau Ceti security rule, see `CLAUDE.md`), then
+  the Lean library (`leanprover/lean-action`, without `lake test` and `lake lint`).
+* `site`: `scripts/check-tauceti-pin.sh`, `check-deps.py`, `lake exe cache get` at the root (the
+  only Mathlib download), then `site/build.sh`; uploads `site/_out/html-multi` as the Pages artifact. Verso's build and the
   project build are cached. Runs on every push and pull request.
 * `deploy`: on `main` only (push or manual run), publishes the artifact to GitHub Pages.
 
