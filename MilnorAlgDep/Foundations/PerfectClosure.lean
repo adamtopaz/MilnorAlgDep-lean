@@ -145,7 +145,7 @@ instance : IsScalarTower (l.map (algebraMap L M)) (perfectClosureIn l M p) M :=
 
 instance : Algebra.IsAlgebraic (l.map (algebraMap L M)) (perfectClosureIn l M p) :=
   ⟨fun z ↦ (isAlgebraic_algebraMap_iff (algebraMap (perfectClosureIn l M p) M).injective).1
-    (isAlgebraic_map_of_mem_perfectClosureIn l M p z.2)⟩
+    (isAlgebraic_map_of_mem_perfectClosureIn l M p z.property)⟩
 
 /-- Blueprint 6.1: `l^i` is relatively algebraically closed in `L^i` if `l` is relatively
 algebraically closed in `L`. -/

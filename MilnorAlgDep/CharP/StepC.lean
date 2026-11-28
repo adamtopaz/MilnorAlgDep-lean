@@ -148,7 +148,7 @@ theorem exists_primitive_root (x : H.K₀ p) (hx : (x : K) ∉ H.k) :
     ∃ x₀ : H.K₀ p, (H.data p).Δ x₀ ≠ 0 ∧ x₀ ^ p ^ (hgtV p (H.B p) (H.ψK x)).toNat = x := by
   have : CharP K p := H.charP_K p
   set j := (hgtV p (H.B p) (H.ψK x)).toNat
-  have hj : (j : ℤ) = hgtV p (H.B p) (H.ψK x) := Int.toNat_of_nonneg (H.hgtV_nonneg p x.2 hx)
+  have hj : (j : ℤ) = hgtV p (H.B p) (H.ψK x) := Int.toNat_of_nonneg (H.hgtV_nonneg p x.property hx)
   set y : K := (iterateFrobeniusEquiv K p j).symm x
   have hy : y ^ p ^ j = x := by
     rw [← iterateFrobeniusEquiv_def, RingEquiv.apply_symm_apply]
@@ -628,7 +628,7 @@ theorem exists_θ : ∃ θ : ℤ, (θ : L) ≠ 0 ∧ ∀ x : H.K₀ p, (H.data p
   simp only [neg_zero, frobZ_zero_apply] at h
   -- `θ ∈ Q_x` for primitive `x`
   have hθQ : ∀ x, (H.data p).Δ x ≠ 0 → (θ : L) ∈ pointV l (H.ψK x) := fun x hx ↦ by
-    obtain ⟨c, hcQ, hc⟩ := H.exists_dlogA_eq_smul p hx x.2 (mem_pointGroup_pointV _)
+    obtain ⟨c, hcQ, hc⟩ := H.exists_dlogA_eq_smul p hx x.property (mem_pointGroup_pointV _)
     rw [← data_Δ, (h x hx).2] at hc
     have hθc : θ = c := smul_left_injective (H.F p) (H.modelDLog_τ_ne_zero p hx) hc
     rw [hθc]
@@ -640,7 +640,7 @@ theorem exists_θ : ∃ θ : ℤ, (θ : L) ≠ 0 ∧ ∀ x : H.K₀ p, (H.data p
     Subtype.ext (by rw [IntermediateField.coe_algebraMap_apply, hθ₀])
   -- and `θ ∈ F_p`, by the eigenvalue lemma for `τ(x 0)` and the representative of `ψ(x 0)`
   generalize (⟨H.x 0, H.x_mem_K₀ p 0⟩ : H.K₀ p) = x₀ at hx₀
-  obtain ⟨n, hn⟩ := H.exists_intCast_of_dlogA_eq p hx₀ x₀.2
+  obtain ⟨n, hn⟩ := H.exists_intCast_of_dlogA_eq p hx₀ x₀.property
     (mem_pointGroup_pointV _) (c := θ₀) (by rw [← data_Δ, (h _ hx₀).2, hθθ₀])
   have hnθ : (n : H.F p) = θ := by rw [hθθ₀, ← hn, map_intCast]
   refine ⟨n, fun h0 ↦ hθ0 ?_, fun x hx ↦ ⟨(H.τ_mem_F_of_primitive p hx).2, ?_⟩⟩
@@ -770,7 +770,7 @@ theorem exists_padic (j : ℕ) : ∃ r : ℤ, ∀ x : (H.K₀ p)ˣ, ∃ w ∈ W 
   | zero =>
     refine ⟨0, fun x ↦ ⟨H.ψ₀ p (.ofMul x), ?_, by rw [zero_smul, sub_zero, pow_zero, one_smul]⟩⟩
     rw [ψ₀_apply]
-    exact (x : H.K₀ p).2
+    exact (x : H.K₀ p).property
   | succ j ih =>
     obtain ⟨r, hr⟩ := ih
     -- `ψ_j = p^{-j} (ψ - r [τ])`

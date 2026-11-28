@@ -223,7 +223,7 @@ noncomputable def ψW : Additive (H.K₀ p)ˣ →+ W l p (H.B p) :=
     _ fun x ↦ by
       change H.ψ (.ofMul (Units.map ((H.K₀ p).subtype : H.K₀ p →* K) (Additive.toMul x))) ∈ _
       rw [ψ_units_map_subtype]
-      exact (Additive.toMul x : (H.K₀ p)ˣ).val.2
+      exact (Additive.toMul x : (H.K₀ p)ˣ).val.property
 
 /-- Blueprint Section 6.3: `Δ = dlog_A ∘ ψ : K₀ˣ → Ω_A`. -/
 noncomputable def Δhom : Additive (H.K₀ p)ˣ →+ Ω[H.F p⁄l] :=
@@ -247,7 +247,7 @@ theorem Δhom_eq_zero_iff_one_sub (x : (H.K₀ p)ˣ) (hx : (1 : H.K₀ p) - x �
   have e : (((1 : H.K₀ p) - x : H.K₀ p) : K) = 1 - ((x : H.K₀ p) : K) := rfl
   rw [Δhom_apply, Δhom_apply, Units.val_mk0, e]
   set y : K := ((x : H.K₀ p) : K)
-  have hW : H.ψK y ∈ W l p (H.B p) := (H.mem_K₀_iff p).1 (x : H.K₀ p).2
+  have hW : H.ψK y ∈ W l p (H.B p) := (H.mem_K₀_iff p).1 (x : H.K₀ p).property
   by_cases hy : y ∈ H.k
   · rw [H.ψK_eq_zero_iff.2 hy, H.ψK_eq_zero_iff.2 (sub_mem (one_mem _) hy)]
   have h1 := dlogA_ne_zero_iff p hB hW (H.ψK_ne_zero hy)
@@ -266,7 +266,7 @@ theorem Δhom_one_sub_mem_span (x : (H.K₀ p)ˣ) (hx : (1 : H.K₀ p) - x ≠ 0
   rw [Δhom_apply] at h
   rw [Δhom_apply, Δhom_apply, Units.val_mk0, e]
   set y : K := ((x : H.K₀ p) : K)
-  have hW : H.ψK y ∈ W l p (H.B p) := (H.mem_K₀_iff p).1 (x : H.K₀ p).2
+  have hW : H.ψK y ∈ W l p (H.B p) := (H.mem_K₀_iff p).1 (x : H.K₀ p).property
   have hy : y ∉ H.k := fun hk ↦ h (by rw [H.ψK_eq_zero_iff.2 hk, dlogA_zero])
   -- `ψ(x)` and `ψ(1 - x)` both have height `0` (Proposition 6.1)
   have h0 := (dlogA_ne_zero_iff p hB hW (H.ψK_ne_zero hy)).1 h
@@ -416,7 +416,7 @@ theorem data_Δ_ne_zero_iff (x : H.K₀ p) :
   rw [data_Δ]
   by_cases hx : (x : K) ∈ H.k
   · simp [hx, H.ψK_eq_zero_iff.2 hx, dlogA_zero]
-  · rw [dlogA_ne_zero_iff p (H.isTranscendenceBasis_B p) x.2 (H.ψK_ne_zero hx)]
+  · rw [dlogA_ne_zero_iff p (H.isTranscendenceBasis_B p) x.property (H.ψK_ne_zero hx)]
     simp [hx]
 
 /-- **Blueprint Lemma 6.5(b)**: for primitive `x`, the scalar `μ(x) ∈ F` with
@@ -426,7 +426,7 @@ theorem μ_mem_pointV {x : H.K₀ p} (hx : (H.data p).Δ x ≠ 0) :
   have hB := H.isTranscendenceBasis_B p
   obtain ⟨hxk, -⟩ := (H.data_Δ_ne_zero_iff p x).1 hx
   set y : K := (x : K)
-  have hW : H.ψK y ∈ W l p (H.B p) := (H.mem_K₀_iff p).1 x.2
+  have hW : H.ψK y ∈ W l p (H.B p) := (H.mem_K₀_iff p).1 x.property
   have hW1 : H.ψK (1 - y) ∈ W l p (H.B p) := H.ψK_one_sub_mem_W p hxk hW
   -- representatives `(N, a)` of `ψ(x)` and `(M, b)` of `ψ(1 - x)`, in `F`
   set a := vRep p (H.ψK y)
@@ -470,7 +470,7 @@ theorem τ_apply (x : H.K₀ p) : H.τ p x = ((H.data p).τ x : L) :=
   rfl
 
 theorem τ_mem_F (x : H.K₀ p) : H.τ p x ∈ H.F p :=
-  ((H.data p).τ x).2
+  ((H.data p).τ x).property
 
 theorem τ_eq_μ_div {x : H.K₀ p} (hx : (H.data p).Δ x ≠ 0) :
     H.τ p x = ((H.data p).μ x : L) / ((H.data p).μ x - 1 : L) := by

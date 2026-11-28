@@ -156,7 +156,7 @@ theorem derivation_coeff_minpoly (hδa : δ a = a) {b : E} (hb : IsIntegral l⟮
   set F := l⟮a⟯
   set f := minpoly F b
   set n := f.natDegree
-  have hF : ∀ x : F, δ x ∈ F := fun x ↦ derivation_mem_adjoin_simple δ hδa x.2
+  have hF : ∀ x : F, δ x ∈ F := fun x ↦ derivation_mem_adjoin_simple δ hδa x.property
   -- `f(b) = 0` and its image under `δ`
   have h1 : ∑ j ∈ Finset.range (n + 1), (f.coeff j : E) * b ^ j = 0 := by
     rw [← minpoly.aeval F b, aeval_eq_sum_range]
@@ -169,7 +169,7 @@ theorem derivation_coeff_minpoly (hδa : δ a = a) {b : E} (hb : IsIntegral l⟮
     ring
   -- `R = ∑ (δ f_j + (j - n) κ f_j) Y^j` has degree `< n` and `R(b) = 0`, so `R = 0`
   let c : ℕ → F := fun j ↦ ⟨δ (f.coeff j) + algebraMap l E ((j - n) * κ) * f.coeff j,
-    add_mem (hF _) (mul_mem (IntermediateField.algebraMap_mem F _) (f.coeff j).2)⟩
+    add_mem (hF _) (mul_mem (IntermediateField.algebraMap_mem F _) (f.coeff j).property)⟩
   let R : F[X] := ∑ j ∈ Finset.range (n + 1), C (c j) * X ^ j
   have hc : ∀ j, n < j → c j = 0 := fun j hj ↦ by
     ext
@@ -243,10 +243,10 @@ theorem exists_natCast_mul_eigenvalue_eq_intCast
   -- `f_0 ≠ 0` gives `n κ ∈ ℤ`
   have hf0 : (f.coeff 0 : E) ≠ 0 := by
     simpa using minpoly.coeff_zero_ne_zero hb.isIntegral hb0
-  obtain ⟨m₀, hm₀⟩ := exists_intCast_eq_of_mem_adjoin δ ha hδa (f.coeff 0).2 hf0 (key 0)
+  obtain ⟨m₀, hm₀⟩ := exists_intCast_eq_of_mem_adjoin δ ha hδa (f.coeff 0).property hf0 (key 0)
   -- `f_j ≠ 0` with `j ≠ 0` in `l` gives `(n - j) κ ∈ ℤ`
   obtain ⟨j, hj, hfj⟩ := exists_coeff_minpoly_ne_zero hb
-  obtain ⟨m₁, hm₁⟩ := exists_intCast_eq_of_mem_adjoin δ ha hδa (f.coeff j).2
+  obtain ⟨m₁, hm₁⟩ := exists_intCast_eq_of_mem_adjoin δ ha hδa (f.coeff j).property
     (by simpa using hfj) (key j)
   refine ⟨j, m₀ - m₁, hj, ?_⟩
   push_cast at hm₀ hm₁ ⊢

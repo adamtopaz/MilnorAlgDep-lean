@@ -87,7 +87,7 @@ theorem mem_model_of_modelD_ne_zero {B : ι → L} {y : L} (h : modelD l B y ≠
 
 @[simp]
 theorem modelD_coe {B : ι → L} (y : model l B) : modelD l B y = D l (model l B) y :=
-  modelD_of_mem y.2
+  modelD_of_mem y.property
 
 theorem modelD_algebraMap (B : ι → L) (c : l) : modelD l B (algebraMap l L c) = 0 := by
   rw [modelD_of_mem (IntermediateField.algebraMap_mem _ c)]

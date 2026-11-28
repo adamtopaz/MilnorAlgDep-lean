@@ -63,7 +63,7 @@ theorem point_isRelAlgClosed (a : L) : ∀ x : L, IsAlgebraic (point l a) x → 
   have h : x ∈ algebraicClosure (algebraicClosure l⟮a⟯ L) L := mem_algebraicClosure_iff.2 hx
   rw [algebraicClosure.algebraicClosure_eq_bot, mem_bot] at h
   obtain ⟨y, rfl⟩ := h
-  exact y.2
+  exact y.property
 
 /-- The point `Q_a` is the closure of `{a}` in the algebraic matroid of `L / l`. -/
 theorem coe_point (a : L) :

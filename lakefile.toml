@@ -10,10 +10,25 @@ weak.linter.mathlibStandardSet = true
 weak.linter.style.header = false # no copyright headers in this project
 maxSynthPendingDepth = 3
 
+# Mathlib is pinned to exactly the commit that Tau Ceti's `lake-manifest.json` records at the
+# Tau Ceti commit below (same git URL), so that there is one Mathlib. Keep this requirement
+# first: Lake resolves the root's requirements before Tau Ceti's, so this pin wins.
 [[require]]
 name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.36.0"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+
+# SECURITY: Tau Ceti may only be used at a commit at or behind its `security-audit` branch
+# (the audited prefix of its `main`; see `docs/security-audit.md` in the Tau Ceti repository).
+# Pin it by full commit SHA, never by branch or tag; only the supervisor bumps this pin, after
+# checking ancestry against `security-audit`. Never run anything from the Tau Ceti checkout
+# (its `scripts/`, `lake exe` targets, test or lint drivers) and never download its prebuilt
+# olean cache: the modules we import are compiled from source by `lake build`.
+# fba9bfb is the head of `security-audit` on 2026-11-28 (committed 2026-11-27).
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "fba9bfbf453bcf0d77efdde60fbce2376c2e35a8"
 
 # Every file under `MilnorAlgDep/` is built, whether or not the root file imports it.
 [[lean_lib]]

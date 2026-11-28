@@ -124,7 +124,7 @@ include p in
 over `k`, then `τ(x)` is algebraic over `l`, so `τ(x) ∈ l` and `x ∈ k`). -/
 theorem isRelAlgClosed_k (x : K) (hx : IsAlgebraic H.k x) : x ∈ H.k := by
   have hk : ∀ c : H.k, H.τK p c ∈ (algebraMap l L).range := fun c ↦
-    (H.τK_mem_range_iff p c).2 c.2
+    (H.τK_mem_range_iff p c).2 c.property
   let g : H.k →+* (algebraMap l L).range :=
     ((H.τK p).comp H.k.subtype).codRestrict _ hk
   let e : l ≃+* (algebraMap l L).range :=
@@ -167,6 +167,6 @@ theorem theoremA_core_charP [PerfectField K] [PerfectField L] (hL : ringChar L �
   refine ⟨H.ringChar_eq (ringChar L), H.isRelAlgClosed_k (ringChar L), H.τK (ringChar L), r, hr,
     fun y ↦ ?_, hψ⟩
   rw [← H.τK_mem_range_iff (ringChar L) y]
-  exact ⟨fun h ↦ ⟨⟨_, h⟩, rfl⟩, fun ⟨c, hc⟩ ↦ hc ▸ c.2⟩
+  exact ⟨fun h ↦ ⟨⟨_, h⟩, rfl⟩, fun ⟨c, hc⟩ ↦ hc ▸ c.property⟩
 
 end MilnorAlgDep

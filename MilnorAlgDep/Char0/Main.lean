@@ -65,10 +65,10 @@ theorem theoremA_perfect_of_charZero [CharZero L] (k : Subfield K) (l : Subfield
       exact H.τ_notMem_range hx ⟨⟨_, h⟩, rfl⟩
     · obtain ⟨c, hc⟩ := H.τ_mem_range_of_mem h
       rw [← hc]
-      exact c.2
+      exact c.property
   refine ⟨by rw [ringChar.eq_zero, ringChar.eq_zero], fun x hx ↦ ?_, H.τ, r, hr, hτl, hψ⟩
   -- `k` is relatively algebraically closed in `K`: `τ x` is algebraic over `l`, so lies in `l`
-  let f : k →+* l := (H.τ.comp k.subtype).codRestrict l fun c ↦ (hτl c).2 c.2
+  let f : k →+* l := (H.τ.comp k.subtype).codRestrict l fun c ↦ (hτl c).2 c.property
   have hcomp : (algebraMap l L).comp f = H.τ.comp (algebraMap k K) := by
     ext c
     rfl

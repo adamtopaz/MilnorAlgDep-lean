@@ -89,7 +89,7 @@ lemma isFractionRing (hb : AlgebraicIndependent l a)
     ext1 g
     exact h g
   refine IsFractionRing.of_field _ _ fun z ↦ ?_
-  obtain ⟨r, hr, s, hs, hz⟩ := mem_adjoin_iff_div.mp z.2
+  obtain ⟨r, hr, s, hs, hz⟩ := mem_adjoin_iff_div.mp z.property
   rw [Algebra.adjoin_range_eq_range_aeval] at hr hs
   obtain ⟨g, rfl⟩ := hr
   obtain ⟨g', rfl⟩ := hs

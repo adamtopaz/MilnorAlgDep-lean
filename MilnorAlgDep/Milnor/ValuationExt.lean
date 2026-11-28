@@ -245,14 +245,14 @@ theorem mem_of_isAlgebraic {x : L} (hx : IsAlgebraic M x) : x ∈ A := by
     rw [algebraMap_comp_toValuationSubring]
     exact hx.isIntegral
   obtain ⟨y, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint
-  exact y.2
+  exact y.property
 
 /-- A valuation trivial on `M` is trivial on the non-zero elements of `L` algebraic over `M`. -/
 theorem valuation_eq_one_of_isAlgebraic {x : L} (hx : IsAlgebraic M x) (hx0 : x ≠ 0) :
     A.valuation x = 1 := by
   have h1 : A.valuation x ≤ 1 := (A.valuation_le_one_iff x).mpr (mem_of_isAlgebraic hA hx)
   have h2 : A.valuation x⁻¹ ≤ 1 := (A.valuation_le_one_iff _).mpr (mem_of_isAlgebraic hA hx.inv)
-  have h0 : 0 < A.valuation x := zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hx0)
+  have h0 : 0 < A.valuation x := pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr hx0)
   rw [map_inv₀, inv_le_one₀ h0] at h2
   exact le_antisymm h1 h2
 

@@ -46,7 +46,7 @@ theorem derivation_aeval_of_forall_mem_eq_zero {V : Type*} [AddCommGroup V] [Mod
   induction g using Polynomial.induction_on' with
   | add f g hf hg => simp [hf, hg, add_smul]
   | monomial n c =>
-    have hc : d (c : E) = 0 := hK _ c.2
+    have hc : d (c : E) = 0 := hK _ c.property
     simp only [aeval_monomial, Derivation.leibniz, Derivation.leibniz_pow, derivative_monomial,
       map_mul, map_natCast]
     rw [show (algebraMap K E c) = (c : E) from rfl, hc, smul_zero, add_zero,
@@ -232,7 +232,7 @@ theorem exists_finset_mem_adjoin_powField (hb : AlgebraicIndependent l a)
     rw [h1, h2, mem_bot] at h3
     obtain ⟨z, hz⟩ := h3
     rw [← hz]
-    exact z.2
+    exact z.property
   have hyN' : y ∈ adjoin l ((powField l E p 1 : Set E) ∪ Set.range a) := by
     have : N.restrictScalars l ≤ adjoin l ((powField l E p 1 : Set E) ∪ Set.range a) := by
       rw [restrictScalars_adjoin, adjoin_le_iff]

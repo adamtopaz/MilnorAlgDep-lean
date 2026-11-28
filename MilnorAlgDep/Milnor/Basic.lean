@@ -447,7 +447,7 @@ theorem IsGraded.decompose_apply {φ : MilnorKQ H →ₐ[ℚ] MilnorKQ H'} (hφ 
   induction y using DirectSum.Decomposition.inductionOn (grade H) with
   | zero => simp
   | @homogeneous i x =>
-    have hx : φ x ∈ grade H' i := hφ i (Submodule.mem_map_of_mem x.2)
+    have hx : φ x ∈ grade H' i := hφ i (Submodule.mem_map_of_mem x.property)
     rw [DirectSum.decompose_coe]
     by_cases hin : i = n
     · subst hin
