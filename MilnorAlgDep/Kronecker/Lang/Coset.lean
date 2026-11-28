@@ -5,7 +5,8 @@ public import MilnorAlgDep.Kronecker.Lang.FiniteIntersection
 /-!
 # Lang's theorem: a curve with collinear exponents is a torsion coset
 
-Work package K6, see `MilnorAlgDep/Kronecker/Lang/README.md` (end of the proof).
+Part of the formal proof of Lang's theorem on torsion points of curves in `𝔾_m²`
+(`Lang/Main.lean`); see `MilnorAlgDep/Kronecker/Lang/README.md` (end of the proof).
 
 Let `P` be irreducible with collinear exponents and a torsion zero `t₀`. Take two distinct
 exponents `m₀, m₁` and `(a, b) = m₁ - m₀`. Every exponent `m` satisfies

@@ -9,16 +9,18 @@ public import Mathlib.Tactic.LinearCombination
 /-!
 # Additivity from zeros, poles and the fibre over one
 
-Work package K3c-1 of the Kronecker programme (issue #35): two elementary lemmas about a
+Two elementary lemmas about a
 multiplicative map `ψ : Kˣ →* Lˣ`, for the reconstruction of a function field from its integral
 Milnor `K`-ring ("additivity without a coordinate").
 
-* Lemma 1 is Lemma 3.1 of the proof of the integral theorem for curves (Kronecker programme,
-  issue #35): if `ψ` matches zeros, poles and the fibre over `1` at every point, then the zeros,
-  poles and the fibre over one of `f` determine `ψ (1 - f)`, namely `ψ (1 - f) = 1 - ψ f`,
-  provided `f` has a zero somewhere and `1 - f` has only simple zeros.
+* Lemma 1 is Blueprint Lemma 9.22 (a), in a general form: if `ψ` matches zeros, poles and the fibre
+  over `1` at every point, then the zeros, poles and the fibre over one of `f` determine
+  `ψ (1 - f)`, namely `ψ (1 - f) = 1 - ψ f`, provided `f` has a zero somewhere and `1 - f` has only
+  simple zeros.
 * Lemma 2 says that if `ψ (1 + t) = 1 + ψ t` holds for enough `t`, then it holds for all `t`
-  and `ψ`, extended by `0 ↦ 0`, is a ring homomorphism.
+  and `ψ`, extended by `0 ↦ 0`, is a ring homomorphism. Its last step,
+  `exists_ringHom_of_forall_isGood`, is the last step of the proof of Blueprint
+  Proposition 9.25.
 
 ## Conventions
 
@@ -79,8 +81,7 @@ theorem one_add_ne_zero_of_ne_neg_one {t : K} (ht : t ≠ -1) : 1 + t ≠ 0 := b
 /-! ### The product formula -/
 
 /-- If a function `w : Y → ℤᵐ⁰` with finite multiplicative support satisfies the product formula
-`∏ᶠ P, w P ^ d P = 1` with positive weights `d` and `1 ≤ w P` for all `P`, then `w = 1`.
-(Work package K3c-1 of the Kronecker programme, issue #35.) -/
+`∏ᶠ P, w P ^ d P = 1` with positive weights `d` and `1 ≤ w P` for all `P`, then `w = 1`. -/
 theorem eq_one_of_finprod_pow_eq_one {Y : Type*} {w : Y → ℤᵐ⁰} {d : Y → ℕ}
     (hd : ∀ P, 0 < d P) (hfin : HasFiniteMulSupport w) (hprod : ∏ᶠ P, w P ^ d P = 1)
     (hle : ∀ P, 1 ≤ w P) (P : Y) : w P = 1 := by
@@ -105,8 +106,8 @@ section FibreOverOne
 variable {X Y : Type*} (ψ : Kˣ →* Lˣ) (vK : X → Valuation K ℤᵐ⁰) (vL : Y → Valuation L ℤᵐ⁰)
   (π : Y → X) (d : Y → ℕ)
 
-/-- **Lemma 1 (fibre over one)**, Lemma 3.1 of the proof of the integral theorem for curves
-(Kronecker programme, issue #35): zeros, poles and the fibre over one determine `1 - f`.
+/-- **Lemma 1 (fibre over one)**, Blueprint Lemma 9.22 (a) in a general form: zeros, poles and
+the fibre over one determine `1 - f`.
 
 Let `ψ : Kˣ →* Lˣ`, with points `P : Y` of `L` (valuations
 `vL P`), points `Q : X` of `K` (valuations `vK Q`), a map `π : Y → X` and positive weights
@@ -118,7 +119,7 @@ Let `ψ : Kˣ →* Lˣ`, with points `P : Y` of `L` (valuations
 * (H4) a unit `y` of `L` with `ord_P y = 0` for all `P` and `y ≡ 1` at some `P₀` is `1`.
 
 Let `f ≠ 0, 1` have a zero at some `π P₀`, and suppose `1 - f` has only simple zeros at the points
-`π P`. Then `ψ (1 - f) = 1 - ψ f`. (Work package K3c-1 of the Kronecker programme, issue #35.)
+`π P`. Then `ψ (1 - f) = 1 - ψ f`.
 
 Proof: `y = ψ (1 - f) / (1 - ψ f)` has no zeros (case analysis on `ord_{π P} f`; at the zeros of
 `1 - f` this uses (H2) and simplicity), hence by (H3) no poles; it is `≡ 1` at `P₀` by (H2), so
@@ -196,8 +197,7 @@ end FibreOverOne
 
 /-! ### Lemma 2: from generic additivity to a ring homomorphism -/
 
-/-- `t : K` is *good* for `ψ : Kˣ →* Lˣ` if `t ≠ 0`, `t ≠ -1` and `ψ (1 + t) = 1 + ψ t`.
-(Work package K3c-1 of the Kronecker programme, issue #35.) -/
+/-- `t : K` is *good* for `ψ : Kˣ →* Lˣ` if `t ≠ 0`, `t ≠ -1` and `ψ (1 + t) = 1 + ψ t`. -/
 structure IsGood (ψ : Kˣ →* Lˣ) (t : K) : Prop where
   ne_zero : t ≠ 0
   ne_neg_one : t ≠ -1
@@ -225,8 +225,7 @@ variable (ψ : Kˣ →* Lˣ)
 
 /-- **Lemma 2, first part.** If `ψ (-1) = -1` and, for every `t ≠ 0, -1`, there is `s` such that
 `s`, `(t - s) / (1 + s)` and `-s / t` are good, then every `t ≠ 0, -1` is good.
-(Then automatically `s ≠ 0, -1, t`.) (Work package K3c-1 of the Kronecker programme,
-issue #35.)
+(Then automatically `s ≠ 0, -1, t`.)
 
 Proof: `ψ (1 + t) = ψ (1 + s) ψ (1 + (t - s) / (1 + s)) = 1 + ψ s + ψ (t - s)` and
 `ψ (t - s) = ψ t ψ (1 + (-s / t)) = ψ t - ψ s`.
@@ -283,7 +282,7 @@ theorem isGood_of_forall_exists (hψ : ψ (-1) = -1)
   linear_combination gS + hW + (ψ T : L) * gW - hW1 + hU + (ψ S1 : L) * gU - hU1
 
 /-- If `ψ (-1) = -1` and every `t ≠ 0, -1` is good, then `ψ` extended by `0 ↦ 0` is a ring
-homomorphism. (Work package K3c-1 of the Kronecker programme, issue #35.) -/
+homomorphism. This is the last step of the proof of Blueprint Proposition 9.25. -/
 theorem exists_ringHom_of_forall_isGood (hψ : ψ (-1) = -1)
     (h : ∀ t : K, t ≠ 0 → t ≠ -1 → IsGood ψ t) : ∃ τ : K →+* L, ∀ x : Kˣ, τ x = ψ x := by
   classical
@@ -342,7 +341,7 @@ theorem exists_ringHom_of_forall_isGood (hψ : ψ (-1) = -1)
 /-- **Lemma 2 (from generic additivity to a ring homomorphism).** If `ψ (-1) = -1` and, for every
 `t ≠ 0, -1`, there is `s` such that `s`, `(t - s) / (1 + s)` and `-s / t` are good, then `ψ`
 extended by `0 ↦ 0` is a ring homomorphism `K →+* L`. (Every `t ≠ 0, -1` is good by
-`isGood_of_forall_exists`.) (Work package K3c-1 of the Kronecker programme, issue #35.)
+`isGood_of_forall_exists`.)
 
 For function fields this hypothesis cannot be met through Lemma 1 (`isGood_of_fibre`), which needs
 `1 + r` to have only simple zeros (see `isGood_of_forall_exists`); the reconstruction uses a
@@ -365,7 +364,7 @@ variable {X Y : Type*} (ψ : Kˣ →* Lˣ) (vK : X → Valuation K ℤᵐ⁰) (v
 
 /-- **Lemma 1 for `1 + t`.** Under the hypotheses (H1)–(H4) of `coe_map_one_sub_of_fibre` and
 `ψ (-1) = -1`: if `t ≠ 0, -1` has a zero at some `π P₀` and `1 + t` has only simple zeros at the
-points `π P`, then `t` is good. (Work package K3c-1 of the Kronecker programme, issue #35.) -/
+points `π P`, then `t` is good. -/
 theorem isGood_of_fibre (hd : ∀ P, 0 < d P)
     (hval : ∀ (P : Y) (x : Kˣ), vL P (ψ x) = vK (π P) x)
     (hfib : ∀ (P : Y) (x : Kˣ), vK (π P) x = 1 →

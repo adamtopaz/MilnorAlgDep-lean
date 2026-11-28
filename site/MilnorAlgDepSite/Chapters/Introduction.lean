@@ -16,10 +16,10 @@ tag := "sec:intro"
 
 Theorem A is about homomorphisms of multiplicative groups; Theorems B, C and D, about rational
 Milnor $`K`-theory, are consequences of it.
-Each theorem is followed by its formal statement in Lean; {ref "ss:reading"}[Section 9.2]
+Each theorem is followed by its formal statement in Lean; {ref "ss:reading"}[Section 10.2]
 explains how to read these statements.
 The Lean statements of Theorems A–D were fixed before the proofs were written; they are the
-_frozen_ statements of {ref "ss:organization"}[Section 9.1].
+_frozen_ statements of {ref "ss:organization"}[Section 10.1].
 
 # Statement for multiplicative groups
 %%%
@@ -205,6 +205,12 @@ The present approach avoids both: the only input from $`K`-theory is the Steinbe
 $`\{x, 1 - x\} = 0` and one family of homomorphisms out of $`K_2`, the tame symbols of
 {cref "lem:tame"}[].
 
+Theorem D says nothing about fields of transcendence degree one over $`\QQ`.
+For function fields of curves over fields algebraic over $`\QQ`, {ref "sec:curves"}[Chapter 9],
+which is new and independent of Theorems A–D, proves the integral analogue: every isomorphism of
+graded rings $`\KM_*(F) \to \KM_*(F')` is $`\tau_*` or $`(-1)^{\deg} \circ \tau_*` for a
+unique field isomorphism $`\tau \colon F \to F'` ({cref "thm:curves"}[]).
+
 # The idea
 %%%
 tag := "ss:idea"
@@ -272,6 +278,10 @@ extensions, Gauss' lemma and unique factorization in polynomial rings, the norm 
 separable extension, and, for the $`K`-theoretic statements only, the existence of an extension
 of a valuation to a larger field.
 No result about Milnor $`K`-theory beyond its definition is used.
+{ref "sec:curves"}[Chapter 9] uses in addition the theory of algebraic function fields of one
+variable, as in Stichtenoth's book (_Algebraic Function Fields and Codes_, 2nd edition, Springer,
+2009): places, divisors, the product formula, Riemann's theorem and the finiteness of
+ramification; in the formalization it comes from the Tau Ceti library ({cref "ss:taucetidep"}[]).
 
 Gauss' lemma, unique factorization and the norm are needed only in positive characteristic
 ({cref "lem:sepcrit"}[] and {cref "prop:rational"}[]).
@@ -377,4 +387,17 @@ All of them are formalized, and none needed a correction.
 The formalization found no error in the statements and proofs of the blueprint (the only
 inaccuracy is a missing "distinct" in an example, {cref "ss:lax"}[]); it found hypotheses that are
 not needed and arguments that can be simplified, which are recorded where they occur and
-collected in {cref "ss:formalAdds"}[] and {ref "ss:deviations"}[Section 9.4].
+collected in {cref "ss:formalAdds"}[] and {ref "ss:deviations"}[Section 10.4].
+
+{ref "sec:curves"}[Chapter 9] is new and independent of Theorems A–D; its numbered results are
+machine-checked as well, with the theory of algebraic function fields taken from the Tau Ceti
+library ({cref "ss:taucetidep"}[]).
+Its main statements depend on the same three axioms:
+
+```
+'MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MilnorAlgDep.MilnorK.existsUnique_eq_mapEquiv_functionField' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MilnorAlgDep.MilnorK.nonempty_ringEquiv_functionField_iff'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MilnorAlgDep.MilnorK.exists_eq_mapEquiv_of_isAlgebraic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MilnorAlgDep.MilnorK.exists_eq_mapEquiv_ratFunc' depends on axioms: [propext, Classical.choice, Quot.sound]
+```

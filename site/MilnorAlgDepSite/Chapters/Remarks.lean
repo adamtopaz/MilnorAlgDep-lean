@@ -97,7 +97,7 @@ implies $`a \in l`.
 The appendix is not used.
 :::
 
-{ref "sec:formalization"}[Chapter 9] describes the formalization itself.
+{ref "sec:formalization"}[Chapter 10] describes the formalization itself.
 The dependency structure above is confirmed by the formal proof: the declarations that formalize
 Lemmas A.1–A.5 themselves ({name}`not_linearIndependent_modelD_of_not_algebraicIndependent`, the
 trichotomy lemmas such as {name}`IsNormalized.trichotomy_lt`, {name}`quadrangle`,

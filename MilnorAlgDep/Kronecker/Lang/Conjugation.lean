@@ -7,7 +7,9 @@ public import Mathlib.Data.Nat.ChineseRemainder
 /-!
 # Lang's theorem: Galois conjugates of torsion points
 
-Work package K6, see `MilnorAlgDep/Kronecker/Lang/README.md` (step 2 of the outline, modified).
+Part of the formal proof of Lang's theorem on torsion points of curves in `𝔾_m²`
+(`Lang/Main.lean`); see `MilnorAlgDep/Kronecker/Lang/README.md` (step 2 of the outline,
+modified).
 
 Let `Q ∈ ℚ[X, Y]` and let `t` be a torsion point of `(Ω^×)²` with `t ^ n = 1` and `Q(t) = 0`.
 Then `Q(t ^ k) = 0` for every `k` prime to `n` (`ev_pow_eq_zero_of_coprime`): writing

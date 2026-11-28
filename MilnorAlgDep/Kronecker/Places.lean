@@ -11,60 +11,63 @@ import Mathlib.Tactic.Linarith
 /-!
 # The partial places are places
 
-This file belongs to the working notes `notes/kronecker.tex` ("Steinberg-compatible homomorphisms:
-notes towards Kronecker dimension two"), **not** to the blueprint. It proves Theorem 5.1
-(`thm:places`) of the notes ("The partial places are places"), following the written proof `R1`
-("R1. The partial places are places") supplied with the work package; the numbering
-"R1 Lemma 3.1" etc. refers to that text.
+This file proves Blueprint Theorem 9.12 (Places), used for the integral theorem of Blueprint
+Section 9, together with some complements which the blueprint does not need. It is also
+Theorem 5.1 (`thm:places`) of the working notes `notes/kronecker.tex` (branch `kronecker`;
+"Steinberg-compatible homomorphisms: notes towards Kronecker dimension two"). The steps (1)–(6)
+cited below are those of the proof of Blueprint Theorem 9.12.
 
 Let `P = (m, u)` be a `MilnorAlgDep.TamePair` for `k ⊆ K` of characteristic `0`. Put
 * `S = {z ≠ 0 | m z ≠ 0, m (1 + z) = 0}` (small elements, `TamePair.S`),
-* `L = {z ≠ 0 | m z ≠ 0, m (1 + z) = m z}` (large elements, `TamePair.L`),
+* `L = {z ≠ 0 | m z ≠ 0, m (1 + z) = m z}` (large elements, `TamePair.L`; the set `B` of the
+  blueprint),
 * `N = {z ≠ 0 | m z = 0}` (neutral elements, `TamePair.N`),
 * `U = {t ∈ N | t S ⊆ S}` (`TamePair.U`).
 
-The trichotomy of notes Lemma 4.1 (`MilnorAlgDep.TamePair.rationalValues`) gives (R):
+The trichotomy of Blueprint Lemma 9.10 (`MilnorAlgDep.TamePair.rationalValues`) gives (R):
 `m z ≠ 0 → m (1 + z) ∈ {0, m z}`, so `Kˣ = S ⊔ L ⊔ N`, and `L = S⁻¹`, `kˣ S = S`
-(R1 Lemma 3.1). From these facts alone, `S ∪ U ∪ {0}` is a valuation ring of `K` containing `k`,
-whose units lie in `ker m` (R1 Theorem 4.5, `TamePair.valuationSubring`); hence `m` factors
-through its valuation (R1 Corollary 4.6). This holds in every transcendence degree. The argument
-is the torsion-free case of the rigid-element theorem of Arason–Elman–Jacob
-(J. Kr. Arason, R. Elman, B. Jacob, *Rigid elements, valuations, and realization of Witt rings*,
-J. Algebra 110 (1987), Theorem 2.16), with `T = ker m`; here triviality on `k` comes from
-`kˣ S = S`.
+(Blueprint Corollary 9.11, steps (1)–(3)). From these facts alone, `S ∪ U ∪ {0}` is a valuation
+ring of `K` containing `k`, whose units lie in `ker m` (Blueprint Theorem 9.12 (a),
+`TamePair.valuationSubring`); hence `m` factors through its valuation. This holds in every
+transcendence degree. The argument is the torsion-free case of the rigid-element theorem of
+Arason–Elman–Jacob (J. Kr. Arason, R. Elman, B. Jacob, *Rigid elements, valuations, and realization
+of Witt rings*, J. Algebra 110 (1987), Theorem 2.16), with `T = ker m`; here triviality on `k` comes
+from `kˣ S = S`.
 
 If no two elements of `K` are algebraically independent over `k` (for example if
-`trdeg(K | k) ≤ 1`), then `m` has constant sign on `S` (R1 Proposition 5.1), so for `m ≠ 0` the
-function `w = ε m` (`ε = ±1`) is a `ℚ`-valued valuation of `K` trivial on `k`, and the trichotomy
-of notes Lemma 4.1 is the place of `w` (R1 Theorem 5.2, Corollary 5.3): `x` is a pole iff
-`w x < 0`, has the value `e` iff `w (x - e) > 0`, and is generic otherwise; values are additive
-and multiplicative. Finally `u` vanishes on `1 + 𝔪` (R1 Proposition 6.1(1)).
+`trdeg(K | k) ≤ 1`), then `m` has constant sign on `S`, so for `m ≠ 0` the function `w = ε m`
+(`ε = ±1`) is a `ℚ`-valued valuation of `K` trivial on `k` (Blueprint Theorem 9.12 (b)).
+Complements not needed in the blueprint: the trichotomy of Blueprint Lemma 9.10 is the place of
+`w`: `x` is a pole iff `w x < 0`, has the value `e` iff `w (x - e) > 0`, and is generic otherwise;
+values are additive and multiplicative; and `u` vanishes on `1 + 𝔪`.
 
 ## Main results
 
 * `MilnorAlgDep.TamePair.m_one_add_eq_zero_or_eq`, `MilnorAlgDep.TamePair.hasValue_zero_iff`,
   `MilnorAlgDep.TamePair.isPole_iff_mem_L`, `MilnorAlgDep.TamePair.inv_mem_L_of_mem_S`,
-  `MilnorAlgDep.TamePair.const_mul_mem_S`: R1 Lemma 3.1.
+  `MilnorAlgDep.TamePair.const_mul_mem_S`: Blueprint Corollary 9.11 and steps (1)–(3) of the
+  proof of Blueprint Theorem 9.12, and the relation with the rational values.
 * `MilnorAlgDep.TamePair.mul_mem_S`, `MilnorAlgDep.TamePair.mul_one_add_mem_S`,
-  `MilnorAlgDep.TamePair.m_one_add_add_of_mem_S`: R1 Lemmas 4.1, 4.2, 4.3.
-* `MilnorAlgDep.TamePair.valuationSubring`: R1 Theorem 4.5, with
+  `MilnorAlgDep.TamePair.m_one_add_add_of_mem_S`: steps (4), (5), (6).
+* `MilnorAlgDep.TamePair.valuationSubring`: Blueprint Theorem 9.12 (a), with
   `mem_valuationSubring_of_mem`, `m_eq_zero_of_valuation_eq_one`,
   `m_one_add_eq_zero_of_valuation_lt_one`, `mem_S_iff`, `valuationSubring_eq_top_iff`.
 * `MilnorAlgDep.TamePair.m_eq_of_valuation_eq`,
-  `MilnorAlgDep.TamePair.existsUnique_valueGroup_hom`: R1 Corollary 4.6.
-* `MilnorAlgDep.TamePair.m_pos_iff_of_mem_S`: R1 Proposition 5.1 (sign consistency).
+  `MilnorAlgDep.TamePair.existsUnique_valueGroup_hom`: `m` factors through the valuation.
+* `MilnorAlgDep.TamePair.m_pos_iff_of_mem_S`: sign consistency (proof of Blueprint
+  Theorem 9.12 (b)).
 * `MilnorAlgDep.TamePair.exists_sign`, `MilnorAlgDep.TamePair.min_le_m_add`,
   `MilnorAlgDep.TamePair.isPole_iff_neg`, `MilnorAlgDep.TamePair.hasValue_iff_pos`,
-  `MilnorAlgDep.TamePair.generic_iff`: R1 Theorem 5.2.
+  `MilnorAlgDep.TamePair.generic_iff`: Blueprint Theorem 9.12 (b), and the place of `w`.
 * `MilnorAlgDep.TamePair.HasValue.add`, `MilnorAlgDep.TamePair.HasValue.mul` and the variants for
-  sums and products in `k`: R1 Corollary 5.3.
+  sums and products in `k`: values are additive and multiplicative.
 * `MilnorAlgDep.TamePair.u_one_add_of_mem_S`,
   `MilnorAlgDep.TamePair.u_one_add_of_valuation_lt_one`, `MilnorAlgDep.TamePair.u_eq_of_unit`:
-  R1 Proposition 6.1 (1) and the well-definedness of `β` in 6.1 (2).
+  `u` vanishes on `1 + S`, and on `1 + 𝔪` when no two elements are algebraically independent,
+  so it factors through the residue field on units.
 
-Not formalized: R1 Proposition 5.4 (discreteness for finitely generated `K`), the formula and
-converse of R1 Proposition 6.1 (3), (4), Section 7 (examples and the classification) and
-Appendix A.
+Not formalized: discreteness of the valuation for finitely generated `K`, a formula for `u` on
+units through the residue field and its converse, examples and a classification.
 -/
 
 @[expose] public section
@@ -78,18 +81,18 @@ variable (P : TamePair K k A) {a c e e' s t x y z : K}
 
 /-! ### Small, large and neutral elements -/
 
-/-- R1 Definition 3.0: the *small* elements `z ≠ 0` with `m z ≠ 0` and `m (1 + z) = 0`
-("positive valuation and seen by `m`"). -/
+/-- The *small* elements (the set `S` of Blueprint Theorem 9.12) `z ≠ 0` with `m z ≠ 0` and
+`m (1 + z) = 0` ("positive valuation and seen by `m`"). -/
 def S : Set K := {z | z ≠ 0 ∧ P.m z ≠ 0 ∧ P.m (1 + z) = 0}
 
-/-- R1 Definition 3.0: the *large* elements `z ≠ 0` with `m z ≠ 0` and `m (1 + z) = m z`
-("negative valuation"). -/
+/-- The *large* elements (the set `B` of the proof of Blueprint Theorem 9.12) `z ≠ 0` with `m z ≠ 0`
+and `m (1 + z) = m z` ("negative valuation"). -/
 def L : Set K := {z | z ≠ 0 ∧ P.m z ≠ 0 ∧ P.m (1 + z) = P.m z}
 
-/-- R1 Definition 3.0: the *neutral* elements, `ker m ∖ {0}`. -/
+/-- The *neutral* elements, `ker m ∖ {0}` (the set `N` of Blueprint Theorem 9.12). -/
 def N : Set K := {z | z ≠ 0 ∧ P.m z = 0}
 
-/-- R1 Definition 4.4: the neutral elements `t` with `t S ⊆ S`. -/
+/-- The neutral elements `t` with `t S ⊆ S` (the set `U` of Blueprint Theorem 9.12). -/
 def U : Set K := {t | t ∈ P.N ∧ ∀ s ∈ P.S, t * s ∈ P.S}
 
 variable {P}
@@ -143,7 +146,7 @@ lemma not_mem_U_of_mem_S (hz : z ∈ P.S) : z ∉ P.U := fun h ↦ hz.2.1 h.1.2
 
 lemma not_mem_U_of_mem_L (hz : z ∈ P.L) : z ∉ P.U := fun h ↦ hz.2.1 h.1.2
 
-/-- R1 Lemma 3.1 (3): `S⁻¹ ⊆ L`. -/
+/-- Step (2) of the proof of Blueprint Theorem 9.12: `S⁻¹ ⊆ L`. -/
 lemma inv_mem_L_of_mem_S (hz : z ∈ P.S) : z⁻¹ ∈ P.L := by
   have hz0 := hz.1
   have h1z := one_add_ne_zero_of_notMem (notMem_of_mem_S hz)
@@ -151,14 +154,14 @@ lemma inv_mem_L_of_mem_S (hz : z ∈ P.S) : z⁻¹ ∈ P.L := by
   rw [show 1 + z⁻¹ = (1 + z) / z by field_simp; ring, P.m_div h1z hz0, hz.2.2, zero_sub,
     P.m_inv hz0]
 
-/-- R1 Lemma 3.1 (3): `L⁻¹ ⊆ S`. -/
+/-- Step (2) of the proof of Blueprint Theorem 9.12: `L⁻¹ ⊆ S`. -/
 lemma inv_mem_S_of_mem_L (hz : z ∈ P.L) : z⁻¹ ∈ P.S := by
   have hz0 := hz.1
   have h1z := one_add_ne_zero_of_notMem (notMem_of_mem_L hz)
   refine ⟨inv_ne_zero hz0, by rw [P.m_inv hz0, neg_ne_zero]; exact hz.2.1, ?_⟩
   rw [show 1 + z⁻¹ = (1 + z) / z by field_simp; ring, P.m_div h1z hz0, hz.2.2, sub_self]
 
-/-- R1 Proposition 6.1 (1), in any transcendence degree: `u (1 + z) = 0` for `z ∈ S`. This is
+/-- In any transcendence degree, `u (1 + z) = 0` for `z ∈ S` (not needed in the blueprint). This is
 hypothesis (ii) for `-z`. -/
 theorem u_one_add_of_mem_S (hz : z ∈ P.S) : P.u (1 + z) = 0 := by
   have hz0 := hz.1
@@ -170,28 +173,30 @@ theorem u_one_add_of_mem_S (hz : z ∈ P.S) : P.u (1 + z) = 0 := by
   rw [sub_neg_eq_add, hz.2.2, zero_smul, P.m_neg hz0, eq_comm, smul_eq_zero] at h
   exact h.resolve_left hz.2.1
 
-/-! ### R1 Lemma 3.1 (characteristic `0`) -/
+/-! ### Blueprint Corollary 9.11 and steps (1)–(3) of the proof of Theorem 9.12 -/
 
 variable [CharZero K]
 
-/-- R1 Lemma 3.1 (1), property (R): if `m z ≠ 0` then `m (1 + z) ∈ {0, m z}`. -/
+/-- Blueprint Corollary 9.11, first statement (property (R)): if `m z ≠ 0` then
+`m (1 + z) ∈ {0, m z}`. -/
 theorem m_one_add_eq_zero_or_eq (hm : P.m z ≠ 0) : P.m (1 + z) = 0 ∨ P.m (1 + z) = P.m z := by
   have h := m_one_sub_const_mul_eq_zero_or_eq (P := P) hm (neg_mem (one_mem k))
     (neg_ne_zero.2 one_ne_zero)
   rwa [neg_one_mul, sub_neg_eq_add] at h
 
-/-- R1 Lemma 3.1 (1): an element with `m z ≠ 0` is small or large. -/
+/-- Step (1) of the proof of Blueprint Theorem 9.12: an element with `m z ≠ 0` is small or large. -/
 theorem mem_S_or_mem_L (hz : z ≠ 0) (hm : P.m z ≠ 0) : z ∈ P.S ∨ z ∈ P.L :=
   (m_one_add_eq_zero_or_eq hm).imp (fun h ↦ ⟨hz, hm, h⟩) (fun h ↦ ⟨hz, hm, h⟩)
 
-/-- R1 Lemma 3.1 (1): `Kˣ = S ⊔ L ⊔ N` (disjointness: `not_mem_L_of_mem_S`,
-`not_mem_N_of_mem_S`, `not_mem_N_of_mem_L`). -/
+/-- Step (1) of the proof of Blueprint Theorem 9.12: `Kˣ = S ⊔ L ⊔ N` (disjointness:
+`not_mem_L_of_mem_S`, `not_mem_N_of_mem_S`, `not_mem_N_of_mem_L`). -/
 theorem mem_S_or_mem_L_or_mem_N (hz : z ≠ 0) : z ∈ P.S ∨ z ∈ P.L ∨ z ∈ P.N := by
   by_cases hm : P.m z = 0
   · exact Or.inr (Or.inr ⟨hz, hm⟩)
   · exact (mem_S_or_mem_L hz hm).elim Or.inl fun h ↦ Or.inr (Or.inl h)
 
-/-- R1 Lemma 3.1 (2): for `x ∉ k`, `x(P) = 0` if and only if `x ∈ S`. -/
+/-- Relation with the rational values of Blueprint Lemma 9.10: for `x ∉ k`, `x(P) = 0` if and only
+if `x ∈ S`. -/
 theorem hasValue_zero_iff (hx : x ∉ k) : P.HasValue x 0 ↔ x ∈ P.S := by
   have hx0 : x ≠ 0 := fun h ↦ hx (h ▸ zero_mem k)
   have hneg1 : (-1 : K) ∈ k := neg_mem (one_mem k)
@@ -210,7 +215,8 @@ theorem hasValue_zero_iff (hx : x ∉ k) : P.HasValue x 0 ↔ x ∈ P.S := by
       exact he₀ ▸ hV
     · exact absurd ((hP.m_sub hneg1).symm.trans (hm1.symm.trans h.2.2)) h.2.1
 
-/-- R1 Lemma 3.1 (2): for `x ∉ k`, `x(P) = ∞` if and only if `x ∈ L`. -/
+/-- Relation with the rational values of Blueprint Lemma 9.10: for `x ∉ k`, `x(P) = ∞` if and only
+if `x ∈ L`. -/
 theorem isPole_iff_mem_L (hx : x ∉ k) : P.IsPole x ↔ x ∈ P.L := by
   have hx0 : x ≠ 0 := fun h ↦ hx (h ▸ zero_mem k)
   have hneg1 : (-1 : K) ∈ k := neg_mem (one_mem k)
@@ -228,14 +234,16 @@ theorem isPole_iff_mem_L (hx : x ∉ k) : P.IsPole x ↔ x ∈ P.L := by
       exact absurd (h.2.2.symm.trans (hm1.trans (hV.m_sub_eq_zero hneg1 (by norm_num)))) h.2.1
     · exact hP
 
-/-- R1 Lemma 3.1 (2): for `x ∉ k` and `e ∈ k`, `x(P) = e` if and only if `x - e ∈ S`. -/
+/-- Relation with the rational values of Blueprint Lemma 9.10: for `x ∉ k` and `e ∈ k`, `x(P) = e`
+if and only if `x - e ∈ S`. -/
 theorem hasValue_iff_sub_mem_S (hx : x ∉ k) (he : e ∈ k) : P.HasValue x e ↔ x - e ∈ P.S := by
   have h := hasValue_affine_iff (P := P) (e₀ := e) hx (one_mem k) one_ne_zero (neg_mem he)
   rw [one_mul, one_mul, add_neg_cancel, ← sub_eq_add_neg] at h
   rw [← h, hasValue_zero_iff]
   exact fun h' ↦ hx (by simpa using add_mem h' he)
 
-/-- R1 Lemma 3.1 (2): for `x ∉ k`, `x(P) ∈ kˣ ∪ {∗}` if and only if `x ∈ N`. -/
+/-- Relation with the rational values of Blueprint Lemma 9.10: for `x ∉ k`, `x(P) ∈ kˣ ∪ {∗}` if and
+only if `x ∈ N`. -/
 theorem mem_N_iff (hx : x ∉ k) : x ∈ P.N ↔ P.Generic x ∨ ∃ e, e ≠ 0 ∧ P.HasValue x e := by
   have hx0 : x ≠ 0 := fun h ↦ hx (h ▸ zero_mem k)
   constructor
@@ -250,7 +258,8 @@ theorem mem_N_iff (hx : x ∉ k) : x ∈ P.N ↔ P.Generic x ∨ ∃ e, e ≠ 0 
     · exact ⟨hx0, by simpa using hG 0 (zero_mem k)⟩
     · exact ⟨hx0, hV.m_eq_zero he⟩
 
-/-- R1 Lemma 3.1 (4): `kˣ S = S`. -/
+/-- Step (3) of the proof of Blueprint Theorem 9.12 (Blueprint Corollary 9.11, second statement):
+`kˣ S = S`. -/
 theorem const_mul_mem_S (hc : c ∈ k) (hc0 : c ≠ 0) (hz : z ∈ P.S) : c * z ∈ P.S := by
   have hzk := notMem_of_mem_S hz
   have h := (hasValue_affine_iff (P := P) (e₀ := 0) (d := 0) hzk hc hc0 (zero_mem k)).2
@@ -260,11 +269,11 @@ theorem const_mul_mem_S (hc : c ∈ k) (hc0 : c ≠ 0) (hz : z ∈ P.S) : c * z 
   have := div_mem h' hc
   rwa [mul_div_cancel_left₀ z hc0] at this
 
-/-- R1 Lemma 3.1 (4): `-S = S`. -/
+/-- Step (3) of the proof of Blueprint Theorem 9.12: `-S = S`. -/
 theorem neg_mem_S (hz : z ∈ P.S) : -z ∈ P.S := by
   simpa using const_mul_mem_S (neg_mem (one_mem k)) (neg_ne_zero.2 one_ne_zero) hz
 
-/-- R1 Lemma 3.1 (4): `-L = L`. -/
+/-- Step (3) of the proof of Blueprint Theorem 9.12: `-L = L`. -/
 theorem neg_mem_L (hz : z ∈ P.L) : -z ∈ P.L := by
   rcases mem_S_or_mem_L (neg_ne_zero.2 hz.1) (by rw [P.m_neg hz.1]; exact hz.2.1) with h | h
   · exact absurd hz (not_mem_L_of_mem_S (by simpa using neg_mem_S h))
@@ -277,9 +286,10 @@ lemma m_one_sub_of_mem_L (hz : z ∈ P.L) : P.m (1 - z) = P.m z := by
   have := (neg_mem_L hz).2.2
   rwa [← sub_eq_add_neg, P.m_neg hz.1] at this
 
-/-! ### R1 Lemmas 4.1–4.3 -/
+/-! ### Steps (4)–(6) of the proof of Blueprint Theorem 9.12 -/
 
-/-- R1 Lemma 4.1 (products): if `x, y ∈ S` and `m (x y) ≠ 0`, then `x y ∈ S`. -/
+/-- Step (4) of the proof of Blueprint Theorem 9.12 (products): if `x, y ∈ S` and `m (x y) ≠ 0`,
+then `x y ∈ S`. -/
 theorem mul_mem_S (hx : x ∈ P.S) (hy : y ∈ P.S) (hxy : P.m (x * y) ≠ 0) : x * y ∈ P.S := by
   have hx0 := hx.1
   have hy0 := hy.1
@@ -310,14 +320,15 @@ theorem mul_mem_S (hx : x ∈ P.S) (hy : y ∈ P.S) (hxy : P.m (x * y) ≠ 0) : 
   · rw [h1xy, h', hmw] at hL
     exact hy.2.1 (by linarith)
 
-/-- R1 Lemma 4.1: `x ^ 2 ∈ S` for `x ∈ S`. -/
+/-- Step (4) of the proof of Blueprint Theorem 9.12: `x ^ 2 ∈ S` for `x ∈ S`. -/
 theorem mul_self_mem_S (hx : x ∈ P.S) : x * x ∈ P.S :=
   mul_mem_S hx hx (by
     rw [P.m_mul _ _ hx.1 hx.1]
     intro h
     exact hx.2.1 (by linarith))
 
-/-- R1 Lemma 4.2, first case: if `x, s ∈ S` and `m x + m s ≠ 0`, then `x (1 + s) ∈ S`. -/
+/-- Step (5) of the proof of Blueprint Theorem 9.12, first case: if `x, s ∈ S` and `m x + m s ≠ 0`,
+then `x (1 + s) ∈ S`. -/
 theorem mul_one_add_mem_S_of_add_ne_zero (hx : x ∈ P.S) (hs : s ∈ P.S)
     (hxs : P.m x + P.m s ≠ 0) : x * (1 + s) ∈ P.S := by
   have hx0 := hx.1
@@ -351,8 +362,8 @@ theorem mul_one_add_mem_S_of_add_ne_zero (hx : x ∈ P.S) (hs : s ∈ P.S)
   · rw [h', hmw] at hL
     exact hs.2.1 (by linarith)
 
-/-- R1 Lemma 4.2: if `x, s ∈ S`, then `x (1 + s) ∈ S`. In the case `m x + m s = 0` the tie is
-broken by passing to `x ^ 2` and `(1 + s) ^ 2 - 1`. -/
+/-- Step (5) of the proof of Blueprint Theorem 9.12: if `x, s ∈ S`, then `x (1 + s) ∈ S`. In the
+case `m x + m s = 0` the tie is broken by passing to `x ^ 2` and `(1 + s) ^ 2 - 1`. -/
 theorem mul_one_add_mem_S (hx : x ∈ P.S) (hs : s ∈ P.S) : x * (1 + s) ∈ P.S := by
   by_cases hxs : P.m x + P.m s = 0
   swap
@@ -394,7 +405,8 @@ theorem mul_one_add_mem_S (hx : x ∈ P.S) (hs : s ∈ P.S) : x * (1 + s) ∈ P.
   exact not_mem_L_of_mem_S hy2' this
 
 omit [CharZero K] in
-/-- R1 Lemma 4.3 (1): if `y ∈ S`, then `(1 + y)⁻¹ = 1 + y'` with `y' = -y / (1 + y) ∈ S`. -/
+/-- In step (6) of the proof of Blueprint Theorem 9.12: if `y ∈ S`, then `(1 + y)⁻¹ = 1 + y'` with
+`y' = -y / (1 + y) ∈ S`. -/
 theorem neg_div_one_add_mem_S (hy : y ∈ P.S) : -y / (1 + y) ∈ P.S := by
   have hy0 := hy.1
   have h1y := one_add_ne_zero_of_notMem (notMem_of_mem_S hy)
@@ -403,7 +415,8 @@ theorem neg_div_one_add_mem_S (hy : y ∈ P.S) : -y / (1 + y) ∈ P.S := by
     exact hy.2.1
   · rw [show 1 + -y / (1 + y) = (1 + y)⁻¹ by field_simp; ring, P.m_inv h1y, hy.2.2, neg_zero]
 
-/-- R1 Lemma 4.3 (2): if `x, y ∈ S`, then `m (1 + x + y) = 0` (and `1 + x + y ≠ 0`). -/
+/-- Step (6) of the proof of Blueprint Theorem 9.12: if `x, y ∈ S`, then `m (1 + x + y) = 0` (and
+`1 + x + y ≠ 0`). -/
 theorem m_one_add_add_of_mem_S (hx : x ∈ P.S) (hy : y ∈ P.S) :
     1 + x + y ≠ 0 ∧ P.m (1 + x + y) = 0 := by
   have h1y := one_add_ne_zero_of_notMem (notMem_of_mem_S hy)
@@ -415,20 +428,20 @@ theorem m_one_add_add_of_mem_S (hx : x ∈ P.S) (hy : y ∈ P.S) :
   rw [hdec]
   exact ⟨mul_ne_zero h1y h2, by rw [P.m_mul _ _ h1y h2, hy.2.2, hxy'.2.2, add_zero]⟩
 
-/-- R1 Lemma 4.3 (2): the sum of two small elements is not large. -/
+/-- Step (6) of the proof of Blueprint Theorem 9.12: the sum of two small elements is not large. -/
 theorem add_notMem_L (hx : x ∈ P.S) (hy : y ∈ P.S) : x + y ∉ P.L := fun h ↦
   h.2.1 (by rw [← h.2.2, ← add_assoc]; exact (m_one_add_add_of_mem_S hx hy).2)
 
-/-! ### R1 Theorem 4.5: the valuation ring -/
+/-! ### Blueprint Theorem 9.12 (a): the valuation ring -/
 
 lemma one_mem_U : (1 : K) ∈ P.U :=
   ⟨⟨one_ne_zero, P.m_one⟩, fun s hs ↦ by rwa [one_mul]⟩
 
-/-- R1 Theorem 4.5, step (1): `kˣ ⊆ U`. -/
+/-- Proof of Blueprint Theorem 9.12 (a): `kˣ ⊆ U`. -/
 lemma const_mem_U (hc : c ∈ k) (hc0 : c ≠ 0) : c ∈ P.U :=
   ⟨⟨hc0, P.m_eq_zero_of_mem c hc hc0⟩, fun _ hs ↦ const_mul_mem_S hc hc0 hs⟩
 
-/-- R1 Theorem 4.5, step (1): `1 + S ⊆ U`. -/
+/-- Proof of Blueprint Theorem 9.12 (a): `1 + S ⊆ U`. -/
 lemma one_add_mem_U (hs : s ∈ P.S) : 1 + s ∈ P.U :=
   ⟨⟨one_add_ne_zero_of_notMem (notMem_of_mem_S hs), hs.2.2⟩, fun t ht ↦ by
     rw [mul_comm]
@@ -441,7 +454,7 @@ lemma mul_mem_U (ht : t ∈ P.U) (ht' : s ∈ P.U) : t * s ∈ P.U :=
       rw [mul_assoc]
       exact ht.2 _ (ht'.2 z hz)⟩
 
-/-- R1 Theorem 4.5, step (2): if `x, y ∈ S` and `m (x y) = 0`, then `x y ∈ U`. -/
+/-- Proof of Blueprint Theorem 9.12 (a): if `x, y ∈ S` and `m (x y) = 0`, then `x y ∈ U`. -/
 lemma mul_mem_U_of_mem_S (hx : x ∈ P.S) (hy : y ∈ P.S) (hxy : P.m (x * y) = 0) :
     x * y ∈ P.U := by
   have hx0 := hx.1
@@ -476,7 +489,7 @@ lemma exists_mul_mem_L_of_notMem_U (ht : t ∈ P.N) (htU : t ∉ P.U) :
   exact ⟨y, hy, (mem_S_or_mem_L (mul_ne_zero ht.1 hy.1) (by rw [hmty]; exact hy.2.1)).resolve_left
     hty⟩
 
-/-- R1 Theorem 4.5, step (3): if `t ∈ N ∖ U`, then `t⁻¹ ∈ U`. -/
+/-- Proof of Blueprint Theorem 9.12 (a): if `t ∈ N ∖ U`, then `t⁻¹ ∈ U`. -/
 lemma inv_mem_U_of_notMem_U (ht : t ∈ P.N) (htU : t ∉ P.U) : t⁻¹ ∈ P.U := by
   have ht0 := ht.1
   obtain ⟨y, hy, hL⟩ := exists_mul_mem_L_of_notMem_U ht htU
@@ -504,10 +517,10 @@ lemma inv_mem_U_of_notMem_U (ht : t ∈ P.N) (htU : t ∉ P.U) : t⁻¹ ∈ P.U 
       exact hz.2.1 (by linarith))
 
 variable (P) in
-/-- The carrier `S ∪ U ∪ {0}` of the valuation ring of R1 Theorem 4.5. -/
+/-- The carrier `S ∪ U ∪ {0}` of the valuation ring of Blueprint Theorem 9.12. -/
 def Ocarrier : Set K := {x | x ∈ P.S ∨ x ∈ P.U ∨ x = 0}
 
-/-- R1 Theorem 4.5, step (4): `1 + U ⊆ S ∪ U ∪ {0}`. -/
+/-- Proof of Blueprint Theorem 9.12 (a): `1 + U ⊆ S ∪ U ∪ {0}`. -/
 lemma one_add_mem_Ocarrier_of_mem_U (ha : a ∈ P.U) : 1 + a ∈ P.Ocarrier := by
   have ha0 := ha.1.1
   by_cases h0 : 1 + a = 0
@@ -570,8 +583,8 @@ lemma add_mem_Ocarrier (hx : x ∈ P.Ocarrier) (hy : y ∈ P.Ocarrier) : x + y �
     exact mul_mem_Ocarrier hy (one_add_mem_Ocarrier h)
 
 variable (P) in
-/-- **R1 Theorem 4.5**: `S ∪ U ∪ {0}` is a valuation ring of `K`. It contains `k`
-(`mem_valuationSubring_of_mem`), its units lie in `ker m` (`m_eq_zero_of_valuation_eq_one`),
+/-- **Blueprint Theorem 9.12 (a)** (Places): `S ∪ U ∪ {0}` is a valuation ring of `K`. It contains
+`k` (`mem_valuationSubring_of_mem`), its units lie in `ker m` (`m_eq_zero_of_valuation_eq_one`),
 `1 + 𝔪 ⊆ ker m` (`m_one_add_eq_zero_of_valuation_lt_one`), `S` is the set of non-zero elements
 of its maximal ideal on which `m ≠ 0` (`mem_S_iff`), and it is all of `K` if and only if
 `m = 0` (`valuationSubring_eq_top_iff`). This is the torsion-free case of the rigid-element
@@ -602,23 +615,23 @@ lemma valuation_eq_one_of_mem_of_inv_mem {R : ValuationSubring K} (hx0 : x ≠ 0
   (R.valuation_eq_one_iff ⟨x, hx⟩).1
     (IsUnit.of_mul_eq_one ⟨x⁻¹, hx'⟩ (Subtype.ext (mul_inv_cancel₀ hx0)))
 
-/-- R1 Theorem 4.5: `k ⊆ S ∪ U ∪ {0}`. -/
+/-- Blueprint Theorem 9.12 (a): `k ⊆ S ∪ U ∪ {0}`. -/
 theorem mem_valuationSubring_of_mem (hc : c ∈ k) : c ∈ P.valuationSubring := by
   rcases eq_or_ne c 0 with rfl | hc0
   · exact P.valuationSubring.zero_mem
   · exact Or.inr (Or.inl (const_mem_U hc hc0))
 
-/-- R1 Theorem 4.5: `k ⊆ S ∪ U ∪ {0}`, as subrings. -/
+/-- Blueprint Theorem 9.12 (a): `k ⊆ S ∪ U ∪ {0}`, as subrings. -/
 theorem subring_le_valuationSubring : k.toSubring ≤ P.valuationSubring.toSubring :=
   fun _ hc ↦ mem_valuationSubring_of_mem hc
 
-/-- R1 Corollary 4.6: the valuation is trivial on `k`. -/
+/-- The valuation is trivial on `k` (from Blueprint Theorem 9.12 (a)). -/
 theorem valuation_eq_one_of_mem (hc : c ∈ k) (hc0 : c ≠ 0) :
     P.valuationSubring.valuation c = 1 :=
   valuation_eq_one_of_mem_of_inv_mem hc0 (mem_valuationSubring_of_mem hc)
     (mem_valuationSubring_of_mem (inv_mem hc))
 
-/-- R1 Theorem 4.5: the units of the valuation ring lie in `ker m`. -/
+/-- Blueprint Theorem 9.12 (a): the units of the valuation ring lie in `ker m`. -/
 theorem m_eq_zero_of_valuation_eq_one (h : P.valuationSubring.valuation x = 1) : P.m x = 0 := by
   have hx0 : x ≠ 0 := by
     rintro rfl
@@ -631,19 +644,19 @@ theorem m_eq_zero_of_valuation_eq_one (h : P.valuationSubring.valuation x = 1) :
   · exact hU.1.2
   · exact absurd h0 hx0
 
-/-- R1 Theorem 4.5: small elements lie in the maximal ideal. -/
+/-- Proof of Blueprint Theorem 9.12 (a): small elements lie in the maximal ideal. -/
 theorem valuation_lt_one_of_mem_S (hz : z ∈ P.S) : P.valuationSubring.valuation z < 1 :=
   lt_of_le_of_ne ((P.valuationSubring.valuation_le_one_iff z).2 (Or.inl hz))
     fun h ↦ hz.2.1 (m_eq_zero_of_valuation_eq_one h)
 
-/-- R1 Theorem 4.5: `1 + 𝔪 ⊆ ker m`. -/
+/-- `1 + 𝔪 ⊆ ker m` (from Blueprint Theorem 9.12 (a)). -/
 theorem m_one_add_eq_zero_of_valuation_lt_one (hz : P.valuationSubring.valuation z < 1) :
     P.m (1 + z) = 0 := by
   apply m_eq_zero_of_valuation_eq_one
   rw [Valuation.map_add_eq_of_lt_left _ (by rwa [map_one]), map_one]
 
-/-- R1 Theorem 4.5: `S` is the set of non-zero elements `z` of the maximal ideal with
-`m z ≠ 0`. -/
+/-- Proof of Blueprint Theorem 9.12: `S` is the set of non-zero elements `z` of the maximal ideal
+with `m z ≠ 0`. -/
 theorem mem_S_iff : z ∈ P.S ↔ z ≠ 0 ∧ P.valuationSubring.valuation z < 1 ∧ P.m z ≠ 0 := by
   refine ⟨fun hz ↦ ⟨hz.1, valuation_lt_one_of_mem_S hz, hz.2.1⟩, fun ⟨hz0, hv, hm⟩ ↦ ?_⟩
   rcases mem_S_or_mem_L hz0 hm with h | h
@@ -651,7 +664,7 @@ theorem mem_S_iff : z ∈ P.S ↔ z ≠ 0 ∧ P.valuationSubring.valuation z < 1
   · exact absurd ((P.valuationSubring.valuation_le_one_iff z).1 hv.le)
       (notMem_valuationSubring_of_mem_L h)
 
-/-- R1 Theorem 4.5: the valuation ring is all of `K` if and only if `m = 0`. -/
+/-- Blueprint Theorem 9.12 (a): the valuation ring is all of `K` if and only if `m = 0`. -/
 theorem valuationSubring_eq_top_iff : P.valuationSubring = ⊤ ↔ ∀ x, x ≠ 0 → P.m x = 0 := by
   constructor
   · intro h x hx0
@@ -668,10 +681,10 @@ theorem valuationSubring_eq_top_iff : P.valuationSubring = ⊤ ↔ ∀ x, x ≠ 
     · exact P.valuationSubring.zero_mem
     · exact Or.inr (Or.inl ⟨⟨hx0, h x hx0⟩, fun s hs ↦ absurd (h s hs.1) hs.2.1⟩)
 
-/-! ### R1 Corollary 4.6 -/
+/-! ### `m` factors through the valuation -/
 
-/-- R1 Corollary 4.6: `m` factors through the valuation of `S ∪ U ∪ {0}`: elements with the same
-value have the same `m`. -/
+/-- `m` factors through the valuation of `S ∪ U ∪ {0}` (used in the proof of Blueprint Theorem 9.12
+(b)): elements with the same value have the same `m`. -/
 theorem m_eq_of_valuation_eq (hx : x ≠ 0) (hy : y ≠ 0)
     (h : P.valuationSubring.valuation x = P.valuationSubring.valuation y) : P.m x = P.m y := by
   have hv : P.valuationSubring.valuation (x / y) = 1 := by
@@ -679,7 +692,7 @@ theorem m_eq_of_valuation_eq (hx : x ≠ 0) (hy : y ≠ 0)
   have := m_eq_zero_of_valuation_eq_one hv
   rwa [P.m_div hx hy, sub_eq_zero] at this
 
-/-- **R1 Corollary 4.6**: `m = χ ∘ v` for a unique homomorphism `χ` from the value group of the
+/-- `m = χ ∘ v` for a unique homomorphism `χ` from the value group of the
 valuation ring `S ∪ U ∪ {0}` to `ℚ` (written multiplicatively). -/
 theorem existsUnique_valueGroup_hom :
     ∃! χ : P.valuationSubring.ValueGroupˣ →* Multiplicative ℚ, ∀ x (hx : x ≠ 0),
@@ -714,7 +727,7 @@ theorem existsUnique_valueGroup_hom :
     congr 1
     exact m_eq_of_valuation_eq hx0 (hpre0 _) (by rw [hpre, Units.val_mk0])
 
-/-! ### R1 Proposition 5.1: sign consistency -/
+/-! ### Blueprint Theorem 9.12 (b): sign consistency -/
 
 omit [CharZero K] in
 lemma valuation_mul_lt_self {R : ValuationSubring K} (hb : b ≠ 0) (hc : R.valuation c < 1) :
@@ -745,8 +758,8 @@ lemma lt_aux (hx : x ∈ P.S) (hz : z ∈ P.S) (hmx : 0 < P.m x) (hmz : P.m z < 
     ring]
   exact valuation_mul_lt_self (mul_ne_zero (pow_ne_zero _ hx.1) (pow_ne_zero _ hz.1)) hv
 
-/-- In the proof of R1 Proposition 5.1: if `x, z ∈ S` with `m x > 0 > m z`, then the monomials
-`x ^ i * z ^ j` have pairwise distinct values. -/
+/-- In the proof of Blueprint Theorem 9.12 (b): if `x, z ∈ S` with `m x > 0 > m z`, then the
+monomials `x ^ i * z ^ j` have pairwise distinct values. -/
 theorem eq_of_valuation_monomial_eq (hx : x ∈ P.S) (hz : z ∈ P.S) (hmx : 0 < P.m x)
     (hmz : P.m z < 0) {i j i' j' : ℕ}
     (h : P.valuationSubring.valuation (x ^ i * z ^ j) =
@@ -765,7 +778,7 @@ theorem eq_of_valuation_monomial_eq (hx : x ∈ P.S) (hz : z ∈ P.S) (hmx : 0 <
     exact_mod_cast sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right hmz.ne)
   · exact absurd h (lt_aux hx hz hmx hmz hgt hm).ne
 
-/-- In the proof of R1 Proposition 5.1: if `x, z ∈ S` with `m x > 0 > m z`, then `x` and `z`
+/-- In the proof of Blueprint Theorem 9.12 (b): if `x, z ∈ S` with `m x > 0 > m z`, then `x` and `z`
 are algebraically independent over `k`. -/
 theorem algebraicIndependent_of_mem_S (hx : x ∈ P.S) (hz : z ∈ P.S) (hmx : 0 < P.m x)
     (hmz : P.m z < 0) : AlgebraicIndependent k ![x, z] := by
@@ -803,8 +816,8 @@ theorem algebraicIndependent_of_mem_S (hx : x ∈ P.S) (hz : z ∈ P.S) (hmx : 0
   rw [← hsum, hF, map_zero] at hv
   exact hT0 d₀ hd₀ ((Valuation.zero_iff _).1 hv.symm)
 
-/-- **R1 Proposition 5.1** (sign consistency): if no two elements of `K` are algebraically
-independent over `k` (for example if `trdeg(K | k) ≤ 1`, see
+/-- Sign consistency, the first step of the proof of **Blueprint Theorem 9.12 (b)**: if no two
+elements of `K` are algebraically independent over `k` (for example if `trdeg(K | k) ≤ 1`, see
 `not_algebraicIndependent_of_trdeg_le_one`), then `m` has constant sign on `S`. -/
 theorem m_pos_iff_of_mem_S (halg : ∀ x y : K, ¬ AlgebraicIndependent k ![x, y])
     (hx : x ∈ P.S) (hz : z ∈ P.S) : 0 < P.m x ↔ 0 < P.m z := by
@@ -825,15 +838,15 @@ theorem not_algebraicIndependent_of_trdeg_le_one (h : Algebra.trdeg k K ≤ 1) (
   have h2 := this.trans h
   norm_cast at h2
 
-/-! ### R1 Theorem 5.2 and Corollary 5.3 -/
+/-! ### Blueprint Theorem 9.12 (b), and the place of a tame pair -/
 
 section TrdegOne
 
 variable (halg : ∀ x y : K, ¬ AlgebraicIndependent k ![x, y])
 include halg
 
-/-- R1 Theorem 5.2 (2): if no two elements of `K` are algebraically independent over `k`, then
-`U = N`. -/
+/-- Proof of Blueprint Theorem 9.12 (b): if no two elements of `K` are algebraically independent
+over `k`, then `U = N`. -/
 theorem mem_U_of_mem_N (ht : t ∈ P.N) : t ∈ P.U := by
   by_contra htU
   obtain ⟨y, hy, hL⟩ := exists_mul_mem_L_of_notMem_U ht htU
@@ -846,20 +859,22 @@ theorem mem_U_of_mem_N (ht : t ∈ P.N) : t ∈ P.U := by
   · linarith [this.2 (by linarith)]
   · linarith [this.1 h]
 
-/-- R1 Theorem 5.2 (2): the units of the valuation ring are exactly `ker m`. -/
+/-- Blueprint Theorem 9.12 (b): the units of the valuation ring are exactly `ker m`. -/
 theorem valuation_eq_one_iff (hx : x ≠ 0) :
     P.valuationSubring.valuation x = 1 ↔ P.m x = 0 := by
   refine ⟨m_eq_zero_of_valuation_eq_one, fun hm ↦ ?_⟩
   exact valuation_eq_one_of_mem_of_inv_mem hx (Or.inr (Or.inl (mem_U_of_mem_N halg ⟨hx, hm⟩)))
     (Or.inr (Or.inl (mem_U_of_mem_N halg ⟨inv_ne_zero hx, by rw [P.m_inv hx, hm, neg_zero]⟩)))
 
-/-- R1 Theorem 5.2 (2): the non-zero elements of the maximal ideal are exactly `S`. -/
+/-- Proof of Blueprint Theorem 9.12 (b): the non-zero elements of the maximal ideal are exactly
+`S`. -/
 theorem mem_S_iff_valuation_lt_one (hz : z ≠ 0) :
     z ∈ P.S ↔ P.valuationSubring.valuation z < 1 :=
   ⟨valuation_lt_one_of_mem_S, fun hv ↦
     mem_S_iff.2 ⟨hz, hv, fun hm ↦ hv.ne ((valuation_eq_one_iff halg hz).2 hm)⟩⟩
 
-/-- R1 Theorem 5.2: if moreover `m ≠ 0`, there is a sign `ε = ±1` with `ε m > 0` on `S`. -/
+/-- Blueprint Theorem 9.12 (b): if moreover `m ≠ 0`, there is a sign `ε = ±1` with `ε m > 0` on
+`S`. -/
 theorem exists_sign (hm0 : ∃ z, z ≠ 0 ∧ P.m z ≠ 0) :
     ∃ ε : ℚ, (ε = 1 ∨ ε = -1) ∧ ∀ s ∈ P.S, 0 < ε * P.m s := by
   obtain ⟨z, hz0, hmz⟩ := hm0
@@ -881,7 +896,7 @@ lemma sign_ne_zero : ε ≠ 0 := by
   rcases hε with rfl | rfl <;> norm_num
 
 omit halg hε in
-/-- R1 Theorem 5.2: `w = ε m` is positive exactly on `S`. -/
+/-- Proof of Blueprint Theorem 9.12 (b): `w = ε m` is positive exactly on `S`. -/
 theorem pos_iff_mem_S (hx : x ≠ 0) : 0 < ε * P.m x ↔ x ∈ P.S := by
   refine ⟨fun h ↦ ?_, hS x⟩
   rcases mem_S_or_mem_L_or_mem_N (P := P) hx with h' | h' | h'
@@ -893,7 +908,7 @@ theorem pos_iff_mem_S (hx : x ≠ 0) : 0 < ε * P.m x ↔ x ∈ P.S := by
     exact absurd h (lt_irrefl 0)
 
 omit halg hε in
-/-- R1 Theorem 5.2: `w = ε m` is negative exactly on `L`. -/
+/-- Proof of Blueprint Theorem 9.12 (b): `w = ε m` is negative exactly on `L`. -/
 theorem neg_iff_mem_L (hx : x ≠ 0) : ε * P.m x < 0 ↔ x ∈ P.L := by
   constructor
   · intro h
@@ -905,7 +920,7 @@ theorem neg_iff_mem_L (hx : x ≠ 0) : ε * P.m x < 0 ↔ x ∈ P.L := by
     rw [P.m_inv hx] at this
     linarith
 
-/-- R1 Theorem 5.2 (2): the valuation ring is `{x | w x ≥ 0} ∪ {0}`. -/
+/-- Blueprint Theorem 9.12 (b): the valuation ring is `{x | w x ≥ 0} ∪ {0}`. -/
 theorem mem_valuationSubring_iff_nonneg (hx : x ≠ 0) :
     x ∈ P.valuationSubring ↔ 0 ≤ ε * P.m x := by
   constructor
@@ -920,13 +935,13 @@ theorem mem_valuationSubring_iff_nonneg (hx : x ≠ 0) :
       exact (mul_eq_zero.1 h.symm).resolve_left (sign_ne_zero hε)
 
 omit hε in
-/-- R1 Theorem 5.2 (2): the maximal ideal is `{x | w x > 0} ∪ {0}`. -/
+/-- Blueprint Theorem 9.12 (b): the maximal ideal is `{x | w x > 0} ∪ {0}`. -/
 theorem valuation_lt_one_iff_pos (hx : x ≠ 0) :
     P.valuationSubring.valuation x < 1 ↔ 0 < ε * P.m x := by
   rw [← mem_S_iff_valuation_lt_one halg hx, pos_iff_mem_S hS hx]
 
-/-- **R1 Theorem 5.2 (1)**: `w = ε m` satisfies the ultrametric inequality, so it is a
-`ℚ`-valued valuation of `K` (trivial on `k`, since `m` vanishes on `kˣ`). -/
+/-- Consequence of **Blueprint Theorem 9.12 (b)**: `w = ε m` satisfies the ultrametric inequality,
+so it is a `ℚ`-valued valuation of `K` (trivial on `k`, since `m` vanishes on `kˣ`). -/
 theorem min_le_m_add (hx : x ≠ 0) (hy : y ≠ 0) (hxy : x + y ≠ 0) :
     min (ε * P.m x) (ε * P.m y) ≤ ε * P.m (x + y) := by
   rcases P.valuationSubring.mem_or_inv_mem (y / x) with h | h
@@ -947,18 +962,20 @@ theorem min_le_m_add (hx : x ≠ 0) (hy : y ≠ 0) (hxy : x + y ≠ 0) :
     exact (min_le_right _ _).trans (by linarith)
 
 omit halg hε in
-/-- **R1 Theorem 5.2 (3)**: for `x ∉ k`, `x(P) = ∞` if and only if `w x < 0`. -/
+/-- The place of `w` (not needed in the blueprint): for `x ∉ k`, `x(P) = ∞` if and only if
+`w x < 0`. -/
 theorem isPole_iff_neg (hx : x ∉ k) : P.IsPole x ↔ ε * P.m x < 0 := by
   rw [isPole_iff_mem_L hx, neg_iff_mem_L hS (ne_zero_of_notMem hx)]
 
 omit halg hε in
-/-- **R1 Theorem 5.2 (3)**: for `x ∉ k` and `e ∈ k`, `x(P) = e` if and only if `w (x - e) > 0`. -/
+/-- The place of `w` (not needed in the blueprint): for `x ∉ k` and `e ∈ k`, `x(P) = e` if and only
+if `w (x - e) > 0`. -/
 theorem hasValue_iff_pos (hx : x ∉ k) (he : e ∈ k) :
     P.HasValue x e ↔ 0 < ε * P.m (x - e) := by
   rw [hasValue_iff_sub_mem_S hx he, pos_iff_mem_S hS (sub_ne_zero_of_notMem hx he)]
 
-/-- **R1 Theorem 5.2 (3)**: for `x ∉ k`, `x(P) = ∗` if and only if `w x ≥ 0` and
-`w (x - e) ≤ 0` for every `e ∈ k` (the residue of `x` is not in `k`). -/
+/-- The place of `w` (not needed in the blueprint): for `x ∉ k`, `x(P) = ∗` if and only if `w x ≥ 0`
+and `w (x - e) ≤ 0` for every `e ∈ k` (the residue of `x` is not in `k`). -/
 theorem generic_iff (hx : x ∉ k) :
     P.Generic x ↔ 0 ≤ ε * P.m x ∧ ∀ e ∈ k, ¬ 0 < ε * P.m (x - e) := by
   have hx0 : x ≠ 0 := fun h ↦ hx (h ▸ zero_mem k)
@@ -981,11 +998,11 @@ theorem generic_iff (hx : x ∉ k) :
 
 end TrdegOne
 
-/-- **R1 Theorem 5.2**, bundled: if no two elements of `K` are algebraically independent over `k`
-(for example `trdeg(K | k) ≤ 1`) and `m ≠ 0`, there is a sign `ε = ±1` such that `w = ε m` is a
-non-trivial `ℚ`-valued valuation of `K`, trivial on `k`, and the trichotomy of notes Lemma 4.1
-is the place of `w`: for `x ∉ k`, `x(P) = ∞` iff `w x < 0`, `x(P) = e ∈ k` iff
-`w (x - e) > 0`, and `x(P) = ∗` iff `w x ≥ 0` and no `w (x - e)` is positive. -/
+/-- **Blueprint Theorem 9.12 (b)**, bundled, with the place of `w`: if no two elements of `K` are
+algebraically independent over `k` (for example `trdeg(K | k) ≤ 1`) and `m ≠ 0`, there is a sign
+`ε = ±1` such that `w = ε m` is a non-trivial `ℚ`-valued valuation of `K`, trivial on `k`, and the
+trichotomy of Blueprint Lemma 9.10 is the place of `w`: for `x ∉ k`, `x(P) = ∞` iff `w x < 0`,
+`x(P) = e ∈ k` iff `w (x - e) > 0`, and `x(P) = ∗` iff `w x ≥ 0` and no `w (x - e)` is positive. -/
 theorem exists_sign_valuation (halg : ∀ x y : K, ¬ AlgebraicIndependent k ![x, y])
     (hm0 : ∃ z, z ≠ 0 ∧ P.m z ≠ 0) :
     ∃ ε : ℚ, (ε = 1 ∨ ε = -1) ∧ (∀ c ∈ k, c ≠ 0 → ε * P.m c = 0) ∧
@@ -1006,7 +1023,7 @@ section Values
 variable (halg : ∀ x y : K, ¬ AlgebraicIndependent k ![x, y])
 include halg
 
-/-- R1 Theorem 5.2 (3): for `x ∉ k` and `e ∈ k`, `x(P) = e` if and only if `x - e` lies in the
+/-- The place of `w`: for `x ∉ k` and `e ∈ k`, `x(P) = e` if and only if `x - e` lies in the
 maximal ideal, i.e. the residue of `x` is `e`. -/
 theorem hasValue_iff_valuation_lt_one (hx : x ∉ k) (he : e ∈ k) :
     P.HasValue x e ↔ P.valuationSubring.valuation (x - e) < 1 := by
@@ -1047,39 +1064,39 @@ lemma valuation_sub_mul_lt_one (hx : x ∉ k) (hy : y ∉ k) (h : P.HasValue x e
     (valuation_mul_lt_one ((P.valuationSubring.valuation_le_one_iff _).2
       (mem_valuationSubring_of_mem h'.mem)) hvx)
 
-/-- **R1 Corollary 5.3** (the partial place is a place), sums: `(x + y)(P) = x(P) + y(P)` when
-`x(P), y(P) ∈ k` and `x + y ∉ k`. The case `x ∈ k` (with the convention `x(P) = x`) follows from
-`hasValue_affine_iff`. -/
+/-- The partial place is a place (not needed in the blueprint), sums: `(x + y)(P) = x(P) + y(P)`
+when `x(P), y(P) ∈ k` and `x + y ∉ k`. The case `x ∈ k` (with the convention `x(P) = x`) follows
+from `hasValue_affine_iff`. -/
 theorem HasValue.add (hx : x ∉ k) (hy : y ∉ k) (h : P.HasValue x e) (h' : P.HasValue y e')
     (hxy : x + y ∉ k) : P.HasValue (x + y) (e + e') :=
   (hasValue_iff_valuation_lt_one halg hxy (add_mem h.mem h'.mem)).2
     (valuation_sub_add_lt_one halg hx hy h h')
 
-/-- R1 Corollary 5.3, sums landing in `k` (where `(x + y)(P) := x + y`): if `x(P) = e`,
+/-- The partial place is a place, sums landing in `k` (where `(x + y)(P) := x + y`): if `x(P) = e`,
 `y(P) = e'` and `x + y ∈ k`, then `x + y = e + e'`. -/
 theorem HasValue.add_eq (hx : x ∉ k) (hy : y ∉ k) (h : P.HasValue x e) (h' : P.HasValue y e')
     (hxy : x + y ∈ k) : x + y = e + e' :=
   sub_eq_zero.1 (eq_of_mem_of_valuation_lt_one (sub_mem hxy (add_mem h.mem h'.mem))
     (valuation_sub_add_lt_one halg hx hy h h'))
 
-/-- **R1 Corollary 5.3** (the partial place is a place), products: `(x y)(P) = x(P) y(P)` when
-`x(P), y(P) ∈ k` and `x y ∉ k`. The case `x ∈ k` (with the convention `x(P) = x`) follows from
+/-- The partial place is a place (not needed in the blueprint), products: `(x y)(P) = x(P) y(P)`
+when `x(P), y(P) ∈ k` and `x y ∉ k`. The case `x ∈ k` (with the convention `x(P) = x`) follows from
 `hasValue_affine_iff`. -/
 theorem HasValue.mul (hx : x ∉ k) (hy : y ∉ k) (h : P.HasValue x e) (h' : P.HasValue y e')
     (hxy : x * y ∉ k) : P.HasValue (x * y) (e * e') :=
   (hasValue_iff_valuation_lt_one halg hxy (mul_mem h.mem h'.mem)).2
     (valuation_sub_mul_lt_one halg hx hy h h')
 
-/-- R1 Corollary 5.3, products landing in `k`: if `x(P) = e`, `y(P) = e'` and `x y ∈ k`, then
-`x y = e e'`. -/
+/-- The partial place is a place, products landing in `k`: if `x(P) = e`, `y(P) = e'` and `x y ∈ k`,
+then `x y = e e'`. -/
 theorem HasValue.mul_eq (hx : x ∉ k) (hy : y ∉ k) (h : P.HasValue x e) (h' : P.HasValue y e')
     (hxy : x * y ∈ k) : x * y = e * e' :=
   sub_eq_zero.1 (eq_of_mem_of_valuation_lt_one (sub_mem hxy (mul_mem h.mem h'.mem))
     (valuation_sub_mul_lt_one halg hx hy h h'))
 
-/-! ### R1 Proposition 6.1 -/
+/-! ### `u` on principal units (not needed in the blueprint) -/
 
-/-- **R1 Proposition 6.1 (1)**: if no two elements of `K` are algebraically independent over `k`,
+/-- If no two elements of `K` are algebraically independent over `k`,
 then `u` vanishes on `1 + 𝔪`. -/
 theorem u_one_add_of_valuation_lt_one (hz : P.valuationSubring.valuation z < 1) :
     P.u (1 + z) = 0 := by
@@ -1087,7 +1104,7 @@ theorem u_one_add_of_valuation_lt_one (hz : P.valuationSubring.valuation z < 1) 
   · rw [add_zero, P.u_one]
   · exact u_one_add_of_mem_S ((mem_S_iff_valuation_lt_one halg hz0).2 hz)
 
-/-- R1 Proposition 6.1 (2), well-definedness of `β : κ(w)ˣ → A`: `u` is constant on the classes
+/-- Well-definedness of the map `β : κ(w)ˣ → A` induced by `u`: `u` is constant on the classes
 of units modulo `1 + 𝔪`, i.e. `u x = u y` for units `x, y` with the same residue. -/
 theorem u_eq_of_unit (hy : P.valuationSubring.valuation y = 1)
     (h : P.valuationSubring.valuation (x - y) < 1) : P.u x = P.u y := by
