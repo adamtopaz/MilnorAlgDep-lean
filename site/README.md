@@ -34,7 +34,8 @@ Open the HTML through a web server, not as a file: hovers are fetched from a JSO
 
 While writing, open the chapter file in VS Code with `site/` as the workspace folder; the
 document is checked as you type, like any Lean file. The editor starts Lake too, so after pulling
-changes to any `lake-manifest.json`, run `python3 site/check-deps.py` before opening site files.
+changes to any `lake-manifest.json`, run `python3 -I site/check-deps.py` before opening site
+files.
 
 Do not run `lake update` (or `lake exe mathlib/cache get`) in `site/`; see "Updating
 dependencies".
@@ -251,8 +252,11 @@ at the root:
    i.e. after a root `lake build`. `MilnorAlgDep` must stay the first `[[require]]` in
    `site/lakefile.toml`, so that `plausible` and `Cli`, which Verso also requires, come from the
    root manifest. Tau Ceti is inherited in the same way; its pin is never set here.
-3. Run `python3 site/check-deps.py`, then `site/build.sh`. Commit `site/lakefile.toml`,
-   `site/lake-manifest.json` and `site/lean-toolchain`.
+3. Run `python3 -I site/check-deps.py` and the full Tau Ceti check,
+   `python3 -I scripts/check-tauceti-pin.py`, before any other `lake` command; then
+   `site/build.sh`. Commit `site/lakefile.toml`, `site/lake-manifest.json` and
+   `site/lean-toolchain`. (The site's `lakefile.toml` is compared exactly by the check: a
+   change to it needs the matching edit in `scripts/check-tauceti-pin.py`.)
 
 Until then CI's site job fails at `check-deps.py`, with a message saying what differs.
 
@@ -260,13 +264,16 @@ Until then CI's site job fails at `check-deps.py`, with a message saying what di
 
 `.github/workflows/lean_action_ci.yml` has three jobs:
 
-* `build`: restores `.lake` from earlier runs, runs `scripts/check-tauceti-pin.py` (the Tau Ceti
-  security rule, see `CLAUDE.md`) and `lake exe mathlib/cache get`, then builds the Lean library
-  (`leanprover/lean-action`, without its Mathlib cache step, `lake test` and `lake lint`).
-* `site`: restores the Verso and project builds, runs `scripts/check-tauceti-pin.py`,
-  `check-deps.py` and `lake exe mathlib/cache get` at the root (the only Mathlib download), then
-  `site/build.sh`; uploads `site/_out/html-multi` as the Pages artifact. Verso's build and the
-  project build are cached. Runs on every push and pull request.
+* `build`: restores `.lake` from earlier runs and deletes Tau Ceti's build directory from it,
+  runs `scripts/check-tauceti-pin.py --ci` (the Tau Ceti security rule, see `CLAUDE.md`) and
+  `lake exe mathlib/cache get`, builds the Lean library (`leanprover/lean-action`, without its
+  Mathlib cache step, `lake test` and `lake lint`), runs the check again after the build, and
+  deletes Tau Ceti's build directory before saving the cache.
+* `site`: restores the Verso and project builds, runs `scripts/check-tauceti-pin.py --ci`,
+  `python3 -I site/check-deps.py` and `lake exe mathlib/cache get` at the root (the only
+  Mathlib download), then `site/build.sh`, and the check again after the build; uploads
+  `site/_out/html-multi` as the Pages artifact. Verso's build and the project build are cached
+  (never Tau Ceti's). Runs on every push and pull request.
 * `deploy`: on `main` only (push or manual run), publishes the artifact to GitHub Pages.
 
 The site therefore deploys on every push to `main` whose site build succeeds. On a pull request

@@ -113,11 +113,13 @@ project owner, are not negotiable:
   and both manifests, ancestry against `security-audit` and the bootstrap, that the
   `lakefile.toml` of Tau Ceti at the pin is the reviewed blob and that there is no
   `lakefile.lean`, that Mathlib, its dependencies and the toolchain are exactly Tau Ceti's,
-  every field of both manifests and every key of both of our lakefiles (allow-lists), the
-  local checkout, and the ways Lake can be redirected without touching our lakefile or manifest
+  every field of both manifests, the exact contents of both of our lakefiles, the local
+  checkout, and the ways Lake can be redirected without touching our lakefile or manifest
   (package overrides files, `lake --packages`, `LAKE_PKG_URL_MAP`, Reservoir and cache
-  endpoints, the artifact cache, CI flags). CI runs it before any `lake` command. A new key in
-  a lakefile or a new field in a manifest fails until the script's allow-list is updated.
+  endpoints, the artifact cache, CI flags). CI runs it before any `lake` command and again
+  after the build. Any change to a lakefile needs a matching, visible edit of the script (and
+  lakefiles are supervisor-only); a new field in a manifest fails until the script is
+  updated.
 - **Only the supervisor bumps the pin**, by the procedure below. Work-package agents never
   change it, nor `scripts/tauceti-reviewed.txt`.
 - **Never run anything from the Tau Ceti checkout** (`.lake/packages/TauCeti`): not its
