@@ -37,10 +37,10 @@ Call `x ∉ k` *small* if `n(x) > 0`. Since `n` is a difference of heights in an
   `σ_x + σ_y`, `σ_x`, `σ_x`) forces `n(x y) > n(x)`.
 * Lemma M (`n_mul_eq`): if `x, y` are `ψ`-independent, `x` small, `n(y) = n(1/y) = 0`, then
   `n(x y) = n(x)`: the same relation, now with symbols on three distinct lines
-  `σ_x`, `σ_x + μ σ_y`, `σ_x + σ_y` (`μ ≠ 0, 1`), forces all three heights to be equal.
+  `σ_x`, `σ_x + μ σ_y`, `σ_x + σ_y` (`μ ≠ 0, 1`), forces the heights `n(x)` and `n(x y)` to be
+  equal.
 * Lemma F (`n_eq_of_pow_eq`): `n(x) = n(x')` if `x = x'^M`, `1 - x = (1 - x')^M`; with `K`
-  perfect of characteristic `q`, every `x ∉ k` has `q^N`-th roots of this kind
-  (`exists_pow_eq`).
+  perfect of characteristic `q`, every `x` has `q^N`-th roots of this kind (`exists_pow_eq`).
 * `n_pow_mul_ge`: iterating Lemma P, `n(x^m y) ≥ n(y) + m` for `ψ`-independent small `x, y`.
 * `not_vAlgIndep_of_pos`: hence there are no two `ψ`-independent small elements (apply the
   previous point to a `q^N`-th root of `x` with `q^N > n(x y) - n(y)`).

@@ -47,8 +47,10 @@ $`0` ({cref "ss:reading"}[]), so such a $`\psi` satisfies the formal (A2) as wel
 
 When $`\chr L = 0`, (A4) is vacuous.
 The blueprint's use of (A4), "every homomorphism $`K^\times \to \ZZ` is trivial", is (eq:nohom) in
-Step A ({name}`nohom`); the formal proof uses it once, to show that the function $`\nu` of
-{cref "lem:gauge"}[] vanishes ({name}`CharPHyp.ν_eq_zero`).
+Step A ({name}`nohom`).
+The formal proof of {cref "prop:levels"}[] does not use (eq:nohom); it uses the same input,
+that $`K` is perfect of positive characteristic $`q`, to take $`q^N`-th roots in $`K`
+({name}`CharPHyp.exists_pow_eq`, {ref "ss:stepAtwo"}[Section 6.2.1]).
 The formal reduction to a perfect field $`K` also uses (A4), to know that the characteristic of
 $`K` is a prime $`q` when $`\chr L > 0` ({name}`theoremA_perfect_aux`); this use comes from the
 way the formal proof is organized and could be avoided by a case split on $`\chr K`.
@@ -62,6 +64,7 @@ tag := "ss:open"
 * *(1)* In positive characteristic the proof needs three $`\psi`-independent elements, for the
   seven-point configuration of {cref "lem:quadrangle"}[] in the proof of Lemma 6.3.
   It is not known whether {cref "thm:A"}[] holds with $`d = 2` in positive characteristic.
+  (Answered by the formalization, see below.)
 * *(2)* It is not known whether there is a homomorphism $`\psi` satisfying (A1)–(A3) with
   $`\chr K = 0 < \chr L`.
   Hypothesis (A4) enters only through the triviality of homomorphisms $`K^\times \to \ZZ`.
@@ -70,9 +73,14 @@ tag := "ss:open"
   characteristic, and in characteristic $`0` the question is of a different nature.
 :::
 
-The formal statements keep these hypotheses: $`d` is `if ringChar L = 0 then 2 else 3` in (A3),
-(A4) is `ringChar L ≠ 0 → ringChar K ≠ 0`, and {name}`theoremC` assumes an element of $`K`
-transcendental over the prime field.
+The first point is settled: {cref "thm:A"}[] holds with $`d = 2` in positive characteristic.
+{cref "prop:levels"}[] has a proof with two $`\psi`-independent elements which does not use
+Lemmas 6.2, 6.3 and 5.1 ({ref "ss:stepAtwo"}[Section 6.2.1]), and {cref "lem:K0"}[] (c) holds
+with two elements ({ref "ss:modelP"}[Section 6.3.2]).
+The formal statements of Theorems A–D therefore ask for two elements in every characteristic
+((A3) is indexed by `Fin 2`, and so are the families in {name}`theoremD`).
+They keep the other hypotheses: (A4) is `ringChar L ≠ 0 → ringChar K ≠ 0`, and
+{name}`theoremC` assumes an element of $`K` transcendental over the prime field.
 
 # What the formalization adds
 %%%
@@ -81,6 +89,11 @@ tag := "ss:formalAdds"
 
 The formalization found no false statement and no gap in the statements and proofs of the
 blueprint.
+It found a stronger theorem: {cref "thm:A"}[], and with it Theorems B, C and D, holds with two
+independent elements in every characteristic ({ref "ss:stepAtwo"}[Section 6.2.1]).
+With the new proof of {cref "prop:levels"}[], {cref "lem:trichotomy"}[], {cref "lem:quadrangle"}[],
+Lemmas 6.2 and 6.3 and (eq:nohom) are no longer needed for Theorem A; they are formalized
+nonetheless.
 Every numbered statement is formalized, except Lemma 3.1, whose uses are replaced by a different
 argument ({cref "ss:sepcrit"}[]), and Lemma 4.2 (b), which is formalized for $`j = 0`, the case
 used; every proof was checked, in both characteristics.
@@ -124,11 +137,11 @@ _Hypotheses that are not needed._
 
 _Steps that can be shortened._
 
-* {cref "prop:levels"}[]: the blueprint shows that $`\nu(-s) - \nu(s)` is a constant and then that
-  the constant vanishes; it suffices to show that it vanishes at each pair of $`\psi`-independent
-  elements separately ({name}`CharPHyp.ν_mul`).
-* {cref "lem:K0"}[] (c): four monomials $`x_1, x_2, x_3, x_1 x_2 x_3` suffice, instead of
-  $`p^2 + p + 1` lines ({name}`exists_notMem_span_four`).
+* {cref "prop:levels"}[]: a direct argument with two elements, in a model adapted to them,
+  replaces Lemmas 6.2, 6.3 and the homomorphism $`\nu` ({name}`CharPHyp.n_eq_zero`).
+* {cref "lem:K0"}[] (c): four elements $`x_1, x_2, x_1 x_2` and $`x_1/x_2` (if $`p \neq 2`) or
+  $`x_1 + x_2` (if $`p = 2`) suffice, instead of $`p^2 + p + 1` lines and three elements
+  ({name}`exists_notMem_span_four`).
 * {cref "prop:rational"}[]: the integers $`r_j` need not be compatible; of the factorization of the
   norm only one valuation is needed, and the degree (the order at $`\infty`) will do; and the
   factorization $`MN = p^\beta n'` is unnecessary ({ref "ss:stepCP"}[Section 6.6.2]).

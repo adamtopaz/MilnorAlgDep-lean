@@ -46,8 +46,8 @@ that
 * *(A1)* $`\ker \psi = k^\times`;
 * *(A2)* for every $`x \in K \sm k`, the elements $`\psi(x)` and $`\psi(1-x)` are algebraically
   dependent over $`l`;
-* *(A3)* there are $`x_1, \dots, x_d \in K` with $`\psi(x_1), \dots, \psi(x_d)` algebraically
-  independent over $`l`, where $`d = 2` if $`\chr L = 0` and $`d = 3` if $`\chr L > 0`;
+* *(A3)* there are $`x_1, x_2 \in K` with $`\psi(x_1), \psi(x_2)` algebraically independent
+  over $`l`;
 * *(A4)* if $`\chr L > 0`, then $`\chr K > 0`.
 
 Then $`\chr K = \chr L`, the field $`k` is relatively algebraically closed in $`K`, and there are
@@ -58,6 +58,13 @@ If $`(\tau', r')` is another such pair, then $`\tau' = \Frob^j \circ \tau` and
 $`r' = p^{-j} r` for some integer $`j`, where $`p` is the characteristic exponent; in
 characteristic $`0` the pair is unique.
 :::
+
+The blueprint asks in (A3) for $`d` elements, where $`d = 2` if $`\chr L = 0` and $`d = 3` if
+$`\chr L > 0`.
+The formalization proves the theorem with two elements in every characteristic: the blueprint uses
+the third element only in the proof of {cref "prop:levels"}[] and in {cref "lem:K0"}[] (c), and
+both go through with two ({ref "ss:stepAtwo"}[Section 6.2.1], {ref "ss:modelP"}[Section 6.3.2]).
+This strengthening is new; it answers the first open point of the blueprint ({cref "ss:open"}[]).
 
 In Lean, Theorem A is stated for a perfect field $`L` (then $`L^i = L` and $`l^i = l`) and for an
 arbitrary field $`L`, and the uniqueness clause is stated separately, again for a perfect and for
@@ -72,7 +79,7 @@ The homomorphism $`\psi` is an additive homomorphism `Additive Kˣ →+ V l L`, 
 Hypothesis (A2) quantifies over pairs of units `x`, `y` with `x + y = 1`, so that $`1 - x` is
 never a junk value, and "algebraically dependent" is the negation of
 {name}`VAlgIndep`.
-In (A3) the number $`d` is `if ringChar L = 0 then 2 else 3`; Lean's `ringChar` is $`0` in
+In (A3) the family is indexed by `Fin 2`, in every characteristic; Lean's `ringChar` is $`0` in
 characteristic $`0`.
 
 {docstring MilnorAlgDep.theoremA_perfect_unique}
@@ -172,9 +179,8 @@ The projection $`\Kr_1(L) = L^\times \otimes \QQ \to V_{L|l_0}` is
 {docstring MilnorAlgDep.theoremC_unique}
 
 :::thm "D" (title := "Isomorphisms") (tag := "thm:D")
-Let $`K` and $`L` be fields each of which contains three elements that are algebraically
-independent over the prime field; if one of them has characteristic $`0`, two such elements
-suffice.
+Let $`K` and $`L` be fields each of which contains two elements that are algebraically
+independent over the prime field.
 Then every isomorphism of graded $`\QQ`-algebras $`\varphi \colon \Kr_*(K) \to \Kr_*(L)` is of
 the form $`r^{\deg} \circ \tau_*` for an isomorphism of fields $`\tau \colon K^i \to L^i` and
 some $`r \in \QQ^\times`.
@@ -183,9 +189,9 @@ In particular $`K^i \cong L^i`.
 
 {docstring MilnorAlgDep.theoremD}
 
-"If one of them has characteristic $`0`, two such elements suffice" is read as: both fields
-contain $`d` algebraically independent elements, where $`d = 2` if one of the characteristics is
-$`0` and $`d = 3` otherwise.
+The blueprint asks for three such elements unless one of the fields has characteristic $`0`;
+since Theorem A only needs two elements in (A3), two suffice in every characteristic, and the
+formal statement asks for families indexed by `Fin 2`.
 An isomorphism of graded algebras is an algebra isomorphism `φ` which is graded (`hφ`).
 Its inverse is then graded too ({name}`MilnorKQ.IsGraded.symm`), because the Milnor ring is the
 direct sum of its graded pieces ({name}`MilnorKQ.gradedAlgebra`).
@@ -236,9 +242,14 @@ One has to choose a non-perfect _model_ $`L_A \subset L` and use $`\Omega_{L_A|l
 sees the elements of the correct Frobenius _level_.
 The whole difficulty is to show that $`\psi(x)` and $`\psi(1-x)` have the same level
 ({cref "prop:levels"}[]).
-This is where three independent elements and hypothesis (A4) are used: a configuration of seven
-points shows that the level discrepancy is a homomorphism $`K^\times \to \ZZ`, which must vanish
-because $`K^\times` is divisible by the characteristic.
+In the blueprint this is where three independent elements and hypothesis (A4) are used: a
+configuration of seven points shows that the level discrepancy is a homomorphism
+$`K^\times \to \ZZ`, which must vanish because $`K^\times` is divisible by the characteristic.
+The formal proof uses a shorter argument with two independent elements
+({ref "ss:stepAtwo"}[Section 6.2.1]): the level discrepancy is a difference of heights in any
+model, and in a model adapted to two elements the identity above shows that it grows along
+products of elements where it is positive, which is incompatible with the divisibility of
+$`K^\times` by the characteristic.
 Once this is known, the characteristic $`0` computation runs in the model.
 
 A reader interested only in characteristic $`0` can skip {ref "sec:levels"}[Chapters 3–5],
@@ -284,7 +295,9 @@ tag := "ss:status"
 The blueprint is an unrefereed working draft.
 The statements go beyond the literature cited (in the transcendence degree, and in allowing
 non-surjective homomorphisms), so it should be read as a detailed proposal for a proof.
-Its proofs are now machine-checked in full.
+Its proofs are now machine-checked in full, except that {cref "prop:levels"}[] is proved by a
+different argument, which needs only two independent elements; so the formal Theorems A–D are
+stronger than the blueprint's in positive characteristic ($`d = 2` instead of $`3`).
 
 The library `MilnorAlgDep` contains no `sorry`, and the main theorems depend only on the three
 standard axioms of Lean and Mathlib.
@@ -352,6 +365,8 @@ In positive characteristic the blueprint names as the steps carrying most of the
 first places to look for a mistake, {cref "lem:trichotomy"}[], {cref "lem:quadrangle"}[],
 {cref "lem:gauge"}[], {cref "lem:cocycle"}[] and {cref "prop:rational"}[].
 All of them are formalized, and none needed a correction.
+The first four are no longer used by the formal proof of Theorem A, whose proof of
+{cref "prop:levels"}[] takes a different route ({ref "ss:stepAtwo"}[Section 6.2.1]).
 The formalization found no error in the statements and proofs of the blueprint (the only
 inaccuracy is a missing "distinct" in an example, {cref "ss:lax"}[]); it found hypotheses that are
 not needed and arguments that can be simplified, which are recorded where they occur and

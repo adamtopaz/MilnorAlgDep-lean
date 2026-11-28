@@ -21,6 +21,10 @@ subfield, and $`\Gamma = \Gamma(L)`.
 Two transcendental elements of a point are compared by how far apart they are in the Frobenius
 direction: this is their level.
 These chapters are only needed in positive characteristic.
+Since the formal proof of {cref "prop:levels"}[] takes a different route
+({ref "ss:stepAtwo"}[Section 6.2.1]), {cref "lem:trichotomy"}[] and
+{ref "sec:quadrangle"}[Chapter 5] are no longer used by the formal proof of Theorem A; they are
+formalized nonetheless.
 
 All results of these three chapters except Lemma 3.1 are formalized (Lemma 4.2 (b) only for
 $`j = 0`, the case used), for $`p` prime; so $`\Gamma = \ZZ`, and $`\Frob^j` is

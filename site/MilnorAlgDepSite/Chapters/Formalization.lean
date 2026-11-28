@@ -60,8 +60,10 @@ MilnorAlgDep/
     Trichotomy.lean       Lemma 4.6                           4.4
     Quadrangle.lean       Lemma 5.1                           5
     LevelV.lean           levDiffV, hgtV, CharPHyp, (eq:sum)  6.1.1
-    StepA.lean            Lemmas 6.2, 6.3, Prop. 6.1          6.2
-    AdaptedModel.lean     W, dlog_A, K₀, Lemmas 6.4, 6.5, τ   6.3.2, 6.5
+    StepA.lean            n, Lemmas 6.2, 6.3                  6.2
+    DLogA.lean            W, dlog_A, Lemma 6.4                6.3.2
+    StepATwo.lean         Prop. 6.1 with two elements         6.2.1
+    AdaptedModel.lean     K₀, Lemma 6.5, τ                    6.3.2, 6.5
     StepCFields.lean      eigenvalue lemma, norm argument     6.6.2
     StepC.lean            (eq:roots), Lemmas 6.10-6.12        6.5.1, 6.6.2
     Main.lean             τ on K, Theorem A, char L > 0       6.7
@@ -100,6 +102,9 @@ The statements of Theorems A–D and the definitions they mention ({name}`V`, th
 {name}`VOf.cls`, {name}`VAlgIndep`, and {name}`MilnorKQ` with its grading) were written and
 reviewed at the start of the formalization, before any proof, and were changed afterwards only by
 explicit decision; this text calls them the _frozen_ statements.
+The one change to the hypotheses of Theorems A–D, made after the whole blueprint had been
+formalized, is a strengthening: (A3) asks for two elements in every characteristic instead of
+three in positive characteristic ({ref "ss:stepAtwo"}[Section 6.2.1]).
 `TheoremA.lean` contains the frozen statements of Theorem A, each proved by forwarding to a theorem
 with the same statement ({ref "ss:assembly"}[Section 6.7.1]).
 
@@ -135,8 +140,8 @@ The following encoding choices are made throughout.
   "dependent", also covers the case that one of the elements is $`0`; this is how the blueprint's
   "dependent, or one of them is $`0`" appears.
 * _Characteristic._ `ringChar L` is $`0` in characteristic $`0` and $`p` in characteristic $`p`;
-  it is used in (A3) (where $`d` is `if ringChar L = 0 then 2 else 3`) and in (A4)
-  (`ringChar L ≠ 0 → ringChar K ≠ 0`).
+  it is used in (A4) (`ringChar L ≠ 0 → ringChar K ≠ 0`); (A3) asks for a family indexed by
+  `Fin 2` in every characteristic.
   `ringExpChar L`, the characteristic exponent, is $`1` in characteristic $`0`; it is the $`p` of
   the uniqueness statements, and the Frobenius is `frobeniusEquiv L (ringExpChar L)`, raised to
   integer powers.
@@ -307,9 +312,11 @@ tag := "ss:table"
   * Lemma 6.3
   * {name}`CharPHyp.c_add_c`
 *
-  * (eq:nu), Proposition 6.1
-  * {name}`CharPHyp.ν_neg_mul`, {name}`CharPHyp.exists_addMonoidHom_eq_ν`,
-    {name}`CharPHyp.n_eq_zero`, {name}`CharPHyp.levDiffV_one_sub`, {name}`CharPHyp.hgtV_one_sub`
+  * Proposition 6.1 (two elements)
+  * {name}`exists_trBasis_pair`, {name}`symbolV`, {name}`ite_symbolV_add`,
+    {name}`CharPHyp.n_lt_n_mul`, {name}`CharPHyp.n_mul_eq`, {name}`CharPHyp.n_eq_of_pow_eq`,
+    {name}`CharPHyp.not_vAlgIndep_of_pos`, {name}`CharPHyp.n_eq_zero`,
+    {name}`CharPHyp.levDiffV_one_sub`, {name}`CharPHyp.hgtV_one_sub`
 *
   * Lemma 6.4, $`\Gamma = 0`
   * {name}`dlog`, {name}`dlog_injective`,
@@ -548,15 +555,19 @@ _Theorem A_ ({ref "sec:main"}[Chapter 6]).
   differentials in the model of two elements ({name}`isNormalized_of_coords`), instead of the
   irreducible relation of the triple and Lemma 3.1.
 * _Proposition 6.1._
-  The constant $`\delta_0 = \nu(-s) - \nu(s)` is shown to vanish at each pair of
-  $`\psi`-independent elements directly, without proving first that it is a constant; the
-  homomorphism $`\chi` computes $`\varrho` with the fixed element $`x_1`.
+  The blueprint's proof, through (eq:nu) and (eq:nohom), needs three independent elements.
+  The formal proof is a different argument with two ({ref "ss:stepAtwo"}[Section 6.2.1]): the
+  level discrepancy $`n` is a difference of heights in a model adapted to two elements, the
+  identity $`1 - xy = (1 - x)(1 - u)` gives $`n(xy) > n(x)` for independent $`x, y` with
+  $`n(x), n(y) > 0`, and $`q`-th roots in $`K` make this impossible.
+  So Theorem A holds with $`d = 2` in every characteristic.
 * _Lemmas 6.4 and 6.5._
   $`W` is defined as the set of elements with a representative in $`L_A` ({name}`W`), which is
   visibly a subgroup, and identified with $`\{0\} \cup \{\hgt \geq 0\}` afterwards
   ({name}`mem_W_iff`).
-  In Lemma 6.5 (c) four monomials $`x_1, x_2, x_3, x_1 x_2 x_3` replace the $`p^2 + p + 1` lines
-  of $`\mathbf P^2(\FF_p)` ({name}`exists_notMem_span_four`).
+  In Lemma 6.5 (c) four elements $`x_1, x_2, x_1 x_2` and $`x_1/x_2` or $`x_1 + x_2` (for
+  $`p \neq 2` and $`p = 2`) replace the $`p^2 + p + 1` lines of $`\mathbf P^2(\FF_p)` and the
+  third element ({name}`exists_notMem_span_four`).
 * _Lemma 6.8 and Proposition 6.9._
   $`\tau` is defined on $`\mathcal N` with one fixed primitive element $`z_0`, and its
   multiplicativity on $`\mathcal N` is never needed separately; $`\tau(-1) = -1` is obtained from

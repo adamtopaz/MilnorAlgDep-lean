@@ -15,7 +15,10 @@ tag := "sec:quadrangle"
 %%%
 
 The quadrangle lemma produces consistent levels on a configuration of seven points; it is the
-geometric input of Step A ({cref "sec:stepA"}[]).
+geometric input of the blueprint's Step A ({cref "sec:stepA"}[]), through {cref "lem:cocycle"}[].
+The formal proof of {cref "prop:levels"}[] uses a different argument
+({ref "ss:stepAtwo"}[Section 6.2.1]), so the formal proof of Theorem A does not depend on this
+chapter; the lemma is formalized nonetheless.
 We keep the assumptions of {ref "sec:levels"}[Chapter 3].
 
 :::lem "5.1" (title := "Quadrangle") (tag := "lem:quadrangle")

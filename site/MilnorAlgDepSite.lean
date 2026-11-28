@@ -29,8 +29,8 @@ A companion to the Lean 4 / Mathlib formalization
 Let $`K` and $`L` be fields and let $`\psi` be a homomorphism from $`K^\times` to the rational
 multiplicative group of $`L` modulo constants.
 If $`\psi` is injective modulo constants, if $`\psi(x)` and $`\psi(1-x)` are always
-algebraically dependent, and if the image of $`\psi` contains two (in positive characteristic:
-three) algebraically independent elements, then $`\psi` is a rational multiple of the map induced
+algebraically dependent, and if the image of $`\psi` contains two algebraically independent
+elements, then $`\psi` is a rational multiple of the map induced
 by an embedding of $`K` into the perfect closure of $`L` ({cref "thm:A"}[]).
 The proof is elementary: it uses Kähler differentials, separability and, in positive
 characteristic, a bookkeeping of Frobenius twists.
@@ -38,8 +38,7 @@ characteristic, a bookkeeping of Frobenius twists.
 As a consequence, every homomorphism between rational Milnor $`K`-rings of fields which is
 injective in degree one and non-degenerate comes from an embedding of fields
 ({cref "thm:B"}[], {cref "thm:C"}[]).
-In particular a field of absolute transcendence degree at least $`3` (at least $`2` in
-characteristic $`0`) is determined up to purely inseparable extensions by $`\QQ \otimes \KM_*`
+In particular a field of absolute transcendence degree at least $`2` is determined up to purely inseparable extensions by $`\QQ \otimes \KM_*`
 ({cref "thm:D"}[]).
 
 The text follows the blueprint `blueprint/milnor-k-fields.tex`, chapter by chapter and with the
