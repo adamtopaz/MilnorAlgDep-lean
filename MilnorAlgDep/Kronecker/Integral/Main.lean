@@ -8,9 +8,8 @@ public import Mathlib.Algebra.Algebra.Hom.Rat
 /-!
 # The integral Kronecker theorem for rational function fields
 
-Kronecker programme, integral theorem for function fields of curves (issue #35), following the
-written proof `R5` ("Integral Milnor K-rings of function fields of curves over fields algebraic
-over ℚ"), Theorems 1 and 2: the assembly of items E2, E16 and E17 of R5 §9.
+Theorems 1 and 2 of the proof of the integral theorem for curves (Kronecker programme,
+issue #35): the assembly of items E2, E16 and E17 of §9.
 
 **Theorem.** Let `k` and `l` be fields of characteristic `0`, with `k` algebraic over `ℚ`. Every
 isomorphism of graded rings `φ : K^M_*(k(t)) ≃ K^M_*(l(t))` between the integral Milnor rings is
@@ -20,28 +19,29 @@ induced by a field isomorphism `τ : k(t) ≃ l(t)` up to the sign `(-1)^n` in d
 and the graded ring automorphisms of `K^M_*(ℚ(t))` are exactly the `τ_*` and `(-1)^deg ∘ τ_*`
 for the field automorphisms `τ` of `ℚ(t)`.
 
-This is the integral Kronecker theorem for curves in the genus-zero case. It needs no arithmetic
-input: neither the vanishing of `ℚ ⊗ K₂` of the constants (`Kronecker/Tate.lean`) nor finiteness
-of torsion points on curves in `𝔾_m²` (`Kronecker/Lang/`), the two inputs of the approach with
-rational coefficients (`notes/kronecker.tex`). The only use of "`k` algebraic over `ℚ`" is to show
-that the degree-one part of `φ` maps the constants onto the constants (R5 Proposition 4.1 (d));
-for arbitrary constant fields of characteristic `0` this is the hypothesis (T1) of
+This is the integral Kronecker theorem for curves in the case of rational function fields
+(genus 0 with a rational point). It needs no arithmetic input: neither the vanishing of
+`ℚ ⊗ K₂` of the constants (`Kronecker/Tate.lean`) nor finiteness of torsion points on curves
+in `𝔾_m²` (`Kronecker/Lang/`), the two inputs of the approach with rational coefficients
+(`notes/kronecker.tex`). The only use of "`k` algebraic over `ℚ`" is to show that the
+degree-one part of `φ` maps the constants onto the constants (Proposition 4.1 (d)); for
+arbitrary constant fields of characteristic `0` this is the hypothesis (T1) of
 `MilnorK.exists_eq_mapEquiv_of_map_mem_iff`.
 
 ## Ingredients
 
-* Degree one and tame symbols (R5 §1.1, §1.2, E2), `Kronecker/Integral/Milnor.lean`: the degree-one
+* Degree one and tame symbols (§1.1, §1.2, E2), `Kronecker/Integral/Milnor.lean`: the degree-one
   part `ψ : Kˣ ≃* Lˣ` of `φ` (`MilnorK.degOneEquiv`), and `ψ`, `ψ⁻¹` are tame-compatible because
   `{ψ z, ψ (1 - z)} = 0` and the tame symbol (Tau Ceti's `Valuation.tameSymbol`) extends to
   `K^M_*`.
-* The local theory (R5 Lemma 2.2, E3, E8–E10): the partial places of a tame pair are places
+* The local theory (Lemma 2.2, E3, E8–E10): the partial places of a tame pair are places
   (`Kronecker/Places.lean`), applied to `(ord_P ∘ ψ, [ψ])` (`Kronecker/Integral/TamePair.lean`),
   gives a bijection of points with signs `r_P = ±1` (`Kronecker/Integral/Local.lean`).
-* The constants (R5 Proposition 4.1, E4–E6), `Kronecker/Integral/Constants.lean`: if `k` is
+* The constants (Proposition 4.1, E4–E6), `Kronecker/Integral/Constants.lean`: if `k` is
   algebraic over `ℚ`, `ψ⁻¹(lˣ) = kˣ`.
-* The signs (R5 Proposition 4.2, E12–E13), `Kronecker/Integral/Signs.lean`: all `r_P` are equal,
+* The signs (Proposition 4.2, E12–E13), `Kronecker/Integral/Signs.lean`: all `r_P` are equal,
   by (C5) on `K`.
-* Additivity (R5 §3, E14–E15): `Kronecker/Additivity.lean` (additivity from zeros, poles and the
+* Additivity (§3, E14–E15): `Kronecker/Additivity.lean` (additivity from zeros, poles and the
   fibre over one) and `Kronecker/Integral/Global.lean` (the field isomorphism); the abstract
   theorem is `Kronecker/Integral/Theorem.lean` (E16).
 * Curve data for `k(t)` (E17), `Kronecker/Integral/RatFunc.lean`: the places of `k(t)` (Tau
@@ -68,6 +68,8 @@ for arbitrary constant fields of characteristic `0` this is the hypothesis (T1) 
 * Curves of positive genus: the abstract theorem applies to any curve data with (C5), but curve
   data are constructed only for rational function fields; for a curve of positive genus they need
   Riemann–Roch (in particular for (C5), Lemma R).
+* Function fields that are not rational, including genus-0 curves without a rational point (they
+  need curve data from Riemann–Roch; see `Kronecker/Integral/FunctionField/` once it lands).
 * Rational coefficients (`ℚ ⊗ K^M_*`): the proof uses that the degree-one part of `φ` is a group
   isomorphism `Kˣ ≃* Lˣ` (not a map to `Lˣ ⊗ ℚ`), for instance to extend it by `0 ↦ 0` to a map
   `K → L`.
@@ -167,8 +169,8 @@ section Abstract
 variable {K L : Type*} [Field K] [Field L] {k : Subfield K} {l : Subfield L} {X Y : Type*}
 
 /-- **The integral Kronecker theorem for curves, Milnor form, with hypothesis (T1)** (Kronecker
-programme, integral theorem, R5 Proposition 3.5 with Lemma 2.2 and Proposition 4.2; items E2 and
-E16 of R5 §9; issue #35). Let `(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with
+programme, integral theorem, Proposition 3.5 with Lemma 2.2 and Proposition 4.2; items E2 and
+E16 of §9; issue #35). Let `(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with
 (C5) on `K`. Let `φ : K^M_*(K) ≃+* K^M_*(L)` be an isomorphism of graded rings whose degree-one
 part `ψ : Kˣ ≃* Lˣ` maps the constants onto the constants: `c ∈ k ↔ ψ c ∈ l` (T1). Then
 `φ = τ_*` or `φ = (-1)^deg ∘ τ_*` for a field isomorphism `τ : K ≃+* L`. -/
@@ -182,7 +184,7 @@ theorem exists_eq_mapEquiv_of_map_mem_iff [CharZero K] [CharZero L]
   exact ⟨τ, hτ.imp (eq_mapEquiv_of_degOneEquiv hφ) (eq_negDeg_mapEquiv_of_degOneEquiv hφ)⟩
 
 /-- **The integral Kronecker theorem for curves over constants algebraic over `ℚ`, Milnor form**
-(Kronecker programme, integral theorem, R5 Theorem 2; items E2 and E16 of R5 §9; issue #35). Let
+(Kronecker programme, integral theorem, Theorem 2; items E2 and E16 of §9; issue #35). Let
 `(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with (C5) on `K` and every element
 of `k` algebraic over `ℚ`. Then every isomorphism of graded rings `φ : K^M_*(K) ≃+* K^M_*(L)` is
 `τ_*` or `(-1)^deg ∘ τ_*` (multiplication by `(-1)^n` in degree `n`, `MilnorK.negDeg`) for a field
@@ -194,7 +196,7 @@ theorem exists_eq_mapEquiv_of_isAlgebraic [CharZero K] [CharZero L]
   exists_ringEquiv_eq_mapEquiv_of_isGraded DK DL
     (fun ψ hψ hψ' ↦ exists_ringEquiv_of_isAlgebraic DK DL hkQ hC5 ψ hψ hψ') φ hφ
 
-/-- **Uniqueness in the integral Kronecker theorem for curves** (R5 Theorem 2): under the
+/-- **Uniqueness in the integral Kronecker theorem for curves** (Theorem 2): under the
 hypotheses of `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, the field isomorphism `τ` with
 `φ = τ_*` or `φ = (-1)^deg ∘ τ_*` is unique (and only one of the two cases occurs,
 `MilnorK.mapEquiv_ne_trans_negDeg`). -/
@@ -205,7 +207,7 @@ theorem existsUnique_eq_mapEquiv_of_isAlgebraic [CharZero K] [CharZero L]
   obtain ⟨τ, hτ⟩ := exists_eq_mapEquiv_of_isAlgebraic DK DL hkQ hC5 φ hφ
   exact ⟨τ, hτ, fun τ' hτ' ↦ eq_of_eq_mapEquiv_or hτ' hτ⟩
 
-/-- **The graded ring isomorphisms of integral Milnor rings of curves** (R5 Theorem 2): under the
+/-- **The graded ring isomorphisms of integral Milnor rings of curves** (Theorem 2): under the
 hypotheses of `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, a ring isomorphism
 `φ : K^M_*(K) ≃+* K^M_*(L)` is graded if and only if it is `τ_*` or `(-1)^deg ∘ τ_*` for a field
 isomorphism `τ : K ≃+* L`. -/
@@ -236,10 +238,11 @@ theorem _root_.MilnorAlgDep.Kronecker.RatFuncCurve.isAlgebraic_of_mem_constants 
 variable {k l : Type*} [Field k] [Field l] [CharZero k] [CharZero l]
 
 /-- **The integral Kronecker theorem for rational function fields** (Kronecker programme,
-integral theorem, R5 Theorem 2 in genus `0`; items E2, E16, E17 of R5 §9; issue #35). Let `k` and
-`l` be fields of characteristic `0`, with `k` algebraic over `ℚ`. Then every isomorphism of graded
-rings `φ : K^M_*(k(t)) ≃+* K^M_*(l(t))` of integral Milnor rings is `τ_*` or `(-1)^deg ∘ τ_*`
-(multiplication by `(-1)^n` in degree `n`) for a field isomorphism `τ : k(t) ≃+* l(t)`. -/
+integral theorem, Theorem 2 for rational function fields (genus 0 with a rational point); items
+E2, E16, E17 of §9; issue #35). Let `k` and `l` be fields of characteristic `0`, with `k`
+algebraic over `ℚ`. Then every isomorphism of graded rings `φ : K^M_*(k(t)) ≃+* K^M_*(l(t))` of
+integral Milnor rings is `τ_*` or `(-1)^deg ∘ τ_*` (multiplication by `(-1)^n` in degree `n`)
+for a field isomorphism `τ : k(t) ≃+* l(t)`. -/
 theorem exists_eq_mapEquiv_ratFunc [Algebra.IsAlgebraic ℚ k]
     (φ : MilnorK (RatFunc k) ≃+* MilnorK (RatFunc l))
     (hφ : IsGraded (φ : MilnorK (RatFunc k) →+* MilnorK (RatFunc l))) :

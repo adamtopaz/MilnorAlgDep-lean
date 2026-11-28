@@ -6,26 +6,26 @@ import Mathlib.Tactic.Linarith
 /-!
 # The signs
 
-Kronecker programme, integral theorem for function fields of curves (issue #35), R5
-Proposition 4.2 (items E12, E13 of R5 §9): all ramification signs `r_P` of the local
-correspondence are equal.
+Proposition 4.2 (items E12, E13 of §9) of the proof of the integral theorem for curves
+(Kronecker programme, issue #35): all ramification signs `r_P` of the local correspondence
+are equal.
 
 ## Main statements
 
-* `Kronecker.LocalCorrespondence.finsum_zero_le_finsum_pole`: R5 Proposition 4.2 (ii), in the
+* `Kronecker.LocalCorrespondence.finsum_zero_le_finsum_pole`: Proposition 4.2 (ii), in the
   form used here. If `ψ x ≠ 1`, then `∑_{P : x ≡ 1 at π P} deg P ≤ ∑_P deg P · max (-ord_P ψ x, 0)`:
   `1 - ψ x` vanishes at every `P` with `x ≡ 1` at `π P` (exactness), and its poles are those of
   `ψ x`, with the same orders (product formula on `L`).
-* `Kronecker.LocalCorrespondence.r_eq_r`: **R5 Proposition 4.2**, from (C5) and (C3) on `K`.
+* `Kronecker.LocalCorrespondence.r_eq_r`: **Proposition 4.2**, from (C5) and (C3) on `K`.
 
 ## Remarks on the proof
 
-The proof follows R5 §4.2 (iii) but is arranged slightly differently: with
+The proof follows §4.2 (iii) but is arranged slightly differently: with
 `a P = deg P · [F ≡ 1 at π P]`, `b P = deg P · [F ≡ 0 at π P]` and `s P = [r_P = -1]`, the
 inequality (ii) applied to `F` and to `1 - F` reads `∑ a ≤ ∑ s b` and `∑ b ≤ ∑ s a` (here the
 simplicity of the zeros of `F` and of `1 - F` and the fact that the only pole is over `Pm` are
-used); adding, `∑ (1 - s) (a + b) ≤ 0`, which fails at `Pp`. The identity (i) of R5 is not
-needed.
+used); adding, `∑ (1 - s) (a + b) ≤ 0`, which fails at `Pp`. The identity (i) of Proposition 4.2
+is not needed.
 -/
 
 @[expose] public section
@@ -43,7 +43,7 @@ namespace LocalCorrespondence
 
 variable (C : LocalCorrespondence DK DL ψ)
 
-/-- **R5 Proposition 4.2 (ii)**, item E12 (Kronecker programme, integral theorem; issue #35), in
+/-- **Proposition 4.2 (ii)**, item E12 (Kronecker programme, integral theorem; issue #35), in
 the form used here: if `ψ x ≠ 1`, the degree of the set of points `P` with `x ≡ 1` at `π P` is at
 most the degree of the pole divisor of `ψ x`. -/
 theorem finsum_zero_le_finsum_pole {x : Kˣ} (hx1 : (ψ x : L) ≠ 1) :
@@ -124,7 +124,7 @@ lemma eq_exp_neg_one_of_le_of_lt {a : ℤᵐ⁰} (h₁ : exp (-1) ≤ a) (h₂ :
   rw [exp_injective.eq_iff]
   omega
 
-/-- **R5 Proposition 4.2**, items E12, E13 (Kronecker programme, integral theorem; issue #35):
+/-- **Proposition 4.2**, items E12, E13 (Kronecker programme, integral theorem; issue #35):
 if `K` satisfies (C5) (Lemma R) and has characteristic `0` (so that (C3)
 applies to infinitely many constants), all ramification signs `r_P` are equal.
 

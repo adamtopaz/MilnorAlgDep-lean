@@ -9,10 +9,9 @@ public import Mathlib.RingTheory.Valuation.ValuationSubring
 /-!
 # Curve data and tame compatibility
 
-Kronecker programme, integral theorem for function fields of curves (issue #35), following the
-written proof `R5` ("Integral Milnor K-rings of function fields of curves over fields algebraic
-over ℚ"), §1.3 and §9. This file is the interface of the work package: the abstract data of a
-curve (`Kronecker.CurveData`) and the condition on a group homomorphism `ψ : Kˣ →* Lˣ` which
+Following §1.3 and §9 of the proof of the integral theorem for curves (Kronecker programme,
+issue #35). This file is the interface of the work package: the abstract data of a curve
+(`Kronecker.CurveData`) and the condition on a group homomorphism `ψ : Kˣ →* Lˣ` which
 replaces "`ψ` is the degree-one part of a homomorphism of graded rings
 `K^M_*(K) → K^M_*(L)`" (`Kronecker.IsTameCompatible`).
 
@@ -25,14 +24,14 @@ is `v Q (y - 1) < 1` (for a unit `y : Kˣ`: `y ∈ CurveData.oneUnits Q`, the gr
 
 ## Main definitions
 
-* `Kronecker.CurveData K k Pt`: the curve data of R5 §9: valuations `v Q` (`Q : Pt`) trivial on
+* `Kronecker.CurveData K k Pt`: the curve data of §9: valuations `v Q` (`Q : Pt`) trivial on
   `k`, with uniformizers, degrees `deg Q > 0`, and (C1) finiteness, product formula and
   "no zeros or poles implies constant", (C2) every discrete valuation ring of `K` containing `k`
-  is some `O_Q`, (C3) finite ramification. Two fields are added to the list of R5 §9, both of
+  is some `O_Q`, (C3) finite ramification. Two fields are added to the list of §9, both of
   which are needed by the proof (see the docstring of `CurveData`): `Pt` is non-empty, and no two
   elements of `K` are algebraically independent over `k` (`trdeg (K | k) ≤ 1`).
 * `Kronecker.CurveData.C4`, `Kronecker.CurveData.C5`: weak Riemann–Roch (C4) and Lemma R (C5)
-  of R5 §1.3; `Kronecker.CurveData.C5.c4`.
+  of §1.3; `Kronecker.CurveData.C5.c4`.
 * `Kronecker.CurveData.ord`, `Kronecker.CurveData.oneUnits`.
 * `Kronecker.CurveData.tameUnit`: the unit `(-1)^(m n) a^n b^(-m)` whose residue at `P` is the
   tame symbol `∂_P {a, b}` (`m = ord_P a`, `n = ord_P b`).
@@ -42,7 +41,7 @@ is `v Q (y - 1) < 1` (for a unit `y : Kˣ`: `y ∈ CurveData.oneUnits Q`, the gr
 ## Main statements
 
 * `Kronecker.IsTameCompatible.zpow_mem_oneUnits`: the instance `ord_P (ψ (1 - z)) = 0`, which
-  reads `ψ (1 - z) ^ (ord_P (ψ z)) ≡ 1` at `P` (R5 §1.2: "one entry is a unit").
+  reads `ψ (1 - z) ^ (ord_P (ψ z)) ≡ 1` at `P` (§1.2: "one entry is a unit").
 * `Kronecker.IsTameCompatible.smul_cls_eq`: the image of the tame relation in
   `κ(P)ˣ ⊗ ℚ`, in the form of hypothesis (ii) of `MilnorAlgDep.TamePair`.
 -/
@@ -55,7 +54,7 @@ namespace Kronecker
 
 open WithZero Function
 
-/-- **Curve data** (Kronecker programme, integral theorem, R5 §9 "Definition (curve data)";
+/-- **Curve data** (Kronecker programme, integral theorem, §9 "Definition (curve data)";
 issue #35). A field `K` with a subfield `k` (the constants), a type `Pt` of points, and for each
 point `Q` a valuation `v Q : Valuation K ℤᵐ⁰` (normalized: a uniformizer has value `exp (-1)`)
 trivial on `k`, with positive degrees `deg Q`, such that
@@ -69,13 +68,13 @@ trivial on `k`, with positive degrees `deg Q`, such that
 * (C3) finite ramification: for `t ∉ k`, only finitely many `e ∈ k` have `ord_Q (t - e) ≥ 2`
   (`v Q (t - e) < exp (-1)`) at some point `Q`.
 
-Two conditions are added to the list of R5 §9, both satisfied by the function field of a curve
+Two conditions are added to the list of §9, both satisfied by the function field of a curve
 and both needed by the proof:
 
 * `Pt` is non-empty (otherwise (C1) forces `K = k`, and the main theorem fails for `K = k`,
   `L = l`, where any group isomorphism `kˣ ≃* lˣ` satisfies all hypotheses);
 * no two elements of `K` are algebraically independent over `k` (`trdeg (K | k) ≤ 1`): this is
-  the hypothesis of the places theorem (`MilnorAlgDep.TamePair.exists_sign`) used in R5
+  the hypothesis of the places theorem (`MilnorAlgDep.TamePair.exists_sign`) used in
   Lemma 2.2 (1).
 
 The characteristic is not part of the data; the theorems assume `CharZero K`. -/
@@ -116,12 +115,12 @@ namespace CurveData
 
 variable {K : Type*} [Field K] {k : Subfield K} {Pt : Type*} (D : CurveData K k Pt)
 
-/-- (C4) of R5 §1.3, *weak Riemann–Roch*: for points `Q₁ ≠ Q₂` there is `f ≠ 0` with poles only
+/-- (C4) of §1.3, *weak Riemann–Roch*: for points `Q₁ ≠ Q₂` there is `f ≠ 0` with poles only
 at `Q₁` and a zero at `Q₂`. (Kronecker programme, integral theorem; issue #35.) -/
 def C4 : Prop :=
   ∀ Q₁ Q₂ : Pt, Q₁ ≠ Q₂ → ∃ f : K, f ≠ 0 ∧ (∀ Q, Q ≠ Q₁ → D.v Q f ≤ 1) ∧ D.v Q₂ f < 1
 
-/-- (C5) of R5 §1.3, *Lemma R*: for points `Q₁ ≠ Q₂` there is `f ≠ 0` whose only pole is `Q₁`,
+/-- (C5) of §1.3, *Lemma R*: for points `Q₁ ≠ Q₂` there is `f ≠ 0` whose only pole is `Q₁`,
 whose zeros are all simple, and which has a zero at `Q₂`. (Kronecker programme, integral
 theorem; issue #35.) -/
 def C5 : Prop :=
@@ -130,7 +129,7 @@ def C5 : Prop :=
 
 variable {D}
 
-/-- (C5) implies (C4) (R5 §9). -/
+/-- (C5) implies (C4) (§9). -/
 theorem C5.c4 (h : D.C5) : D.C4 := by
   intro Q₁ Q₂ hne
   obtain ⟨f, hf0, hf, -, hf₂⟩ := h Q₁ Q₂ hne
@@ -225,7 +224,7 @@ theorem v_eq_one_of_mem_oneUnits {y : Kˣ} (hy : y ∈ D.oneUnits Q) : D.v Q (y 
 /-! ### The tame symbol -/
 
 /-- The unit `(-1)^(m n) a^n b^(-m)` (`m = ord_P a`, `n = ord_P b`); its residue at `P` is the
-tame symbol `∂_P {a, b}` (R5 §1.2). -/
+tame symbol `∂_P {a, b}` (§1.2). -/
 def tameUnit (P : Pt) (a b : Kˣ) : Kˣ :=
   (-1) ^ (D.ord P a * D.ord P b) * a ^ D.ord P b * b ^ (-D.ord P a)
 
@@ -235,12 +234,12 @@ open CurveData
 
 variable {K L : Type*} [Field K] [Field L] {l : Subfield L} {Y : Type*}
 
-/-- **Tame compatibility** (Kronecker programme, integral theorem, R5 §9; issue #35). A
+/-- **Tame compatibility** (Kronecker programme, integral theorem, §9; issue #35). A
 homomorphism `ψ : Kˣ →* Lˣ` is tame-compatible with respect to curve data `D` on `L` if for every
 point `P` and every `z ≠ 0, 1`, with `a = ψ z`, `b = ψ (1 - z)`, `m = ord_P a`, `n = ord_P b`,
 the unit `(-1)^(m n) a^n b^(-m)` is `≡ 1` at `P`: the tame symbol `∂_P {ψ z, ψ (1 - z)}` is
 trivial. The degree-one part of a homomorphism of graded rings `K^M_*(K) → K^M_*(L)` (integral
-Milnor rings) is tame-compatible (R5 §1.1, §1.2). -/
+Milnor rings) is tame-compatible (§1.1, §1.2). -/
 def IsTameCompatible (D : CurveData L l Y) (ψ : Kˣ →* Lˣ) : Prop :=
   ∀ (P : Y) (z : Kˣ) (hz : (1 : K) - z ≠ 0),
     D.v P ((D.tameUnit P (ψ z) (ψ (Units.mk0 _ hz)) : L) - 1) < 1
@@ -253,7 +252,7 @@ theorem tameUnit_mem_oneUnits (hψ : IsTameCompatible D ψ) (P : Y) (z : Kˣ)
     (hz : (1 : K) - z ≠ 0) : D.tameUnit P (ψ z) (ψ (Units.mk0 _ hz)) ∈ D.oneUnits P :=
   hψ P z hz
 
-/-- R5 §1.2, the case "one entry is a unit": if `ord_P (ψ (1 - z)) = 0`, then
+/-- §1.2, the case "one entry is a unit": if `ord_P (ψ (1 - z)) = 0`, then
 `ψ (1 - z) ^ (ord_P (ψ z)) ≡ 1` at `P`. (Kronecker programme, integral theorem; issue #35.) -/
 theorem zpow_mem_oneUnits (hψ : IsTameCompatible D ψ) (P : Y) (z : Kˣ) (hz : (1 : K) - z ≠ 0)
     (hn : D.ord P (ψ (Units.mk0 _ hz) : L) = 0) :
@@ -263,7 +262,7 @@ theorem zpow_mem_oneUnits (hψ : IsTameCompatible D ψ) (P : Y) (z : Kˣ) (hz : 
   have := (D.oneUnits P).inv_mem h
   rwa [← zpow_neg, neg_neg] at this
 
-/-- R5 §1.2 and §9: the image of the tame relation `∂_P {ψ z, ψ (1 - z)} = 1` in `κ(P)ˣ ⊗ ℚ`.
+/-- §1.2 and §9: the image of the tame relation `∂_P {ψ z, ψ (1 - z)} = 1` in `κ(P)ˣ ⊗ ℚ`.
 For any `ϖ : Lˣ`, with `a = ψ z`, `b = ψ (1 - z)`, `m = ord_P a`, `n = ord_P b`, and
 `[·]` the class in `VOf (1 + 𝔪_P) = ℚ ⊗ (Lˣ ⧸ (1 + 𝔪_P))`:
 `n • [a ϖ^(-m)] = m • [b ϖ^(-n)]`. This is hypothesis (ii) of `MilnorAlgDep.TamePair` for

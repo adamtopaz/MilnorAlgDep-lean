@@ -6,8 +6,12 @@ public import MilnorAlgDep.Kronecker.Integral.Constants
 /-!
 # The integral Kronecker theorem for curves
 
-Kronecker programme, integral theorem for function fields of curves (issue #35), item E16 of R5
-§9 (R5 Theorems 1 and 2, abstract form).
+Item E16 of §9 of the proof of the integral theorem for curves (Kronecker programme, issue #35).
+This file proves the abstract theorem for constants algebraic over `ℚ`
+(`Kronecker.exists_ringEquiv_of_isAlgebraic`), and for arbitrary constant fields of
+characteristic `0` under the hypothesis (T1) that constants are mapped to constants
+(`Kronecker.exists_ringEquiv_of_map_mem_iff`). The case of algebraically closed constants
+without (T1) is not formalized.
 
 ## Main statements
 
@@ -21,9 +25,9 @@ Kronecker programme, integral theorem for function fields of curves (issue #35),
 
 ## Remarks
 
-* Only (C5) on `K` is used (for the signs, R5 Proposition 4.2), and only `k` needs to be algebraic
-  over `ℚ` (for (T1), R5 Proposition 4.1 (d) applied to `ψ`).
-* The proof: R5 Lemma 2.2 (`Kronecker.exists_localCorrespondence`), Proposition 4.2
+* Only (C5) on `K` is used (for the signs, Proposition 4.2), and only `k` needs to be algebraic
+  over `ℚ` (for (T1), Proposition 4.1 (d) applied to `ψ`).
+* The proof: Lemma 2.2 (`Kronecker.exists_localCorrespondence`), Proposition 4.2
   (`Kronecker.LocalCorrespondence.r_eq_r`), and Proposition 3.5
   (`Kronecker.LocalCorrespondence.exists_ringEquiv`, applied to `ψ` or to `x ↦ (ψ x)⁻¹`).
 -/
@@ -54,8 +58,8 @@ def LocalCorrespondence.inv {ψ : Kˣ →* Lˣ} (C : LocalCorrespondence DK DL �
       C.map_mem_oneUnits_iff]
 
 /-- **The integral Kronecker theorem for curves, abstract form with hypothesis (T1)** (Kronecker
-programme, integral theorem, R5 Proposition 3.5 with Lemma 2.2 and Proposition 4.2; item E16 of
-R5 §9; issue #35). Let `(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with (C5)
+programme, integral theorem, Proposition 3.5 with Lemma 2.2 and Proposition 4.2; item E16 of
+§9; issue #35). Let `(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with (C5)
 (Lemma R) on `K`, and let `ψ : Kˣ ≃* Lˣ` be a group isomorphism such that `ψ` and `ψ⁻¹` are
 tame-compatible and `ψ (kˣ) = lˣ`. Then there is a field isomorphism `τ : K ≃+* L` with
 `ψ x = τ x` for all `x`, or `ψ x = (τ x)⁻¹` for all `x`. -/
@@ -83,11 +87,11 @@ theorem exists_ringEquiv_of_map_mem_iff [CharZero K] [CharZero L] (DK : CurveDat
     simp
 
 /-- **The integral Kronecker theorem for curves over constants algebraic over `ℚ`**, abstract
-form (Kronecker programme, integral theorem, R5 Theorem 2; item E16 of R5 §9; issue #35). Let
+form (Kronecker programme, integral theorem, Theorem 2; item E16 of §9; issue #35). Let
 `(K, k)` and `(L, l)` carry curve data, in characteristic `0`, with (C5) (Lemma R) on `K` and every
 element of `k` algebraic over `ℚ`, and let `ψ : Kˣ ≃* Lˣ` be a group isomorphism such that `ψ` and
 `ψ⁻¹` are tame-compatible. Then there is a field isomorphism `τ : K ≃+* L` with `ψ x = τ x` for
-all `x`, or `ψ x = (τ x)⁻¹` for all `x`. Hypothesis (T1) is a consequence (R5 Corollary 4.1'). -/
+all `x`, or `ψ x = (τ x)⁻¹` for all `x`. Hypothesis (T1) is a consequence (Corollary 4.1'). -/
 theorem exists_ringEquiv_of_isAlgebraic [CharZero K] [CharZero L] (DK : CurveData K k X)
     (DL : CurveData L l Y) (hkQ : ∀ c ∈ k, IsAlgebraic ℚ c) (hC5 : DK.C5) (ψ : Kˣ ≃* Lˣ)
     (hψ : IsTameCompatible DL ψ.toMonoidHom) (hψ' : IsTameCompatible DK ψ.symm.toMonoidHom) :
