@@ -246,7 +246,8 @@ points of `L` to the points of `K` and signs `r_P = ±1` with `ord_P ∘ ψ = r_
 
 Proof: E8 for `ψ` and for `ψ⁻¹` gives `π`, `π'`, `r`, `r'`; then
 `ord_Q = r'_Q r_{π' Q} ord_{π π' Q}`, and proportional normalized valuations are equal, so
-`π π' = id`, `r'_Q r_{π' Q} = 1`; likewise `π' π = id` and `r_P r'_{π P} = 1`. Exactness: `map_mem_oneUnits_of_ord_eq` for `ψ` and `ψ⁻¹`. -/
+`π π' = id`, `r'_Q r_{π' Q} = 1`; likewise `π' π = id` and `r_P r'_{π P} = 1`.
+Exactness: `map_mem_oneUnits_of_ord_eq` for `ψ` and `ψ⁻¹`. -/
 theorem exists_localCorrespondence [CharZero K] [CharZero L] (DK : CurveData K k X)
     (DL : CurveData L l Y) (ψ : Kˣ ≃* Lˣ) (hψ : IsTameCompatible DL ψ.toMonoidHom)
     (hψ' : IsTameCompatible DK ψ.symm.toMonoidHom)
