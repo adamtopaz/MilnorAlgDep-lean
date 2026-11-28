@@ -83,6 +83,65 @@ Once WP0 is merged, the following may only change with the supervisor's approval
   `theoremA` is for arbitrary `L` and produces `τ` into a perfect closure of `L`.
 - Characteristic p code uses `(p : ℕ) [Fact p.Prime] [CharP L p]` and `Γ = ℤ`.
 
+## The Kronecker programme (blueprint Section 9)
+
+Theorem D does not cover fields of transcendence degree one over `ℚ` (Kronecker dimension two).
+Blueprint Section 9 (new, independent of Theorems A-D) is the integral reconstruction theorem
+for function fields of curves; its exposition is also Chapter 9 of the companion site.
+
+**Proved, no `sorry`, standard axioms only.** Let `k`, `k'` be fields of characteristic `0` with
+`k` algebraic over `ℚ`, and `F`, `F'` function fields of one variable over them. Every
+isomorphism of graded rings `K^M_*(F) → K^M_*(F')` of integral Milnor rings is `τ_*` or
+`(-1)^deg ∘ τ_*` for a unique field isomorphism `τ : F → F'`:
+`MilnorK.exists_eq_mapEquiv_functionField'`, `MilnorK.existsUnique_eq_mapEquiv_functionField`,
+`MilnorK.nonempty_ringEquiv_functionField_iff'` (`Kronecker/Integral/FunctionField/Main.lean`).
+Abstract form over curve data: `Kronecker.exists_ringEquiv_of_isAlgebraic`,
+`Kronecker.exists_ringEquiv_of_map_mem_iff`, `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`,
+`MilnorK.exists_eq_mapEquiv_of_map_mem_iff` (`Kronecker/Integral/Theorem.lean`, `Main.lean`);
+rational function fields: `MilnorK.exists_eq_mapEquiv_ratFunc` (`Kronecker/Integral/Main.lean`).
+Function field theory comes from Tau Ceti.
+
+**Also formalized, not used by that theorem.** `Kronecker/NoGo.lean` (Step B forces a
+derivation: differentials cannot see the arithmetic direction), `Kronecker/Tate.lean`
+(`ℚ ⊗ K₂(ℚ) = 0`), `Kronecker/Lang/` (torsion points on curves in `𝔾_m²`),
+`Kronecker/Rigidity.lean`, `Kronecker/Kaplansky.lean` (ingredients of the rational-coefficient
+approach, which is unfinished), `Milnor/Integral/` (integral form of Theorem D, its sharp form,
+and the twisted automorphisms `MilnorK.exists_twisted_ringEquiv`).
+
+**Open.** Rational coefficients; homomorphisms that are not isomorphisms; fields not finitely
+generated over their constants; characteristic `p`; constants not algebraic over `ℚ` without the
+hypothesis that constants are mapped to constants. The working notes (`notes/kronecker.tex`) are
+on the branch `kronecker`.
+
+**Follow-ups.**
+
+- `Kronecker/Places.lean`: the general statement that `u` vanishes on all principal units
+  `1 + 𝔪` of the valuation ring of a tame pair, in every transcendence degree (proved on `1 + S`,
+  `TamePair.u_one_add_of_mem_S`, and on `1 + 𝔪` when no two elements are algebraically
+  independent, `TamePair.u_one_add_of_valuation_lt_one`).
+- A concrete `TamePair` example (non-vacuity of the hypotheses), for instance from a discrete
+  valuation of `k(t)`.
+- A `ℚ_p` instance (`p` odd) for the hypotheses of `MilnorK.exists_twisted_ringEquiv`.
+- The rational-coefficient theorem for function fields of curves.
+- Homomorphisms of Milnor rings that are not isomorphisms.
+- The docstrings in `Kronecker/Integral/` cite the numbering of the written proof they were
+  formalized from; they could cite blueprint Section 9 instead (the site gives the
+  correspondence).
+
+```
+MilnorAlgDep/
+  Milnor/Comparison/      K^M_*, ℚ ⊗ K^M_*, relative ring; TauCeti.lean (Tau Ceti's K^M_*)
+  Milnor/Integral/        integral form of Theorem D, sharp form, twisted automorphisms
+  Kronecker/
+    TameValues.lean       tame pairs, rational values (Lemma 9.10)
+    Places.lean           the places theorem (Theorem 9.12)
+    Additivity.lean       additivity from zeros, poles and the fibre over one (Lemma 9.22)
+    Integral/             the integral theorem (Section 9.2-9.8); README.md
+      FunctionField/      curve data for function fields, Lemma R (Section 9.9); README.md
+    NoGo.lean             no-go for differentials (motivation of Section 9)
+    Tate.lean, Lang/, Rigidity.lean, Kaplansky.lean    rational programme, not used
+```
+
 ## Work packages
 
 Lemma numbers in this table are those of the blueprint before its revision of 2026-11-28
@@ -179,3 +238,13 @@ The statements in these stub files are frozen too.
   accordingly (new Section 5 on the lattice of a model and leading terms; Lemmas 6.2-6.4; the
   former Lemmas 4.5, 4.6, 5.1, 6.2, 6.3 are now Appendix A, still formalized but unused), and the
   Lean docstrings, the companion site and `README.md` follow the new numbering.
+- 2026-11-28: Kronecker programme. The integral theorem for function fields of one variable over
+  fields algebraic over `ℚ`, any genus, is proved with no `sorry` (tame pairs and the places
+  theorem #33, additivity #39, the integral theorem #41-#43, #45, #46): curve data, tame
+  compatibility, constants (Proposition 9.14), the local correspondence, the signs, additivity,
+  and curve data for function fields from Tau Ceti (Riemann's theorem, the different). Also merged
+  and not used by it: Tate's theorem #36, Lang's theorem #37, rigidity and Kaplansky #38, the
+  integral form of Theorem D with twisted automorphisms #40. The project depends on Tau Ceti for
+  function field theory (see `CLAUDE.md`). Blueprint Section 9 (new, independent of Theorems
+  A-D), the companion chapter 9, `README.md` and this file describe the theorem; the frozen
+  statements are unchanged.

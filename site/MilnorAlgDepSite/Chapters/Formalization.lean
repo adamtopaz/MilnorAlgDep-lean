@@ -16,8 +16,10 @@ tag := "sec:formalization"
 
 The Lean development lives in the library `MilnorAlgDep` of the
 [repository](https://github.com/adamtopaz/MilnorAlgDep-lean), on top of Mathlib.
-It proves Theorems A–D with no `sorry` and no axioms beyond the standard ones
+It proves Theorems A–D, and the integral theorem for function fields of curves of
+{ref "sec:curves"}[Chapter 9], with no `sorry` and no axioms beyond the standard ones
 ({ref "ss:status"}[Section 1.5]).
+The library depends on Mathlib and, for Chapter 9 only, on Tau Ceti ({cref "ss:taucetidep"}[]).
 This chapter describes how the library is organized, how to read its statements, which Lean
 declaration formalizes which statement of the blueprint, and where the formal proofs deviate
 from the blueprint.
@@ -88,12 +90,36 @@ MilnorAlgDep/
     TheoremC.lean         Theorem C                           7.3
     TheoremD.lean         Theorem D                           7.4
     Comparison/           K^M_*, ℚ ⊗ K^M_*, quotient by l^×   7
+                          (TauCeti.lean: Tau Ceti's K^M_*)
+    Integral/             integral form of Theorem D, twists  9.10
+  Kronecker/              Chapter 9 (and the rational programme)
+    NoGo.lean             no-go for differentials             9.1
+    TameValues.lean       tame pairs, Lemma 9.10              9.4
+    Places.lean           Theorem 9.12                        9.4
+    Additivity.lean       Lemma 9.22 (a), general form        9.8
+    Integral/
+      Defs.lean           curve data, tame compatibility      9.2
+      Basic.lean          elementary facts, Lemma 9.16        9.2, 9.6
+      Milnor.lean         Lemmas 9.5, 9.6                     9.3
+      TamePair.lean       Lemma 9.9                           9.4
+      Constants.lean      Lemma 9.13, Prop. 9.14              9.5
+      Local.lean          Lemmas 9.17, 9.18, Prop. 9.19       9.6
+      Signs.lean          Lemma 9.20, Prop. 9.21              9.7
+      Global.lean         Lemmas 9.22-9.24, Prop. 9.25        9.8
+      Theorem.lean        Theorem 9.4 for group isomorphisms  9.8
+      RatFunc.lean        curve data for k(t)                 9.9
+      Main.lean           Theorem 9.4, the case of k(t)       9.2, 9.9
+      FunctionField/      Prop. 9.26, Lemma 9.27, Thm 9.3     9.9
+    Tate.lean, Lang/, Rigidity.lean, Kaplansky.lean
+                          rational programme (not used)       9.10
 ```
 
 The files under `CharP/` are listed in dependency order.
 No file contains a `sorry`.
 Every file is a Lean module and starts with a docstring saying which part of the blueprint it
 formalizes; every declaration corresponding to a numbered statement has a docstring naming it.
+(The files of Chapter 9 name the statements of the written proof from which they were
+formalized; {cref "rem:curvesformal"}[] explains the correspondence.)
 The root module `MilnorAlgDep` imports all files.
 Hovering over a name in this text shows its type and documentation; clicking it jumps to its
 documentation.
@@ -472,6 +498,84 @@ tag := "ss:table"
   * not formalized, except the triviality of homomorphisms $`K^\times \to \ZZ`: {name}`nohom`
 :::
 
+The statements of {ref "sec:curves"}[Chapter 9]:
+
+:::table +header
+*
+  * Blueprint
+  * Lean
+*
+  * no-go for differentials (9.1)
+  * {name}`StepBData.derivation`, {name}`StepBData.exists_algebraicIndependent`
+*
+  * Definitions 9.1, 9.2
+  * {name}`Kronecker.CurveData`, {name}`Kronecker.CurveData.C5`,
+    {name}`Kronecker.IsTameCompatible`
+*
+  * Theorem 9.3
+  * {name}`MilnorK.exists_eq_mapEquiv_functionField'`,
+    {name}`MilnorK.existsUnique_eq_mapEquiv_functionField`,
+    {name}`MilnorK.nonempty_ringEquiv_functionField_iff'`, {name}`MilnorK.eq_of_eq_mapEquiv_or`
+*
+  * Theorem 9.4
+  * {name}`Kronecker.exists_ringEquiv_of_isAlgebraic`,
+    {name}`Kronecker.exists_ringEquiv_of_map_mem_iff`,
+    {name}`MilnorK.exists_eq_mapEquiv_of_isAlgebraic`,
+    {name}`MilnorK.exists_eq_mapEquiv_of_map_mem_iff`
+*
+  * Lemma 9.5
+  * {name}`MilnorK.degOneEquiv`, {name}`MilnorK.degOneEquiv_symm`,
+    {name}`MilnorK.map_neg_one_of_mulEquiv`, {name}`MilnorK.degOneEquiv_mapEquiv`,
+    {name}`MilnorK.degOneEquiv_negDeg_mapEquiv`
+*
+  * Lemmas 9.6, 9.7
+  * {name}`MilnorK.tameSymbol`, {name}`MilnorK.tameSymbol_symbol`,
+    {name}`MilnorK.isTameCompatible_degOneEquiv`,
+    {name}`Kronecker.IsTameCompatible.zpow_mem_oneUnits`,
+    {name}`Kronecker.IsTameCompatible.smul_cls_eq`
+*
+  * Definition 9.8, Lemma 9.9
+  * {name}`TamePair`, {name}`Kronecker.tamePair`
+*
+  * Lemma 9.10, Corollary 9.11
+  * {name}`TamePair.rationalValues`, {name}`TamePair.m_one_add_eq_zero_or_eq`,
+    {name}`TamePair.const_mul_mem_S`
+*
+  * Theorem 9.12
+  * {name}`TamePair.valuationSubring`, {name}`TamePair.exists_sign_valuation`
+*
+  * Lemma 9.13, Proposition 9.14
+  * {name}`Kronecker.eq_zero_of_div_pow_eq_one`, {name}`Kronecker.InConst.one_sub`,
+    {name}`Kronecker.InConst.of_isAlgebraic`, {name}`Kronecker.constSubfield`,
+    {name}`Kronecker.map_mem_iff_mem`, {name}`Kronecker.map_mem_iff_mem_of_le`
+*
+  * Lemmas 9.16–9.18, Proposition 9.19
+  * {name}`Kronecker.CurveData.exists_eq_one_sub_mul_one_sub`,
+    {name}`Kronecker.exists_ord_map_eq_mul`, {name}`Kronecker.map_mem_oneUnits_of_ord_eq`,
+    {name}`Kronecker.LocalCorrespondence`, {name}`Kronecker.exists_localCorrespondence`
+*
+  * Lemma 9.20, Proposition 9.21
+  * {name}`Kronecker.LocalCorrespondence.finsum_zero_le_finsum_pole`,
+    {name}`Kronecker.LocalCorrespondence.r_eq_r`
+*
+  * Lemmas 9.22–9.24, Proposition 9.25
+  * {name}`Kronecker.coe_map_one_sub_of_fibre`, {name}`Kronecker.LocalCorrespondence.ext0_one_sub`,
+    {name}`Kronecker.LocalCorrespondence.ext0_sub_of_mem`,
+    {name}`Kronecker.LocalCorrespondence.ext0_sub_of_notMem`,
+    {name}`Kronecker.LocalCorrespondence.exists_ringEquiv`
+*
+  * Proposition 9.26, Lemma 9.27
+  * {name}`Kronecker.functionFieldCurveData`, {name}`Kronecker.FunctionFieldCurve.exists_ord_c5`,
+    {name}`Kronecker.functionFieldCurveData_c5`
+*
+  * Remark 9.28
+  * {name}`Kronecker.ratFuncCurveData`, {name}`MilnorK.exists_eq_mapEquiv_ratFunc`
+*
+  * Remark 9.30
+  * {name}`MilnorK.integralTheoremD`, {name}`MilnorK.integralTheoremD_sharp`,
+    {name}`MilnorK.exists_twisted_ringEquiv`
+:::
+
 # Deviations from the blueprint
 %%%
 tag := "ss:deviations"
@@ -582,6 +686,11 @@ _Theorem A_ ({ref "sec:main"}[Chapter 6]).
   elements $`x_1 x_2^n`; in Lemmas 6.10 and 6.11 representatives may have different
   denominators.
 
+_Function fields of curves_ ({ref "sec:curves"}[Chapter 9]).
+
+* Chapter 9 was written after its formalization, and follows the formal proofs; there are no
+  deviations to record.
+
 _The appendix_ ({ref "sec:app"}[Appendix A]; not used for Theorems A–D).
 
 * _Lemma A.1_ holds for any algebraically dependent family of transcendental elements, so
@@ -673,11 +782,34 @@ _Statements._
 * The uniqueness clause of {cref "thm:A"}[] for arbitrary $`L` is {name}`theoremA_unique`,
   deduced from {name}`theoremA_perfect_unique`.
 
+# The Tau Ceti dependency
+%%%
+tag := "ss:taucetidep"
+%%%
+
+The project depends on [Tau Ceti](https://github.com/TauCetiProject/TauCeti), a Lean library
+built on Mathlib, and through it on Mathlib: the versions of Mathlib and of Lean are the ones
+Tau Ceti pins.
+Tau Ceti is pinned by commit SHA to a commit at or behind its `security-audit` branch (the part of
+its history that has passed its security inspection), and its Lake configuration is reviewed by
+hand; nothing from the Tau Ceti checkout is run and no prebuilt Tau Ceti build is used, so the
+Tau Ceti modules that the library imports are compiled from source
+(`scripts/check-tauceti-pin.py` checks all this).
+Only files under `Kronecker/` import Tau Ceti: those of {ref "sec:curves"}[Chapter 9] use it
+for the theory of algebraic function fields of one variable (places, divisors, the product
+formula, Riemann's theorem, the different), for the tame symbol of a valuation and for the
+places of $`k(t)`, and two of the files listed in {cref "rem:notcovered"}[] (1) use a lemma on
+polynomials and Tau Ceti's Milnor ring.
+Apart from these, only `Milnor/Comparison/TauCeti.lean` imports it, to identify Tau Ceti's
+integral Milnor ring with ours.
+The proofs of Theorems A–D do not use it.
+
 # Status
 %%%
 tag := "ss:formalStatus"
 %%%
 
 See {ref "ss:status"}[Section 1.5].
-The library has no `sorry`, and the main theorems depend only on the axioms `propext`,
-`Classical.choice` and `Quot.sound`.
+The library has no `sorry`, and the main theorems, including those of
+{ref "sec:curves"}[Chapter 9], depend only on the axioms `propext`, `Classical.choice` and
+`Quot.sound`.

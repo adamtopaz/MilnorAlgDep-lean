@@ -43,7 +43,8 @@ def katexMacros : List (String × String) := [
   ("\\la", "\\langle"),
   ("\\ra", "\\rangle"),
   ("\\KM", "K^{M}"),
-  ("\\Kr", "\\mathcal{K}")
+  ("\\Kr", "\\mathcal{K}"),
+  ("\\ord", "\\operatorname{ord}")
 ]
 
 /-- The script that registers `katexMacros` with KaTeX. -/

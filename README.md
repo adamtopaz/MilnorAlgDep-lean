@@ -6,7 +6,9 @@ A Lean 4 / Mathlib formalization of
 > fields from Milnor K-theory* (working draft, `blueprint/milnor-k-fields.tex`).
 
 Status: **complete**. The library `MilnorAlgDep/` contains no `sorry`, and the main theorems
-depend only on the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+depend only on the standard axioms `propext`, `Classical.choice` and `Quot.sound`. This includes
+the integral theorem for function fields of curves of the blueprint's new Section 9 (see "The
+Kronecker programme" below).
 
 ## What is proved
 
@@ -47,6 +49,74 @@ Formalization chapter of the companion text. Remark A.6 of the blueprint (the or
 Proposition 6.1, with three elements) is not formalized; Lemma 3.1 is replaced by a criterion
 with differentials.
 
+## The Kronecker programme: function fields of curves
+
+Theorem D needs two elements algebraically independent over the prime field, so it does not
+cover the fields of transcendence degree one over `ℚ` (Kronecker dimension two), such as `ℚ(t)`
+and function fields of curves over number fields. For these fields, with integer coefficients,
+the library proves the following theorem (blueprint Section 9, which is new and independent of
+Theorems A-D):
+
+> **Theorem.** Let `k`, `k'` be fields of characteristic `0` with `k` algebraic over `ℚ`, and
+> `F`, `F'` function fields of one variable over them. Every isomorphism of graded rings
+> `K^M_*(F) → K^M_*(F')` between the integral Milnor rings is induced by a unique isomorphism of
+> fields `F → F'`, possibly composed with the automorphism `(-1)^n` in degree `n`.
+
+The genus is arbitrary, `k` need not be algebraically closed in `F`, `F` need not have a place of
+degree one, and `k'` is any field of characteristic `0`. All names are in the namespace
+`MilnorAlgDep`:
+
+| Blueprint | Lean | File |
+|-----------|------|------|
+| Theorem 9.3 | `MilnorK.exists_eq_mapEquiv_functionField'`, `MilnorK.existsUnique_eq_mapEquiv_functionField`, `MilnorK.nonempty_ringEquiv_functionField_iff'` | `MilnorAlgDep/Kronecker/Integral/FunctionField/Main.lean` |
+| Theorem 9.4 (abstract form, for curve data) | `Kronecker.exists_ringEquiv_of_isAlgebraic`, `Kronecker.exists_ringEquiv_of_map_mem_iff`, `MilnorK.exists_eq_mapEquiv_of_isAlgebraic`, `MilnorK.exists_eq_mapEquiv_of_map_mem_iff` | `MilnorAlgDep/Kronecker/Integral/Theorem.lean`, `Main.lean` |
+| Remark 9.28 (rational function fields) | `MilnorK.exists_eq_mapEquiv_ratFunc`, `MilnorK.isGraded_iff_ratFunc_rat` (the graded automorphisms of `K^M_*(ℚ(t))`) | `MilnorAlgDep/Kronecker/Integral/Main.lean` |
+| Theorem 9.12 (places theorem for tame pairs) | `TamePair.valuationSubring`, `TamePair.exists_sign_valuation` | `MilnorAlgDep/Kronecker/Places.lean` |
+| Lemma 9.27 (Lemma R) | `Kronecker.FunctionFieldCurve.exists_ord_c5` | `MilnorAlgDep/Kronecker/Integral/FunctionField/LemmaR.lean` |
+
+The theory of algebraic function fields (places, divisors, the product formula, Riemann's
+theorem, the different) comes from Tau Ceti. The proof uses neither Tate's nor Lang's theorem
+(below); the hypothesis that `k` is algebraic over `ℚ` is used only to show that the degree-one
+part maps constants to constants, and for arbitrary constant fields of characteristic `0` that
+is a hypothesis of `MilnorK.exists_eq_mapEquiv_of_map_mem_iff`.
+
+Also formalized, and **not** used by the theorem above:
+
+- `Kronecker/NoGo.lean`: differentials cannot see the arithmetic direction. Any homomorphism
+  satisfying the hypotheses of Step B is a logarithmic derivative, so the field contains two
+  elements algebraically independent over its prime field
+  (`StepBData.exists_algebraicIndependent`).
+- `Kronecker/Tate.lean`: Tate's theorem `ℚ ⊗ K₂(ℚ) = 0` (`MilnorKQ.symbol_rat_eq_zero`).
+- `Kronecker/Lang/`: Lang's theorem on torsion points of curves in `𝔾_m²`
+  (`Lang.lang_torsion_points`).
+- `Kronecker/Rigidity.lean`: a map into a field embeddable in `ℂ` which is additive and
+  multiplicative up to roots of unity is a ring homomorphism (`exists_ringHom_of_rootsOfUnity`).
+- `Kronecker/Kaplansky.lean`: Kaplansky's theorem in characteristic `0`
+  (`subfield_eq_top_of_forall_pow_mem`).
+- `Milnor/Integral/`: the integral form of Theorem D (`MilnorK.integralTheoremD`, and
+  `MilnorK.integralTheoremD_sharp` under a non-divisibility hypothesis), and twisted automorphisms
+  `x ↦ χ(x) x` of `K^M_*(K)` for fields with a suitable valuation, which show that the roots of
+  unity in the sharp form cannot be removed in general (`MilnorK.exists_twisted_ringEquiv`).
+
+Tate, Lang, rigidity and Kaplansky are ingredients of an approach to the version with rational
+coefficients, which is unfinished. Open: rational coefficients (isomorphisms
+`ℚ ⊗ K^M_*(F) → ℚ ⊗ K^M_*(F')`); homomorphisms that are not isomorphisms; fields that are not
+finitely generated over their constants; characteristic `p`; constant fields that are not
+algebraic over `ℚ`, without the hypothesis that constants are mapped to constants. The working
+notes on Kronecker dimension two (`notes/kronecker.tex`) are on the branch `kronecker`, not on
+`main`.
+
+```
+MilnorAlgDep/Kronecker/
+  Integral/            the integral theorem (blueprint Section 9); see its README.md
+    FunctionField/     curve data for function fields of one variable, Lemma R; see README.md
+  TameValues.lean      tame pairs, rational values (Lemma 9.10)
+  Places.lean          the places theorem (Theorem 9.12)
+  Additivity.lean      additivity from zeros, poles and the fibre over one (Lemma 9.22)
+  NoGo.lean, Tate.lean, Lang/, Rigidity.lean, Kaplansky.lean    (not used by Section 9)
+MilnorAlgDep/Milnor/Integral/    integral form of Theorem D, twisted automorphisms
+```
+
 ## Building
 
 The toolchain is pinned in `lean-toolchain`. With [elan](https://github.com/leanprover/elan)
@@ -80,6 +150,9 @@ import MilnorAlgDep
 #print axioms MilnorAlgDep.theoremB
 #print axioms MilnorAlgDep.theoremC
 #print axioms MilnorAlgDep.theoremD
+#print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField'
+#print axioms MilnorAlgDep.MilnorK.existsUnique_eq_mapEquiv_functionField
+#print axioms MilnorAlgDep.MilnorK.nonempty_ringEquiv_functionField_iff'
 ```
 
 with `lake env lean -DmaxSynthPendingDepth=3 Scratch.lean`. Each line should report
