@@ -104,6 +104,110 @@ theorem cls_mem_constSubmodule_iff_pow {a : Lˣ} :
 
 end Const
 
+/-! ### The class of an element -/
+
+section RatCls
+
+open Classical in
+/-- The class `[x] ∈ L^×_ℚ` of an element `x : L`, with the junk value `[0] = 0`. -/
+noncomputable def ratCls (x : L) : VOf (⊥ : Subgroup Lˣ) :=
+  if hx : x = 0 then 0 else cls ⊥ (.ofMul (Units.mk0 x hx))
+
+@[simp]
+theorem ratCls_zero : ratCls (0 : L) = 0 := by
+  simp [ratCls]
+
+theorem ratCls_of_ne_zero {x : L} (hx : x ≠ 0) : ratCls x = cls ⊥ (.ofMul (Units.mk0 x hx)) := by
+  simp [ratCls, hx]
+
+@[simp]
+theorem ratCls_units (u : Lˣ) : ratCls (u : L) = cls ⊥ (.ofMul u) := by
+  rw [ratCls_of_ne_zero u.ne_zero, Units.mk0_val]
+
+@[simp]
+theorem ratCls_one : ratCls (1 : L) = 0 := by
+  rw [← Units.val_one, ratCls_units, cls_one]
+
+theorem ratCls_mul {x y : L} (hx : x ≠ 0) (hy : y ≠ 0) :
+    ratCls (x * y) = ratCls x + ratCls y := by
+  rw [ratCls_of_ne_zero hx, ratCls_of_ne_zero hy, ratCls_of_ne_zero (mul_ne_zero hx hy),
+    ← cls_mul]
+  congr 2
+  ext
+  simp
+
+@[simp]
+theorem ratCls_inv (x : L) : ratCls x⁻¹ = -ratCls x := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp
+  rw [ratCls_of_ne_zero hx, ratCls_of_ne_zero (inv_ne_zero hx), ← cls_inv]
+  congr 2
+  ext
+  simp
+
+theorem ratCls_div {x y : L} (hx : x ≠ 0) (hy : y ≠ 0) :
+    ratCls (x / y) = ratCls x - ratCls y := by
+  rw [div_eq_mul_inv, ratCls_mul hx (inv_ne_zero hy), ratCls_inv, sub_eq_add_neg]
+
+@[simp]
+theorem ratCls_pow (x : L) (n : ℕ) : ratCls (x ^ n) = n • ratCls x := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · rcases eq_or_ne n 0 with rfl | hn
+    · simp
+    · simp [zero_pow hn]
+  rw [ratCls_of_ne_zero hx, ratCls_of_ne_zero (pow_ne_zero n hx), ← cls_pow]
+  congr 2
+  ext
+  simp
+
+theorem ratCls_zpow {x : L} (hx : x ≠ 0) (n : ℤ) : ratCls (x ^ n) = n • ratCls x := by
+  rw [ratCls_of_ne_zero hx, ratCls_of_ne_zero (zpow_ne_zero n hx), ← cls_zpow]
+  congr 2
+  ext
+  simp
+
+theorem ratCls_neg_one : ratCls (-1 : L) = 0 := by
+  rw [← Units.val_one, ← Units.val_neg, ratCls_units]
+  exact (cls_eq_zero_iff _).2 ⟨2, two_pos, by rw [neg_one_sq]; exact Subgroup.one_mem _⟩
+
+@[simp]
+theorem ratCls_neg (x : L) : ratCls (-x) = ratCls x := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp
+  rw [neg_eq_neg_one_mul, ratCls_mul (neg_ne_zero.2 one_ne_zero) hx, ratCls_neg_one, zero_add]
+
+theorem ratCls_sub_comm (x y : L) : ratCls (x - y) = ratCls (y - x) := by
+  rw [← neg_sub, ratCls_neg]
+
+/-- `[x] = 0` if and only if `x` is a root of unity (for `x ≠ 0`). -/
+theorem ratCls_eq_zero_iff {x : L} (hx : x ≠ 0) :
+    ratCls x = 0 ↔ ∃ n : ℕ, n ≠ 0 ∧ x ^ n = 1 := by
+  rw [ratCls_of_ne_zero hx, cls_eq_zero_iff]
+  simp only [Subgroup.mem_bot, Nat.pos_iff_ne_zero]
+  refine exists_congr fun n ↦ and_congr_right fun _ ↦ ⟨fun h ↦ ?_, fun h ↦ Units.ext ?_⟩
+  · simpa using congrArg Units.val h
+  · simpa using h
+
+/-- `[x] = [y]` if and only if `x / y` is a root of unity (for `x, y ≠ 0`). -/
+theorem ratCls_eq_ratCls_iff {x y : L} (hx : x ≠ 0) (hy : y ≠ 0) :
+    ratCls x = ratCls y ↔ ∃ ζ : L, (∃ n : ℕ, n ≠ 0 ∧ ζ ^ n = 1) ∧ x = ζ * y := by
+  rw [← sub_eq_zero, ← ratCls_div hx hy, ratCls_eq_zero_iff (div_ne_zero hx hy)]
+  constructor
+  · rintro ⟨n, hn, h⟩
+    exact ⟨x / y, ⟨n, hn, h⟩, by field_simp⟩
+  · rintro ⟨ζ, ⟨n, hn, hζ⟩, rfl⟩
+    exact ⟨n, hn, by rwa [mul_div_cancel_right₀ _ hy]⟩
+
+theorem ratCls_mem_constSubmodule {l : Subfield L} {c : L} (hc : c ∈ l) :
+    ratCls c ∈ constSubmodule l := by
+  rcases eq_or_ne c 0 with rfl | hc0
+  · rw [ratCls_zero]
+    exact zero_mem _
+  · rw [ratCls_of_ne_zero hc0]
+    exact cls_mem_constSubmodule hc
+
+end RatCls
+
 /-! ### Rational orders and unit parts at a point -/
 
 namespace CurveData
@@ -135,6 +239,12 @@ variable {D}
 @[simp]
 theorem ordQ_cls (P : Y) (a : Lˣ) : D.ordQ P (cls ⊥ (.ofMul a)) = D.ord P (a : L) :=
   lift_cls _ _ a
+
+@[simp]
+theorem ordQ_ratCls (P : Y) (x : L) : D.ordQ P (ratCls x) = D.ord P x := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · rw [ratCls_zero, map_zero, ord_zero, Int.cast_zero]
+  · rw [ratCls_of_ne_zero hx, ordQ_cls, Units.val_mk0]
 
 @[simp]
 theorem unitQ_cls (P : Y) (a : Lˣ) :

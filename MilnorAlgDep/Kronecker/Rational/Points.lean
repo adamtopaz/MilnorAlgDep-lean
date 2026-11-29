@@ -49,6 +49,16 @@ theorem unitQ_cls_eq_of_v_sub_lt_one {x x' : Kˣ} (hx' : D.v Q x' = 1)
   rw [← sub_eq_zero, ← map_sub, ← cls_div, unitQ_cls]
   exact cls_eq_zero_of_mem (div_mem_oneUnits_of_v_sub_lt_one hx' h)
 
+/-- Evaluation, for elements: if `v_Q x' = 1` and `v_Q (x - x') < 1`, then `u_Q [x] = u_Q [x']`. -/
+theorem unitQ_ratCls_eq_of_v_sub_lt_one {x x' : K} (hx' : D.v Q x' = 1)
+    (h : D.v Q (x - x') < 1) : D.unitQ Q (ratCls x) = D.unitQ Q (ratCls x') := by
+  have hx'0 : x' ≠ 0 := fun h0 ↦ by rw [h0, map_zero] at hx'; exact zero_ne_one hx'
+  have hx0 : x ≠ 0 := fun h0 ↦ by
+    rw [h0, zero_sub, Valuation.map_neg, hx'] at h
+    exact lt_irrefl 1 h
+  rw [ratCls_of_ne_zero hx0, ratCls_of_ne_zero hx'0]
+  exact unitQ_cls_eq_of_v_sub_lt_one (x := Units.mk0 x hx0) (x' := Units.mk0 x' hx'0) hx' h
+
 variable (D) in
 /-- Every unit at `Q` is congruent to a constant. -/
 def HasConstResidues (Q : X) : Prop :=
@@ -92,6 +102,14 @@ noncomputable def symm {ψ : VOf (⊥ : Subgroup Kˣ) ≃ₗ[ℚ] VOf (⊥ : Sub
     change DL.unitQ (C.equiv.symm Q) (ψ (ψ.symm w)) = 0 ↔ _ at h
     rw [LinearEquiv.apply_symm_apply] at h
     exact h.symm
+
+/-- Evaluation through `ψ`: if `v_{π P} x' = 1` and `v_{π P} (x - x') < 1`, then
+`u_P (ψ [x]) = u_P (ψ [x'])`. -/
+theorem unitQ_map_ratCls_eq {ψ : VOf (⊥ : Subgroup Kˣ) →ₗ[ℚ] VOf (⊥ : Subgroup Lˣ)}
+    (C : RatLocalCorrespondence DK DL ψ) (P : Y) {x x' : K} (hx' : DK.v (C.π P) x' = 1)
+    (h : DK.v (C.π P) (x - x') < 1) :
+    DL.unitQ P (ψ (ratCls x)) = DL.unitQ P (ψ (ratCls x')) :=
+  (C.unitQ_map_eq_iff P _ _).2 (unitQ_ratCls_eq_of_v_sub_lt_one hx' h)
 
 @[simp]
 theorem symm_π {ψ : VOf (⊥ : Subgroup Kˣ) ≃ₗ[ℚ] VOf (⊥ : Subgroup Lˣ)}

@@ -3,6 +3,7 @@ module
 public import MilnorAlgDep.Kronecker.Rational.Coordinate
 public import MilnorAlgDep.Kronecker.Integral.RatFunc
 public import MilnorAlgDep.Kronecker.Kaplansky
+public import Mathlib.FieldTheory.RatFunc.IntermediateField
 
 /-!
 # Rational function fields: places, residues, weights and rational points
@@ -101,6 +102,95 @@ theorem degree_eq_one_of_hasConstPowResidues {P : Place k (RatFunc k)}
     exact hfc)
   rw [← key, ← map_pow]
   rfl
+
+end RatFuncCurve
+
+/-! ### A coordinate with prescribed zero and pole -/
+
+namespace RatFuncCurve
+
+theorem intDegree_X_sub_C (b : k) : (RatFunc.X - RatFunc.C b : RatFunc k).intDegree = 1 := by
+  rw [← RatFunc.algebraMap_X, ← RatFunc.algebraMap_C, ← map_sub, RatFunc.intDegree_polynomial,
+    natDegree_X_sub_C, Nat.cast_one]
+
+theorem ord_infty_X_sub_C (b : k) : (Place.infty k).ord (RatFunc.X - RatFunc.C b) = -1 := by
+  rw [Place.ord_infty, intDegree_X_sub_C]
+
+/-- An element of `k(t)` generates `k(t)` over `k` as soon as `t` lies in the field it generates. -/
+theorem adjoin_eq_top_of_X_mem {y : RatFunc k}
+    (h : (RatFunc.X : RatFunc k) ∈ IntermediateField.adjoin k {y}) :
+    IntermediateField.adjoin k {y} = ⊤ :=
+  top_le_iff.mp (by
+    rw [← RatFunc.adjoin_X]
+    exact IntermediateField.adjoin_simple_le_iff.mpr h)
+
+theorem C_mem_adjoin (y : RatFunc k) (b : k) :
+    RatFunc.C b ∈ IntermediateField.adjoin k {y} := by
+  rw [← RatFunc.algebraMap_eq_C]
+  exact IntermediateField.algebraMap_mem _ b
+
+/-- **A coordinate with prescribed zero and pole**: for distinct places `P₀ ≠ P₁` of degree one of
+`k(t)` there is a linear fractional transformation `y` of `t` with divisor `P₀ - P₁`; it generates
+`k(t)` over `k`. -/
+theorem exists_coordinate {P₀ P₁ : Place k (RatFunc k)} (h₀ : P₀.degree = 1) (h₁ : P₁.degree = 1)
+    (hne : P₀ ≠ P₁) :
+    ∃ y : RatFunc k, y ≠ 0 ∧ P₀.ord y = 1 ∧ P₁.ord y = -1 ∧
+      (∀ P, P ≠ P₀ → P ≠ P₁ → P.ord y = 0) ∧ IntermediateField.adjoin k {y} = ⊤ := by
+  have hX (y : RatFunc k) := IntermediateField.mem_adjoin_simple_self k y
+  rcases Place.eq_infty_or_exists_eq_adicOfIrreducible_X_sub_C h₁ with rfl | ⟨b₁, rfl⟩
+  · rcases Place.eq_infty_or_exists_eq_adicOfIrreducible_X_sub_C h₀ with rfl | ⟨b₀, rfl⟩
+    · exact absurd rfl hne
+    · refine ⟨RatFunc.X - RatFunc.C b₀, RatFunc.X_sub_C_ne_zero b₀,
+        Place.ord_adicOfIrreducible_X_sub_C_self b₀, ord_infty_X_sub_C b₀,
+        fun P hP0 hP1 ↦ Place.ord_X_sub_C_eq_zero_of_ne b₀ hP0 hP1,
+        adjoin_eq_top_of_X_mem ?_⟩
+      have := add_mem (hX (RatFunc.X - RatFunc.C b₀)) (C_mem_adjoin (RatFunc.X - RatFunc.C b₀) b₀)
+      rwa [sub_add_cancel] at this
+  · have hP₁inf : Place.adicOfIrreducible (irreducible_X_sub_C b₁) ≠ Place.infty k :=
+      Place.adicOfIrreducible_ne_infty _
+    rcases Place.eq_infty_or_exists_eq_adicOfIrreducible_X_sub_C h₀ with rfl | ⟨b₀, rfl⟩
+    · refine ⟨(RatFunc.X - RatFunc.C b₁)⁻¹, inv_ne_zero (RatFunc.X_sub_C_ne_zero b₁), ?_, ?_,
+        fun P hP0 hP1 ↦ ?_, adjoin_eq_top_of_X_mem ?_⟩
+      · rw [Place.ord_inv, ord_infty_X_sub_C, neg_neg]
+      · rw [Place.ord_inv, Place.ord_adicOfIrreducible_X_sub_C_self]
+      · rw [Place.ord_inv, Place.ord_X_sub_C_eq_zero_of_ne b₁ hP1 hP0, neg_zero]
+      · have := add_mem (inv_mem (hX (RatFunc.X - RatFunc.C b₁)⁻¹))
+          (C_mem_adjoin (RatFunc.X - RatFunc.C b₁)⁻¹ b₁)
+        rwa [inv_inv, sub_add_cancel] at this
+    · have hb : b₀ ≠ b₁ := fun h ↦ hne (by rw [h])
+      have hP₀inf : Place.adicOfIrreducible (irreducible_X_sub_C b₀) ≠ Place.infty k :=
+        Place.adicOfIrreducible_ne_infty _
+      have h0 := RatFunc.X_sub_C_ne_zero b₀
+      have h1 := RatFunc.X_sub_C_ne_zero b₁
+      refine ⟨(RatFunc.X - RatFunc.C b₀) / (RatFunc.X - RatFunc.C b₁), div_ne_zero h0 h1, ?_, ?_,
+        fun P hP0 hP1 ↦ ?_, adjoin_eq_top_of_X_mem ?_⟩
+      · rw [Place.ord_div _ h0 h1, Place.ord_adicOfIrreducible_X_sub_C_self,
+          Place.ord_X_sub_C_eq_zero_of_ne b₁ hne hP₀inf, sub_zero]
+      · rw [Place.ord_div _ h0 h1, Place.ord_adicOfIrreducible_X_sub_C_self,
+          Place.ord_X_sub_C_eq_zero_of_ne b₀ (Ne.symm hne) hP₁inf, zero_sub]
+      · by_cases hPinf : P = Place.infty k
+        · rw [hPinf, Place.ord_div _ h0 h1, ord_infty_X_sub_C, ord_infty_X_sub_C, sub_self]
+        · rw [Place.ord_div _ h0 h1, Place.ord_X_sub_C_eq_zero_of_ne b₀ hP0 hPinf,
+            Place.ord_X_sub_C_eq_zero_of_ne b₁ hP1 hPinf, sub_self]
+      · set y := (RatFunc.X - RatFunc.C b₀) / (RatFunc.X - RatFunc.C b₁)
+        have hb' : RatFunc.C b₁ - RatFunc.C b₀ ≠ (0 : RatFunc k) := by
+          rw [← map_sub, Ne, map_eq_zero_iff _ RatFunc.C_injective, sub_eq_zero]
+          exact Ne.symm hb
+        have hy1 : y - 1 = (RatFunc.C b₁ - RatFunc.C b₀) / (RatFunc.X - RatFunc.C b₁) := by
+          simp only [y]
+          field_simp
+          ring
+        have hy10 : y - 1 ≠ 0 := by
+          rw [hy1]
+          exact div_ne_zero hb' h1
+        have hXy : (RatFunc.X : RatFunc k) =
+            RatFunc.C b₁ + (RatFunc.C b₁ - RatFunc.C b₀) / (y - 1) := by
+          rw [hy1]
+          field_simp
+          ring
+        rw [hXy]
+        exact add_mem (C_mem_adjoin y b₁) (div_mem (sub_mem (C_mem_adjoin y b₁)
+          (C_mem_adjoin y b₀)) (sub_mem (hX y) (one_mem _)))
 
 end RatFuncCurve
 
