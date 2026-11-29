@@ -100,7 +100,7 @@ theorem also holds in characteristic `p` when neither `k` nor `k'` is algebraic 
 algebraic over `ℚ` (`MilnorK.exists_eq_mapEquiv_of_essFiniteType`,
 `Kronecker/Integral/FinitelyGenerated.lean`).
 
-Also formalized, and **not** used by the theorem above:
+Also formalized, and **not** used by the Section 9 theorem (Theorem 9.3) above:
 
 - `Kronecker/NoGo.lean`: differentials cannot see the arithmetic direction. Any homomorphism
   satisfying the hypotheses of Step B is a logarithmic derivative, so the field contains two
@@ -130,11 +130,12 @@ Also formalized, and **not** used by the theorem above:
   relative theorem `MilnorKRel.integralTheoremB` in characteristic `p`.
 
 Tate, Lang, rigidity and Kaplansky are ingredients of an approach to the version with rational
-coefficients, which is unfinished. Open: rational coefficients (isomorphisms
-`ℚ ⊗ K^M_*(F) → ℚ ⊗ K^M_*(F')`); homomorphisms that are not isomorphisms; fields that are not
-finitely generated over their constants; characteristic `p` with constant fields algebraic over
-`𝔽_p` (for instance finite constant fields). The working
-notes on Kronecker dimension two (`notes/kronecker.tex`) are on the branch `kronecker`, not on
+coefficients. Open: rational coefficients (isomorphisms `ℚ ⊗ K^M_*(F) → ℚ ⊗ K^M_*(F')`) beyond
+rational function fields `k(t)` with `k` algebraic over `ℚ`, for which the theorem is proved
+(`MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, `MilnorAlgDep/Kronecker/Rational/`);
+homomorphisms that are not isomorphisms; fields that are not finitely generated over their
+constants; characteristic `p` when `k` or `k'` is algebraic over `𝔽_p`. The working notes on
+Kronecker dimension two (`notes/kronecker.tex`) are on the branch `kronecker`, not on
 `main`.
 
 ```

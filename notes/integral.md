@@ -143,13 +143,14 @@ field.** The positive part needs the *integral* tame symbol `K^M_2(K) → k(v)^�
 project's `Milnor/Tame.lean` only has the rational one, which kills roots of unity, so it cannot
 see `χ`); it is formalized in the sharper form of Section 5, with the integral tame symbol
 `MilnorK.tameSymbol` of `Kronecker/Integral/Milnor.lean`. The counterexample is formalized in
-the following form (`MilnorK.exists_twisted_ringEquiv`, file `Milnor/Integral/Twist.lean`): if `2 ≠ 0` in `K`, `K`
-has an element transcendental over the prime field, `A` is a valuation ring of `K` such that
-`1 - x` is a square whenever `v(x) > 0`, and `χ : K^× → {±1}` is a nontrivial character trivial
-on `A^×`, then `x ↦ χ(x) x` extends to a graded ring automorphism of `K^M_*(K)` whose degree one
-part is not `x ↦ τ(x)^ε` for any `τ ∈ Aut(K)`, `ε = ±1`. Not formalized: that such fields exist
-together with the hypotheses of Theorem D (for instance `ℚ_p`, `p` odd, or `ℚ(s)((t))`; this
-needs Hensel's lemma and, for `ℚ_p`, a cardinality argument).
+the following form (`MilnorK.exists_twisted_ringEquiv`, file `Milnor/Integral/Twist.lean`): if
+`2 ≠ 0` in `K`, `K` has an element transcendental over the prime field, `A` is a valuation ring
+of `K` such that `1 - x` is a square whenever `v(x) > 0`, and `χ : K^× → {±1}` is a nontrivial
+character trivial on `A^×`, then `x ↦ χ(x) x` extends to a graded ring automorphism of
+`K^M_*(K)` whose degree one part is not `x ↦ τ(x)^ε` for any `τ ∈ Aut(K)`, `ε = ±1`. Not
+formalized: that such fields exist together with the hypotheses of Theorem D (for instance
+`ℚ_p`, `p` odd, or `ℚ(s)((t))`; this needs Hensel's lemma and, for `ℚ_p`, a cardinality
+argument).
 
 This is slightly more general than 3.3 below: `χ` may be any character of the value group
 `K^×/A^×` with values `±1`; discreteness of the valuation is not needed, only that `χ` is trivial
@@ -331,7 +332,8 @@ Files `MilnorAlgDep/Milnor/Integral/NoTwist.lean` (V1–V3),
 `MilnorAlgDep/Kronecker/Integral/FunctionField/General.lean` (F, P) and
 `MilnorAlgDep/Kronecker/Integral/FinitelyGenerated.lean` (G), all formalized, no `sorry`. Not in
 the blueprint: they extend Blueprint Theorem 9.3 and answer the twist question of Blueprint
-Remark 9.30 for the fields of Remark 9.29 (3), (4).
+Remark 9.30 for the function fields of one variable among the fields of Remark 9.29 (3), (4):
+constants not algebraic over the prime field (Theorems P, F).
 
 A homomorphism `ψ : K^× → L^×` is *Steinberg-compatible* if `{ψ x, ψ y} = 0` in `K^M_2(L)` whenever
 `x + y = 1` (`MilnorK.IsSteinberg`); these are exactly the degree one parts of graded ring
@@ -462,9 +464,19 @@ Theorem 9.3 without the hypothesis that `k` is algebraic over `ℚ`.
 `isFunctionField_iff_trdeg_eq_one`). The same for `L`, and Theorem F applies. ∎
 
 **Remarks.** (1) For `K` of transcendence degree `1` over `ℚ`, `k = ℚ` and Theorem G is a case of
-Blueprint Theorem 9.3; in transcendence degree `≥ 2` it is the consequence stated after 3.2, now
-formalized (with transcendence degree `≥ 1` for both fields). (2) Theorem P covers, for instance,
-function fields of curves over `𝔽_p(t)` or over an algebraic closure of `𝔽_p(t)`; when `k` is
-algebraic over `𝔽_p`, for instance a finite field, `F` has no two elements algebraically
-independent over the prime field, and nothing is proved here. (3) V2 uses only two valuations,
-while the argument of 3.2 uses all of them; a single discrete valuation does not suffice (3.3).
+Blueprint Theorem 9.3; in transcendence degree `≥ 2` it is the characteristic-0 case of the
+consequence stated after 3.2 (with transcendence degree `≥ 1` for both fields); in characteristic
+`p` it would follow from Theorem P and the analogous reduction over `𝔽_p`, which is not
+formalized. (2) Theorem P covers, for instance, function fields of curves over `𝔽_p(t)` or over an
+algebraic closure of `𝔽_p(t)`; when `k` is algebraic over `𝔽_p`, for instance a finite field, `F`
+has no two elements algebraically independent over the prime field, and nothing is proved here.
+(3) V2 uses only two valuations, while the argument of 3.2 uses all of them; a single discrete
+valuation does not suffice (3.3). (4) The valuations of V2 must be discrete. Let `K` be
+algebraically closed. For `ζ ∈ μ_n(K)` and `a ∈ K^×`, write `a = b^n`: then
+`{ζ, a} = n{ζ, b} = {ζ^n, b} = 0`. So every symbol with an entry in `μ(K)` vanishes, and for every
+homomorphism `χ : K^× → μ(K)`, `{χ(x) x, χ(y) y} = {x, y}`: `x ↦ χ(x) x` is a twist. If `K` has
+positive transcendence degree, `K^×/μ(K)` is a non-zero `ℚ`-vector space and `μ(K)` is divisible,
+so there are non-trivial such `χ` with `χ(μ(K)) = 1`; the twist is then bijective, with inverse
+`x ↦ χ(x)^{-1} x`. Such `K` has many rank-one valuations whose residue map is injective on `μ(K)`
+(for `K` an algebraic closure of `ℚ(t)`, the extensions of the `t`-adic valuation, with residue
+field `\overline{ℚ}`), but none of them is discrete (the value groups are divisible).

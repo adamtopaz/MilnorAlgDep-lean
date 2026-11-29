@@ -118,14 +118,6 @@ theorem eq_id_functionField (hF : IsFunctionField k F) {ψ : Fˣ →* Fˣ}
 
 variable {k' F' : Type*} [Field k'] [Field F'] [Algebra k' F']
 
-/-- An element transcendental over the prime field, from "not algebraic over the prime field". -/
-theorem exists_transcendental_of_not_isAlgebraic {K : Type*} [Field K]
-    (hK : ¬ Algebra.IsAlgebraic (⊥ : Subfield K) K) :
-    ∃ c : K, Transcendental (⊥ : Subfield K) c := by
-  by_contra h
-  simp only [not_exists, Transcendental, not_not] at h
-  exact hK ⟨h⟩
-
 /-- **The integral theorem for function fields of one variable whose constant fields are not
 algebraic over the prime field**, in any characteristic (not in the blueprint: it extends Blueprint
 Theorem 9.3 to constant fields that are not algebraic over `ℚ`, and to positive characteristic,
@@ -144,8 +136,8 @@ theorem exists_eq_mapEquiv_functionField_of_not_isAlgebraic (hF : IsFunctionFiel
     (hk' : ¬ Algebra.IsAlgebraic (⊥ : Subfield k') k') (φ : MilnorK F ≃+* MilnorK F')
     (hφ : IsGraded (φ : MilnorK F →+* MilnorK F')) :
     ∃ τ : F ≃+* F', φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg F') := by
-  obtain ⟨c, hc⟩ := exists_transcendental_of_not_isAlgebraic hk
-  obtain ⟨c', hc'⟩ := exists_transcendental_of_not_isAlgebraic hk'
+  obtain ⟨c, hc⟩ := (Algebra.transcendental_iff_not_isAlgebraic.2 hk).transcendental
+  obtain ⟨c', hc'⟩ := (Algebra.transcendental_iff_not_isAlgebraic.2 hk').transcendental
   obtain ⟨P⟩ := Place.nonempty hF
   exact exists_eq_mapEquiv_of_forall_eq_id (exists_algebraicIndependent_bot hF hc)
     (exists_algebraicIndependent_bot hF' hc')
@@ -161,7 +153,7 @@ theorem existsUnique_eq_mapEquiv_functionField_of_not_isAlgebraic (hF : IsFuncti
     (hk' : ¬ Algebra.IsAlgebraic (⊥ : Subfield k') k') (φ : MilnorK F ≃+* MilnorK F')
     (hφ : IsGraded (φ : MilnorK F →+* MilnorK F')) :
     ∃! τ : F ≃+* F', φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg F') := by
-  obtain ⟨c, hc⟩ := exists_transcendental_of_not_isAlgebraic hk
+  obtain ⟨c, hc⟩ := (Algebra.transcendental_iff_not_isAlgebraic.2 hk).transcendental
   obtain ⟨x, hx⟩ := exists_algebraicIndependent_bot hF hc
   obtain ⟨τ, hτ⟩ := exists_eq_mapEquiv_functionField_of_not_isAlgebraic hF hF' hk hk' φ hφ
   exact ⟨τ, hτ, fun τ' hτ' ↦ eq_of_eq_mapEquiv_or_of_transcendental (hx.transcendental 0) hτ' hτ⟩
@@ -207,6 +199,7 @@ section CharZero
 variable {k F k' F' : Type*} [Field k] [Field F] [Algebra k F] [Field k'] [Field F']
   [Algebra k' F'] [CharZero k] [CharZero k']
 
+-- TODO(move): to `MilnorAlgDep/Milnor/PrimeField.lean`.
 /-- In characteristic `0`, a field is algebraic over its prime field if and only if it is
 algebraic over `ℚ`. -/
 theorem isAlgebraic_bot_iff_isAlgebraic_rat {K : Type*} [Field K] [CharZero K] :

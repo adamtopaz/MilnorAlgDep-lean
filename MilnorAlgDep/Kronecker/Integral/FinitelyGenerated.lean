@@ -111,7 +111,8 @@ theorem exists_eq_mapEquiv_of_essFiniteType (hK : ¬ Algebra.IsAlgebraic ℚ K)
   exact exists_eq_mapEquiv_functionField_of_charZero hk hk' φ hφ
 
 /-- **Uniqueness** in `MilnorK.exists_eq_mapEquiv_of_essFiniteType` (not in the blueprint): the
-field isomorphism `τ` is determined by `φ`, and only one of the two cases occurs. -/
+field isomorphism `τ` is determined by `φ` (`MilnorK.eq_of_eq_mapEquiv_or`), and only one of the
+two cases occurs (`MilnorK.mapEquiv_ne_trans_negDeg`). -/
 theorem existsUnique_eq_mapEquiv_of_essFiniteType (hK : ¬ Algebra.IsAlgebraic ℚ K)
     (hL : ¬ Algebra.IsAlgebraic ℚ L) (φ : MilnorK K ≃+* MilnorK L)
     (hφ : IsGraded (φ : MilnorK K →+* MilnorK L)) :

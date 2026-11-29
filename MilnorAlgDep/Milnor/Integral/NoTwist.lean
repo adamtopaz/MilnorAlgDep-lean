@@ -92,10 +92,12 @@ def principalUnits : Subgroup Kˣ :=
   v.valuationSubring.principalUnitGroup
 
 variable {v} in
+/-- A unit `u` is a principal unit of `v` if and only if `v (u - 1) < 1`. -/
 theorem mem_principalUnits {u : Kˣ} : u ∈ principalUnits v ↔ v ((u : K) - 1) < 1 := by
   rw [principalUnits, ValuationSubring.mem_principalUnitGroup_iff]
   exact (Valuation.isEquiv_valuation_valuationSubring v).lt_one_iff_lt_one.symm
 
+-- TODO(move): to Mathlib, `Mathlib/RingTheory/Valuation/Basic.lean`.
 /-- An element of finite order has valuation `1`. -/
 theorem valuation_eq_one_of_isOfFinOrder {η : Kˣ} (hη : IsOfFinOrder η) : v (η : K) = 1 := by
   obtain ⟨n, hn, hηn⟩ := isOfFinOrder_iff_pow_eq_one.1 hη
@@ -141,6 +143,8 @@ section Local
 
 variable {K : Type*} [Field K] (v : Valuation K ℤᵐ⁰)
 
+-- TODO(move): to Mathlib, `Mathlib/Algebra/Order/GroupWithZero/Canonical.lean` (namespace
+-- `WithZero`, next to `WithZero.exp_lt_one_iff`).
 /-- A value `< 1` of `ℤᵐ⁰` is at most `exp (-1)`. -/
 theorem le_exp_neg_one_of_lt_one {a : ℤᵐ⁰} (ha : a < 1) : a ≤ exp (-1) := by
   rcases eq_or_ne a 0 with rfl | ha0
@@ -246,6 +250,8 @@ section Two
 
 variable {K : Type*} [Field K]
 
+-- TODO(move): to Mathlib, `Mathlib/RingTheory/Valuation/Discrete/Basic.lean` (namespace
+-- `Valuation`; it only uses that the values lie in `ℤᵐ⁰`).
 /-- If `v b < 1`, then `v (b ^ n * c) < 1` for all large `n`. -/
 theorem exists_forall_valuation_pow_mul_lt_one (v : Valuation K ℤᵐ⁰) {b : K} (hb : v b < 1)
     (c : K) : ∃ N : ℕ, ∀ n, N ≤ n → v (b ^ n * c) < 1 := by
@@ -267,6 +273,8 @@ theorem exists_forall_valuation_pow_mul_lt_one (v : Valuation K ℤᵐ⁰) {b : 
 
 variable {v₁ v₂ : Valuation K ℤᵐ⁰}
 
+-- TODO(move): to Mathlib, `Mathlib/RingTheory/Valuation/ValuationSubring.lean` (next to
+-- `ValuationSubring.principalUnitGroup`).
 /-- **Weak approximation for two valuations**, in the form needed here: if `v₁ a < 1 < v₂ a`, then
 every `x ∈ Kˣ` is a product `y · (x / y)` of a principal unit `y` of `v₁` and a principal unit
 `x / y` of `v₂`. Take `y = (1 + a ^ n x) / (1 + a ^ n)` for `n` large. -/
@@ -335,6 +343,8 @@ theorem eq_id_of_valuation_lt_one_lt (hv₁ : Function.Surjective v₁)
     map_eq_self_of_mem_principalUnits hμ₁ hψ hst hv₁ hy₁,
     map_eq_self_of_mem_principalUnits hμ₂ hψ hst hv₂ hy₂]
 
+-- TODO(move): to Mathlib, `Mathlib/RingTheory/Valuation/Discrete/Basic.lean` (namespace
+-- `Valuation`).
 /-- If `v₁` is `ℤᵐ⁰`-valued, `v₂` is non-trivial and the valuation ring of `v₁` is contained in that
 of `v₂`, then the two valuation rings are equal (a discrete valuation ring has no proper overring
 other than its fraction field). -/
@@ -366,6 +376,8 @@ theorem valuationSubring_eq_of_le (hv₂ : Function.Surjective v₂)
   rw [hπ, ← exp_zero, exp_le_exp] at this
   exact absurd this (by omega)
 
+-- TODO(move): to Mathlib, `Mathlib/RingTheory/Valuation/Discrete/Basic.lean` (namespace
+-- `Valuation`).
 /-- Two discrete valuations with different valuation rings: some `a` has `v₁ a < 1 < v₂ a`. -/
 theorem exists_valuation_lt_one_lt (hv₁ : Function.Surjective v₁)
     (hv₂ : Function.Surjective v₂) (hne : v₁.valuationSubring ≠ v₂.valuationSubring) :

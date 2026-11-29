@@ -26,6 +26,7 @@ algebraically closed in `F`; Tau Ceti's "exact constant field"). Points: `TauCet
 | `CurveData.lean` | `functionFieldCurveData k F hF hex : CurveData F (constants k F) (Place k F)` | Proposition 9.26 |
 | `LemmaR.lean` | `exists_ord_c5` and its steps, `functionFieldCurveData_c5`, `functionFieldCurveData_c4` | Lemma 9.27 |
 | `Main.lean` | `Kronecker.exists_ringEquiv_functionField` (tame-compatible group isomorphisms); `MilnorK.exists_eq_mapEquiv_functionField`, `existsUnique_…`, `isGraded_iff_…`, `nonempty_ringEquiv_functionField_iff`; primed versions without `hex` | Theorem 9.3 |
+| `General.lean` | `MilnorK.exists_eq_mapEquiv_functionField_of_charZero` (characteristic `0`, arbitrary constant fields), `MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic` (any characteristic, constant fields not algebraic over the prime field), `MilnorK.eq_id_functionField` (no twist), `existsUnique_…`, `nonempty_…` | not in the blueprint; `notes/integral.md`, Section 5 |
 | `MapConstants.lean` | `MilnorK.exists_eq_mapEquiv_functionField_of_map_mem_iff`, `MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff`, `existsUnique_…`: arbitrary constant fields of characteristic `0`, with the hypothesis (T1) that the degree-one part maps constants onto constants | Theorem 9.4 with (T1), for Proposition 9.26 |
 
 ## Main theorem
@@ -58,14 +59,19 @@ characteristic `0` (a posteriori `F' ≅ F`).
 * homomorphisms that are not isomorphisms: the proof uses the inverse of the degree-one part;
 * fields that are not function fields of one variable, in particular fields that are not finitely
   generated over their constants (for instance the algebraic closure of `ℚ(t)`);
-* characteristic `p`;
+* characteristic `p` (by this proof); when neither `k` nor `k'` is algebraic over `𝔽_p` the
+  theorem holds by another proof, `MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic`
+  (`General.lean`);
 * constant fields that are not algebraic over `ℚ`, for instance algebraically closed ones such as
   `ℂ`, without the hypothesis (T1) that the degree-one part of `φ` maps the constants onto the
-  constants. With (T1), the abstract theorem `MilnorK.exists_eq_mapEquiv_of_map_mem_iff`
-  (`../Main.lean`) applies to the curve data `functionFieldCurveData` over any constant field of
-  characteristic `0`; this case is `MilnorK.exists_eq_mapEquiv_functionField_of_map_mem_iff`
-  (constants the images of `k`, `k'`, algebraically closed in `F`, `F'`),
-  `MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff` and
+  constants (by this proof). The theorem holds for arbitrary constant fields of characteristic `0`
+  by another proof, which removes the twist of the sharp integral Theorem D with two places:
+  `MilnorK.exists_eq_mapEquiv_functionField_of_charZero` (`General.lean`). With (T1), the
+  abstract theorem `MilnorK.exists_eq_mapEquiv_of_map_mem_iff` (`../Main.lean`) applies to the
+  curve data `functionFieldCurveData` over any constant field of characteristic `0`; this case is
+  `MilnorK.exists_eq_mapEquiv_functionField_of_map_mem_iff` (constants the images of `k`, `k'`,
+  algebraically closed in `F`, `F'`), `MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff`
+  and
   `MilnorK.existsUnique_eq_mapEquiv_functionField_of_isAlgebraic_iff` (constants the elements
   algebraic over `k`, `k'`), in `MapConstants.lean`.
 
