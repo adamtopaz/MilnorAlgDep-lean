@@ -82,6 +82,7 @@ public import MilnorAlgDep.Kronecker.Rational.RatFunc
 public import MilnorAlgDep.Kronecker.Rational.RootsOfUnity
 public import MilnorAlgDep.Kronecker.Rational.Sigma
 public import MilnorAlgDep.Kronecker.Rational.TamePair
+public import MilnorAlgDep.Kronecker.Rational.Theorem
 public import MilnorAlgDep.Kronecker.Rigidity
 public import MilnorAlgDep.Kronecker.TameValues
 public import MilnorAlgDep.Kronecker.Tate

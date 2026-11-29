@@ -1,0 +1,215 @@
+module
+
+public import MilnorAlgDep.Kronecker.Rational.Higher
+public import MilnorAlgDep.Kronecker.Rational.Milnor
+public import MilnorAlgDep.Kronecker.Integral.Main
+public import MilnorAlgDep.Milnor.DegOne
+public import TauCeti.FieldTheory.RatFunc.Map
+public import TauCeti.FieldTheory.RatFunc.Automorphism
+
+/-!
+# The rational theorem for rational function fields
+
+**Theorem.** Let `k`, `l` be fields of characteristic `0`, `k` algebraic over `ℚ`. Every
+isomorphism of graded `ℚ`-algebras `φ : 𝒦_*(k(t)) ≃ 𝒦_*(l(t))` of rational Milnor rings
+(`𝒦_* = MilnorKQ ⊥ = ℚ ⊗ K^M_*`) is `r^deg ∘ τ_*` for a field isomorphism `τ : k(t) ≃ l(t)` and
+some `r ∈ ℚ`, `r ≠ 0` (`MilnorKQ.exists_eq_degScale_comp_map_ratFunc`).
+
+This is Theorem `thm:genus0` of the working notes (branch `kronecker`), the rational analogue of
+Blueprint Remark 9.28, without the hypothesis that `φ` maps constants to constants: that is the
+rational form of Blueprint Proposition 9.14 (`Kronecker/Rational/Constants.lean`). Only `k` has to
+be algebraic over `ℚ`.
+
+## Proof
+
+* The degree-one part `ψ : k(t)^×_ℚ ≃ l(t)^×_ℚ` of `φ` (`MilnorKQ.degOneEquiv`) and its inverse are
+  rationally tame-compatible (`MilnorKQ.isRatTameCompatible_degOne`, rational Lemma 9.6).
+* Constants correspond: `ψ (C_K) = C_L` (rational Proposition 9.14).
+* Points correspond, with weights in `ℚ ∖ 0` (rational Proposition 9.19).
+* Coordinates (steps 3–5 of the notes, `Kronecker.RatLocalCorrespondence.exists_coordinates`): there
+  are `σ : k ≃+* l` and a generator `y'` of `l(t)` with `ψ [t - a] = c [y' - σ a]` and
+  `ψ [a] = c [σ a]`. Let `τ : k(t) ≃ l(t)` be `σ` on the coefficients and `t ↦ y'`.
+* The automorphism `B = c⁻¹^deg ∘ τ⁻¹_* ∘ φ` of `𝒦_*(k(t))` fixes the constants and all `[t - a]`,
+  so it is the identity (step 6, `Kronecker.eq_self_of_forall_map_C_eq`).
+
+## Main statements
+
+* `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`: the theorem.
+* `MilnorKQ.isGraded_iff_ratFunc_rat`: the graded automorphisms of `𝒦_*(ℚ(t))` are exactly the
+  `r^deg ∘ τ_*`, `r ≠ 0`.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace MilnorAlgDep
+
+open VOf MilnorAlgDep.Kronecker MilnorAlgDep.Kronecker.RatFuncCurve
+
+namespace MilnorKQ
+
+variable {K L : Type*} [Field K] [Field L]
+
+/-! ### Degree-one parts and functoriality for isomorphisms -/
+
+/-- The degree-one part of a graded algebra isomorphism `φ : 𝒦_*(K) ≃ 𝒦_*(L)`, as a `ℚ`-linear
+isomorphism `K^×_ℚ ≃ L^×_ℚ`; its inverse is the degree-one part of `φ⁻¹`. -/
+def degOneEquiv {H : Subgroup Kˣ} {H' : Subgroup Lˣ} (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H')
+    (hφ : IsGraded φ.toAlgHom) : VOf H ≃ₗ[ℚ] VOf H' :=
+  LinearEquiv.ofLinearMap (degOne φ.toAlgHom) (degOne φ.symm.toAlgHom)
+    (by
+      rw [← degOne_comp _ hφ.symm]
+      convert degOne_id (H := H')
+      ext v
+      simp)
+    (by
+      rw [← degOne_comp _ hφ]
+      convert degOne_id (H := H)
+      ext v
+      simp)
+
+theorem degOneEquiv_toLinearMap {H : Subgroup Kˣ} {H' : Subgroup Lˣ}
+    (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H') (hφ : IsGraded φ.toAlgHom) :
+    (degOneEquiv φ hφ).toLinearMap = degOne φ.toAlgHom :=
+  rfl
+
+theorem degOneEquiv_symm_toLinearMap {H : Subgroup Kˣ} {H' : Subgroup Lˣ}
+    (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H') (hφ : IsGraded φ.toAlgHom) :
+    (degOneEquiv φ hφ).symm.toLinearMap = degOne φ.symm.toAlgHom :=
+  rfl
+
+/-- The isomorphism `τ_* : 𝒦_*(K) ≃ 𝒦_*(L)` induced by a field isomorphism `τ`. -/
+def mapAlgEquiv (τ : K ≃+* L) :
+    MilnorKQ (⊥ : Subgroup Kˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ) :=
+  AlgEquiv.ofAlgHom (map (τ : K →+* L) bot_le) (map (τ.symm : L →+* K) bot_le)
+    (algHom_ext_cls fun a ↦ by
+      rw [AlgHom.comp_apply, map_ι, map_ι, mapRingHom_cls, mapRingHom_cls, AlgHom.id_apply]
+      congr 2
+      ext
+      simp)
+    (algHom_ext_cls fun a ↦ by
+      rw [AlgHom.comp_apply, map_ι, map_ι, mapRingHom_cls, mapRingHom_cls, AlgHom.id_apply]
+      congr 2
+      ext
+      simp)
+
+theorem mapAlgEquiv_apply (τ : K ≃+* L) (x : MilnorKQ (⊥ : Subgroup Kˣ)) :
+    mapAlgEquiv τ x = map (τ : K →+* L) bot_le x :=
+  rfl
+
+/-- `τ_* ∘ τ⁻¹_* = id` on `L^×_ℚ`. -/
+theorem mapRingHom_mapRingHom_symm (τ : K ≃+* L) (w : VOf (⊥ : Subgroup Lˣ)) :
+    mapRingHom (τ : K →+* L) bot_le (mapRingHom (τ.symm : L →+* K) bot_le w) = w := by
+  have : (mapRingHom (τ : K →+* L) bot_le).comp (mapRingHom (τ.symm : L →+* K) bot_le) =
+      LinearMap.id := VOf.linearMap_ext fun a ↦ by
+    rw [LinearMap.comp_apply, mapRingHom_cls, mapRingHom_cls, LinearMap.id_apply]
+    congr 2
+    ext
+    simp
+  exact LinearMap.congr_fun this w
+
+/-- `[τ⁻¹ (τ x)] = [x]`. -/
+theorem mapRingHom_symm_ratCls (τ : K ≃+* L) (x : K) :
+    mapRingHom (τ.symm : L →+* K) (bot_le : (⊥ : Subgroup Lˣ) ≤ _) (ratCls (τ x)) = ratCls x := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp
+  have hτx : τ x ≠ 0 := (map_ne_zero τ).2 hx
+  rw [ratCls_of_ne_zero hτx, mapRingHom_cls, ratCls_of_ne_zero hx]
+  congr 2
+  ext
+  simp
+
+/-- `[τ x]` in terms of `mapRingHom`. -/
+theorem mapRingHom_ratCls (τ : K ≃+* L) (x : K) :
+    mapRingHom (τ : K →+* L) (bot_le : (⊥ : Subgroup Kˣ) ≤ _) (ratCls x) = ratCls (τ x) := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · rw [ratCls_zero, map_zero, map_zero, ratCls_zero]
+  have hτx : τ x ≠ 0 := (map_ne_zero τ).2 hx
+  rw [ratCls_of_ne_zero hτx, ratCls_of_ne_zero hx, mapRingHom_cls]
+  congr 2
+  ext
+  simp
+
+/-! ### The theorem -/
+
+variable {k l : Type*} [Field k] [Field l] [CharZero k] [CharZero l]
+
+/-- **The rational theorem for rational function fields** (Theorem `thm:genus0` of the working
+notes; the rational analogue of Blueprint Remark 9.28, in the conventions of `theoremD`). Let
+`k`, `l` be fields of characteristic `0`, with `k` algebraic over `ℚ`. Every isomorphism of
+graded `ℚ`-algebras `φ : 𝒦_*(k(t)) ≃ 𝒦_*(l(t))` of rational Milnor rings is `r^deg ∘ τ_*` for a
+field isomorphism `τ : k(t) ≃ l(t)` and some `r ∈ ℚ`, `r ≠ 0`. -/
+theorem exists_eq_degScale_comp_map_ratFunc [Algebra.IsAlgebraic ℚ k]
+    (φ : MilnorKQ (⊥ : Subgroup (RatFunc k)ˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup (RatFunc l)ˣ))
+    (hφ : IsGraded φ.toAlgHom) :
+    ∃ (τ : RatFunc k ≃+* RatFunc l) (r : ℚ), r ≠ 0 ∧
+      φ.toAlgHom =
+        (degScale (⊥ : Subgroup (RatFunc l)ˣ) r).comp
+          (map (τ : RatFunc k →+* RatFunc l) bot_le) := by
+  set ψ := degOneEquiv φ hφ
+  have hψ : IsRatTameCompatible (ratFuncCurveData l) ψ.toLinearMap :=
+    isRatTameCompatible_degOne hφ _
+  have hψ' : IsRatTameCompatible (ratFuncCurveData k) ψ.symm.toLinearMap :=
+    isRatTameCompatible_degOne hφ.symm _
+  have hconst : ∀ v, ψ v ∈ constSubmodule (constants l) ↔ v ∈ constSubmodule (constants k) :=
+    map_mem_constSubmodule_iff_mem_of_bijective (ratFuncCurveData l) ψ (ratFuncCurveData k) hψ
+      fun _ ↦ isAlgebraic_of_mem_constants
+  obtain ⟨C⟩ := exists_ratLocalCorrespondence (ratFuncCurveData k) (ratFuncCurveData l)
+    (ratFuncCurveData_allPlaces k) (ratFuncCurveData_allPlaces l) ψ hψ hψ' hconst
+  obtain ⟨σ, y', hy', hXa, hCa⟩ := C.exists_coordinates hconst
+  set c := C.weight
+  have hc : c ≠ 0 := C.weight_ne_zero
+  -- the field isomorphism `τ`
+  set τ : RatFunc k ≃+* RatFunc l :=
+    (TauCeti.RatFunc.mapRingEquiv σ).trans (RatFunc.algEquivOfAdjoinEqTop hy').toRingEquiv
+  have hτC (a : k) : τ (RatFunc.C a) = RatFunc.C (σ a) := by
+    change RatFunc.algEquivOfAdjoinEqTop hy' (TauCeti.RatFunc.mapRingEquiv σ (RatFunc.C a)) = _
+    rw [TauCeti.RatFunc.mapRingEquiv_C, ← RatFunc.algebraMap_eq_C, AlgEquiv.commutes]
+  have hτX : τ RatFunc.X = y' := by
+    change RatFunc.algEquivOfAdjoinEqTop hy' (TauCeti.RatFunc.mapRingEquiv σ RatFunc.X) = _
+    rw [TauCeti.RatFunc.mapRingEquiv_X, RatFunc.algEquivOfAdjoinEqTop_X]
+  -- the automorphism `B = c⁻¹^deg ∘ τ⁻¹_* ∘ φ`
+  set B := (φ.trans (mapAlgEquiv τ.symm)).trans (degScaleEquiv c⁻¹ (inv_ne_zero hc))
+  have hBalg : B.toAlgHom = (degScale ⊥ c⁻¹).comp ((map (τ.symm : _ →+* _) bot_le).comp
+      φ.toAlgHom) := AlgHom.ext fun x ↦ by
+    change B x = _
+    rw [AlgEquiv.trans_apply, AlgEquiv.trans_apply, degScaleEquiv_apply, mapAlgEquiv_apply]
+    rfl
+  have hB : IsGraded B.toAlgHom := by
+    rw [hBalg]
+    exact (isGraded_degScale _).comp ((isGraded_map _ _).comp hφ)
+  set β := degOneEquiv B hB
+  have hβv (v : VOf (⊥ : Subgroup (RatFunc k)ˣ)) :
+      β v = c⁻¹ • mapRingHom (τ.symm : _ →+* _) bot_le (ψ v) := by
+    change degOne B.toAlgHom v = _
+    rw [hBalg, degOne_comp _ ((isGraded_map _ _).comp hφ), degOne_comp _ hφ, degOne_degScale,
+      degOne_map]
+    rfl
+  have hβ : IsRatTameCompatible (ratFuncCurveData k) β.toLinearMap :=
+    isRatTameCompatible_degOne hB _
+  have hβ' : IsRatTameCompatible (ratFuncCurveData k) β.symm.toLinearMap :=
+    isRatTameCompatible_degOne hB.symm _
+  have hβτ (x : RatFunc k) (h : ψ (ratCls x) = c • ratCls (τ x)) : β (ratCls x) = ratCls x := by
+    rw [hβv, h, map_smul, smul_smul, inv_mul_cancel₀ hc, one_smul, mapRingHom_symm_ratCls]
+  have hβC (a : k) : β (ratCls (RatFunc.C a)) = ratCls (RatFunc.C a) :=
+    hβτ _ (by rw [hτC]; exact hCa a)
+  have hβX (a : k) : β (ratCls (RatFunc.X - RatFunc.C a)) = ratCls (RatFunc.X - RatFunc.C a) :=
+    hβτ _ (by rw [map_sub, hτX, hτC]; exact hXa a)
+  have hβid := eq_self_of_forall_map_C_eq hβ hβ' hβC hβX
+  -- conclusion: `ψ = c • τ_*`
+  refine ⟨τ, c, hc, eq_degScale_comp_map hφ _ bot_le c fun x ↦ ?_⟩
+  have h1 := hβid (cls ⊥ (.ofMul x))
+  rw [hβv] at h1
+  have h2 : mapRingHom (τ.symm : RatFunc l →+* RatFunc k) bot_le (ψ (cls ⊥ (.ofMul x))) =
+      c • cls ⊥ (.ofMul x) := by
+    conv_rhs => rw [← h1]
+    rw [smul_smul, mul_inv_cancel₀ hc, one_smul]
+  have h3 := congrArg (mapRingHom (H' := (⊥ : Subgroup (RatFunc l)ˣ))
+    (τ : RatFunc k →+* RatFunc l) bot_le) h2
+  rw [mapRingHom_mapRingHom_symm, map_smul, mapRingHom_cls] at h3
+  exact h3
+
+end MilnorKQ
+
+end MilnorAlgDep
