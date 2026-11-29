@@ -77,6 +77,7 @@ public import MilnorAlgDep.Kronecker.Rational.Defs
 public import MilnorAlgDep.Kronecker.Rational.Local
 public import MilnorAlgDep.Kronecker.Rational.Milnor
 public import MilnorAlgDep.Kronecker.Rational.Points
+public import MilnorAlgDep.Kronecker.Rational.RatFunc
 public import MilnorAlgDep.Kronecker.Rational.TamePair
 public import MilnorAlgDep.Kronecker.Rigidity
 public import MilnorAlgDep.Kronecker.TameValues
