@@ -1,9 +1,16 @@
 # Relative Milnor reconstruction in one variable
 
-**Status.** Parts A–C are written proofs, not formalized. Part B assumes two explicit
-unit-equation finiteness tests. Its torsion and finite-rank applications are justified below.
-Part D records separate written results with external inputs, in statement-and-input form.
-The accompanying [Lean plan](relative-general-plan.md) distinguishes checked signatures from proofs.
+**Status.** Lean checks the split-line counterexample and visibility in Part A
+(`MilnorAlgDep.Kronecker.RelativeLine.valuedLine`, `visible_line`), the rational classification
+under `P` and the torsion specialization in Part B (`MilnorKQ.rationalRelative`,
+`MilnorKQ.rationalTorsion`, `MilnorKQ.saturatedSquare`), and the integral upgrade and applications
+in Part C (`MilnorKRel.twoPlaceUpgrade`, `MilnorK.absoluteIntegral`,
+`MilnorKRel.torsionIntegral`, `MilnorKRel.integral_relative`). The precise hypotheses are in
+the linked module READMEs. Written arguments, not formalized, include the complex comparisons
+in Part A, the finite-rank implication to `Stable` via Evertse–Schlickewei–Schmidt in Part B,
+and all three base regimes with external inputs in Part D. The factorial-root tower
+$\bigcup_n \mathbb Q(t^{1/n!})$ in Part C has a Lean example that assumes its two valuations.
+The construction of those valuations is a written argument, not formalized.
 
 Let $k\subset K$ and $l\subset L$ be relatively algebraically closed subfields in characteristic
 zero. Every element of $K$ algebraic over $k$ belongs to $k$. Unless specified otherwise,
@@ -37,6 +44,15 @@ A degree scalar $r$ acts as $r^d$ in degree $d$. Recovering a pair means recover
 ambient field isomorphism with transport of the relevant subgroup. Preservation of a
 specified larger base field needs a separate argument.
 
+## Organization of the Lean proof
+
+The three extensions are outside the blueprint. The module READMEs give their Lean interfaces
+and file maps. The names in the numbered steps of Part B are in
+`MilnorAlgDep.Kronecker.RationalRelative` unless qualified otherwise.
+[Integral upgrade](../MilnorAlgDep/Kronecker/Integral/Relative/README.md) ·
+[Valued line](../MilnorAlgDep/Kronecker/RelativeLine/README.md) ·
+[Rational classification](../MilnorAlgDep/Kronecker/Rational/Relative/README.md)
+
 ## Part A. Automorphisms of the split rational line
 
 Suppose $k$ is algebraically closed, $F=k(t)$, and $-1\in H$. Put $C=k^\times/H$ and
@@ -51,6 +67,11 @@ The same holds over $\mathbb Q$. Rationally it suffices to impose the ratio cond
 $S_k(H)$, which always contains $-1$.
 
 ### The product in degree two
+
+Lean uses `line_degree_one`, `line_degree_two`, and `permute_factors` in
+`MilnorAlgDep.Kronecker.RelativeLine`. The leading-coefficient specialization is proved
+directly for the relative ring. Its affine residue coordinate uses the inverse of the
+library tame symbol so that the mixed product has the sign below.
 
 Factorization of numerator and denominator gives a unique expression
 $c\prod_a(t-a)^{m_a}$ with finite support and $c\in k^\times$. Hence
@@ -102,6 +123,14 @@ The inverse permutation satisfies the ratio condition by inversion, and the comp
 all generators. Rationalization and the saturation equivalence give the rational assertions.
 
 ### A valuation that detects differences but permits a nongeometric permutation
+
+Lean uses `Valued.ballTranslation` and `valuedLine`. For the obstruction, the Lean
+proof applies logarithmic differentials over $k$ to the three prescribed factor classes.
+Subtracting the equations at the fixed labels $1,2$ identifies the common differential.
+The equation at $1$ then forces $\tau(t)=t$ since $dt\ne0$, and the moved label $0$ gives
+a contradiction. The divisor calculation below is an alternative written argument.
+The lemma `visible_line` proves visibility by injecting the base unit quotient into each
+horizontal residue quotient, independent of the classification of the points.
 
 Let $v$ be any nontrivial valuation on $k$ and take $H=\mathcal O_v^\times$. It is saturated
 because value groups are ordered. Choose $\pi\ne0$ with $v(\pi)>0$ and take the additive
@@ -199,13 +228,18 @@ These are proof hypotheses, with no assertion of necessity for reconstruction. I
 we do not need finite solution sets in every group obtained by adjoining arbitrary division
 points of extra generators.
 
-**Theorem.** Assume $P(H)$ and $P(H')$. Every graded $\mathbb Q$-algebra isomorphism
+**Theorem (`MilnorKQ.rationalRelative`).** Assume $P(H)$ and $P(H')$. The finite-rank
+sufficient condition uses Evertse–Schlickewei–Schmidt, whose theorem is not formalized here. Every graded $\mathbb Q$-algebra isomorphism
 $\Phi:A(K,H)\simeq A(L,H')$ is induced by a unique pair $(\tau,r)$ with $\tau:K\simeq L$,
 $r\in\mathbb Q^\times$ and $\tau S_K(H)=S_L(H')$. Its formula on actual units and in each
 degree, using the canonical identifications with the saturated quotients, is
 $\Phi_1[x]=r[\tau x]$ and $\Phi_d=r^d\tau_*$. Conversely every such pair induces this map.
 
 ### Arithmetic inputs for $P$
+
+Lean proves `P_of_stable` and `P_torsion` in characteristic zero. The following
+finite-rank implication to `Stable` is a written argument. Evertse–Schlickewei–Schmidt,
+Theorem 1.1, is an external input and is not formalized here.
 
 **Finite rational rank.** A familiar sufficient hypothesis is finiteness of nondegenerate
 normalized unit equations in every saturated finite enlargement of $B$ in $D^\times$.
@@ -257,6 +291,10 @@ coefficients as well. Thus torsion uses the repository's Lang input and an eleme
 scale estimate. It also has a direct reconstruction proof at the end of Part B.
 
 ### B1. Reduction of the base and recognition of places
+
+Lean uses `smaller_base`, `relative_residue_exact`, `correspondence` and `fibre`. The fibre
+rule also allows $N=0$. Its order statement then says the representing unit has value one,
+and its rational residue class is zero.
 
 We follow [the absolute proof, §§1–11][absolute]. Write $\psi=\Phi_1$, a linear equivalence.
 The inverse is graded by the direct sum grading. We first dispose of an issue absent when
@@ -363,6 +401,10 @@ This rule permits independent multiplicative errors in the saturation at differe
 
 ### B2–B4. A single polynomial and two independent scales
 
+- B2 uses `relation_of_matches` to find a polynomial for the matched cosets.
+- B3 uses `phaseField` and `scales` to establish algebraic independence of the two scales.
+- B4 uses `ConstantsProof.phaseTheoremA` to apply Theorem A to the quotient by the phase field.
+
 Now take $D=\bar l$, $B=S_D(H')$ and embed every target residue field in $D$ over $l$ by
 algebraicity. Fix $f\notin k$. Choose $g,h\in L^\times$, $N>0$ with
 $[g]=N\psi[f]$, $[h]=N\psi[1-f]$. They are nonconstant by B1. Take a nonzero relation
@@ -416,6 +458,11 @@ torsion-freeness gives this membership. The classes of $C_x$ modulo $B_*$ are mu
 
 ### B5. Descending the constant action
 
+Lean uses `descend`, whose intermediate `ConstantsProof.descend_to_closure` yields a
+diagonal embedding into the algebraic closure. The target-base step uses
+`ConstantsProof.mem_base_of_shift_powers` and the finite roots of unity lemma for
+finitely generated characteristic-zero fields.
+
 Multiply $F(\zeta U,\eta V)$ over $\zeta^m=\eta^m=1$. The product is nonzero and invariant
 under each group of roots in each coordinate, hence has the form $G(U^m,V^m)$ over $D$.
 For $x\notin E$, $T=\theta(x)$ is transcendental over $C$. The unit-pair relation gives
@@ -456,6 +503,13 @@ the resulting degree-one maps. Their constant scale is $s=|s_0|>0$. The same hor
 bijection works, with scalar-adjusted quotient maps and the same kernels.
 
 ### B6–B9. Evaluation on one sequence, recovery of a pencil and translation
+
+- B6 uses `evaluate` and `matched_sample_exists` to specialize over distinct parameter values.
+- B7 uses `PencilLiftProof.sampled_powers` and `PencilLiftProof.algebraic_power_factors`
+  for the complementary power identities and boundary specialization.
+- B8 uses `power_pair` and `PencilLiftProof.recover_in_adjoin` to recover the pencil.
+- B9 uses `lift_pencils` and its helper `PencilLiftProof.translate_of_sample` to compare
+  a parameter and its translate in the same evaluation.
 
 For any $f\notin k$ sample source points $Q_n$ over $f=p^n$, $n\ge1$, with $p$ from
 the target test. Put $P_n=\pi^{-1}Q_n$ and choose residue embeddings into $D$ over $l$.
@@ -509,6 +563,16 @@ satisfy this by the field embedding.
 
 ### B10–B11. Addition, multiplication, surjectivity and uniqueness
 
+- B10 uses `glue_embedding`. The affine coefficient comparison is expressed using
+  membership outside the span of two elements. Multiplicative corrections are nonzero
+  target constants, and the field embedding on the base need only be injective.
+- B11 uses `MilnorKQ.rationalRelative`, with a reverse embedding giving a right inverse
+  after the scale product is checked on a surviving natural number. Its helper
+  `MilnorKQ.Theorem.eq_id_of_fixed_classes` treats transcendental elements using
+  the complement comparison and then uses addition by a fixed transcendental parameter
+  for algebraic elements. `MilnorKQ.realizes_of_formula` compares the kernels and
+  `MilnorKQ.saturatedSquare` extends the formula to the saturated algebra maps.
+
 Write $T(x)=T_x$, including $T(0)=0$. For all nonzero $a,b$ the class formula implies
 $T(ab)=w T(a)T(b)$ for $w\in S_l(H')$. There are nonzero constants $u,v\in l$ with
 $T(a+b)=uT(a)+vT(b)$. For $a,b,a+b\ne0$, expand $a(1+b/a)$ by the product formula
@@ -550,7 +614,8 @@ argument. Where the bases correspond, $\pi P$ has ring $\tau^{-1}\mathcal O_P$ b
 unit kernel. Order and residue actions are then the field actions times $r$, so the
 local weights in positive coordinates all have the sign of $r$.
 
-For torsion subgroups the two projections from the absolute rational rings are graded
+For torsion subgroups, `P_torsion` makes the relative theorem applicable. The more general
+`MilnorKQ.rationalTorsion` uses the two projections from the absolute rational rings are graded
 equivalences by the presentations. Conjugating $\Phi$ by these projections gives the
 result directly from `MilnorKQ.existsUnique_eq_degScale_comp_map_charZero`, even in
 arbitrary positive absolute transcendence degree on both sides. For the valuation-unit
@@ -559,7 +624,7 @@ Also every nonzero germ of positive valuation is a difference of units, and the 
 of a negative-valued germ has positive valuation (use the ultrafilter to choose the case).
 Thus $D(B_*)=\Omega$ there. No independent scales over $C$ are possible.
 
-[ess]: https://arxiv.org/pdf/math/0409604
+[ess]: https://annals.math.princeton.edu/2002/155-3/p04
 [lang]: ../MilnorAlgDep/Kronecker/Lang/Main.lean
 [absolute]: rational-general.md
 [general]: general-constants.md
@@ -567,6 +632,16 @@ Thus $D(B_*)=\Omega$ there. No independent scales over $C$ are possible.
 [theoremA]: ../MilnorAlgDep/TheoremA.lean
 
 ## Part C. A conditional integral upgrade
+
+Lean uses `MilnorKRel.one_place_sign` for the scale, the private
+`MilnorKRel.TwoPlaces.map_eq_mk_of_valuation_eq` and
+`map_eq_mk_of_mem_principalUnits` for the residual error, and
+`MilnorKRel.kill_twist` for the two principal-unit groups. The order-one step works
+with any representative of the error. It uses the tame residue modulo the image of the
+actual subgroup, divides the representative by a constant from that subgroup, and
+uses injectivity of reduction on the base. The sign is normalized by `MilnorKRel.negDeg`.
+The scalar-one result identifies the two kernels on actual units and extends the formula
+from the degree-one generators. These steps give `MilnorKRel.twoPlaceUpgrade`.
 
 Let $\Phi:M(K,H)\simeq M(L,H')$ be graded. In this part $H\le K^\times$ can be arbitrary.
 On the target suppose $S_L(H')\subset l^\times$, as follows when $l$ is relatively
@@ -623,7 +698,11 @@ The equality $\Psi_1(\tau^{-1}(x)H)=xH'$ on actual units now identifies the two
 kernels $\tau H$ and $H'$. The induced integral map agrees on generators and hence
 everywhere. Undoing the normalization gives precisely the sign of the supplied $r$.
 
-**Application without finite generation.** Let $K,L$ have characteristic zero and both
+**Application without finite generation.** The Lean declarations are
+`MilnorK.absoluteIntegral` and `MilnorKRel.torsionIntegral`.
+`MilnorKRel.twoPlaces_ratFunc_rat` verifies the place hypothesis for $\mathbb Q(t)$.
+
+Let $K,L$ have characteristic zero and both
 be nonalgebraic over $\mathbb Q$. Suppose $L$ admits two distinct normalized discrete
 places trivial on $\mathbb Q$. They are trivial on the relative algebraic closure of
 $\mathbb Q$ by the least-value tie. For torsion $H,H'$ the saturation is all roots of
@@ -642,12 +721,19 @@ $v(t-a)=1$. At stage $\mathbb Q(y)$, $y^{n!}=t$, the centre is at an irreducible
 of $Y^{n!}-a$ and every such factor has multiplicity one by separability. Consequently the
 stage value group is $\mathbb Z$ in the chosen normalization, and so is their union.
 The two valuation rings are distinct. The tower has unbounded finite-stage degrees over
-$\mathbb Q(t)$, hence is not finitely generated over its constants. It illustrates a new
-map-classification application of the proposed formal theorem.
+$\mathbb Q(t)$, hence is not finitely generated over its constants. It illustrates an application of `MilnorK.absoluteIntegral`. The Lean factorial-root tower
+example uses the theorem with `TwoPlaces ℚ L` as a hypothesis.
+
+Combining `MilnorKQ.rationalRelative` with the upgrade gives `MilnorKRel.integral_relative`.
+It assumes characteristic zero, relative algebraic closedness, relative transcendence degree
+one and `P` on both sides, and `TwoPlaces l L` on the target. Relative algebraic closedness
+supplies the saturation inclusion. The result for graded integral isomorphisms gives the
+unique signed field map with transport of the actual denominators. The finite-rank input
+to `P` uses Evertse–Schlickewei–Schmidt in the written argument above.
 
 ## Part D. Finite-type base regimes with external inputs
 
-These are **written results with external inputs**. Each row compares two smooth projective
+These are **written arguments with external inputs, not formalized**. Each row compares two smooth projective
 geometrically integral curves over bases in that same row. The curves may have any genus
 and need no base-rational point. For every choice of the two constant subgroups, a graded
 rational isomorphism gives a unique field isomorphism transporting their saturations and a
