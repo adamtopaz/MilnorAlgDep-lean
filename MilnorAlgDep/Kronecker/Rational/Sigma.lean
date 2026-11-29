@@ -280,10 +280,6 @@ theorem valueAt_pt_surjective : Surjective fun a : k ↦ valueAt (C.pt a) y := b
     rw [← hP, ← ratFuncCurveData_v, ← ord_pos_iff hne, ratFuncCurveData_ord, hP1]
     exact one_pos
 
-omit hconst hy0 hyinf hyo in
-theorem C_sub_C (a b : l) : (RatFunc.C a - RatFunc.C b : RatFunc l) = RatFunc.C (a - b) :=
-  (map_sub _ a b).symm
-
 /-- `γ_a ∈ C_L`: `ψ [t - a]` and `c [y - σ₀ a]` have the same orders everywhere. -/
 theorem γ_mem (a : k) : C.γ y a ∈ constSubmodule (constants l) := by
   refine mem_constSubmodule_of_forall_ordQ_eq_zero (D := ratFuncCurveData l) fun P ↦ ?_
@@ -345,7 +341,8 @@ theorem γ_eq_γ_zero (a : k) : C.γ y a = C.γ y 0 := by
   · rfl
   have h1 := C.map_C_sub hconst hy0 hyinf hyo ha
   have h2 := C.map_C_sub hconst hy0 hyinf hyo (Ne.symm ha)
-  rw [← C_sub_C, ratCls_sub_comm, C_sub_C, h2, ← C_sub_C, ratCls_sub_comm, C_sub_C] at h1
+  rw [map_sub RatFunc.C, ratCls_sub_comm, ← map_sub RatFunc.C, h2, map_sub RatFunc.C,
+    ratCls_sub_comm, ← map_sub RatFunc.C] at h1
   exact (add_left_cancel h1).symm
 
 /-- `γ = -c [σ₀ 1]`, from the evaluation of `ψ [1 - 0] = 0`. -/

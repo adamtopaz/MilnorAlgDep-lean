@@ -123,6 +123,62 @@ theorem ord_adicOfIrreducible_of_ne {q r : k[X]} (hq : Irreducible q) (hr : Irre
 
 end RatFuncCurve
 
+/-- The arithmetic of step 6 of the notes. Let `h`, `g` be monic irreducible polynomials over `k`
+(algebraic over `ℚ`) without roots, `d = deg h`, `e = deg g`, and `γ` a rational constant with
+`[h(a)] = (d / e) [g(a)] + γ` in `k(t)^×_ℚ` for all `a ∈ k`. Then `g = h`: with `M γ = [γ₀]`,
+`h(a)^{M e} / (γ₀^e g(a)^{M d})` is a root of unity for all `a ∈ ℚ`, so
+`h^{M e} = ζ γ₀^e g^{M d}` (`exists_eq_C_mul_of_forall_rat`) and `h ∣ g`. -/
+theorem eq_of_forall_ratCls_eval_eq [Algebra.IsAlgebraic ℚ k] {h g : Polynomial k}
+    (hm : h.Monic) (hi : Irreducible h) (hgm : g.Monic) (hgi : Irreducible g)
+    (hha : ∀ a, h.eval a ≠ 0) (hga : ∀ a, g.eval a ≠ 0)
+    {γ : VOf (⊥ : Subgroup (RatFunc k)ˣ)} (hγ : γ ∈ constSubmodule (constants k))
+    (hev : ∀ a : k, ratCls (RatFunc.C (h.eval a)) =
+      ((h.natDegree : ℚ) / g.natDegree) • ratCls (RatFunc.C (g.eval a)) + γ) :
+    g = h := by
+  set d := h.natDegree
+  set e := g.natDegree
+  have he0 : (e : ℚ) ≠ 0 := by exact_mod_cast hgi.natDegree_pos.ne'
+  obtain ⟨M, hM, c, hc, hMc⟩ := hγ
+  obtain ⟨γ₀, hγ₀⟩ := mem_constants.mp hc
+  have hcγ₀ : (c : RatFunc k) = RatFunc.C γ₀ := by rw [← hγ₀, RatFunc.algebraMap_eq_C]
+  have hγ₀0 : γ₀ ≠ 0 := fun h0 ↦ c.ne_zero (by rw [hcγ₀, h0, map_zero])
+  have hMγ : (M : ℚ) • γ = ratCls (RatFunc.C γ₀) := by
+    rw [Nat.cast_smul_eq_nsmul, hMc, ← hcγ₀, ratCls_units]
+  have hkey (a : k) : ratCls (RatFunc.C (h.eval a ^ (M * e))) =
+      ratCls (RatFunc.C (g.eval a ^ (M * d) * γ₀ ^ e)) := by
+    rw [map_pow, ratCls_pow, map_mul, map_pow, map_pow,
+      ratCls_mul (pow_ne_zero _ (C_ne_zero (hga a))) (pow_ne_zero _ (C_ne_zero hγ₀0)), ratCls_pow,
+      ratCls_pow, ← Nat.cast_smul_eq_nsmul ℚ, ← Nat.cast_smul_eq_nsmul ℚ (M * d),
+      ← Nat.cast_smul_eq_nsmul ℚ e, hev a, ← hMγ, smul_add, smul_smul, smul_smul]
+    have c1 : ((M * e : ℕ) : ℚ) * ((d : ℚ) / e) = ((M * d : ℕ) : ℚ) := by
+      push_cast
+      field_simp
+    have c2 : ((M * e : ℕ) : ℚ) = (e : ℚ) * M := by
+      push_cast
+      ring
+    rw [c1, c2]
+  obtain ⟨ζ, hζ, hpq⟩ := exists_eq_C_mul_of_forall_rat (p := h ^ (M * e))
+    (q := Polynomial.C (γ₀ ^ e) * g ^ (M * d))
+    (mul_ne_zero (Polynomial.C_ne_zero.2 (pow_ne_zero _ hγ₀0)) (pow_ne_zero _ hgi.ne_zero))
+    fun a _ ↦ by
+      obtain ⟨ζ, hζ, h'⟩ := (ratCls_C_eq_ratCls_C_iff (pow_ne_zero _ (hha a))
+        (mul_ne_zero (pow_ne_zero _ (hga a)) (pow_ne_zero _ hγ₀0))).1 (hkey a)
+      refine ⟨ζ, hζ, ?_⟩
+      rw [Polynomial.eval_pow, h', Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow]
+      ring
+  have hdvd : h ∣ g := by
+    have h1 : h ∣ Polynomial.C (ζ * γ₀ ^ e) * g ^ (M * d) := by
+      rw [map_mul, mul_assoc, ← hpq]
+      exact dvd_pow_self h (Nat.mul_ne_zero hM.ne' (by exact_mod_cast he0))
+    have hu : IsUnit (Polynomial.C (ζ * γ₀ ^ e)) := by
+      refine Polynomial.isUnit_C.2 (Ne.isUnit (mul_ne_zero ?_ (pow_ne_zero _ hγ₀0)))
+      rintro rfl
+      obtain ⟨n, hn, hζn⟩ := hζ
+      rw [zero_pow hn] at hζn
+      exact zero_ne_one hζn
+    exact hi.prime.dvd_of_dvd_pow ((hu.dvd_mul_left).1 h1)
+  exact (Polynomial.eq_of_monic_of_associated hm hgm (hi.associated_of_dvd hgi hdvd)).symm
+
 /-! ### The correspondence fixes the rational places -/
 
 namespace RatLocalCorrespondence
@@ -296,49 +352,8 @@ theorem map_ratCls_irreducible [Algebra.IsAlgebraic ℚ k]
       ((d : ℚ) / e) • ratCls (algebraMap (Polynomial k) (RatFunc k) g) + γ by rw [add_sub_cancel],
       map_add, map_add, map_smul, map_smul, h2]
   -- the arithmetic: `h = g`
-  obtain ⟨M, hM, c, hc, hMc⟩ := hγ
-  obtain ⟨γ₀, hγ₀⟩ := mem_constants.mp hc
-  have hcγ₀ : (c : RatFunc k) = RatFunc.C γ₀ := by rw [← hγ₀, RatFunc.algebraMap_eq_C]
-  have hγ₀0 : γ₀ ≠ 0 := fun h0 ↦ c.ne_zero (by rw [hcγ₀, h0, map_zero])
-  have hMγ : (M : ℚ) • γ = ratCls (RatFunc.C γ₀) := by
-    rw [Nat.cast_smul_eq_nsmul, hMc, ← hcγ₀, ratCls_units]
-  have hkey (a : k) : ratCls (RatFunc.C (h.eval a ^ (M * e))) =
-      ratCls (RatFunc.C (g.eval a ^ (M * d) * γ₀ ^ e)) := by
-    have hha := eval_ne_zero_of_irreducible hi hd a
-    rw [map_pow, ratCls_pow, map_mul, map_pow, map_pow,
-      ratCls_mul (pow_ne_zero _ (C_ne_zero (hga a))) (pow_ne_zero _ (C_ne_zero hγ₀0)), ratCls_pow,
-      ratCls_pow, ← Nat.cast_smul_eq_nsmul ℚ, ← Nat.cast_smul_eq_nsmul ℚ (M * d),
-      ← Nat.cast_smul_eq_nsmul ℚ e, hev a, ← hMγ, smul_add, smul_smul, smul_smul]
-    have c1 : ((M * e : ℕ) : ℚ) * ((d : ℚ) / e) = ((M * d : ℕ) : ℚ) := by
-      push_cast
-      field_simp
-    have c2 : ((M * e : ℕ) : ℚ) = (e : ℚ) * M := by
-      push_cast
-      ring
-    rw [c1, c2]
-  obtain ⟨ζ, hζ, hpq⟩ := exists_eq_C_mul_of_forall_rat (p := h ^ (M * e))
-    (q := Polynomial.C (γ₀ ^ e) * g ^ (M * d))
-    (mul_ne_zero (Polynomial.C_ne_zero.2 (pow_ne_zero _ hγ₀0)) (pow_ne_zero _ hgi.ne_zero))
-    fun a _ ↦ by
-      have hha := eval_ne_zero_of_irreducible hi hd a
-      obtain ⟨ζ, hζ, h'⟩ := (ratCls_C_eq_ratCls_C_iff (pow_ne_zero _ hha)
-        (mul_ne_zero (pow_ne_zero _ (hga a)) (pow_ne_zero _ hγ₀0))).1 (hkey a)
-      refine ⟨ζ, hζ, ?_⟩
-      rw [Polynomial.eval_pow, h', Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow]
-      ring
-  have hdvd : h ∣ g := by
-    have h1 : h ∣ Polynomial.C (ζ * γ₀ ^ e) * g ^ (M * d) := by
-      rw [map_mul, mul_assoc, ← hpq]
-      exact dvd_pow_self h (Nat.mul_ne_zero hM.ne' (by exact_mod_cast he0))
-    have hu : IsUnit (Polynomial.C (ζ * γ₀ ^ e)) := by
-      refine Polynomial.isUnit_C.2 (Ne.isUnit (mul_ne_zero ?_ (pow_ne_zero _ hγ₀0)))
-      rintro rfl
-      obtain ⟨n, hn, hζn⟩ := hζ
-      rw [zero_pow hn] at hζn
-      exact zero_ne_one hζn
-    exact hi.prime.dvd_of_dvd_pow ((hu.dvd_mul_left).1 h1)
   have hgh : g = h :=
-    (Polynomial.eq_of_monic_of_associated hm hgm (hi.associated_of_dvd hgi hdvd)).symm
+    eq_of_forall_ratCls_eval_eq hm hi hgm hgi (eval_ne_zero_of_irreducible hi hd) hga hγ hev
   have hde : (d : ℚ) / e = 1 := by
     rw [div_eq_one_iff_eq he0]
     simp only [d, e, hgh]

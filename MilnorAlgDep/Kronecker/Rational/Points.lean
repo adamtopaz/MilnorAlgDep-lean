@@ -14,8 +14,8 @@ fields in the working notes.
 * `Kronecker.RatLocalCorrespondence.symm`: the correspondence of `ψ⁻¹`, for a `ℚ`-linear
   isomorphism `ψ`, with `π⁻¹` and weights `r_{π⁻¹ Q}⁻¹`.
 * `Kronecker.CurveData.HasConstResidues`, `Kronecker.CurveData.HasConstPowResidues`: every unit at
-  `Q` is congruent to a constant (a rational point, when the constants are algebraically closed),
-  resp. has a power congruent to a constant.
+  `Q` is congruent to a constant (that is, the residue field is the field of constants: `Q` has
+  degree one), resp. has a power congruent to a constant.
 * `Kronecker.RatLocalCorrespondence.hasConstPowResidues_π` (step 4 of the notes, generic half): if
   `P` has constant residues, then every unit at `π P` has a power congruent to a constant. With
   Kaplansky's theorem this gives `deg π P = 1` for `deg P = 1` (`Kronecker/Rational/RatFunc.lean`).

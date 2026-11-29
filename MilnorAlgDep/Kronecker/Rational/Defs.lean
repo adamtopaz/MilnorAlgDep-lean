@@ -32,8 +32,10 @@ For curve data `D` on `(L, l)` (`MilnorAlgDep.Kronecker.CurveData`) and a point 
 
 * `CurveData.ordQ_cls`, `CurveData.unitQ_cls`: the values on classes `[a]`.
 * `CurveData.ordQ_eq_zero_of_unitQ_eq_zero`: `u_P v = 0` implies `m_P v = 0`.
-* `mem_constSubmodule_iff`, `cls_mem_constSubmodule_iff`: membership in `C_L`; `C_L ∩ [Lˣ]` is the
-  set of classes of elements algebraic over `l` (here: of `l`, which is algebraically closed).
+* `mem_constSubmodule_iff`, `cls_mem_constSubmodule_iff_pow`: membership in `C_L`; a class `[a]`
+  lies in `C_L` if and only if some positive power of `a` lies in `l` (for the constants of curve
+  data, which are algebraically closed, this means `a ∈ l`: `cls_mem_constSubmodule_iff` in
+  `Kronecker/Rational/Constants.lean`).
 * `CurveData.mem_constSubmodule_of_forall_ordQ_eq_zero`: rational form of (C1), "no zeros or
   poles implies constant".
 * `CurveData.eq_zero_of_unitQ_eq_zero`: `u_P` is injective on `C_L` (the constants embed into the

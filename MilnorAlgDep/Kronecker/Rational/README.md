@@ -48,6 +48,7 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
 | `Constants.lean` | `InConstQ`, `InConstQ.one_sub`, `InConstQ.of_isAlgebraic`, `constSubfieldQ`, `map_mem_constSubmodule_iff` (Prop. 9.14 (d)); for `ℚ`-linear isomorphisms `map_mem_constSubmodule_iff_of_bijective`, `map_mem_constSubmodule_iff_mem_of_bijective` (`ψ (C_K) = C_L`) | Lemma 9.13, Proposition 9.14 |
 | `Local.lean` | `exists_ordQ_map_eq_mul` (point under a point, `r ∈ ℚ ∖ 0`, `u_P ∘ ψ` kills `1 + 𝔪_Q`), `RatLocalCorrespondence`, `exists_ratLocalCorrespondence` (bijection of points), `RatLocalCorrespondence.finsum_deg_mul_r_mul_ord` (weight identity `∑ deg P · r_P · ord_{π P} x = 0`) | Lemma 9.17, Proposition 9.19 |
 | `Points.lean` | evaluation `CurveData.unitQ_ratCls_eq_of_v_sub_lt_one`, `RatLocalCorrespondence.unitQ_map_ratCls_eq`; `RatLocalCorrespondence.symm` (correspondence of `ψ⁻¹`); `CurveData.HasConstResidues`, `HasConstPowResidues`, `RatLocalCorrespondence.hasConstPowResidues_π` (step 4 of the notes, generic half) | |
+| `FunctionField.lean` | `functionFieldCurveData_allPlaces` (`AllPlaces` for function fields of one variable) | (C2) |
 | `Coordinate.lean` | `CurveData.exists_zero_sub_of_simple_pole` (a function with one simple pole at a point of degree one takes every constant value exactly once, simply, at a point of degree one) | |
 | `Milnor.lean` | `CurveData.ratTameForm`, `CurveData.tameSymbolQ` (rational tame symbol `𝒦_*(L) → VOf (1 + 𝔪_P)`), `MilnorKQ.isRatTameCompatible_degOne` | Lemma 9.6 (b) |
 
@@ -58,7 +59,7 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
 | `RatFunc.lean` | `ratFuncCurveData_allPlaces`; `RatFuncCurve.hasConstResidues_of_degree_eq_one`, `RatFuncCurve.degree_eq_one_of_hasConstPowResidues` (Kaplansky at a place); `RatFuncCurve.exists_coordinate` (a Möbius coordinate with divisor `P₀ - P₁`); `RatLocalCorrespondence.deg_mul_r_eq` (weights `deg P · r_P = c · deg π P`); `RatLocalCorrespondence.degree_π_eq_one_iff` (rational points correspond) | 3, 4 |
 | `Sigma.lean` | `RatFuncCurve.valueAt`; `RatLocalCorrespondence.pt`, `σ₀`, `γ`, `map_C_sub` (evaluation at `P_b`), `γ_eq`, `exists_ringEquiv_σ` (rigidity), `exists_coordinates` | 5 |
 | `RootsOfUnity.lean` | `finite_rootsOfUnity_adjoin`, `exists_eq_C_mul_of_forall_rat` | 6 (arithmetic input) |
-| `Higher.lean` | `map_mem_constSubmodule_iff_of_map_C`; `RatLocalCorrespondence.pt_eq`, `pointInfty_eq`, `weight_eq_one`, `map_ratCls_irreducible`; `eq_self_of_forall_map_C_eq` | 6 |
+| `Higher.lean` | `map_mem_constSubmodule_iff_of_map_C`; `RatLocalCorrespondence.pt_eq`, `pointInfty_eq`, `weight_eq_one`, `map_ratCls_irreducible`; `eq_of_forall_ratCls_eval_eq` (the arithmetic); `eq_self_of_forall_map_C_eq` | 6 |
 | `Theorem.lean` | `MilnorKQ.degOneEquiv`, `MilnorKQ.mapAlgEquiv`; `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, `MilnorKQ.eq_of_degScale_comp_map_eq`, `MilnorKQ.existsUnique_eq_degScale_comp_map_ratFunc`, `MilnorKQ.nonempty_algEquiv_ratFunc_iff`, `MilnorKQ.isGraded_iff_ratFunc_rat` | 7 |
 
 ## Deviations from the written proof
@@ -68,9 +69,9 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
   coefficients the order `m_P ∘ ψ` takes values in `ℚ`, so the valuation ring produced by the
   places theorem is of rank one with value group in `ℚ`, but nothing in the abstract curve data
   forces it to be discrete. For `k(t)` it is Ostrowski's theorem (`ratFuncCurveData_allPlaces`);
-  for function fields of positive genus it is the classical fact that the places of a function
-  field of one variable are discrete (to be supplied, e.g. from Tau Ceti, for the curve data of
-  `Kronecker/Integral/FunctionField/`).
+  for function fields of one variable of any genus it is `functionFieldCurveData_allPlaces`
+  (`FunctionField.lean`: the proof of (C2) for `functionFieldCurveData` never uses the
+  cyclicity of the value group).
 * **Constants**: `ψ (C_K) = C_L` is derived (rational Proposition 9.14) from `k` algebraic over
   `ℚ`; the hypothesis `A(C_K) = C_L` of the notes is not used.
 * **Rigidity** is applied to `σ⁻¹ : l → k` rather than `σ`, so that only `k` has to embed into
@@ -90,7 +91,9 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
 
 ## Possible follow-ups
 
-* Curves of positive genus: Stage A (`Defs`, `TamePair`, `Constants`, `Local`, `Points`,
-  `Milnor`) is generic; what is missing is `AllPlaces` for `functionFieldCurveData` and a
-  replacement for steps 3–6, which use the coordinate of the projective line (see the section
-  "What is open" (B) of the notes).
+* Curves of positive genus: the generic part (`Defs`, `TamePair`, `Constants`, `Local`, `Points`,
+  `Milnor`) applies to `functionFieldCurveData` (`functionFieldCurveData_allPlaces`), so the
+  rational local correspondence of points holds for function fields of one variable of any genus
+  over fields algebraic over `ℚ`. Only the steps after the local correspondence remain open
+  (steps 3–6, which use the coordinate of the projective line; see the section "What is open" (B)
+  of the notes).
