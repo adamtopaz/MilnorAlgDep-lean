@@ -12,8 +12,11 @@ the prime field, and `φ : K^M_*(K) → K^M_*(L)` is a *graded* ring isomorphism
 
 Status: Theorems Z1 and Z2 are formalized. For Question Z3, the counterexample (3.3) is
 formalized for an abstract field with a suitable valuation (`MilnorK.exists_twisted_ringEquiv`);
-the existence of such a field (for instance `ℚ_p`, `p` odd) and the positive part (3.1, 3.2) are
-proved by hand below and **not formalized**. Section 4 (integral Milnor rings relative to a
+the existence of such a field (for instance `ℚ_p`, `p` odd) is proved by hand below and **not
+formalized**. The positive part is formalized in the sharper form of Section 5 (two discrete
+valuations suffice), with its consequences for function fields of one variable over arbitrary
+constant fields and for fields finitely generated over `ℚ`; the generation statement of 3.2 (by
+all discrete valuations) is not formalized as such. Section 4 (integral Milnor rings relative to a
 subgroup of constants, and Theorems T1, T2 without twist) is formalized, except a version of T1 in
 characteristic `p`.
 
@@ -136,16 +139,18 @@ when `μ(K) = {±1}`).
 
 **Answer: `χ = 1` is not forced in general (counterexample 3.3), but it is forced when `K` has
 enough discrete valuations (3.1, 3.2), for instance when `K` is finitely generated over its prime
-field.** The positive part is not formalized: it needs the *integral* tame symbol
-`K^M_2(K) → k(v)^×` (the project's `Milnor/Tame.lean` only has the rational one, which kills
-roots of unity, so it cannot see `χ`). The counterexample is formalized in the following form
-(`MilnorK.exists_twisted_ringEquiv`, file `Milnor/Integral/Twist.lean`): if `2 ≠ 0` in `K`, `K`
-has an element transcendental over the prime field, `A` is a valuation ring of `K` such that
-`1 - x` is a square whenever `v(x) > 0`, and `χ : K^× → {±1}` is a nontrivial character trivial
-on `A^×`, then `x ↦ χ(x) x` extends to a graded ring automorphism of `K^M_*(K)` whose degree one
-part is not `x ↦ τ(x)^ε` for any `τ ∈ Aut(K)`, `ε = ±1`. Not formalized: that such fields exist
-together with the hypotheses of Theorem D (for instance `ℚ_p`, `p` odd, or `ℚ(s)((t))`; this
-needs Hensel's lemma and, for `ℚ_p`, a cardinality argument).
+field.** The positive part needs the *integral* tame symbol `K^M_2(K) → k(v)^×` (the
+project's `Milnor/Tame.lean` only has the rational one, which kills roots of unity, so it cannot
+see `χ`); it is formalized in the sharper form of Section 5, with the integral tame symbol
+`MilnorK.tameSymbol` of `Kronecker/Integral/Milnor.lean`. The counterexample is formalized in
+the following form (`MilnorK.exists_twisted_ringEquiv`, file `Milnor/Integral/Twist.lean`): if
+`2 ≠ 0` in `K`, `K` has an element transcendental over the prime field, `A` is a valuation ring
+of `K` such that `1 - x` is a square whenever `v(x) > 0`, and `χ : K^× → {±1}` is a nontrivial
+character trivial on `A^×`, then `x ↦ χ(x) x` extends to a graded ring automorphism of
+`K^M_*(K)` whose degree one part is not `x ↦ τ(x)^ε` for any `τ ∈ Aut(K)`, `ε = ±1`. Not
+formalized: that such fields exist together with the hypotheses of Theorem D (for instance
+`ℚ_p`, `p` odd, or `ℚ(s)((t))`; this needs Hensel's lemma and, for `ℚ_p`, a cardinality
+argument).
 
 This is slightly more general than 3.3 below: `χ` may be any character of the value group
 `K^×/A^×` with values `±1`; discreteness of the valuation is not needed, only that `χ` is trivial
@@ -320,3 +325,158 @@ the elements algebraic over `k` onto those algebraic over `k'` is `τ_*` or `(-1
 unique `τ` (`MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff`,
 `existsUnique_…`): Theorem 9.4 with (T1) for the curve data of the algebraic closures of `k`, `k'`
 in `F`, `F'`.
+
+## 5. Vanishing of twists
+
+Files `MilnorAlgDep/Milnor/Integral/NoTwist.lean` (V1–V3),
+`MilnorAlgDep/Kronecker/Integral/FunctionField/General.lean` (F, P) and
+`MilnorAlgDep/Kronecker/Integral/FinitelyGenerated.lean` (G), all formalized, no `sorry`. Not in
+the blueprint: they extend Blueprint Theorem 9.3 and answer the twist question of Blueprint
+Remark 9.30 for the function fields of one variable among the fields of Remark 9.29 (3), (4):
+constants not algebraic over the prime field (Theorems P, F).
+
+A homomorphism `ψ : K^× → L^×` is *Steinberg-compatible* if `{ψ x, ψ y} = 0` in `K^M_2(L)` whenever
+`x + y = 1` (`MilnorK.IsSteinberg`); these are exactly the degree one parts of graded ring
+homomorphisms `K^M_*(K) → K^M_*(L)` (`MilnorK.lift`, `MilnorK.isSteinberg_degOne`). A *twist* of
+`K` is a Steinberg-compatible `ψ : K^× → K^×` with `ψ(x)/x` of finite order for every `x`, i.e.
+`ψ(x) = ζ(x) x` with `ζ : K^× → μ(K)` satisfying (R) of Section 3. For a valuation `v` let
+`U¹_v = 1 + 𝔪_v` (`MilnorK.principalUnits`). A *discrete valuation* is a surjective valuation
+`v : K → ℤᵐ⁰`; a uniformizer is an element with `v(π) = exp(-1)`.
+
+**5.0. Roots of unity and principal units.** (a) An element of finite order has valuation `1`
+(the value group is torsion-free). (b) Let `η ≠ 1` have order `n` and `v(η - 1) < 1`. Then
+`0 = Σ_{i<n} η^i` (`η` is a primitive `n`-th root of unity, `n > 1`), while each `η^i ∈ U¹_v`, so
+`v(Σ_{i<n} (η^i - 1)) < 1`, i.e. `v(n) < 1`. The order of a root of unity is prime to the
+characteristic, so `n ≠ 0` in `K`. Hence: *if `v(n) = 1` for every integer `n` that is non-zero in
+`K`, no root of unity `η ≠ 1` is a principal unit of `v`*
+(`MilnorK.eq_one_of_isOfFinOrder_of_valuation_sub_one_lt_one`). This holds for every valuation
+trivial on a subfield `k` (integers non-zero in `K` lie in `k^×`), in particular at every place of
+a function field `F / k`, in every characteristic
+(`Kronecker.FunctionFieldCurve.eq_one_of_isOfFinOrder`).
+
+**Theorem V1 (local vanishing).** Let `v` be a discrete valuation of `K` such that no root of
+unity `η ≠ 1` of `K` lies in `U¹_v`, and let `ψ` be a twist of `K`. Then `ψ(u) = u` for every
+`u ∈ U¹_v` (`MilnorK.map_eq_self_of_mem_principalUnits`).
+
+*Proof.* Write `ζ(z) = ψ(z)/z`; by 5.0 (a), `v(ζ(z)) = 1`. Let `v(x) = exp(-1)` and `y = 1 - x`;
+then `v(y) = 1`, `y ∈ U¹_v`, `ord_v ψ(x) = ord_v x = 1` and `ord_v ψ(y) = 0`. Since
+`{ψ x, ψ y} = 0`, the tame symbol `∂_v` (`MilnorK.tameSymbol`, from Tau Ceti's
+`Valuation.tameSymbol`) shows that the tame unit `(-1)^{1·0} ψ(x)^0 ψ(y)^{-1} = ψ(y)^{-1}` lies in
+`U¹_v` (`MilnorK.v_tameUnit_sub_one_lt_one_of_symbol_eq_zero`). As `y ∈ U¹_v`,
+`ζ(y)^{-1} = y ψ(y)^{-1}` is a root of unity in `U¹_v`, so `ζ(y) = 1`: `ψ(1 + z) = 1 + z` whenever
+`v(z) = exp(-1)` (`MilnorK.map_eq_self_of_valuation_eq`). Every `u = 1 + y ∈ U¹_v` is a product of
+such elements: if `y = 0` there is nothing to do; if `v(y) = exp(-1)`, `u` is one of them;
+otherwise `v(y) < exp(-1)` (no value lies strictly between `exp(-1)` and `1`) and, for a
+uniformizer `π`, `u = (1 + π)(1 + (y - π)/(1 + π))` with `v((y - π)/(1 + π)) = v(π) = exp(-1)`. ∎
+
+**Theorem V2 (two valuations).** Let `v₁`, `v₂` be discrete valuations of `K` with different
+valuation rings, each as in V1. Then every twist of `K` is the identity
+(`MilnorK.eq_id_of_valuationSubring_ne`).
+
+*Proof.* (i) *There is `a` with `v₁(a) < 1 < v₂(a)`* (`MilnorK.exists_valuation_lt_one_lt`). The
+valuation rings `O₁`, `O₂` are incomparable: if `O₁ ⊊ O₂`, pick `b ∈ O₂ ∖ O₁`; then
+`v₁(b^{-1}) < 1`, so for every `x` and `N` large, `v₁(b^{-N} x) < 1` (the values lie in `ℤᵐ⁰`),
+whence `b^{-N} x ∈ O₁ ⊆ O₂` and `x = b^N · b^{-N} x ∈ O₂`; so `O₂ = K`, contradicting the
+surjectivity of `v₂` (`MilnorK.valuationSubring_eq_of_le`). Take `b ∈ O₁ ∖ O₂`, `c ∈ O₂ ∖ O₁`
+and `a = b/c`.
+(ii) *`K^× = U¹_{v₁} · U¹_{v₂}`* (`MilnorK.exists_mem_principalUnits_div_mem`). Let `x ∈ K^×`. For
+`n ≥ 1` large, `v₁(a^n (x - 1)) < 1` and `v₂(a^{-n} (1 - x)/x) < 1`. Put
+`y = (1 + a^n x)/(1 + a^n)`. Then `v₁(1 + a^n) = 1` and `y - 1 = a^n (x - 1)/(1 + a^n)`, so
+`y ∈ U¹_{v₁}`; and `v₂(1 + a^{-n}) = 1` and `y/x - 1 = a^{-n} ((1 - x)/x) / (1 + a^{-n})`, so
+`y/x ∈ U¹_{v₂}`, hence `x/y ∈ U¹_{v₂}`.
+(iii) By V1 for `v₁` and for `v₂`, `ψ(x) = ψ(y) ψ(x/y) = y · x/y = x`. ∎
+
+No general approximation theorem is used; (ii) is the case needed here. With `a` given, the
+hypothesis on the valuation rings can be dropped (`MilnorK.eq_id_of_valuation_lt_one_lt`).
+
+**Theorem V3 (no twist).** Let `K`, `L` each contain two elements algebraically independent over
+the prime field, and let `K` have two discrete valuations as in V2. Then every graded ring
+isomorphism `φ : K^M_*(K) → K^M_*(L)` is `τ_*` or `(-1)^deg ∘ τ_*` for a unique field isomorphism
+`τ : K → L`, and only one of the two cases occurs
+(`MilnorK.exists_eq_mapEquiv_of_valuationSubring_ne`,
+`MilnorK.existsUnique_eq_mapEquiv_of_valuationSubring_ne`).
+
+*Proof.* *(ND) for `L`.* For a prime `ℓ` and a uniformizer `π` of `v₁`, `π ∉ μ(K)(K^×)^ℓ`: from
+`π = η z^ℓ` with `η` of finite order, `exp(-1) = v₁(z)^ℓ`, i.e. `-1 = ℓ · log v₁(z)`
+(`MilnorK.exists_forall_not_isOfFinOrder_div_pow`). As noted in Section 2, the degree one part
+`ψ : K^× ≅ L^×` (0.2) transports this to `L`: if `ψ(π) = η' w^ℓ`, then
+`π = ψ^{-1}(η') ψ^{-1}(w)^ℓ` (`MilnorK.exists_forall_not_isOfFinOrder_div_pow_of_mulEquiv`). So
+no hypothesis on `L` beyond the two independent elements is needed.
+*No twist.* By Z2, `φ{x} = {ζ(x) τ₀(x)^ε}`. Put `θ = τ₀^{-1} ∘ ζ` and `ψ'(x) = θ(x)^ε x`; then
+`ψ'(x)/x = θ(x)^ε` has finite order, and `ψ'(x) = (θ(x) x^ε)^ε` since `ε² = 1`. Applying
+`(τ₀^{-1})_*` to `φ{x, y} = 0` (`x + y = 1`) gives `{θ(x) x^ε, θ(y) y^ε} = 0`, hence
+`{ψ' x, ψ' y} = ε² {θ(x) x^ε, θ(y) y^ε} = 0`. So `ψ'` is a twist of `K`, and `ψ' = id` by V2:
+`θ(x)^ε = 1`, `ζ = 1`, `φ{x} = {τ₀(x)^ε}`, which is `φ = τ₀_*` (`ε = 1`) or
+`φ = (-1)^deg ∘ τ₀_*` (`ε = -1`) (`MilnorK.exists_eq_mapEquiv_of_forall_eq_id`; this abstract form
+only assumes (ND) for `L` and that `K` has no twist).
+*Uniqueness, in every characteristic.* `τ_* = τ'_*` gives `τ = τ'` by evaluating on `{x}`. If
+`τ_* = (-1)^deg ∘ τ'_*`, then `τ(x) τ'(x) = 1` for all `x ≠ 0`; with `t` transcendental over the
+prime field (it exists by hypothesis), `x = t` and `x = 1 + t` give `u s = 1` and
+`(1 + u)(1 + s) = 1` for `u = τ(t)`, `s = τ'(t)`, so
+`s² + s + 1 = s ((1 + u)(1 + s) - 1) - (s + 1)(u s - 1) = 0`: `τ'(t)`, hence `t`, would be
+algebraic over the prime field (`MilnorK.mapEquiv_ne_trans_negDeg_of_transcendental`). In
+characteristic `0`, `MilnorK.mapEquiv_ne_trans_negDeg` (`τ(2) = 2 ≠ 1/2`) already sufficed. ∎
+
+**Theorem P (function fields, constants not algebraic over the prime field).** Let `F / k`,
+`F' / k'` be algebraic function fields of one variable (Tau Ceti's `IsFunctionField`) such that
+neither `k` nor `k'` is algebraic over its prime field (`ℚ` or `𝔽_p`). Every graded ring
+isomorphism `K^M_*(F) → K^M_*(F')` is `τ_*` or `(-1)^deg ∘ τ_*` for a unique field isomorphism
+`τ`, in every characteristic (`MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic`,
+`existsUnique_…`, `MilnorK.nonempty_ringEquiv_functionField_iff_of_not_isAlgebraic`).
+
+*Proof.* *Two independent elements.* Let `c ∈ k` be transcendental over the prime field `P_k` of
+`k` and `s ∈ F` transcendental over `k`. Then `(s, c)` is algebraically independent over `P_k`
+(Mathlib's `AlgebraicIndependent.sumElim_comp` for the tower `P_k ⊆ k ⊆ F`), hence over the prime
+field of `F`, which is the image of `P_k`
+(`Kronecker.FunctionFieldCurve.exists_algebraicIndependent_bot`). The same for `F'`.
+*No twist* (`MilnorK.eq_id_functionField`, any constant field, any characteristic). Let `s ∈ F`
+be transcendental over `k`; it has a zero `P` and a pole `Q` (Tau Ceti's `Place.exists_ord_pos`,
+`Place.exists_ord_neg`), so `v_P(s) < 1 < v_Q(s)`. Places are discrete valuations trivial on `k`,
+so 5.0 applies to both, and V2 (in the form with `a = s`) shows that `F` has no twist.
+*(ND)* from any place of `F / k`, transported to `F'` as in V3. Then V3 in its abstract form. ∎
+
+**Theorem F (function fields in characteristic `0`, arbitrary constants).** Let `k`, `k'` be fields
+of characteristic `0` and `F / k`, `F' / k'` algebraic function fields of one variable. Every graded
+ring isomorphism `φ : K^M_*(F) → K^M_*(F')` is `τ_*` or `(-1)^deg ∘ τ_*` for a unique field
+isomorphism `τ : F → F'` (`MilnorK.exists_eq_mapEquiv_functionField_of_charZero`,
+`existsUnique_…`, `isGraded_iff_…`), and `K^M_*(F) ≅ K^M_*(F')` as graded rings if and only if
+`F ≅ F'` (`MilnorK.nonempty_ringEquiv_functionField_iff_of_charZero`). This is Blueprint
+Theorem 9.3 without the hypothesis that `k` is algebraic over `ℚ`.
+
+*Proof.* If `k` is algebraic over `ℚ`: Blueprint Theorem 9.3
+(`MilnorK.exists_eq_mapEquiv_functionField'`). If `k'` is algebraic over `ℚ`: the same theorem for
+`φ^{-1}` (graded by `MilnorK.IsGraded.symm`) gives `φ^{-1} = σ_*` or `(-1)^deg ∘ σ_*`, so
+`φ = (σ^{-1})_*` or `(-1)^deg ∘ (σ^{-1})_*` (`MilnorK.eq_mapEquiv_or_of_symm`). Otherwise neither
+`k` nor `k'` is algebraic over `ℚ`, which in characteristic `0` is the prime field: Theorem P. ∎
+
+**Theorem G (fields finitely generated over `ℚ`).** Let `K`, `L` be fields finitely generated over
+`ℚ` (`Algebra.EssFiniteType ℚ`), neither of them algebraic over `ℚ`. Every graded ring isomorphism
+`K^M_*(K) → K^M_*(L)` is `τ_*` or `(-1)^deg ∘ τ_*` for a unique field isomorphism `τ`
+(`MilnorK.exists_eq_mapEquiv_of_essFiniteType`, `existsUnique_…`,
+`MilnorK.nonempty_ringEquiv_iff_of_essFiniteType`).
+
+*Proof.* `K` is a function field of one variable over a subfield
+(`Kronecker.exists_isFunctionField_of_essFiniteType`): let `s` be a finite transcendence basis of
+`K / ℚ` (Mathlib's `exists_finset_isTranscendenceBasis`), non-empty as `K` is not algebraic, let
+`x ∈ s` and `k = ℚ(s ∖ {x})`. Then `x` is transcendental over `k`, so `trdeg(K/k) ≥ 1`;
+`trdeg(k/ℚ) ≥ |s| - 1`; and `trdeg(k/ℚ) + trdeg(K/k) = trdeg(K/ℚ) = |s|`. So `trdeg(K/k) = 1`, and
+`K / k` is finitely generated, hence a function field of one variable (Tau Ceti's
+`isFunctionField_iff_trdeg_eq_one`). The same for `L`, and Theorem F applies. ∎
+
+**Remarks.** (1) For `K` of transcendence degree `1` over `ℚ`, `k = ℚ` and Theorem G is a case of
+Blueprint Theorem 9.3; in transcendence degree `≥ 2` it is the characteristic-0 case of the
+consequence stated after 3.2 (with transcendence degree `≥ 1` for both fields); in characteristic
+`p` it would follow from Theorem P and the analogous reduction over `𝔽_p`, which is not
+formalized. (2) Theorem P covers, for instance, function fields of curves over `𝔽_p(t)` or over an
+algebraic closure of `𝔽_p(t)`; when `k` is algebraic over `𝔽_p`, for instance a finite field, `F`
+has no two elements algebraically independent over the prime field, and nothing is proved here.
+(3) V2 uses only two valuations, while the argument of 3.2 uses all of them; a single discrete
+valuation does not suffice (3.3). (4) The valuations of V2 must be discrete. Let `K` be
+algebraically closed. For `ζ ∈ μ_n(K)` and `a ∈ K^×`, write `a = b^n`: then
+`{ζ, a} = n{ζ, b} = {ζ^n, b} = 0`. So every symbol with an entry in `μ(K)` vanishes, and for every
+homomorphism `χ : K^× → μ(K)`, `{χ(x) x, χ(y) y} = {x, y}`: `x ↦ χ(x) x` is a twist. If `K` has
+positive transcendence degree, `K^×/μ(K)` is a non-zero `ℚ`-vector space and `μ(K)` is divisible,
+so there are non-trivial such `χ` with `χ(μ(K)) = 1`; the twist is then bijective, with inverse
+`x ↦ χ(x)^{-1} x`. Such `K` has many rank-one valuations whose residue map is injective on `μ(K)`
+(for `K` an algebraic closure of `ℚ(t)`, the extensions of the `t`-adic valuation, with residue
+field `\overline{ℚ}`), but none of them is discrete (the value groups are divisible).

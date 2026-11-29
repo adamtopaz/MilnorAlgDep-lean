@@ -20,10 +20,19 @@ of `K^M_*(K)` which is not of the form `ε^deg ∘ τ_*` for any automorphism `�
 `ε = ±1` (`MilnorK.exists_twisted_ringEquiv`). Rationally this automorphism is the identity.
 
 The positive part of the answer to Z3 (the twist vanishes when `K` has enough discrete
-valuations, for instance when `K` is finitely generated over its prime field) needs the integral
-tame symbol and is not formalized; see `notes/integral.md`, Sections 3.1 and 3.2. Nor is the
-existence of a field satisfying the hypotheses of `MilnorK.exists_twisted_ringEquiv` together
-with those of Theorem D (for instance `ℚ_p`, `p` odd), which is standard.
+valuations) is formalized in `MilnorAlgDep.Milnor.Integral.NoTwist`, with the integral tame
+symbol: every twist is trivial when `K` has two discrete valuations with different valuation
+rings at which no root of unity `η ≠ 1` is a principal unit (equivalently, whose residue maps are
+injective on the roots of unity; `MilnorK.eq_id_of_valuationSubring_ne`). This applies to
+function fields of one variable over any field, in any characteristic
+(`MilnorK.eq_id_functionField`), hence to fields finitely generated over `ℚ` and not algebraic
+over it; the resulting reconstruction theorems without twist are
+`MilnorK.exists_eq_mapEquiv_of_valuationSubring_ne`,
+`MilnorK.exists_eq_mapEquiv_functionField_of_charZero`,
+`MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic` and
+`MilnorK.exists_eq_mapEquiv_of_essFiniteType`; see `notes/integral.md`, Section 5. Not
+formalized: the existence of a field satisfying the hypotheses of `MilnorK.exists_twisted_ringEquiv`
+together with those of Theorem D (for instance `ℚ_p`, `p` odd), which is standard.
 
 ## Main statements
 

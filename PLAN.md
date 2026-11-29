@@ -104,6 +104,29 @@ Abstract form over curve data: `Kronecker.exists_ringEquiv_of_isAlgebraic`,
 rational function fields: `MilnorK.exists_eq_mapEquiv_ratFunc` (`Kronecker/Integral/Main.lean`).
 Function field theory comes from Tau Ceti.
 
+**Proved, not in the blueprint.**
+
+- *Arbitrary constant fields, no twist* (`notes/integral.md`, Section 5): the theorem above holds
+  for arbitrary constant fields `k`, `k'` of characteristic `0`
+  (`MilnorK.exists_eq_mapEquiv_functionField_of_charZero`, `existsUnique_…`, `isGraded_iff_…`,
+  `MilnorK.nonempty_ringEquiv_functionField_iff_of_charZero`), and in every characteristic when
+  neither `k` nor `k'` is algebraic over the prime field
+  (`MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic`, `existsUnique_…`)
+  (`Kronecker/Integral/FunctionField/General.lean`); fields finitely generated and not algebraic
+  over `ℚ`: `MilnorK.exists_eq_mapEquiv_of_essFiniteType`
+  (`Kronecker/Integral/FinitelyGenerated.lean`). When `k` and `k'` are not algebraic over `ℚ`
+  the proof removes the twist of `MilnorK.integralTheoremD_sharp` with two discrete valuations
+  (`MilnorK.eq_id_of_valuationSubring_ne`, `MilnorK.exists_eq_mapEquiv_of_valuationSubring_ne`,
+  `Milnor/Integral/NoTwist.lean`).
+- *Constants preserved* (`Kronecker/Integral/FunctionField/MapConstants.lean`):
+  `MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff`, `existsUnique_…`.
+- *Relative integral Milnor rings* (`Milnor/Integral/Relative/`, `notes/integral.md`, Section 4):
+  `MilnorKRel H = K^M_*(L) / ⟨{h} : h ∈ H⟩`, `MilnorKRel.integralTheoremB` (modulo constants,
+  characteristic `0`), `MilnorKRel.integralTheoremD` (modulo roots of unity, any characteristic).
+- *Rational coefficients, genus 0* (`Kronecker/Rational/`): every graded `ℚ`-algebra isomorphism
+  `𝒦_*(k(t)) → 𝒦_*(l(t))`, `k` algebraic over `ℚ`, is `r^deg ∘ τ_*`
+  (`MilnorKQ.exists_eq_degScale_comp_map_ratFunc`).
+
 **Also formalized, not used by that theorem.** `Kronecker/NoGo.lean` (Step B forces a
 derivation: differentials cannot see the arithmetic direction), `Kronecker/Tate.lean`
 (`ℚ ⊗ K₂(ℚ) = 0`), `Kronecker/Lang/` (torsion points on curves in `𝔾_m²`),
@@ -111,10 +134,11 @@ derivation: differentials cannot see the arithmetic direction), `Kronecker/Tate.
 approach, which is unfinished), `Milnor/Integral/` (integral form of Theorem D, its sharp form,
 and the twisted automorphisms `MilnorK.exists_twisted_ringEquiv`).
 
-**Open.** Rational coefficients; homomorphisms that are not isomorphisms; fields not finitely
-generated over their constants; characteristic `p`; constants not algebraic over `ℚ` without the
-hypothesis that constants are mapped to constants. The working notes (`notes/kronecker.tex`) are
-on the branch `kronecker`.
+**Open.** Rational coefficients beyond rational function fields over fields algebraic over `ℚ`;
+homomorphisms that are not isomorphisms; fields not finitely generated over their constants;
+characteristic `p` when `k` or `k'` is algebraic over `𝔽_p`. (Done: constants not algebraic over
+`ℚ`, without hypothesis on the constants; characteristic `p` when neither constant field is
+algebraic over `𝔽_p`.) The working notes (`notes/kronecker.tex`) are on the branch `kronecker`.
 
 **Follow-ups.**
 

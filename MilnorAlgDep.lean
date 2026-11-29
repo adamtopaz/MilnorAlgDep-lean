@@ -47,8 +47,10 @@ public import MilnorAlgDep.Kronecker.Additivity
 public import MilnorAlgDep.Kronecker.Integral.Basic
 public import MilnorAlgDep.Kronecker.Integral.Constants
 public import MilnorAlgDep.Kronecker.Integral.Defs
+public import MilnorAlgDep.Kronecker.Integral.FinitelyGenerated
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.Basic
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.CurveData
+public import MilnorAlgDep.Kronecker.Integral.FunctionField.General
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.LemmaR
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.Main
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.MapConstants
@@ -97,6 +99,7 @@ public import MilnorAlgDep.Milnor.Comparison.TauCeti
 public import MilnorAlgDep.Milnor.Defs
 public import MilnorAlgDep.Milnor.DegOne
 public import MilnorAlgDep.Milnor.Integral.DegOne
+public import MilnorAlgDep.Milnor.Integral.NoTwist
 public import MilnorAlgDep.Milnor.Integral.Relative.Comparison
 public import MilnorAlgDep.Milnor.Integral.Relative.Defs
 public import MilnorAlgDep.Milnor.Integral.Relative.Lattice
