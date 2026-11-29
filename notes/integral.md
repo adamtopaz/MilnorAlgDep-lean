@@ -485,3 +485,49 @@ so there are non-trivial such `χ` with `χ(μ(K)) = 1`; the twist is then bijec
 `x ↦ χ(x)^{-1} x`. Such `K` has many rank-one valuations whose residue map is injective on `μ(K)`
 (for `K` an algebraic closure of `ℚ(t)`, the extensions of the `t`-adic valuation, with residue
 field `\overline{ℚ}`), but none of them is discrete (the value groups are divisible).
+
+## 6. Integral reconstruction of curves modulo torsion
+
+Let `K / k` and `L / l` be function fields of one variable over characteristic-zero fields
+algebraic over `ℚ`. Let `H ≤ Kˣ` and `H' ≤ Lˣ` be subgroups of the roots of unity. Every graded
+ring isomorphism `φ : MilnorKRel H ≃+* MilnorKRel H'` is induced by a field isomorphism
+`τ : K ≃+* L` carrying `H` onto `H'`, possibly followed by multiplication by `(-1)^n` in degree
+`n`. The field isomorphism and the sign are unique. The declarations in
+[`Kronecker/Integral/Relative/Main.lean`](../MilnorAlgDep/Kronecker/Integral/Relative/Main.lean)
+are `MilnorKRel.exists_eq_mapEquiv_functionField_of_torsion` and
+`MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion`. Taking both subgroups to be all
+roots of unity gives `MilnorKRel.existsUnique_eq_mapEquiv_functionField_mod_torsion`.
+
+1. **Rationalization.** The projections from the absolute rational Milnor rings to the rational
+   rings modulo `H` and `H'` are graded isomorphisms because the subgroups are torsion
+   (`MilnorKQ.projEquiv`). Via these projections, `MilnorKRel.ratAlgEquiv φ` gives an absolute
+   rational isomorphism. The [rational theorem for curves](rational-curves.md) writes it as
+   `r^deg ∘ τ_*`. In degree one this identifies the rationalized image of `[x]` under `φ` with
+   `r [τ(x)]`.
+2. **The integral lattice.** The order at any place of `L / l` is a surjective homomorphism
+   `Lˣ → ℤ` vanishing on `H'`. By
+   `exists_forall_cls_ne_nsmul_of_surjective`, the image of `Lˣ/H'` in its rationalization is
+   not divisible by any prime. The lattice lemma
+   `eq_one_or_eq_neg_one_of_ofQuot_eq_smul` then gives `r = ±1`. In the negative case,
+   postcompose with `negDeg H'` so the rationalized degree-one map has scale `1`.
+3. **The twist modulo `H'`.** Precompose the resulting degree-one map with the map on units
+   induced by `τ⁻¹` and with projection onto the source quotient. This gives a homomorphism
+   `ψ : Lˣ → Lˣ/H'` that preserves Steinberg relations. If `b` represents `ψ(a)`, the
+   rationalized class of `b/a` vanishes, so some positive power of `b/a` lies in `H'`.
+   Since `H'` is torsion, `b/a` is a root of unity.
+4. **Two places remove the twist.** The relative tame symbol `MilnorKRel.tameSymbol` takes
+   values in the residue units modulo the image of `H'`. It descends because pairing with
+   an element of `H'` in either slot gives a power of its residue. If `w - 1` has order one
+   at a place, the symbol of the images of `w, 1-w` vanishes by Steinberg. Its tame value is
+   the residue of a representative `b` of `ψ(w)`, so this residue belongs to the image of
+   `H'`. The residue of `w` is one, and reduction at a curve place is injective on roots of
+   unity. Thus `b/w ∈ H'`. Units of this form generate the principal units at the place.
+   A zero and pole of a transcendental element give two places whose principal units
+   generate `Lˣ`, by `MilnorK.exists_mem_principalUnits_div_mem`. It follows that `ψ` is
+   the quotient map (`MilnorKRel.eq_mk_of_isSteinberg_functionField`).
+5. **Subgroups and uniqueness.** The degree-one isomorphism now takes `[x]` to `[τ(x)]` in
+   the positive orientation. Comparing the kernels of the maps on representatives gives
+   `τ⁻¹(H') = H`. Generation in degree one gives the ring equality. The subfield of
+   elements of `L` algebraic over `l` contains all roots of unity, and `L` has an element
+   transcendental over that subfield. The uniqueness lemmas `MilnorKRel.eq_of_mapEquiv_eq`
+   and `MilnorKRel.mapEquiv_ne_trans_negDeg` therefore determine `τ` and exclude mixed signs.
