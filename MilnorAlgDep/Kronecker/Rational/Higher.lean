@@ -352,6 +352,63 @@ theorem map_ratCls_irreducible [Algebra.IsAlgebraic ℚ k]
 
 end RatLocalCorrespondence
 
+/-! ### Conclusion of step 6 -/
+
+/-- **Step 6 of the notes**: a `ℚ`-linear automorphism `β` of `k(t)^×_ℚ` such that `β` and `β⁻¹`
+are rationally tame-compatible, which fixes the classes of the constants and of all `t - a`, is
+the identity, if `k` is algebraic over `ℚ`. -/
+theorem eq_self_of_forall_map_C_eq [Algebra.IsAlgebraic ℚ k]
+    (hβ : IsRatTameCompatible (ratFuncCurveData k) β.toLinearMap)
+    (hβ' : IsRatTameCompatible (ratFuncCurveData k) β.symm.toLinearMap)
+    (hC : ∀ a : k, β (ratCls (RatFunc.C a)) = ratCls (RatFunc.C a))
+    (hX : ∀ a : k, β (ratCls (RatFunc.X - RatFunc.C a)) = ratCls (RatFunc.X - RatFunc.C a))
+    (v : VOf (⊥ : Subgroup (RatFunc k)ˣ)) : β v = v := by
+  obtain ⟨C⟩ := exists_ratLocalCorrespondence (ratFuncCurveData k) (ratFuncCurveData k)
+    (ratFuncCurveData_allPlaces k) (ratFuncCurveData_allPlaces k) β hβ hβ'
+    (map_mem_constSubmodule_iff_of_map_C hC)
+  -- monic irreducible polynomials
+  have hmonic (q : Polynomial k) (hm : q.Monic) (hi : Irreducible q) :
+      β (ratCls (algebraMap (Polynomial k) (RatFunc k) q)) =
+        ratCls (algebraMap (Polynomial k) (RatFunc k) q) := by
+    rcases (Nat.lt_or_ge q.natDegree 2) with hd | hd
+    · have hd1 : q.natDegree = 1 := by have := hi.natDegree_pos; omega
+      have hq : algebraMap (Polynomial k) (RatFunc k) q = RatFunc.X - RatFunc.C (-q.coeff 0) := by
+        conv_lhs => rw [hm.eq_X_add_C hd1]
+        rw [map_add, RatFunc.algebraMap_X, RatFunc.algebraMap_C, map_neg, sub_neg_eq_add]
+      rw [hq, hX]
+    · exact C.map_ratCls_irreducible hX hC hm hi hd
+  -- all polynomials
+  have hpoly (p : Polynomial k) : β (ratCls (algebraMap (Polynomial k) (RatFunc k) p)) =
+      ratCls (algebraMap (Polynomial k) (RatFunc k) p) := by
+    induction p using UniqueFactorizationMonoid.induction_on_prime with
+    | h₁ => rw [map_zero, ratCls_zero, map_zero]
+    | h₂ x hx =>
+      rw [Polynomial.eq_C_of_degree_eq_zero (Polynomial.isUnit_iff_degree_eq_zero.1 hx),
+        RatFunc.algebraMap_C, hC]
+    | h₃ a p ha hp ih =>
+      have hp0 : p ≠ 0 := hp.ne_zero
+      have hlc : p.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 hp0
+      set q := p * Polynomial.C p.leadingCoeff⁻¹
+      have hqm : q.Monic := Polynomial.monic_mul_leadingCoeff_inv hp0
+      have hqi : Irreducible q := (associated_mul_unit_right p _
+        (Polynomial.isUnit_C.2 (Ne.isUnit (inv_ne_zero hlc)))).irreducible hp.irreducible
+      have hpq : p = q * Polynomial.C p.leadingCoeff := by
+        rw [mul_assoc, ← map_mul, inv_mul_cancel₀ hlc, map_one, mul_one]
+      have hq0 : q ≠ 0 := hqi.ne_zero
+      rw [map_mul, ratCls_mul (algebraMap_ne_zero hp0) (algebraMap_ne_zero ha), map_add, ih, hpq,
+        map_mul, ratCls_mul (algebraMap_ne_zero hq0) (algebraMap_ne_zero
+          (Polynomial.C_ne_zero.2 hlc)), map_add, hmonic q hqm hqi, RatFunc.algebraMap_C, hC]
+  -- all rational functions
+  have hall (f : RatFunc k) : β (ratCls f) = ratCls f := by
+    rcases eq_or_ne f 0 with rfl | hf
+    · rw [ratCls_zero, map_zero]
+    have hnum : f.num ≠ 0 := RatFunc.num_ne_zero hf
+    rw [← RatFunc.num_div_denom f, ratCls_div (algebraMap_ne_zero hnum)
+      (algebraMap_ne_zero f.denom_ne_zero), map_sub, hpoly, hpoly]
+  have h : β.toLinearMap = LinearMap.id := linearMap_ext fun a ↦ by
+    rw [LinearEquiv.coe_toLinearMap, LinearMap.id_apply, ← ratCls_units, hall]
+  exact LinearMap.congr_fun h v
+
 end Kronecker
 
 end MilnorAlgDep
