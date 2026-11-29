@@ -565,9 +565,10 @@ private theorem complement_closed
     rwa [hidentity, ofMul_mul, map_add, hfneg, zero_add] at h
   · exact nonconstant x y hxy hxk hx
 
-/-- Under the relative dimension assumptions, source-base algebraicity over the
-denominator-generated field, and target `UnitEquationFiniteness`, a unit whose image under the
-graded equivalence has constant class belongs to the source base. -/
+/-- Let the bases be relatively algebraically closed in their ambient fields, both extensions
+have transcendence degree one, and the target base have characteristic zero. Assume that `k₀` is
+algebraic over `generated I₀` and that `UnitEquationFiniteness J` holds. If a graded rational
+equivalence sends the class of `x : Kˣ` into the target constant subspace, then `(x : K) ∈ k₀`. -/
 private theorem source_constant_unit [CharZero l]
     (dK : Algebra.trdeg k₀ K = 1)
     (dL : Algebra.trdeg l L = 1) (ak : Algebra.IsAlgebraic (generated I₀) k₀)
@@ -618,8 +619,11 @@ private theorem source_constant_unit [CharZero l]
     rw [(value_const_iff J w).1 he p, map_zero]
   exact hb (character_kills_algebraic A R.ring m R.units hkill b (hA b))
 
-/-- Under the same hypotheses on the source base and target denominator, the inverse image of the
-target constant subspace lies in the source constant subspace. -/
+/-- Let the bases be relatively algebraically closed in their ambient fields, both extensions
+have transcendence degree one, and the target base have characteristic zero. Assume that `k₀` is
+algebraic over `generated I₀` and that `UnitEquationFiniteness J` holds. Under a graded rational
+equivalence the inverse image of the target constant subspace lies in the source constant
+subspace. -/
 private theorem source_constants [CharZero l]
     (dK : Algebra.trdeg k₀ K = 1)
     (dL : Algebra.trdeg l L = 1) (ak : Algebra.IsAlgebraic (generated I₀) k₀)

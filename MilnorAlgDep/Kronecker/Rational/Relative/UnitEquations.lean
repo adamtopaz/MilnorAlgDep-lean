@@ -413,8 +413,8 @@ private theorem sparse_of_stable {B : Subgroup Dˣ} (h : Stable B)
 
 end UnitEquations
 
-/-- Finiteness for nondegenerate normalized unit equations in finite enlargements
-implies the two tests.
+/-- Finiteness for nondegenerate normalized unit equations in every saturated enlargement of
+`Rad k J` by finitely many units implies the two tests.
 See Part B (Arithmetic inputs for UnitEquationFiniteness) of `notes/relative-general.md`. Proof
 package E. -/
 theorem unitEquationFiniteness_of_stable [CharZero k] (J : Subgroup kˣ) (h : Stable (Rad k J)) :
