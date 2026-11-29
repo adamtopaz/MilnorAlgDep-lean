@@ -22,6 +22,7 @@ open scoped NumberField
 
 variable {K : Type*} [Field K] [NumberField K]
 
+/-- A field unit has valuation one exactly when its primitive order is zero. -/
 private theorem Residues.val_eq_one_iff_ord_eq_zero (v : FinitePlace K) (x : Kˣ) :
     valAt v (x : K) = 1 ↔ ordAt v x = 0 := by
   constructor
@@ -31,6 +32,8 @@ private theorem Residues.val_eq_one_iff_ord_eq_zero (v : FinitePlace K) (x : Kˣ
     have hlog : WithZero.log (valAt v (x : K)) = 0 := neg_eq_zero.mp h
     rw [← WithZero.exp_log ((map_ne_zero (valAt v)).mpr x.ne_zero), hlog, WithZero.exp_zero]
 
+/-- Two algebraic integers have the same residue exactly when their difference has valuation less
+than one. -/
 private theorem Residues.quotient_eq_iff (v : FinitePlace K) (a b : 𝓞 K) :
     Ideal.Quotient.mk v.maximalIdeal.asIdeal a = Ideal.Quotient.mk v.maximalIdeal.asIdeal b ↔
       valAt v ((a : K) - (b : K)) < 1 := by

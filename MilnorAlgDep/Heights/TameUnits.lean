@@ -102,8 +102,9 @@ private theorem map_le (v : Valuation F ℤᵐ⁰) (w : Valuation E ℤᵐ⁰)
 
 end TameUnits
 
-/-- A graded isomorphism matching primitive orders up to sign carries the principal-unit image
-onto the corresponding principal-unit image. Part of Lemma 9 of `notes/heights.md` (package W6). -/
+/-- For surjective discrete valuations and subgroups of their valuation units, a graded
+isomorphism matching primitive orders up to sign carries the image of principal units onto
+the corresponding image. Part of Lemma 9 of `notes/heights.md` (package W6). -/
 theorem tame_first_units (v : Valuation F ℤᵐ⁰) (w : Valuation E ℤᵐ⁰)
     (hv : Function.Surjective v) (hw : Function.Surjective w)
     (hB : B ≤ v.valuationSubring.unitGroup) (hC : C ≤ w.valuationSubring.unitGroup)

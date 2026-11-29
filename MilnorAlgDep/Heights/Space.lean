@@ -27,12 +27,20 @@ abbrev X (I : Type*) :=
 coordinates. Used in “Similarities of the zero-sum space” in `notes/heights.md`. -/
 def mass {I : Type*} (x : X I) : ℝ := x.val.sum (fun _ a ↦ |a|) / 2
 
+/-- Scalar multiplication scales mass by the absolute value of the scalar. -/
+theorem mass_smul {I : Type*} (r : ℝ) (z : X I) :
+    mass (r • z) = |r| * mass z := by
+  change (r • z.val).sum (fun _ a ↦ |a|) / 2 = |r| * (z.val.sum (fun _ a ↦ |a|) / 2)
+  rw [Finsupp.sum_smul_index (fun _ ↦ abs_zero)]
+  simp only [Finsupp.sum, abs_mul]
+  rw [← Finset.mul_sum, mul_div_assoc]
+
 /-- A root is the difference of two coordinate vectors with distinct indices. Used in
 “Similarities of the zero-sum space” in `notes/heights.md`. -/
 def IsRoot {I : Type*} (x : X I) : Prop :=
   ∃ i j : I, i ≠ j ∧ x.val = Finsupp.single i 1 - Finsupp.single j 1
 
-variable {I : Type*} [Infinite I]
+variable {I : Type*}
 
 /-- The difference of the `i`-th and `j`-th coordinate vectors in the zero-sum space. It is zero
 when the indices coincide. Used in “Similarities of the zero-sum space” in `notes/heights.md`. -/

@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Data.Fintype.Pigeonhole
-public import MilnorAlgDep.Heights.RationalInputsPlaces
 public import MilnorAlgDep.Heights.Residues
 
 /-!
@@ -16,16 +15,19 @@ set_option autoImplicit false
 
 namespace MilnorAlgDep.Heights
 
-open NumberField RationalInputsPlaces
+open NumberField PrimePlaces
 
 variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {N : Type*} [Field N] [NumberField N]
 
+/-- The finite-place absolute value and its discrete valuation detect the same strict inequality
+with one. -/
 private theorem Conjugacy.lt_one_iff (v : FinitePlace K) (z : K) :
     v z < 1 ↔ valAt v z < 1 := by
   rw [← v.norm_embedding_eq, FinitePlace.norm_embedding', ← NNReal.coe_one, NNReal.coe_lt_coe,
     WithZeroMulInt.toNNReal_lt_one_iff (HeightOneSpectrum.one_lt_absNorm_nnreal v.maximalIdeal)]
 
+/-- Absolute value one at a finite place implies primitive order zero. -/
 private theorem Conjugacy.ord_eq_zero_of_eq_one (v : FinitePlace K) (x : Kˣ)
     (hx : v (x : K) = 1) : ordAt v x = 0 := by
   rw [← v.norm_embedding_eq, FinitePlace.norm_embedding', ← NNReal.coe_one, NNReal.coe_inj] at hx
@@ -34,6 +36,8 @@ private theorem Conjugacy.ord_eq_zero_of_eq_one (v : FinitePlace K) (x : Kˣ)
     hnorm.ne').mp hx
   simp [hval]
 
+/-- A field map carrying the source valuation ideal into the target valuation ideal sends
+principal units to principal units. -/
 private theorem Conjugacy.map_principalUnits (f : K →+* N) {v : FinitePlace K}
     {W : FinitePlace N} (hf : ∀ z, v z < 1 → W (f z) < 1) {x : Kˣ}
     (hx : x ∈ MilnorK.principalUnits (valAt v)) :
@@ -44,6 +48,8 @@ private theorem Conjugacy.map_principalUnits (f : K →+* N) {v : FinitePlace K}
   rw [← map_one f, ← map_sub]
   exact hf _ ((Conjugacy.lt_one_iff v _).mpr hx)
 
+/-- If the denominator has valuation at most one and the ratio is a principal unit, the
+difference has valuation less than one. -/
 private theorem Conjugacy.sub_lt_one (W : FinitePlace N) (x y : Nˣ)
     (hy : valAt W (y : N) ≤ 1) (hxy : x / y ∈ MilnorK.principalUnits (valAt W)) :
     valAt W ((x : N) - (y : N)) < 1 := by
@@ -54,6 +60,8 @@ private theorem Conjugacy.sub_lt_one (W : FinitePlace N) (x y : Nˣ)
     _ ≤ valAt W ((↑(x / y) : N) - 1) * 1 := by gcongr
     _ < 1 := by simpa only [mul_one] using MilnorK.mem_principalUnits.mp hxy
 
+/-- Local congruences to the same rational input give a congruence between the two powers in the
+common field. -/
 private theorem Conjugacy.congruence (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
     {v : FinitePlace K} {w : FinitePlace L} {V W : FinitePlace N} {σ : N ≃ₐ[ℚ] N}
     (hi : Extends i v V) (hj : Extends j w W) (hσ : ∀ z : N, V z < 1 ↔ W (σ z) < 1)
@@ -84,14 +92,12 @@ private theorem Conjugacy.congruence (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
   apply (Conjugacy.lt_one_iff W _).mpr
   exact h
 
--- The frozen statement keeps positivity of `m` for the power-lift application.
-set_option linter.unusedVariables false in
 /-- One automorphism of the common Galois field realizes the power lift on every input. Part of
 Lemma 10 of `notes/heights.md` (package W7). -/
 theorem fixed_conjugate [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
     (hS : {p : ℕ | Split N p}.Infinite) (π : FinitePlace K ≃ FinitePlace L)
     (hp : ∀ v p, p.Prime → (Over (π v) p ↔ Over v p))
-    (T : Kˣ →* Lˣ) {m D : ℕ} (hm : 0 < m) (hD : D ≠ 0)
+    (T : Kˣ →* Lˣ) {m D : ℕ} (hD : D ≠ 0)
     (hn : ∀ (n : ℕ) (h : n ≠ 0), n.Coprime D → T (natUnit K n h) = natUnit L n h ^ m)
     (hU : ∀ v x, x ∈ MilnorK.principalUnits (valAt v) →
       T x ∈ MilnorK.principalUnits (valAt (π v))) :
@@ -105,9 +111,9 @@ theorem fixed_conjugate [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ
       Over v p.val ∧ Over W p.val ∧ Extends i v V ∧ Extends j (π v) W ∧
         ∀ z : N, V z < 1 ↔ W (g z) < 1 := by
     have hprime := p.property.1.1
-    obtain ⟨v, hv⟩ := exists_over (K := K) hprime
+    obtain ⟨v, hv⟩ := exists_over_prime (K := K) hprime
     obtain ⟨V, W, g, -, hW, hi, hj, hg⟩ :=
-      aligned_lifts i j hprime hv ((hp v p.val hprime).mpr hv)
+      aligned_lifts i j hv ((hp v p.val hprime).mpr hv)
     exact ⟨v, V, W, g, hv, hW, hi, hj, hg⟩
   choose v V W g hv hW hi hj hg using hchoice
   -- Fix the automorphism on an infinite fiber before choosing the input.

@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.Galois.Basic
 public import Mathlib.NumberTheory.NumberField.Discriminant.Different
 public import Mathlib.NumberTheory.RamificationInertia.Galois
+public import Mathlib.RingTheory.Ideal.Int
 public import MilnorAlgDep.Heights.Defs
 
 /-!
@@ -30,6 +31,35 @@ arithmetic arguments `p` is a rational prime. Used in “Recovering the field”
 `notes/heights.md`. -/
 def Over (v : FinitePlace K) (p : ℕ) : Prop :=
   v.maximalIdeal.asIdeal.LiesOver (Ideal.span {(p : ℤ)})
+
+namespace PrimePlaces
+
+open IsDedekindDomain
+
+/-- The absolute norm of the contracted prime ideal gives its rational prime. -/
+theorem over_iff (v : FinitePlace K) (p : ℕ) :
+    Over v p ↔ (v.maximalIdeal.asIdeal.under ℤ).absNorm = p := by
+  rw [Over, Ideal.liesOver_iff]
+  constructor
+  · intro h
+    simpa [Ideal.absNorm_span_natCast] using (congrArg Ideal.absNorm h).symm
+  · intro h
+    rw [← h, Int.ideal_span_absNorm_eq_self]
+
+/-- Each rational prime has a finite place above it. -/
+theorem exists_over_prime {p : ℕ} (hp : p.Prime) : ∃ v : FinitePlace K, Over v p := by
+  let P : Ideal ℤ := Ideal.span {(p : ℤ)}
+  have : P.IsPrime := Ideal.isPrime_span_singleton_of_prime (Nat.prime_iff_prime_int.mp hp)
+  obtain ⟨⟨Q, hQ, hQP⟩⟩ := (inferInstance : Nonempty (P.primesOver (𝓞 K)))
+  have hne : Q ≠ ⊥ := by
+    intro h
+    have e := (Ideal.liesOver_iff _ _).mp hQP
+    rw [h, Ideal.under_bot] at e
+    exact hp.ne_zero (by simpa [P] using e)
+  let V : HeightOneSpectrum (𝓞 K) := ⟨Q, hQ, hne⟩
+  exact ⟨FinitePlace.mk V, by simpa [Over, V, P, FinitePlace.maximalIdeal_mk] using hQP⟩
+
+end PrimePlaces
 
 /-- Every place over `p` has ramification index one. For a rational prime this is the unramified
 condition in `K`. Used in “Recovering the field” in `notes/heights.md`. -/
@@ -62,6 +92,7 @@ theorem prime_good {p : ℕ} (hp : p.Prime) (h : ¬ p ∣ badModulus K) : Good K
 
 variable {N : Type*} [Field N] [NumberField N]
 
+/-- Every finite place has an extension to a number-field extension. -/
 private theorem PrimePlaces.exists_over [Algebra K N] (v : FinitePlace K) :
     ∃ V : FinitePlace N, V.maximalIdeal.asIdeal.LiesOver v.maximalIdeal.asIdeal := by
   obtain ⟨P, -, hP, hcomap⟩ := Ideal.exists_ideal_over_prime_of_isIntegral
@@ -106,6 +137,8 @@ field. This transports the valuation ideals in Lemma 10. Used in “Recovering t
 def Extends (i : K →ₐ[ℚ] N) (v : FinitePlace K) (V : FinitePlace N) : Prop :=
   ∀ x : K, v x < 1 ↔ V (i x) < 1
 
+/-- Contraction of prime ideals gives the same strict valuation inequality with one on the
+embedded field. -/
 private theorem PrimePlaces.extends_of_comap (i : K →ₐ[ℚ] N) (v : FinitePlace K)
     (V : FinitePlace N)
     (h : V.maximalIdeal.asIdeal.comap (RingOfIntegers.mapRingHom i.toRingHom) =
@@ -122,6 +155,8 @@ private theorem PrimePlaces.extends_of_comap (i : K →ₐ[ℚ] N) (v : FinitePl
     (V.maximalIdeal.asIdeal.inertiaDeg_pos (𝓞 K))
   rw [he, pow_lt_one_iff_of_nonneg (apply_nonneg v x) hpos.ne']
 
+/-- A finite place over a rational ideal lifts along an embedding and stays over the same ideal.
+-/
 private theorem PrimePlaces.exists_extension (i : K →ₐ[ℚ] N) {p : ℕ} (v : FinitePlace K)
     (hv : Over v p) : ∃ V : FinitePlace N, Over V p ∧ Extends i v V := by
   let : Algebra K N := i.toRingHom.toAlgebra
@@ -131,13 +166,11 @@ private theorem PrimePlaces.exists_extension (i : K →ₐ[ℚ] N) {p : ℕ} (v 
   exact ⟨V, Ideal.LiesOver.trans V.maximalIdeal.asIdeal v.maximalIdeal.asIdeal
     (Ideal.span {(p : ℤ)}), PrimePlaces.extends_of_comap i v V hV.over.symm⟩
 
--- Galois transitivity only needs the common contraction, so the primality hypothesis is unused.
-set_option linter.unusedVariables false in
-/-- Two places over the same rational prime lift to places in the common Galois field whose
+/-- Two places over the same ideal of ℤ lift to places in the common Galois field whose
 valuation ideals are matched by an automorphism. Part of Lemma 10 of `notes/heights.md` (package
 W5). -/
 theorem aligned_lifts [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N) {p : ℕ}
-    (hp : p.Prime) {v : FinitePlace K} {w : FinitePlace L} (hv : Over v p) (hw : Over w p) :
+    {v : FinitePlace K} {w : FinitePlace L} (hv : Over v p) (hw : Over w p) :
     ∃ (V W : FinitePlace N) (σ : N ≃ₐ[ℚ] N), Over V p ∧ Over W p ∧
       Extends i v V ∧ Extends j w W ∧ ∀ z : N, V z < 1 ↔ W (σ z) < 1 := by
   obtain ⟨V, hV, hi⟩ := PrimePlaces.exists_extension i v hv

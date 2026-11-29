@@ -18,9 +18,8 @@ namespace MilnorAlgDep.Heights
 
 open NumberField
 
-variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
-
-omit [NumberField L] in
+variable {K L : Type*} [Field K] [Field L]
+/-- Raising a torsion field unit to the order of the integral-unit torsion group gives one. -/
 private theorem PowerMap.pow_torsionOrder {x : Lˣ} (hx : x ∈ Mu L) :
     x ^ NumberField.Units.torsionOrder L = 1 := by
   obtain ⟨n, hn, hpow⟩ := isOfFinOrder_iff_pow_eq_one.mp ((CommGroup.mem_torsion x).mp hx)
@@ -36,8 +35,6 @@ private theorem PowerMap.pow_torsionOrder {x : Lˣ} (hx : x ∈ Mu L) :
   have he := NumberField.Units.pow_torsionOrder_eq_one L ht
   exact Units.ext (congrArg (fun z : (𝓞 L)ˣ ↦ ((z : 𝓞 L) : L)) he)
 
--- Keep both number-field instances in the frozen interface.
-set_option linter.unusedSectionVars false in
 /-- Raising a representative of the image class to the order of the target root group gives a
 well-defined multiplicative lift. Part of Lemma 10 of `notes/heights.md` (package W7). -/
 theorem power_lift (u : G K ≃* G L) :

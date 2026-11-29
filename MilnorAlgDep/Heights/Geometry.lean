@@ -27,10 +27,12 @@ variable {I J : Type*}
 
 namespace Geometry
 
+/-- Evaluation of the difference of two coordinate vectors. -/
 private theorem root_apply (i j t : I) [DecidableEq I] :
     (root i j).val t = (if i = t then 1 else 0) - (if j = t then 1 else 0) := by
   simp [root, Finsupp.single_apply]
 
+/-- A root with distinct labels is one exactly at its positive label. -/
 private theorem root_head_iff {i j t : I} (hij : i ≠ j) :
     (root i j).val t = 1 ↔ t = i := by
   classical
@@ -39,6 +41,7 @@ private theorem root_head_iff {i j t : I} (hij : i ≠ j) :
     simp [root_apply, hij.symm]
   · by_cases hj : j = t <;> norm_num [root_apply, hi, hj, Ne.symm hi]
 
+/-- A root with distinct labels is minus one exactly at its negative label. -/
 private theorem root_tail_iff {i j t : I} (hij : i ≠ j) :
     (root i j).val t = -1 ↔ t = j := by
   classical
@@ -47,25 +50,30 @@ private theorem root_tail_iff {i j t : I} (hij : i ≠ j) :
     simp [root_apply, hij]
   · by_cases hi : i = t <;> norm_num [root_apply, hi, hj, Ne.symm hj]
 
+/-- Equality of two roots with distinct labels identifies their positive and negative labels. -/
 private theorem root_labels {i j k l : I} (hij : i ≠ j) (hkl : k ≠ l)
     (h : root i j = root k l) : i = k ∧ j = l := by
   constructor
   · exact (root_head_iff hkl).mp (h ▸ (root_head_iff hij).mpr rfl)
   · exact (root_tail_iff hkl).mp (h ▸ (root_tail_iff hij).mpr rfl)
 
+/-- A root in the zero-sum space is represented by two distinct labels. -/
 private theorem isRoot_iff_exists (x : X I) :
     IsRoot x ↔ ∃ i j, i ≠ j ∧ x = root i j :=
   ⟨fun ⟨i, j, hij, h⟩ ↦ ⟨i, j, hij, Subtype.ext h⟩,
     fun ⟨i, j, hij, h⟩ ↦ ⟨i, j, hij, congrArg Subtype.val h⟩⟩
 
+/-- The difference of coordinate vectors at distinct labels is a root. -/
 private theorem isRoot_root {i j : I} (hij : i ≠ j) : IsRoot (root i j) :=
   ⟨i, j, hij, rfl⟩
 
+/-- Negating a root exchanges its labels. -/
 private theorem neg_root (i j : I) : -root i j = root j i := by
   apply Subtype.ext
   change -(Finsupp.single i 1 - Finsupp.single j 1) = _
   exact neg_sub _ _
 
+/-- Root membership is invariant under negation. -/
 private theorem isRoot_neg (x : X I) : IsRoot (-x) ↔ IsRoot x := by
   have forward : ∀ y : X I, IsRoot y → IsRoot (-y) := by
     intro y hy
@@ -74,11 +82,13 @@ private theorem isRoot_neg (x : X I) : IsRoot (-x) ↔ IsRoot x := by
     exact isRoot_root hij.symm
   exact ⟨fun h ↦ neg_neg x ▸ forward _ h, forward x⟩
 
+/-- The coordinates of a zero-sum vector sum to zero on its support. -/
 private theorem coord_sum (x : X I) : ∑ i ∈ x.val.support, x.val i = 0 := by
   have h := LinearMap.mem_ker.mp x.property
   change Finsupp.linearCombination ℝ (fun _ : I ↦ (1 : ℝ)) x.val = 0 at h
   simpa only [Finsupp.linearCombination_apply, smul_eq_mul, mul_one, Finsupp.sum] using h
 
+/-- The sum of the positive parts of the coordinates is the mass. -/
 private theorem sum_pos_mass (x : X I) :
     ∑ i ∈ x.val.support, max (x.val i) 0 = mass x := by
   unfold mass Finsupp.sum
@@ -92,10 +102,12 @@ private theorem sum_pos_mass (x : X I) :
   simp_rw [h]
   rw [Finset.sum_add_distrib, coord_sum, add_zero]
 
+/-- Negation preserves mass. -/
 private theorem mass_neg (x : X I) : mass (-x) = mass x := by
   unfold mass Finsupp.sum
   simp [Finsupp.support_neg]
 
+/-- The absolute value of a single coordinate is bounded by the mass. -/
 private theorem abs_coord_le_mass (x : X I) (i : I) : |x.val i| ≤ mass x := by
   classical
   have upper (y : X I) : y.val i ≤ mass y := by
@@ -106,23 +118,17 @@ private theorem abs_coord_le_mass (x : X I) (i : I) : |x.val i| ≤ mass x := by
       exact Finset.sum_nonneg (fun j _ ↦ le_max_right _ _)
   exact abs_le.mpr ⟨neg_le.mp (by simpa [mass_neg] using upper (-x)), upper x⟩
 
+/-- A vector of mass zero has every coordinate zero. -/
 private theorem eq_zero_of_mass_zero {x : X I} (h : mass x = 0) : x = 0 := by
   apply Subtype.ext
   ext i
   exact abs_eq_zero.mp (le_antisymm ((abs_coord_le_mass x i).trans_eq h) (abs_nonneg _))
 
+/-- Mass is nonnegative. -/
 private theorem mass_nonneg (x : X I) : 0 ≤ mass x :=
   div_nonneg (Finset.sum_nonneg (fun _ _ ↦ abs_nonneg _)) (by norm_num)
 
-private theorem mass_smul (r : ℝ) (x : X I) : mass (r • x) = |r| * mass x := by
-  by_cases hr : r = 0
-  · subst r
-    simp [mass]
-  unfold mass Finsupp.sum
-  change (∑ i ∈ (r • x.val).support, |(r • x.val) i|) / 2 = _
-  rw [Finsupp.support_smul_eq hr, ← mul_div_assoc, Finset.mul_sum]
-  simp [Finsupp.smul_apply, abs_mul]
-
+/-- Mass satisfies the triangle inequality. -/
 private theorem mass_add_le (x y : X I) : mass (x + y) ≤ mass x + mass y := by
   classical
   let s := x.val.support ∪ y.val.support
@@ -136,6 +142,7 @@ private theorem mass_add_le (x y : X I) : mass (x + y) ≤ mass x + mass y := by
     ← add_div, ← Finset.sum_add_distrib]
   exact div_le_div_of_nonneg_right (Finset.sum_le_sum (fun i _ ↦ abs_add_le _ _)) (by norm_num)
 
+/-- A root with distinct labels has mass one. -/
 private theorem mass_root {i j : I} (hij : i ≠ j) : mass (root i j) = 1 := by
   classical
   have hs : (root i j).val.support ⊆ {i, j} := by
@@ -146,6 +153,8 @@ private theorem mass_root {i j : I} (hij : i ≠ j) : mass (root i j) = 1 := by
   rw [mass, Finsupp.sum_of_support_subset _ hs _ (fun _ _ ↦ abs_zero)]
   norm_num [Finset.sum_insert, hij, root_apply, hij.symm]
 
+/-- In the mass-one ball, a coordinate of one and a coordinate of minus one exhaust the mass and
+determine a root. -/
 private theorem eq_root_of_saturated {x : X I} (hx : mass x ≤ 1) {i j : I} (hij : i ≠ j)
     (hi : x.val i = 1) (hj : x.val j = -1) : x = root i j := by
   classical
@@ -171,15 +180,20 @@ private theorem eq_root_of_saturated {x : X I} (hx : mass x ≤ 1) {i j : I} (hi
     simp [root_apply, hij, hj]
   simp [root_apply, hzero hki hkj, Ne.symm hki, Ne.symm hkj]
 
+/-- The linear map that evaluates a zero-sum vector at one coordinate. -/
 private def coord (i : I) : X I →ₗ[ℝ] ℝ :=
   (Finsupp.lapply i).comp (X I).subtype
 
+/-- The coordinate linear map evaluates the underlying finitely supported family. -/
 private theorem coord_apply (i : I) (x : X I) : coord i x = x.val i := rfl
 
+/-- The difference of a coordinate vector with itself is zero. -/
 private theorem root_self (i : I) : root i i = 0 := by
   apply Subtype.ext
   simp [root]
 
+/-- For infinite index type, zero is the midpoint of two opposite roots and lies in their convex
+hull. -/
 private theorem zero_mem_root_hull [Infinite I] :
     (0 : X I) ∈ convexHull ℝ {x | IsRoot x} := by
   let i : I := Classical.arbitrary I
@@ -190,6 +204,8 @@ private theorem zero_mem_root_hull [Infinite I] :
     (a := 1 / 2) (b := 1 / 2) (by norm_num) (by norm_num) (by norm_num)
   simpa only [← neg_root i j, smul_neg, add_neg_cancel] using h
 
+/-- For infinite index type, each vector of mass at most one belongs to the convex hull of the
+roots. -/
 private theorem mem_root_hull [Infinite I] {x : X I} (hx : mass x ≤ 1) :
     x ∈ convexHull ℝ {y | IsRoot y} := by
   classical
@@ -312,8 +328,7 @@ theorem extreme_iff (x : X I) :
   linarith
 
 
--- The frozen statement includes infinitude even though this argument is local to four labels.
-set_option linter.unusedSectionVars false in
+omit [Infinite I] in
 /-- Distinct roots differ by a root exactly when they share a head or a tail. Part of Lemma 5 of
 `notes/heights.md` (package W1). -/
 theorem root_difference {i j k l : I} (h₁ : i ≠ j) (h₂ : k ≠ l)
@@ -357,6 +372,7 @@ namespace Geometry
 open scoped Pointwise
 
 omit [Infinite I] in
+/-- A root belongs to the head star at its positive label. -/
 private theorem root_mem_headStar {i j k : I} (hij : i ≠ j) :
     root i j ∈ headStar k ↔ i = k := by
   constructor
@@ -366,10 +382,13 @@ private theorem root_mem_headStar {i j k : I} (hij : i ≠ j) :
     exact ⟨j, hij, rfl⟩
 
 omit [Infinite I] in
+/-- A root belongs to the negative of the head star at its negative label. -/
 private theorem root_mem_tailStar {i j k : I} (hij : i ≠ j) :
     root i j ∈ -headStar k ↔ j = k := by
   rw [← Set.neg_mem_neg, neg_neg, neg_root, root_mem_headStar hij.symm]
 
+omit [Infinite I] in
+/-- Roots with a shared positive label form a clique. -/
 private theorem headStar_clique (i : I) : IsRootClique (headStar i) := by
   refine ⟨?_, ?_⟩
   · rintro x ⟨j, hij, rfl⟩
@@ -379,6 +398,7 @@ private theorem headStar_clique (i : I) : IsRootClique (headStar i) := by
       (Or.inl rfl)
 
 omit [Infinite I] in
+/-- Negating a clique of roots gives a clique. -/
 private theorem neg_clique {S : Set (X I)} (hS : IsRootClique S) : IsRootClique (-S) := by
   refine ⟨fun x hx ↦ (isRoot_neg x).mp (hS.1 _ (Set.mem_neg.mp hx)), ?_⟩
   intro x hx y hy hxy
@@ -386,6 +406,9 @@ private theorem neg_clique {S : Set (X I)} (hS : IsRootClique S) : IsRootClique 
     hS.2 (Set.mem_neg.mp hy) (Set.mem_neg.mp hx) (fun e ↦ hxy.symm (neg_injective e))
   rwa [neg_sub_neg] at h
 
+omit [Infinite I] in
+/-- If a clique contains two distinct roots with the same positive label, every root in that
+clique has that positive label. -/
 private theorem clique_subset_headStar {S : Set (X I)} (hS : IsRootClique S) {i j k : I}
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
     (hj : root i j ∈ S) (hk : root i k ∈ S) : S ⊆ headStar i := by
@@ -399,6 +422,7 @@ private theorem clique_subset_headStar {S : Set (X I)} (hS : IsRootClique S) {i 
     exact ((root_difference hab hil hp).mp (hS.2 hx hl he)).resolve_left hai
   exact hjk ((adj j hij hj).symm.trans (adj k hik hk))
 
+/-- For infinite index type, a clique containing a head star equals that star. -/
 private theorem maximal_headStar (i : I) {T : Set (X I)} (hT : IsRootClique T)
     (h : headStar i ⊆ T) : T ⊆ headStar i := by
   classical
@@ -460,10 +484,13 @@ theorem maximal_stars (S : Set (X I)) :
 
 namespace Geometry
 
+/-- A root clique that is maximal under inclusion. -/
 private def IsMaxRootClique {α : Type*} (S : Set (X α)) : Prop :=
   IsRootClique S ∧ ∀ T, IsRootClique T → S ⊆ T → T ⊆ S
 
 omit [Infinite I] [Infinite J] in
+/-- A linear equivalence preserving roots in both directions carries maximal root cliques to
+maximal root cliques. -/
 private theorem image_maxClique (A : X I ≃ₗ[ℝ] X J)
     (hr : ∀ x, IsRoot (A x) ↔ IsRoot x) {S : Set (X I)} (hS : IsMaxRootClique S) :
     IsMaxRootClique (A '' S) := by
@@ -482,16 +509,19 @@ private theorem image_maxClique (A : X I ≃ₗ[ℝ] X J)
     exact ⟨x, hS.2 _ hpre (fun z hz ↦ hsub ⟨z, hz, rfl⟩) hy, rfl⟩
 
 omit [Infinite I] [Infinite J] in
+/-- A linear equivalence carries the negative of a set to the negative of its image. -/
 private theorem image_neg_set (A : X I ≃ₗ[ℝ] X J) (S : Set (X I)) :
     A '' (-S) = -(A '' S) := by
   simp only [← Set.image_neg_eq_neg, Set.image_image, map_neg]
 
+/-- For infinite index type, a head star determines its label. -/
 private theorem headStar_injective {α : Type*} [Infinite α] :
     Function.Injective (headStar : α → Set (X α)) := by
   intro i k he
   obtain ⟨j, hji⟩ := exists_ne i
   exact (root_mem_headStar hji.symm).mp (he ▸ ⟨j, hji.symm, rfl⟩)
 
+/-- For infinite index type, a head star differs from the negative of every head star. -/
 private theorem headStar_ne_tailStar {α : Type*} [Infinite α] (i j : α) :
     headStar i ≠ -headStar j := by
   classical
@@ -500,6 +530,8 @@ private theorem headStar_ne_tailStar {α : Type*} [Infinite α] (i j : α) :
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
   exact hk.2 ((root_mem_tailStar (Ne.symm hk.1)).mp (he ▸ ⟨k, Ne.symm hk.1, rfl⟩))
 
+/-- For infinite index types, if a root-preserving linear equivalence sends one head star to a
+head star, it does so for every head star. -/
 private theorem head_images (A : X I ≃ₗ[ℝ] X J) (hr : ∀ x, IsRoot (A x) ↔ IsRoot x)
     {i₀ : I} {j₀ : J} (h₀ : A '' headStar i₀ = headStar j₀) (i : I) :
     ∃ j, A '' headStar i = headStar j := by
@@ -525,6 +557,8 @@ private theorem head_images (A : X I ≃ₗ[ℝ] X J) (hr : ∀ x, IsRoot (A x) 
     have hi : i₀ = i := (root_mem_headStar hik).mp (e.symm ▸ hy)
     exact headStar_ne_tailStar j₀ j (h₀.symm.trans (hi ▸ hj : A '' headStar i₀ = _))
 
+/-- The images of all head stars under such a root-preserving linear equivalence define a
+bijection on the labels. -/
 private theorem perm_of_head_images (A : X I ≃ₗ[ℝ] X J)
     (hr : ∀ x, IsRoot (A x) ↔ IsRoot x) (hh : ∀ i, ∃ j, A '' headStar i = headStar j) :
     ∃ π : I ≃ J, ∀ i, A '' headStar i = headStar (π i) := by
@@ -552,6 +586,8 @@ private theorem perm_of_head_images (A : X I ≃ₗ[ℝ] X J)
   exact ⟨Equiv.ofBijective f ⟨hinj, hsurj⟩, hf⟩
 
 omit [Infinite I] [Infinite J] in
+/-- A root-preserving linear equivalence acting by a given bijection on head stars acts by that
+bijection on both labels of a root. -/
 private theorem image_root_of_heads (A : X I ≃ₗ[ℝ] X J) (π : I ≃ J)
     (hr : ∀ x, IsRoot (A x) ↔ IsRoot x) (hh : ∀ i, A '' headStar i = headStar (π i))
     (i j : I) : A (root i j) = root (π i) (π j) := by
@@ -570,6 +606,8 @@ private theorem image_root_of_heads (A : X I ≃ₗ[ℝ] X J) (π : I ≃ J)
   rw [he, hi, hj]
 
 omit [Infinite I] in
+/-- The differences from a fixed coordinate vector express each zero-sum vector as a finite
+linear combination. -/
 private theorem sum_roots (x : X I) (o : I) :
     ∑ i ∈ x.val.support, x.val i • root i o = x := by
   classical
@@ -588,6 +626,8 @@ private theorem sum_roots (x : X I) (o : I) :
     exact (Finsupp.notMem_support_iff.mp hk).symm
 
 omit [Infinite I] [Infinite J] in
+/-- A root-preserving linear equivalence acting by a bijection on head stars permutes all
+coordinates by that bijection. -/
 private theorem coords_of_heads (A : X I ≃ₗ[ℝ] X J) (π : I ≃ J)
     (hr : ∀ x, IsRoot (A x) ↔ IsRoot x) (hh : ∀ i, A '' headStar i = headStar (π i))
     (x : X I) (i : I) : (A x).val (π i) = x.val i := by
@@ -603,6 +643,8 @@ private theorem coords_of_heads (A : X I ≃ₗ[ℝ] X J) (π : I ≃ J)
   simpa only [map_sum, map_smul, smul_eq_mul, coord_apply] using h
 
 omit [Infinite I] [Infinite J] in
+/-- A linear equivalence satisfying the signed coordinate rule maps a root by the label bijection
+and exchanges its labels for negative sign. -/
 private theorem root_image_of_coords (A : X I ≃ₗ[ℝ] X J) (π : I ≃ J) (s : ℤˣ)
     (h : ∀ x i, (A x).val (π i) = (s : ℤ) * x.val i) (i j : I) :
     A (root i j) = if s = 1 then root (π i) (π j) else root (π j) (π i) := by
@@ -617,6 +659,8 @@ private theorem root_image_of_coords (A : X I ≃ₗ[ℝ] X J) (π : I ≃ J) (s
       _ = (root j i).val k := congrArg (coord k) (neg_root i j)
       _ = _ := by simp [root_apply]
 
+/-- For infinite index types, the signed coordinate rule determines the bijection and sign of a
+linear equivalence. -/
 private theorem unique_pair (A : X I ≃ₗ[ℝ] X J) (g g' : (I ≃ J) × ℤˣ)
     (h : ∀ x i, (A x).val (g.1 i) = (g.2 : ℤ) * x.val i)
     (h' : ∀ x i, (A x).val (g'.1 i) = (g'.2 : ℤ) * x.val i) : g = g' := by
@@ -688,8 +732,7 @@ theorem root_stars (A : X I ≃ₗ[ℝ] X J) (hr : ∀ x, IsRoot (A x) ↔ IsRoo
     change -(A x).val (π i) = x.val i at he
     simpa using neg_eq_iff_eq_neg.mp he
 
--- The frozen statement retains the infinitude hypotheses of the classification.
-set_option linter.unusedSectionVars false in
+omit [Infinite I] [Infinite J] in
 /-- An additive mass similarity is homogeneous over the real numbers. Part of Lemma 5 of
 `notes/heights.md` (package W1). -/
 theorem similarity_smul (A : X I ≃+ X J) {c : ℝ} (hc : 0 < c)

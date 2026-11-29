@@ -27,6 +27,7 @@ variable {N : Type*} [Field N] [NumberField N]
 
 namespace FullRoots
 
+/-- Inversion negates each logarithmic coordinate. -/
 private theorem coord_inv (x : Lˣ) (v : Places L) :
     coord L x⁻¹ v = -coord L x v := by
   cases v with
@@ -38,6 +39,8 @@ private theorem coord_inv (x : Lˣ) (v : Places L) :
       -((v.mult : ℝ) * Real.log (v.val (x : L)) / _)
     rw [Units.val_inv_eq_inv_val, map_inv₀, Real.log_inv, mul_neg, neg_div]
 
+/-- Torsion field units belong to the unit group of a discretely valued field's valuation ring.
+-/
 private theorem torsion_le_unitGroup {F : Type*} [Field F] (v : Valuation F ℤᵐ⁰) :
     CommGroup.torsion Fˣ ≤ v.valuationSubring.unitGroup := by
   intro x hx
@@ -47,15 +50,19 @@ private theorem torsion_le_unitGroup {F : Type*} [Field F] (v : Valuation F ℤ�
   simpa only [Units.val_pow_eq_pow_val, map_pow, Units.val_one, map_one] using
     congrArg (fun y : Fˣ ↦ v (y : F)) hpow
 
+/-- The field unit corresponding to the natural number one is the group identity. -/
 private theorem natUnit_one (F : Type*) [Field F] [NumberField F] :
     natUnit F 1 Nat.one_ne_zero = 1 :=
   Units.ext (by simp [natUnit])
 
+/-- The field units corresponding to nonzero natural numbers respect multiplication. -/
 private theorem natUnit_mul (F : Type*) [Field F] [NumberField F] (a b : ℕ)
     (ha : a ≠ 0) (hb : b ≠ 0) :
     natUnit F (a * b) (mul_ne_zero ha hb) = natUnit F a ha * natUnit F b hb :=
   Units.ext (Nat.cast_mul a b)
 
+/-- Fixing the classes of rational primes coprime to both discriminants fixes the class of every
+positive integer coprime to both. -/
 private theorem map_natUnit {u : G K ≃* G L}
     (hp : ∀ (p : ℕ) (h : p.Prime), p.Coprime (badModulus K * badModulus L) →
       u (natUnit K p h.ne_zero : G K) = (natUnit L p h.ne_zero : G L)) :
@@ -73,6 +80,8 @@ private theorem map_natUnit {u : G K ≃* G L}
     rw [natUnit_mul K a b ha hb, natUnit_mul L a b ha hb,
       QuotientGroup.mk_mul, QuotientGroup.mk_mul, map_mul, iha ha hca, ihb hb hcb]
 
+/-- Equal degrees and descent of a fixed positive power of each nonzero input identify the two
+field images. -/
 private theorem descend_embedding (f : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
     (hd : Module.finrank ℚ K = Module.finrank ℚ L) {m : ℕ} (hm : 0 < m)
     (hpow : ∀ x : Kˣ, f (x : K) ^ m ∈ j.fieldRange) :
@@ -99,6 +108,8 @@ private theorem descend_embedding (f : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
   rw [← j.equivFieldRange_apply_coe, AlgEquiv.apply_symm_apply]
   rfl
 
+/-- In a common Galois field with infinitely many split primes, a graded full-root isomorphism
+matching all coordinates at unit scale and positive sign is induced by a field isomorphism. -/
 private theorem reconstruct_positive [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
     (hS : {p : ℕ | Split N p}.Infinite) (φ : MilnorKRel (Mu K) ≃+* MilnorKRel (Mu L))
     (hφ : IsGraded φ.toRingHom) {a : PlaceAction K L}
@@ -107,7 +118,8 @@ private theorem reconstruct_positive [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j :
       φ = mapEquiv τ h := by
   obtain ⟨p, hp⟩ := hS.nonempty
   obtain ⟨hd, hnorm⟩ := degree_norms i j ⟨p, hp⟩ ha
-  have hover v q hq := (hnorm v).2 q hq
+  have hover (v : FinitePlace K) (q : ℕ) : q.Prime → (Over (a.fin v) q ↔ Over v q) :=
+    fun _ ↦ (hnorm v).2 q
   have hprime := (rational_primes ha hs hd hover).2
   let m := NumberField.Units.torsionOrder L
   let D := badModulus K * badModulus L
@@ -136,7 +148,7 @@ private theorem reconstruct_positive [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j :
     obtain ⟨y, hy, hxy⟩ := hmem
     rw [hT x y hxy.symm]
     exact (MilnorK.principalUnits (valAt w)).pow_mem hy m
-  obtain ⟨σ, hσ⟩ := fixed_conjugate i j hS a.fin hover T hm hD hn hU
+  obtain ⟨σ, hσ⟩ := fixed_conjugate i j hS a.fin hover T hD hn hU
   -- The one automorphism supplies the powers for all translates.
   let f := σ.toAlgHom.comp i
   obtain ⟨τ, hτ⟩ := descend_embedding f j hd hm fun x ↦ ⟨(T x : L), hσ x⟩
@@ -171,8 +183,7 @@ theorem full_roots_in_normal [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L →�
     (hS : {p : ℕ | Split N p}.Infinite) (φ : MilnorKRel (Mu K) ≃+* MilnorKRel (Mu L))
     (hφ : IsGraded φ.toRingHom) (hh : HeightPreserving φ hφ le_rfl le_rfl) :
     ∃ g : (K ≃+* L) × ℤˣ, Induces g φ := by
-  obtain ⟨a, ha, _⟩ := places_of_height (degOneEquiv φ hφ) zero_lt_one
-    (fun x ↦ by simpa only [one_mul] using hh x)
+  obtain ⟨a, ha, _⟩ := places_of_height_preserving (degOneEquiv φ hφ) hh
   rcases Int.units_eq_one_or a.sign with hs | hs
   · obtain ⟨τ, h, hτ⟩ := FullRoots.reconstruct_positive i j hS φ hφ ha hs
     exact ⟨(τ, 1), h, by simpa [Induces] using hτ⟩

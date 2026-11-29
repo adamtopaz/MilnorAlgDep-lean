@@ -25,6 +25,7 @@ variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
 
 namespace Places
 
+/-- The logarithm vectors span the real zero-sum space of places. -/
 private theorem log_span :
     Submodule.span ℝ (Set.range (logVector K)) = ⊤ := by
   obtain ⟨E, hE, _⟩ := log_realification (K := K)
@@ -36,13 +37,7 @@ private theorem log_span :
     exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self x))
   | add a b ha hb => exact map_add E a b ▸ Submodule.add_mem _ ha hb
 
-private theorem mass_smul {I : Type*} (r : ℝ) (z : X I) :
-    mass (r • z) = |r| * mass z := by
-  change (r • z.val).sum (fun _ a ↦ |a|) / 2 = |r| * (z.val.sum (fun _ a ↦ |a|) / 2)
-  rw [Finsupp.sum_smul_index (fun _ ↦ abs_zero)]
-  simp only [Finsupp.sum, abs_mul]
-  rw [← Finset.mul_sum, mul_div_assoc]
-
+/-- The mass of a finite linear combination is continuous in its real coefficients. -/
 private theorem continuous_mass_sum {I ι : Type*} [Fintype ι] (z : ι → X I) :
     Continuous (fun r : ι → ℝ ↦ mass (∑ i, r i • z i)) := by
   classical
@@ -68,6 +63,8 @@ private theorem continuous_mass_sum {I ι : Type*} [Fintype ι] (z : ι → X I)
     (continuous_finsetSum Finset.univ fun i _ ↦
       (continuous_apply i).mul continuous_const).abs).div_const 2
 
+/-- A linear equivalence scaling the mass of every group logarithm scales the mass of all their
+finite real linear combinations by the same factor. -/
 private theorem mass_sum_log (A : X (Places K) ≃ₗ[ℝ] X (Places L)) {c : ℝ}
     (h : ∀ x : Additive (G K), mass (A (logVector K x)) = c * mass (logVector K x))
     {ι : Type*} [Fintype ι] (x : ι → Additive (G K)) (r : ι → ℝ) :
@@ -99,13 +96,11 @@ end Places
 
 /-- A height similarity on the quotient groups extends to a linear mass similarity with the same
 ratio. Part of Lemma 3 of `notes/heights.md` (package W3). -/
-theorem extend_similarity (u : G K ≃* G L) {c : ℝ} (hc : 0 < c)
+theorem extend_similarity (u : G K ≃* G L) {c : ℝ}
     (h : ∀ x, height L le_rfl (u x) = c * height K le_rfl x) :
     ∃ A : X (Places K) ≃ₗ[ℝ] X (Places L),
       (∀ x : G K, A (logVector K (.ofMul x)) = logVector L (.ofMul (u x))) ∧
       ∀ z, mass (A z) = c * mass z := by
-  -- The extension uses only the height identity. The positive ratio is part of the A1 interface.
-  have _ := hc
   obtain ⟨E, hE, _⟩ := log_realification (K := K)
   obtain ⟨F, hF, _⟩ := log_realification (K := L)
   let U : RealGroup K ≃ₗ[ℝ] RealGroup L :=
@@ -127,19 +122,24 @@ theorem extend_similarity (u : G K ≃* G L) {c : ℝ} (hc : 0 < c)
 
 namespace Places
 
+/-- Either integer sign has absolute value one. -/
 private theorem abs_sign (s : ℤˣ) : |((s : ℤ) : ℝ)| = 1 := by
   rcases Int.units_eq_one_or s with rfl | rfl <;> simp
 
+/-- The absolute logarithmic coordinate at a finite place is the absolute order times the weight.
+-/
 private theorem abs_finite_coord (v : FinitePlace K) (x : Kˣ) :
     |coord K x (.inl v)| = |(ordAt v x : ℝ)| * weight v := by
   obtain ⟨_, hpos, hcoord⟩ := finite_coord v
   rw [hcoord, abs_mul, abs_neg, abs_of_pos hpos]
 
+/-- An element of primitive order one realizes the place weight in absolute value. -/
 private theorem exists_abs_coord_eq_weight (v : FinitePlace K) :
     ∃ x : Kˣ, |coord K x (.inl v)| = weight v := by
   obtain ⟨x, hx⟩ := (finite_coord v).1 1
   exact ⟨x, by simp only [abs_finite_coord, hx, Int.cast_one, abs_one, one_mul]⟩
 
+/-- A nonzero finite logarithmic coordinate has absolute value at least the weight. -/
 private theorem weight_le_abs_coord (v : FinitePlace K) (x : Kˣ)
     (hx : coord K x (.inl v) ≠ 0) : weight v ≤ |coord K x (.inl v)| := by
   obtain ⟨_, hpos, hcoord⟩ := finite_coord v
@@ -150,6 +150,8 @@ private theorem weight_le_abs_coord (v : FinitePlace K) (x : Kˣ)
   rw [abs_finite_coord]
   simpa only [one_mul] using mul_le_mul_of_nonneg_right hle hpos.le
 
+/-- Among the finite and infinite places, precisely the infinite places have dense logarithmic
+coordinate range. -/
 private theorem denseRange_coord_iff (v : Places K) :
     DenseRange (fun x : Kˣ ↦ coord K x v) ↔ v.isRight := by
   cases v with
@@ -163,6 +165,8 @@ private theorem denseRange_coord_iff (v : Places K) :
     rw [abs_of_pos hp] at hle
     exact (not_lt_of_ge hle) hx.2
 
+/-- Coordinates transported by a quotient-group isomorphism and a nonzero scalar have dense
+ranges simultaneously. -/
 private theorem denseRange_matched_coord_iff (u : G K ≃* G L) {a : ℝ} (ha : a ≠ 0)
     {v : Places K} {w : Places L}
     (h : ∀ (x : Kˣ) (y : Lˣ), u (x : G K) = (y : G L) → coord L y w = a * coord K x v) :
@@ -188,6 +192,8 @@ private theorem denseRange_matched_coord_iff (u : G K ≃* G L) {a : ℝ} (ha : 
       scale.symm.surjective.denseRange.comp hd scale.symm.continuous
   · exact fun hd ↦ scale.surjective.denseRange.comp hd scale.continuous
 
+/-- A sum-type equivalence preserving the two summands is induced by equivalences of the separate
+summands. -/
 private theorem split_sum_equiv {α β γ δ : Type*} (e : α ⊕ β ≃ γ ⊕ δ)
     (h : ∀ i, i.isRight ↔ (e i).isRight) :
     ∃ (f : α ≃ γ) (g : β ≃ δ), f.sumCongr g = e := by
@@ -204,6 +210,7 @@ private theorem split_sum_equiv {α β γ δ : Type*} (e : α ⊕ β ≃ γ ⊕ 
     exact congrArg Subtype.val
       (Equiv.sumIsRight.symm_apply_apply ⟨e (.inr i), (h _).mp Sum.isRight_inr⟩)
 
+/-- The coordinate formula on group logarithms extends to their real span. -/
 private theorem linear_matches {u : G K ≃* G L} {c : ℝ}
     (A : X (Places K) ≃ₗ[ℝ] X (Places L))
     (hA : ∀ x : G K, A (logVector K (.ofMul x)) = logVector L (.ofMul (u x)))
@@ -226,14 +233,17 @@ private theorem linear_matches {u : G K ≃* G L} {c : ℝ}
 
 end Places
 
-/-- A1 gives the unique place correspondence and common sign for a given positive height ratio.
-Part of Lemma 6 of `notes/heights.md` (package W3). -/
+/-- A1 of `notes/heights.md` (outside the blueprint). Let `K` and `L` be number fields and
+let `u` be an isomorphism of their multiplicative groups modulo all roots of unity. If `u`
+scales the normalized absolute logarithmic height by a given positive ratio `c`, there are
+unique bijections of their finite and infinite places and a unique common sign such that the
+signed ratio scales every matched logarithmic coordinate. -/
 theorem places_of_height (u : G K ≃* G L) {c : ℝ} (hc : 0 < c)
     (h : ∀ x, height L le_rfl (u x) = c * height K le_rfl x) :
     ∃! a : PlaceAction K L, Matches u c a := by
   let _ : Infinite (Places K) := places_infinite
   let _ : Infinite (Places L) := places_infinite
-  obtain ⟨A, hA, hmass⟩ := extend_similarity u hc h
+  obtain ⟨A, hA, hmass⟩ := extend_similarity u h
   obtain ⟨g, hg, hg_unique⟩ := additive_similarity A.toAddEquiv hc hmass
   have hcoord (x : Kˣ) (y : Lˣ) (hxy : u (x : G K) = (y : G L)) (v : Places K) :
       coord L y (g.1 v) = (g.2 : ℤ) * c * coord K x v := by
@@ -264,6 +274,14 @@ theorem places_of_height (u : G K ≃* G L) {c : ℝ} (hc : 0 < c)
     cases ha
     cases hs
     rfl
+
+/-- A height-preserving isomorphism of the multiplicative groups of two number fields modulo
+all roots of unity matches their finite and infinite logarithmic coordinates by unique place
+bijections and one unique common sign. This is A1 with height ratio one. -/
+theorem places_of_height_preserving (u : G K ≃* G L)
+    (h : ∀ x, height L le_rfl (u x) = height K le_rfl x) :
+    ∃! a : PlaceAction K L, Matches u 1 a :=
+  places_of_height u zero_lt_one (fun x ↦ by simpa only [one_mul] using h x)
 
 /-- At matched finite places the weights scale by the height ratio and primitive orders agree up
 to the common sign. Part of Lemma 6 of `notes/heights.md` (package W3). -/

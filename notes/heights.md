@@ -1,8 +1,10 @@
 # Number fields from the height on Milnor degree one
 
-Paper proof, **not yet formalized**. The unary absolute logarithmic height recovers the
-archimedean places along with the finite ones. The integral Steinberg relations then recover
-addition, even if a subgroup of the roots of unity has been divided out.
+A1 and A2 are machine-checked as `Heights.places_of_height` and
+`Heights.numberField_reconstruction`, with `Heights.matched_orders` for the finite orders and
+`Heights.inducing_preserves` for the converse. Lemma 14 is machine-checked as
+`Heights.gaussian_exchange`, using `Heights.gaussian_square_zero`. General number-field
+rational degree-two vanishing and the tuple-height calculation are outside the formalization.
 
 **A1.** Write $G_K=K^\times/\mu(K)$ for a number field $K$. Its realification is the space of
 finite-support real families of sum zero on the places of $K$. In logarithmic coordinates the
@@ -48,6 +50,11 @@ $d_K/d_L$ between absolute heights, which is unknown at the start of reconstruct
 $X_{M_K}=\{a:M_K\to_0\mathbb R:\sum_v a_v=0\}$ with kernel $\mu(K)$, and
 $h_K(x)=p(\ell(x))$ for $p(a)=\frac12\sum_v|a_v|$.
 
+Lean uses `abs_height_eq` and `height_mk` to relate the absolute API to the local sum and
+to descend height to any root subgroup. The group logarithm is `logVector`, evaluated by
+`logVector_mk`, with finite support and coordinate sum in `coord_support_sum`, kernel in
+`coord_kernel` and mass in `log_mass`.
+
 **Proof.** The fractional ideal $(x)$ has finite factorization, there are finitely many
 infinite places, and local logs turn products into sums. The product formula
 $\prod_v|x|_v^{n_v}=1$ gives the sum-zero condition. On this hyperplane positive and
@@ -60,6 +67,12 @@ Consequently the grading involution preserves the specified enrichment.
 **Lemma 2 (image after realification).** The induced real-linear map
 $\mathbb R\otimes_{\mathbb Z}G_K\to X_{M_K}$ is bijective. We use additive notation
 for the group in a tensor product.
+
+Lean's `log_realification` constructs the unique linear equivalence with the prescribed
+values on pure tensors. It uses `principal_powers` and `unit_kernel` to span the domain
+by pure tensors of prime-power generators and fundamental units, and constructs splittings
+of the coordinate projections using those generators. It does not tensor the divisor
+sequence displayed below.
 
 **Proof.** Consider the divisor sequence
 $$
@@ -87,6 +100,10 @@ and maps injectively there. All direct sums and tensors here are algebraic.
 **Lemma 3 (extension).** An isomorphism $u:G_K\to G_L$ with the height identity of A1
 extends uniquely, in the coordinates of Lemma 2, to a real-linear similarity of ratio $c$.
 
+Lean's `extend_similarity` gives existence under the height-scaling identity, without
+needing positivity for the extension itself. The span of the group logarithms is used
+in A1 to transfer the uniqueness of the signed coordinate action to the original group.
+
 **Proof.** Tensor $u$ and its inverse with $\mathbb R$. On a rational linear combination of
 log vectors, multiplication by a positive common denominator gives the log of a single
 element of $G_K$, and likewise for its image. Homogeneity of $p$ proves the
@@ -98,6 +115,9 @@ Lemma 2, giving uniqueness.
 
 **Lemma 4 (extreme points).** For an infinite set $I$, the extreme points of the ball
 $B_I=\{a\in X_I:p(a)\le1\}$ are precisely $r_{ij}=e_i-e_j$ for $i\ne j$.
+
+Lean's `extreme_iff` uses the infinite index type and the mass-one ball defined by
+`mass` in `Space.lean`.
 
 **Proof.** Write $P,N$ for the finite positive and negative supports of $a$. Their common
 mass is $t=p(a)\le1$. If $t>0$, give $r_{ij}$ coefficient $a_i(-a_j)/t$ for $i\in P,j\in N$.
@@ -112,6 +132,11 @@ each endpoint to equal $r_{ij}$.
 **Lemma 5 (isometry lemma).** Let $I,J$ be infinite sets. A surjective additive map
 $A:X_I\to X_J$ with $p(Ax)=c p(x)$, $c>0$, satisfies
 $(Ax)_{\pi i}=\epsilon c x_i$ for a unique bijection $\pi:I\to J$ and sign $\epsilon$.
+
+Lean's `additive_similarity` takes an additive equivalence as input. Its proof uses
+`similarity_smul` for real homogeneity and `extreme_iff` for preservation of roots.
+`root_difference`, `maximal_stars` and `root_stars` give the clique classification and
+the unique signed permutation.
 
 **Proof.** The identity on differences makes $A$ injective and Lipschitz in the mass norm.
 Additivity gives rational homogeneity. Approximate a real $t$ by rationals $s$ and use
@@ -141,6 +166,11 @@ The images of the head stars determine both their type and their labels, proving
 the permutation of Lemma 5. Writing $\alpha_v=\log Nv/d_K$ there, we have
 $\alpha_{\pi v}=c\alpha_v$ and $(\pi v)(y)=\epsilon v(x)$ whenever $[y]=u[x]$.
 
+Lean separates the two kinds of places using `finite_coord`, `infinite_coord` and
+`places_infinite`. `places_of_height` returns the unique `PlaceAction` for a given positive
+ratio, and `matched_orders` extracts the finite-place weights and primitive orders.
+`places_of_height_preserving` is the case of ratio one.
+
 **Proof.** Each rational prime has a prime above it by
 lying over. The fibers are disjoint, giving infinitely many places. Apply Lemmas 3 and 5.
 Evaluate each coordinate on the original group. At $v$ finite its image is exactly
@@ -166,6 +196,13 @@ the target grading involution if necessary so the place sign is positive.
 
 **Lemma 7 (norms, degrees and split primes).** Matched primes lie above the same rational
 prime, $d_K=d_L$, and $Nv=N(\pi v)$ for every finite $v$.
+
+Lean's `common_normal` supplies the common finite Galois field and `infinite_split`
+supplies infinitely many split primes there. The latter uses `prime_values`, the
+discriminant criterion in `prime_good`, the integral generator's conductor exponent,
+Kummer–Dedekind and Mathlib's Galois invariance of inertia degree. The formal degree
+comparison `degree_norms` uses `split_down` at one split prime of the common field.
+The comparison takes `Matches u 1 a` and works for either sign.
 
 **Proof.** For $w=\pi v$, Lemma 6 gives $w(\psi[x])=v(x)$ on representatives and
 $d_L\log Nv=d_K\log Nw$. Write $Nv=p^f$, $Nw=q^g$ with $f,g>0$, since the residue fields
@@ -208,6 +245,13 @@ $d_K=d_L$. Now the weight equality gives equality of norms at every matched fini
 it is unramified in $K$ and $L$. For each good $q$, every lift $b_q$ of $\psi[q]$ satisfies
 $b_q/q\in\mu(L)$. Moreover $n_{\pi v}=n_v$ at infinity.
 
+Lean's `rational_primes` uses one prime unramified in both fields to determine the
+infinite multiplicities. A mismatch would make the square of the absolute value of an
+integral unit or its inverse a positive power of the reciprocal of that prime. The
+square is an algebraic integer, so the mismatch is impossible. This replaces the
+two-prime Dirichlet discreteness argument below. The theorem assumes positive sign,
+unit scale, equal degrees and matching primes below the finite places.
+
 **Proof.** The bad primes form a finite set, contained in the divisors of the discriminants.
 At all primes above $q$ the order of $q$ in either field is one, and it is zero elsewhere.
 Lemma 7 then gives $(b_q/q)=\mathcal O_L$. At each infinite $w=\pi v$, equality of the
@@ -231,6 +275,10 @@ on fields $F,E$. Let $B,C$ be subgroups of valuation units and let
 $\phi:R(F,B)\simeq R(E,C)$ be graded. Suppose its degree-one map matches the two orders
 up to a fixed sign $s$. Put $U_v^1=\{x\in F^\times:x-1\in\mathfrak m_v\}$, and similarly
 at $w$. Then $\phi_1$ takes the image of $U_v^1$ **onto** the image of $U_w^1$.
+
+Lean's `tame_first_units` assumes surjective valuations into `ℤᵐ⁰` and the stated
+inclusions in their valuation-unit groups. Its conclusion is equality of the images
+of principal units under transport by the induced degree-one equivalence.
 
 **Proof.** We use the integral tame with convention
 $$
@@ -264,6 +312,15 @@ homomorphism $T:K^\times\to L^\times$ with $T(x)=b^m$ for each lift $b$ of $\psi
 In the common normal field $N$ of Lemma 7 there is a single
 $\sigma\in{\rm Gal}(N/\mathbb Q)$ with $T(x)=(\sigma x)^m$ for all $x\in K^\times$.
 
+Lean's `power_lift` removes dependence on the choice of representative using
+`NumberField.Units.torsionOrder`. `aligned_lifts` uses common contraction to transport
+the valuation ideals along a Galois automorphism. `split_residue_CRT` finds a positive
+representative coprime to the specified nonzero modulus when the input is a unit at a
+split prime away from the modulus. `fixed_conjugate` takes the power map and the local
+preservation and integer hypotheses explicitly and chooses its automorphism before
+the input. The proof chooses a prime away from the supports of both the input and an
+alleged nonzero difference.
+
 **Proof.** Roots of unity and their inverses are integral. Dirichlet gives finiteness, and every
 finite subgroup of the multiplicative group of a field is cyclic.
 Changing $b$ multiplies it by an $m$th root of unity, so $b^m$ is independent of the lift.
@@ -294,6 +351,11 @@ residue fields in advance.
 **Lemma 11 (interpolation and descent).** The restriction of $\sigma$ induces an isomorphism
 $\tau:K\simeq L$, and $\psi[x]=[\tau x]$ for every $x$.
 
+Lean's `translates_descend` uses Lagrange interpolation over the subfield, with the
+nodes `0, …, m`. `full_roots_in_normal` obtains the signed field isomorphism from a
+height-preserving graded isomorphism modulo all roots, given embeddings into a common
+Galois field and infinitely many split primes there.
+
 **Proof.** For $x\in K$ consider $F(Z)=(\sigma x+Z)^m$. At each $j=0,\ldots,m$ the value
 belongs to $L$ by Lemma 10 when $x+j\ne0$ and by $0^m=0$ otherwise. The
 Vandermonde matrix at these nodes is rational with nonzero determinant
@@ -305,6 +367,11 @@ determines the ring map. Undoing the possible grading involution proves full-roo
 
 **Lemma 12 (smaller root subgroups).** Full-root reconstruction implies existence in A2
 for every $H\le\mu(K)$ and $H'\le\mu(L)$.
+
+Lean constructs the descended isomorphism on generators in `quotient_roots` and
+recovers the subgroups with `subgroups_match`. The proof of `relative_no_twist` uses
+`faithful_roots` and `two_prime_CRT`, choosing distinct places over primes prime to
+the root group order and requiring the input to be a local unit at the second place.
 
 **Proof.** In $K^\times/H$ the torsion is exactly $\mu(K)/H$, since if $x^n\in H$ for $n>0$,
 a further positive power is one. Its ideal in $R(K,H)$ is intrinsic to the grading.
@@ -341,6 +408,13 @@ the entire ring.
 Conversely every signed field isomorphism of the pairs induces a height-preserving graded
 ring isomorphism.
 
+Lean's `unique_inducing` assumes the target subgroup lies in the roots of unity.
+It uses the class of two and equality of polynomials from infinitely many evaluations
+at natural-number translates. `inducing_preserves` uses both root-subgroup inclusions
+and the `Induces` relation, reindexing the local height sums for the field map.
+`reconstruction_in_normal` assembles these steps with relative descent, and
+`numberField_reconstruction` supplies the common field and the infinite split-prime set.
+
 **Proof.** Both field maps fix $2$ and $[2]\ne[1/2]$ modulo roots since $4$ has infinite
 order. Thus two inducing pairs have the same sign. Passing to full roots, the maps $\tau,\nu$
 then agree up to a root on every nonzero input. Their $m$th powers agree, $m=|\mu(L)|$.
@@ -353,28 +427,42 @@ sign preserves the height by Lemma 1.
 
 ## The rational obstruction and an integral test
 
-**Lemma 14 (Gaussian exchange).** There is a height-preserving automorphism of the rational
-Milnor ring of $\mathbb Q(i)$ which does not come from a signed field isomorphism. Its action
-on the group modulo roots already contradicts one integral relative Steinberg relation.
+**Lemma 14 (Gaussian exchange).** Let $K=\mathbb Q(i)$ with $i$ a primitive fourth root.
+For $a=2+i$ and $b=2-i$, there are distinct finite places $v,w$ with $v(a)=w(b)=1$.
+The map
+$$
+ u([x]) = [x (b/a)^{v(x)-w(x)}]
+$$
+is a height-preserving automorphism of $K^	imes/\mu(K)$. A graded $\mathbb Q$-algebra
+automorphism of the rational Milnor ring modulo all roots of unity acts by $u$ on
+the classes of field units in degree one. No graded automorphism of the integral
+Milnor ring modulo all roots of unity has degree-one map $u$.
+
+Lean's `gaussian_exchange` gives the witnesses, the quotient formula, the height identity,
+the action on rational degree-one generators and the integral obstruction. It uses the
+norm induction of `gaussian_square_zero`, which uses bounded Gaussian remainders and
+finite residue-unit groups. The formal integral obstruction applies `tame_first_units`
+at the place of $3+2i$: $2a$ is a principal unit there, but the fourth power of $2b$
+has nontrivial residue modulo $13$. Taking fourth powers removes the choice of a lift
+modulo Gaussian roots of unity.
 
 **Proof.** The Euclidean ring $\mathbb Z[i]$ is factorial, so choosing one generator of each
 prime ideal gives a basis of $\mathbb Q(i)^\times/\mu_4$. Exchange $\pi=2+i$ and
 $\pi'=2-i$ and fix the other basis elements. Their finite log coordinates are exchanged
 with equal weights ($N\pi=N\pi'=5$), and the unique infinite coordinate is fixed because their
 complex moduli agree. The same permutation acts on the log vectors of every input, hence
-preserves the unary height and also every projective tuple height (take the local maximum
-over the tuple before summing). Rational linear extension gives the same identities on
-rationalized log vectors, by clearing denominators. The image of $2$ is its own class,
-so a grading scalar in a geometric description would have to be $1$. The identity fixes
-the primes above $5$, while conjugation exchanges also the two above $13$. Neither gives
-this exchange.
+preserves the unary height. The same coordinate calculation works for projective tuple
+heights by taking the local maximum before summing, and rational linear extension
+preserves the resulting identities after clearing denominators. These extensions of the
+height calculation are outside the formalization.
 
-For the rational ring use the classical finiteness theorem for the number-field tame
-kernel, i.e. the kernel of integral $K_2^M(K)\to\bigoplus_v\kappa(v)^\times$ over the
-finite primes. Each image has finite order by finite support and finiteness of the residue
-fields. Hence each element of $K_2^M(K)$ is torsion. The rational ring has degree two zero
-and is generated in degree one over $\mathbb Q$, so its positive-degree part is square-zero.
-The exchange therefore gives a graded ring automorphism. [Bass–Tate, II §2][BT]
+Over the Gaussian field, `gaussian_square_zero` shows that the rational degree-two
+symbols vanish. Since the ring is generated in degree one over $\mathbb Q$, the
+Gaussian exchange extends to a graded automorphism using the vanishing of products
+of degree-one elements. Rational degree-two vanishing is also formalized for
+$\mathbb Q$ in `MilnorKQ.grade_rat_eq_bot` in `Kronecker/Tate.lean`. The general
+number-field argument uses finiteness of the tame kernel and lies outside the Lean
+development. [Bass–Tate, II §2][BT]
 
 For an integral test set $\lambda=3+2i$, $w=(\lambda)$ and work modulo all roots. The
 residue field has order $13$, and $i\equiv-3/2=5\bmod w$. Use the explicit Steinberg pair
@@ -388,3 +476,12 @@ whereas the source symbol is zero. The inverse convention for the tame gives $2=
 and the same obstruction.
 
 [BT]: https://doi.org/10.1007/BFb0073733
+
+## How the formalization is organized
+
+The Stage I modules depend only on Mathlib and each other. Stage II combines their place
+correspondence with the relative integral Milnor ring and its tame symbol. The file and
+declaration map is in [the Heights README](../MilnorAlgDep/Heights/README.md). The
+corollaries `numberField_reconstruction_absolute` and
+`numberField_reconstruction_full_roots` cover the trivial and full subgroups. The
+full-root existence criterion is `height_preserving_full_roots_iff`.

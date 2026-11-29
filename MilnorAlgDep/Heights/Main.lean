@@ -6,6 +6,7 @@ public import MilnorAlgDep.Heights.FullRoots
 public import MilnorAlgDep.Heights.Relative
 public import MilnorAlgDep.Heights.SplitPrimes
 public import MilnorAlgDep.Heights.Uniqueness
+public import MilnorAlgDep.Milnor.Integral.Relative.Comparison
 
 /-!
 # Number-field reconstruction from height
@@ -32,6 +33,7 @@ variable {H : Subgroup Kˣ} {H' : Subgroup Lˣ}
 namespace Main
 
 omit [NumberField K] [NumberField L] in
+/-- A signed field isomorphism of the pairs induces a graded relative ring map. -/
 private theorem isGraded_of_induces {φ : MilnorKRel H ≃+* MilnorKRel H'}
     {g : (K ≃+* L) × ℤˣ} (hg : Induces g φ) : IsGraded φ.toRingHom := by
   obtain ⟨h, rfl⟩ := hg
@@ -39,6 +41,8 @@ private theorem isGraded_of_induces {φ : MilnorKRel H ≃+* MilnorKRel H'}
   · exact isGraded_mapEquiv g.1 h
   · exact isGraded_trans_negDeg (isGraded_mapEquiv g.1 h)
 
+/-- A graded isomorphism on the full-root quotients that agrees on representatives with a height-
+preserving relative isomorphism preserves height. -/
 private theorem descends_height (φ : MilnorKRel H ≃+* MilnorKRel H')
     (hφ : IsGraded φ.toRingHom) (hH : H ≤ Mu K) (hH' : H' ≤ Mu L)
     (hh : HeightPreserving φ hφ hH hH')
@@ -54,6 +58,8 @@ private theorem descends_height (φ : MilnorKRel H ≃+* MilnorKRel H')
   rw [hrep x y hy.symm, height_mk, height_mk]
   exact he
 
+/-- If the induced isomorphism modulo all roots comes from a signed field isomorphism, the
+same signed pair induces the original graded isomorphism modulo the given root subgroups. -/
 private theorem remove_twist (φ : MilnorKRel H ≃+* MilnorKRel H')
     (hφ : IsGraded φ.toRingHom) (hH : H ≤ Mu K) (hH' : H' ≤ Mu L)
     (f : MilnorKRel (Mu K) ≃+* MilnorKRel (Mu L)) (hf : IsGraded f.toRingHom)
@@ -83,11 +89,13 @@ private theorem remove_twist (φ : MilnorKRel H ≃+* MilnorKRel H')
   simpa only [θ, RingEquiv.trans_apply, RingEquiv.apply_symm_apply, RingEquiv.refl_apply]
     using congrArg ψ eqx
 
+/-- The image of a height-one prime under an isomorphism of rings of integers. -/
 private def mapPrime (e : (𝓞 K) ≃+* (𝓞 L)) (v : HeightOneSpectrum (𝓞 K)) :
     HeightOneSpectrum (𝓞 L) :=
   ⟨v.asIdeal.map e, Ideal.map_isPrime_of_equiv e,
     (Ideal.map_eq_bot_iff_of_injective e.injective).not.mpr v.ne_bot⟩
 
+/-- An isomorphism of rings of integers induces a bijection of their height-one primes. -/
 private def primesEquiv (e : (𝓞 K) ≃+* (𝓞 L)) :
     HeightOneSpectrum (𝓞 K) ≃ HeightOneSpectrum (𝓞 L) where
   toFun := mapPrime e
@@ -95,6 +103,7 @@ private def primesEquiv (e : (𝓞 K) ≃+* (𝓞 L)) :
   left_inv _ := HeightOneSpectrum.ext (Ideal.map_of_equiv e)
   right_inv _ := HeightOneSpectrum.ext (Ideal.map_of_equiv e.symm)
 
+/-- A field isomorphism preserves the finite absolute values at corresponding primes. -/
 private theorem finitePlace_map (τ : K ≃+* L) (v : HeightOneSpectrum (𝓞 K)) (x : K) :
     FinitePlace.equivHeightOneSpectrum.symm (mapPrime (RingOfIntegers.mapRingEquiv τ) v) (τ x) =
       FinitePlace.equivHeightOneSpectrum.symm v x := by
@@ -132,6 +141,7 @@ private theorem finitePlace_map (τ : K ≃+* L) (v : HeightOneSpectrum (𝓞 K)
     rfl
   rw [hval, map_eq _ _ hnorm']
 
+/-- The bijection of infinite places given by precomposing with a field isomorphism. -/
 private def infiniteComap (τ : K ≃+* L) : InfinitePlace L ≃ InfinitePlace K where
   toFun w := w.comap (τ : K →+* L)
   invFun v := v.comap (τ.symm : L →+* K)
@@ -142,6 +152,8 @@ private def infiniteComap (τ : K ≃+* L) : InfinitePlace L ≃ InfinitePlace K
     change (v.comap (τ.symm : L →+* K)).comap (τ : K →+* L) = v
     rw [← InfinitePlace.comap_comp, RingEquiv.symm_comp, InfinitePlace.comap_id]
 
+/-- A number-field isomorphism preserves the ambient logarithmic height by reindexing its local
+contributions. -/
 private theorem logHeight_map (τ : K ≃+* L) (x : K) :
     Height.logHeight₁ (τ x) = Height.logHeight₁ x := by
   classical
@@ -176,14 +188,99 @@ theorem reconstruction_in_normal [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L �
   have hφg := remove_twist φ hφ hH hH' f hf hrep hg
   exact ⟨g, hφg, fun _ h ↦ unique_inducing hH' h hφg⟩
 
-/-- A2 recovers a unique signed field isomorphism from a height-preserving graded isomorphism of
-integral Milnor rings modulo root subgroups. Part of Lemma 13 of `notes/heights.md` (package
-W8). -/
+/-- A2 of `notes/heights.md` (outside the blueprint). For number fields `K` and `L`, let
+`φ` be a graded isomorphism of the integral Milnor rings modulo subgroups `H` and `H'` of
+their roots of unity. If the degree-one map preserves the normalized absolute logarithmic
+height, a unique field isomorphism carrying `H` onto `H'` and a unique grading sign induce
+`φ`. The example `gaussian_exchange` in Lemma 14 gives a height-preserving rational
+degree-one action with no graded integral lift modulo all roots of unity. -/
 theorem numberField_reconstruction (φ : MilnorKRel H ≃+* MilnorKRel H')
     (hφ : IsGraded φ.toRingHom) (hH : H ≤ Mu K) (hH' : H' ≤ Mu L)
     (hh : HeightPreserving φ hφ hH hH') : ∃! g : (K ≃+* L) × ℤˣ, Induces g φ := by
   obtain ⟨N, _, _, _, ⟨i⟩, ⟨j⟩⟩ := common_normal K L
   exact reconstruction_in_normal i j (infinite_split N) φ hφ hH hH' hh
+
+/-- A height-preserving graded isomorphism of the integral Milnor rings of two number fields
+modulo their full root groups is induced by a unique field isomorphism and grading sign. -/
+theorem numberField_reconstruction_full_roots
+    (φ : MilnorKRel (Mu K) ≃+* MilnorKRel (Mu L)) (hφ : IsGraded φ.toRingHom)
+    (hh : HeightPreserving φ hφ le_rfl le_rfl) :
+    ∃! g : (K ≃+* L) × ℤˣ, Induces g φ :=
+  numberField_reconstruction φ hφ le_rfl le_rfl hh
+
+namespace Main
+
+omit [NumberField K] [NumberField L] in
+/-- The trivial-subgroup comparison transports the signed relative field map to the signed
+absolute field map. -/
+private theorem bot_signed_map (g : (K ≃+* L) × ℤˣ)
+    (h : (⊥ : Subgroup Lˣ).comap (Units.map ((g.1 : K →+* L) : K →* L)) = ⊥) :
+    (MilnorKRel.botEquiv K).symm.trans
+        ((if g.2 = 1 then mapEquiv g.1 h else (mapEquiv g.1 h).trans (negDeg ⊥)).trans
+          (MilnorKRel.botEquiv L)) =
+      if g.2 = 1 then MilnorK.mapEquiv g.1
+        else (MilnorK.mapEquiv g.1).trans (MilnorK.negDeg L) := by
+  apply RingEquiv.toRingHom_injective
+  apply MilnorK.ringHom_ext
+  intro x
+  change (MilnorKRel.botEquiv L)
+      ((if g.2 = 1 then mapEquiv g.1 h else (mapEquiv g.1 h).trans (negDeg ⊥))
+        ((MilnorKRel.botEquiv K).symm (MilnorK.ι K (.ofMul x)))) =
+    (if g.2 = 1 then MilnorK.mapEquiv g.1 else (MilnorK.mapEquiv g.1).trans (MilnorK.negDeg L))
+      (MilnorK.ι K (.ofMul x))
+  rw [botEquiv_symm_ι]
+  rcases Int.units_eq_one_or g.2 with hs | hs
+  · rw [ite_eq_left hs, ite_eq_left hs, MilnorKRel.mapEquiv_ι, MilnorKRel.botEquiv_ι,
+      MilnorK.mapEquiv_ι]
+    rfl
+  · have hne : g.2 ≠ 1 := hs ▸ (by decide : (-1 : ℤˣ) ≠ 1)
+    rw [ite_eq_right hne, ite_eq_right hne, MilnorKRel.trans_negDeg_mapEquiv_ι,
+      MilnorKRel.botEquiv_ι, MilnorK.trans_negDeg_mapEquiv_ι]
+    rfl
+
+end Main
+
+/-- A graded isomorphism of the absolute integral Milnor rings of two number fields, whose
+degree-one map preserves the normalized absolute logarithmic height, comes from a unique field
+isomorphism and grading sign. -/
+theorem numberField_reconstruction_absolute (φ : MilnorK K ≃+* MilnorK L)
+    (hφ : MilnorK.IsGraded φ.toRingHom)
+    (hh : ∀ x : Kˣ, NumberField.absLogHeight₁ (MilnorK.degOneEquiv φ hφ x : L) =
+      NumberField.absLogHeight₁ (x : K)) :
+    ∃! g : (K ≃+* L) × ℤˣ, φ = if g.2 = 1 then MilnorK.mapEquiv g.1
+      else (MilnorK.mapEquiv g.1).trans (MilnorK.negDeg L) := by
+  let ψ := (MilnorKRel.botEquiv K).trans (φ.trans (MilnorKRel.botEquiv L).symm)
+  have hψ : IsGraded ψ.toRingHom := by
+    apply isGraded_of_mem_grade_one
+    intro a
+    obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective a.toMul
+    have ha : a = .ofMul (x : Kˣ ⧸ (⊥ : Subgroup Kˣ)) := Additive.toMul.injective hx.symm
+    rw [ha]
+    change (MilnorKRel.botEquiv L).symm (φ (MilnorKRel.botEquiv K (ι ⊥ (.ofMul _)))) ∈ _
+    rw [botEquiv_ι]
+    exact toRel_mem_grade (H := ⊥) (hφ 1 _ (MilnorK.ι_mem_grade_one _))
+  have hhψ : HeightPreserving ψ hψ bot_le bot_le := by
+    intro q
+    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
+    have he := degOneEquiv_eq_of_apply_ι ψ hψ (x := (x : Kˣ ⧸ (⊥ : Subgroup Kˣ)))
+      (y := (MilnorK.degOneEquiv φ hφ x : Lˣ ⧸ (⊥ : Subgroup Lˣ))) (by
+        simp [ψ, MilnorK.apply_ι_ofMul φ hφ])
+    rw [he, height_mk, height_mk]
+    exact hh x
+  refine (existsUnique_congr (fun g ↦ ?_)).mp
+    (numberField_reconstruction ψ hψ bot_le bot_le hhψ)
+  constructor
+  · rintro ⟨h, hg⟩
+    have he := Main.bot_signed_map g h
+    rw [← hg] at he
+    exact (RingEquiv.ext fun x ↦ by simp [ψ]).symm.trans he
+  · intro hg
+    have h : (⊥ : Subgroup Lˣ).comap (Units.map ((g.1 : K →+* L) : K →* L)) = ⊥ :=
+      (MonoidHom.comap_bot _).trans (MonoidHom.ker_eq_bot _ (Units.map_injective g.1.injective))
+    refine ⟨h, RingEquiv.ext fun z ↦ (MilnorKRel.botEquiv L).injective ?_⟩
+    rw [← Main.bot_signed_map g h] at hg
+    have he := DFunLike.congr_fun hg (MilnorKRel.botEquiv K z)
+    simpa [ψ] using he
 
 open Main in
 /-- Every signed field isomorphism of the pairs induces a graded isomorphism preserving the
@@ -204,5 +301,22 @@ theorem inducing_preserves {φ : MilnorKRel H ≃+* MilnorKRel H'} {g : (K ≃+*
   · simp only [hs, Units.val_neg, Units.val_one, zpow_neg_one, Units.val_inv_eq_inv_val,
       Units.coe_map, Height.logHeight₁_inv]
     exact logHeight_map g.1 (x : K)
+
+/-- The integral Milnor rings of two number fields modulo all roots of unity admit a graded
+isomorphism preserving the normalized absolute logarithmic height in degree one exactly when
+the two fields are isomorphic. -/
+theorem height_preserving_full_roots_iff :
+    (∃ (φ : MilnorKRel (Mu K) ≃+* MilnorKRel (Mu L)) (hφ : IsGraded φ.toRingHom),
+      HeightPreserving φ hφ le_rfl le_rfl) ↔ Nonempty (K ≃+* L) := by
+  constructor
+  · rintro ⟨φ, hφ, hh⟩
+    obtain ⟨g, _, _⟩ := numberField_reconstruction_full_roots φ hφ hh
+    exact ⟨g.1⟩
+  · rintro ⟨τ⟩
+    have h : (Mu L).comap (Units.map (τ : K →* L)) = Mu K :=
+      CommGroup.comap_torsion_of_injective (Units.map_injective τ.injective)
+    let φ := mapEquiv τ h
+    have hg : Induces (τ, 1) φ := ⟨h, by simp [φ]⟩
+    exact ⟨φ, inducing_preserves hg le_rfl le_rfl⟩
 
 end MilnorAlgDep.Heights

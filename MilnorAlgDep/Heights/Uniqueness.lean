@@ -38,6 +38,8 @@ theorem induces_ι {φ : MilnorKRel H ≃+* MilnorKRel H'} {g : (K ≃+* L) × �
     rw [hφ]
     simpa only [Units.val_neg, Units.val_one, zpow_neg_one] using trans_negDeg_mapEquiv_ι τ h x
 
+/-- The classes of two and its reciprocal differ modulo any subgroup of roots of unity in a
+number field. -/
 private theorem two_ne_inv (hH' : H' ≤ Mu L) :
     let t := Units.mk0 (2 : L) two_ne_zero
     (t : Lˣ ⧸ H') ≠ ((t⁻¹ : Lˣ) : Lˣ ⧸ H') := by
@@ -53,6 +55,7 @@ private theorem two_ne_inv (hH' : H' ≤ Mu L) :
   rw [he, ← Nat.cast_pow, ← Nat.cast_one (R := L), Nat.cast_inj] at hpow
   exact (one_lt_pow₀ (by decide : (1 : ℕ) < 4) hn.ne').ne' hpow
 
+/-- Two field isomorphisms agreeing on field units modulo a target root subgroup coincide. -/
 private theorem eq_of_mk_eq (hH' : H' ≤ Mu L) {τ ν : K ≃+* L}
     (h : ∀ x : Kˣ, ((Units.map ((τ : K →+* L) : K →* L) x : Lˣ) : Lˣ ⧸ H') =
       ((Units.map ((ν : K →+* L) : K →* L) x : Lˣ) : Lˣ ⧸ H')) : τ = ν := by

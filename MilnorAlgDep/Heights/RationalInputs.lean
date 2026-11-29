@@ -1,11 +1,10 @@
 module
 
 public import Mathlib.NumberTheory.NumberField.Units.Basic
-public import Mathlib.RingTheory.Ideal.Int
 public import Mathlib.RingTheory.Polynomial.RationalRoot
 public import Mathlib.RingTheory.RamificationInertia.Ramification
 public import MilnorAlgDep.Heights.Places
-public import MilnorAlgDep.Heights.RationalInputsPlaces
+public import MilnorAlgDep.Heights.PrimePlaces
 
 /-!
 # Degrees, norms and rational primes
@@ -19,11 +18,12 @@ set_option autoImplicit false
 
 namespace MilnorAlgDep.Heights
 
-open NumberField RationalInputsPlaces
+open NumberField PrimePlaces
 
 variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
 variable {N : Type*} [Field N] [NumberField N]
 
+/-- A finite place's norm is a positive power of the rational prime below it. -/
 private theorem RationalInputs.norm_prime_power (v : FinitePlace K) :
     ∃ p f : ℕ, p.Prime ∧ 0 < f ∧ Over v p ∧ normAt v = p ^ f := by
   let P := v.maximalIdeal.asIdeal
@@ -35,6 +35,7 @@ private theorem RationalInputs.norm_prime_power (v : FinitePlace K) :
   exact ⟨p, P.inertiaDeg ℤ, Nat.absNorm_under_prime P, P.inertiaDeg_pos ℤ,
     hOver, (Ideal.pow_inertiaDeg p P).symm⟩
 
+/-- The absolute norm of a finite place is positive. -/
 private theorem RationalInputs.norm_pos (v : FinitePlace K) : 0 < (normAt v : ℝ) := by
   exact Nat.cast_pos.mpr (zero_lt_one.trans (HeightOneSpectrum.one_lt_absNorm v.maximalIdeal))
 
@@ -45,7 +46,7 @@ theorem degree_norms (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N) (hs : ∃ p, Sp
     {u : G K ≃* G L} {a : PlaceAction K L} (ha : Matches u 1 a) :
     Module.finrank ℚ K = Module.finrank ℚ L ∧
     ∀ v : FinitePlace K, normAt (a.fin v) = normAt v ∧
-      ∀ p : ℕ, p.Prime → (Over (a.fin v) p ↔ Over v p) := by
+      ∀ p : ℕ, Over (a.fin v) p ↔ Over v p := by
   have hK : 0 < (Module.finrank ℚ K : ℝ) := Nat.cast_pos.mpr Module.finrank_pos
   have hL : 0 < (Module.finrank ℚ L : ℝ) := Nat.cast_pos.mpr Module.finrank_pos
   have hlog (v : FinitePlace K) :
@@ -70,19 +71,21 @@ theorem degree_norms (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N) (hs : ∃ p, Sp
     rw [over_iff] at hv hw
     rw [over_iff, over_iff, hv, hw, e]
   obtain ⟨p, hsplit⟩ := hs
-  obtain ⟨v, hv⟩ := exists_over (K := K) hsplit.1
+  obtain ⟨v, hv⟩ := exists_over_prime (K := K) hsplit.1
   have h := hlog v
   rw [(split_down i hsplit).2.2 v hv,
     (split_down j hsplit).2.2 _ ((hOver v p).mpr hv)] at h
   have hlg : 0 < Real.log (p : ℝ) := Real.log_pos (Nat.one_lt_cast.mpr hsplit.1.one_lt)
   have hd : Module.finrank ℚ K = Module.finrank ℚ L :=
     Nat.cast_injective (R := ℝ) (mul_right_cancel₀ hlg.ne' h)
-  refine ⟨hd, fun v ↦ ⟨?_, fun p _ ↦ hOver v p⟩⟩
+  refine ⟨hd, fun v ↦ ⟨?_, hOver v⟩⟩
   have h := hlog v
   rw [hd] at h
   exact Nat.cast_injective (R := ℝ) (Real.log_injOn_pos
     (RationalInputs.norm_pos (a.fin v)) (RationalInputs.norm_pos v) (mul_left_cancel₀ hL.ne' h))
 
+/-- A rational prime unramified in the field has order one above that prime and order zero
+elsewhere. -/
 private theorem RationalInputs.nat_ord {q : ℕ} (hq : q.Prime) (hg : Good K q)
     (v : FinitePlace K) [Decidable (Over v q)] :
     ordAt v (natUnit K q hq.ne_zero) = if Over v q then 1 else 0 := by
@@ -117,12 +120,15 @@ private theorem RationalInputs.nat_ord {q : ℕ} (hq : q.Prime) (hg : Good K q)
       (v := v.maximalIdeal) (x := z)).mpr hnot
     simp [ordAt, hval, he, h]
 
+/-- The order of a quotient is the difference of the orders. -/
 private theorem RationalInputs.div_ord (v : FinitePlace K) (x y : Kˣ) :
     ordAt v (x / y) = ordAt v x - ordAt v y := by
   simp only [Units.val_div_eq_div_val, ordAt, map_div₀]
   rw [WithZero.log_div (by simp [x.ne_zero]) (by simp [y.ne_zero])]
   ring
 
+/-- Under a positive unit-scale correspondence preserving rational primes, dividing a lift of the
+image of a prime unramified in both fields by that prime gives an integral unit. -/
 private theorem RationalInputs.rational_unit_lift {u : G K ≃* G L} {a : PlaceAction K L}
     (ha : Matches u 1 a) (hs : a.sign = 1)
     (hp : ∀ v p, p.Prime → (Over (a.fin v) p ↔ Over v p))
@@ -137,10 +143,14 @@ private theorem RationalInputs.rational_unit_lift {u : G K ≃* G L} {a : PlaceA
     hs, Units.val_one, one_mul, RationalInputs.nat_ord hq hK, RationalInputs.nat_ord hq hL,
     hp w q hq, sub_self]
 
+/-- An infinite absolute value evaluates a natural number at its usual real value. -/
 private theorem RationalInputs.arch_nat {F : Type*} [Field F] (v : InfinitePlace F) (q : ℕ) :
     v (q : F) = q := by
   rw [← v.norm_embedding_eq, map_natCast, Complex.norm_natCast]
 
+/-- Under a positive unit-scale correspondence of equal-degree fields, the logarithm of the
+integral-unit discrepancy on a rational prime measures the difference of the matched infinite
+multiplicities. -/
 private theorem RationalInputs.log_unit_lift {u : G K ≃* G L} {a : PlaceAction K L}
     (ha : Matches u 1 a) (hs : a.sign = 1) (hd : Module.finrank ℚ K = Module.finrank ℚ L)
     {q : ℕ} (hq : q.Prime) {y : Lˣ} (hy : u (natUnit K q hq.ne_zero : G K) = (y : G L))
@@ -162,6 +172,8 @@ private theorem RationalInputs.log_unit_lift {u : G K ≃* G L} {a : PlaceAction
   linear_combination hmatch
 
 omit [NumberField L] in
+/-- The square of the archimedean absolute value of an integral unit is an algebraic integer when
+viewed in the complex numbers. -/
 private theorem RationalInputs.integral_sq_abs (v : InfinitePlace L) (t : (𝓞 L)ˣ) :
     IsIntegral ℤ (↑(v (t : L) ^ 2) : ℂ) := by
   rw [← v.norm_embedding_eq, Complex.ofReal_pow, ← Complex.mul_conj']
@@ -171,6 +183,7 @@ private theorem RationalInputs.integral_sq_abs (v : InfinitePlace L) (t : (𝓞 
       RingHom.ext_int (v.embedding.comp (algebraMap ℤ L)) (algebraMap ℤ ℂ)] using hi
   exact h.mul (IsIntegral.map Complex.conjAe h)
 
+/-- The reciprocal of a natural number greater than one is not an algebraic integer. -/
 private theorem RationalInputs.not_integral_inv_nat {q : ℕ} (hq : 1 < q) :
     ¬ IsIntegral ℤ ((q : ℂ)⁻¹) := by
   intro h
@@ -184,6 +197,8 @@ private theorem RationalInputs.not_integral_inv_nat {q : ℕ} (hq : 1 < q) :
   exact hq.ne' (Nat.dvd_one.mp this)
 
 omit [NumberField L] in
+/-- The squared absolute value of an integral unit cannot have the logarithm of a positive power
+of the reciprocal of an integer greater than one. -/
 private theorem RationalInputs.log_sq_abs_ne (v : InfinitePlace L) (t : (𝓞 L)ˣ)
     {q : ℕ} (hq : 1 < q) {n : ℕ} (hn : 0 < n) :
     Real.log (v (t : L) ^ 2) ≠ - (n : ℝ) * Real.log (q : ℝ) := by
@@ -197,12 +212,15 @@ private theorem RationalInputs.log_sq_abs_ne (v : InfinitePlace L) (t : (𝓞 L)
   rw [he, Complex.ofReal_pow, Complex.ofReal_inv, Complex.ofReal_natCast] at hi
   exact RationalInputs.not_integral_inv_nat hq (IsIntegral.of_pow hn hi)
 
+/-- An infinite place has multiplicity one or two. -/
 private theorem RationalInputs.mult_cases {F : Type*} [Field F] (v : InfinitePlace F) :
     v.mult = 1 ∨ v.mult = 2 := by
   rw [InfinitePlace.mult]
   split_ifs <;> simp
 
 omit [NumberField K] [NumberField L] in
+/-- An integral-unit discrepancy with the prescribed logarithm at an integer greater than one
+forces equality of the two infinite multiplicities. -/
 private theorem RationalInputs.mult_eq_of_log (v : InfinitePlace K) (w : InfinitePlace L)
     (t : (𝓞 L)ˣ) {q : ℕ} (hq : 1 < q)
     (h : (w.mult : ℝ) * Real.log (w (t : L)) =
@@ -226,6 +244,7 @@ private theorem RationalInputs.mult_eq_of_log (v : InfinitePlace K) (w : Infinit
     linarith only [h]
   · rw [hv, hw]
 
+/-- A rational prime larger than the absolute discriminant is unramified. -/
 private theorem RationalInputs.good_of_lt {q : ℕ} (hq : q.Prime) (h : badModulus K < q) :
     Good K q := by
   have hpos : 0 < badModulus K := Int.natAbs_pos.mpr (discr_ne_zero K)

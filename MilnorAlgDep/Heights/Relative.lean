@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.RingTheory.Ideal.Int
 public import MilnorAlgDep.Heights.Residues
 public import MilnorAlgDep.Heights.TameUnits
 
@@ -39,6 +38,8 @@ theorem finite_roots (F : Type*) [Field F] [NumberField F] : Finite (Mu F) := by
   · intro x y h
     exact Subtype.ext (Units.ext (congrArg Subtype.val h))
 
+/-- Quotienting an abelian group by a torsion subgroup takes its torsion onto the torsion of the
+quotient. -/
 private theorem map_roots_mk {A : Type*} [CommGroup A] {B : Subgroup A}
     (hB : B ≤ CommGroup.torsion A) :
     (CommGroup.torsion A).map (QuotientGroup.mk' B) = CommGroup.torsion (A ⧸ B) := by
@@ -52,6 +53,8 @@ private theorem map_roots_mk {A : Type*} [CommGroup A] {B : Subgroup A}
   obtain ⟨n, hn, hroot⟩ := isOfFinOrder_iff_pow_eq_one.mp (hB ha)
   exact isOfFinOrder_iff_pow_eq_one.mpr ⟨m * n, Nat.mul_pos hm hn, by rwa [pow_mul]⟩
 
+/-- A group isomorphism between quotients by root subgroups induces an isomorphism between the
+full-root quotients. -/
 private def rootsQuotientEquiv (u : Kˣ ⧸ H ≃* Lˣ ⧸ H')
     (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) : G K ≃* G L :=
   (QuotientGroup.quotientQuotientEquivQuotient H (Mu K) hH).symm |>.trans
@@ -59,6 +62,7 @@ private def rootsQuotientEquiv (u : Kˣ ⧸ H ≃* Lˣ ⧸ H')
       (QuotientGroup.quotientQuotientEquivQuotient H' (Mu L) hH'))
 
 omit [NumberField K] [NumberField L] in
+/-- Passing to the full-root quotients keeps the same matched representatives. -/
 private theorem rootsQuotientEquiv_mk (u : Kˣ ⧸ H ≃* Lˣ ⧸ H')
     (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) {x : Kˣ} {y : Lˣ}
     (h : u (x : Kˣ ⧸ H) = (y : Lˣ ⧸ H')) :
@@ -67,16 +71,21 @@ private theorem rootsQuotientEquiv_mk (u : Kˣ ⧸ H ≃* Lˣ ⧸ H')
     MulEquiv.trans_apply, QuotientGroup.congr_mk, h,
     QuotientGroup.quotientQuotientEquivQuotient_apply_mk]
 
+/-- The natural projection of relative Milnor rings from a root subgroup to the full root group.
+-/
 private def toRoots (hH : H ≤ Mu K) : MilnorKRel H →+* MilnorKRel (Mu K) :=
   MilnorKRel.map (RingHom.id K) (by simpa using hH)
 
 omit [NumberField K] in
+/-- The full-root projection sends the generator of a representative to the generator of the same
+representative. -/
 private theorem toRoots_ι (hH : H ≤ Mu K) (x : Kˣ) :
     toRoots hH (ι H (.ofMul (x : Kˣ ⧸ H))) = ι (Mu K) (.ofMul (x : G K)) := by
   rw [toRoots, map_ι]
   have he : Units.map (RingHom.id K : K →* K) x = x := Units.ext rfl
   rw [he]
 
+/-- The map induced on the full-root rings by a graded isomorphism modulo root subgroups. -/
 private def descend (φ : MilnorKRel H ≃+* MilnorKRel H') (hφ : IsGraded φ.toRingHom)
     (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) : MilnorKRel (Mu K) →+* MilnorKRel (Mu L) :=
   lift ((ι (Mu L)).comp (rootsQuotientEquiv (degOneEquiv φ hφ) hH hH').toAdditive.toAddMonoidHom)
@@ -93,6 +102,8 @@ private def descend (φ : MilnorKRel H ≃+* MilnorKRel H') (hφ : IsGraded φ.t
       simpa only [symbol, map_mul, toRoots_ι, map_zero] using hproj
 
 omit [NumberField K] [NumberField L] in
+/-- The descended ring map sends generators according to the original matching of degree-one
+representatives. -/
 private theorem descend_ι (φ : MilnorKRel H ≃+* MilnorKRel H') (hφ : IsGraded φ.toRingHom)
     (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) {x : Kˣ} {y : Lˣ}
     (h : degOneEquiv φ hφ (x : Kˣ ⧸ H) = (y : Lˣ ⧸ H')) :
@@ -102,6 +113,7 @@ private theorem descend_ι (φ : MilnorKRel H ≃+* MilnorKRel H') (hφ : IsGrad
   rw [rootsQuotientEquiv_mk _ hH hH' h]
 
 omit [NumberField K] [NumberField L] in
+/-- The descents of a graded isomorphism and its inverse compose to the identity. -/
 private theorem descend_comp_symm (φ : MilnorKRel H ≃+* MilnorKRel H')
     (hφ : IsGraded φ.toRingHom) (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) :
     (descend φ.symm hφ.symm hH' hH).comp (descend φ hφ hH hH') = RingHom.id _ := by
@@ -113,38 +125,15 @@ private theorem descend_comp_symm (φ : MilnorKRel H ≃+* MilnorKRel H')
   rw [RingHom.comp_apply, descend_ι φ hφ hH hH' hy.symm, descend_ι φ.symm hφ.symm hH' hH hy',
     RingHom.id_apply]
 
+/-- The index of a torsion subgroup in the full torsion group counts the torsion elements of the
+quotient. -/
 private theorem relIndex_roots {A : Type*} [CommGroup A] {B : Subgroup A}
     (hB : B ≤ CommGroup.torsion A) :
     B.relIndex (CommGroup.torsion A) = Nat.card (CommGroup.torsion (A ⧸ B)) := by
   rw [← map_roots_mk hB, ← Subgroup.relIndex_ker, QuotientGroup.ker_mk']
 
-private theorem exists_over_prime {p : ℕ} (hp : p.Prime) :
-    ∃ v : FinitePlace K, Over v p := by
-  let P : Ideal ℤ := Ideal.span {(p : ℤ)}
-  have : Fact p.Prime := ⟨hp⟩
-  have : P.IsPrime := (inferInstance : P.IsMaximal).isPrime
-  obtain ⟨Q, -, hQ, hover⟩ := Ideal.exists_ideal_over_prime_of_isIntegral P
-    (⊥ : Ideal (𝓞 K)) (by simp)
-  have hP : P ≠ ⊥ := Ideal.span_singleton_eq_bot.not.mpr (by exact_mod_cast hp.ne_zero)
-  have hQ0 : Q ≠ ⊥ := by
-    intro he
-    exact hP (hover.symm.trans (by rw [he, Ideal.under_bot]))
-  let w : IsDedekindDomain.HeightOneSpectrum (𝓞 K) := ⟨Q, hQ, hQ0⟩
-  refine ⟨FinitePlace.equivHeightOneSpectrum.symm w, ?_⟩
-  change (FinitePlace.equivHeightOneSpectrum
-    (FinitePlace.equivHeightOneSpectrum.symm w)).asIdeal.LiesOver P
-  rw [Equiv.apply_symm_apply]
-  exact ⟨hover.symm⟩
-
-private theorem prime_eq_of_over {v : FinitePlace K} {p q : ℕ}
-    (hp : Over v p) (hq : Over v q) : p = q := by
-  have h : Ideal.span {(p : ℤ)} = Ideal.span {(q : ℤ)} := hp.over.trans hq.over.symm
-  apply Nat.dvd_antisymm
-  · have hmem : (q : ℤ) ∈ Ideal.span {(p : ℤ)} := h.symm ▸ Ideal.mem_span_singleton_self _
-    exact_mod_cast Ideal.mem_span_singleton.mp hmem
-  · have hmem : (p : ℤ) ∈ Ideal.span {(q : ℤ)} := h ▸ Ideal.mem_span_singleton_self _
-    exact_mod_cast Ideal.mem_span_singleton.mp hmem
-
+/-- There are two distinct finite places over primes prime to the root group order, with the
+input a local unit at the second place. -/
 private theorem good_pair (x : Kˣ) :
     ∃ (p q : ℕ) (v w : FinitePlace K), p.Prime ∧ q.Prime ∧ Over v p ∧ Over w q ∧
       ¬p ∣ NumberField.Units.torsionOrder K ∧ ¬q ∣ NumberField.Units.torsionOrder K ∧
@@ -158,9 +147,10 @@ private theorem good_pair (x : Kˣ) :
     exact ⟨hp.1, lt_of_not_ge hp.2⟩
   have hndvd (p : P) : ¬p.val ∣ m :=
     fun h ↦ (not_le_of_gt p.property.2) (Nat.le_of_dvd (NumberField.Units.torsionOrder_pos K) h)
-  choose v hv using fun p : P ↦ exists_over_prime (K := K) p.property.1
+  choose v hv using fun p : P ↦ PrimePlaces.exists_over_prime (K := K) p.property.1
   have hinj : Function.Injective v := fun _ _ h ↦
-    Subtype.ext (prime_eq_of_over (hv _) (h ▸ hv _))
+    Subtype.ext (((PrimePlaces.over_iff _ _).mp (hv _)).symm.trans
+      ((PrimePlaces.over_iff _ _).mp (h ▸ hv _)))
   obtain ⟨p, hp⟩ := hP.nonempty
   let p' : P := ⟨p, hp⟩
   have hS := (FinitePlace.hasFiniteMulSupport x.ne_zero).insert (v p')
@@ -177,6 +167,8 @@ private theorem good_pair (x : Kˣ) :
   exact ⟨p, q.val, v p', v q, hp.1, q.property.1, hv p', hv q, hndvd p', hndvd q,
     fun he ↦ hq (Set.mem_insert_iff.mpr (Or.inl he.symm)), by simp [ordAt, hval]⟩
 
+/-- A graded automorphism trivial on degree one modulo all roots fixes the principal-unit classes
+at any place of residue characteristic prime to the root group order. -/
 private theorem fixes_principal_units (φ : MilnorKRel H ≃+* MilnorKRel H)
     (hφ : IsGraded φ.toRingHom) (hH : H ≤ Mu K)
     (h : ∀ x y : Kˣ, degOneEquiv φ hφ (x : Kˣ ⧸ H) = (y : Kˣ ⧸ H) → y / x ∈ Mu K)
@@ -205,8 +197,7 @@ private theorem fixes_principal_units (φ : MilnorKRel H ≃+* MilnorKRel H)
 
 end Relative
 
--- Keep the number-field instances in the frozen signature.
-set_option linter.unusedSectionVars false in
+omit [NumberField K] [NumberField L] in
 open Relative in
 /-- A graded isomorphism modulo root subgroups descends to the full-root quotients with the same
 action on representatives. Part of Lemma 12 of `notes/heights.md` (package W8). -/
@@ -229,8 +220,7 @@ theorem quotient_roots (φ : MilnorKRel H ≃+* MilnorKRel H') (hφ : IsGraded �
     exact ι_mem_grade_one _
   exact ⟨f, hf, fun _ _ h ↦ degOneEquiv_eq_of_apply_ι f hf (descend_ι φ hφ hH hH' h)⟩
 
--- The proof compares the two subgroups in the target root group.
-set_option linter.unusedSectionVars false in
+omit [NumberField K] in
 open Relative in
 /-- Given a field isomorphism and an isomorphism of degree-one quotient groups, the field
 isomorphism identifies the root subgroups. Part of Lemma 12 of `notes/heights.md` (package W8). -/
