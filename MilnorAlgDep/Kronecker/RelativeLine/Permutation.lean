@@ -139,6 +139,20 @@ private def transport {V A B : Type*} [AddCommGroup V] [AddCommGroup A] [AddComm
     (d : V ≃+ A × (k →₀ B)) (j : k ≃ k) : V ≃+ V :=
   d.trans ((permuteCoordinates j).trans d.symm)
 
+private theorem transport_factor (J : Subgroup kˣ)
+    (d : D₁ J ≃+ Additive (kˣ ⧸ J) × (k →₀ ℤ))
+    (hf : ∀ a, d (cl J (factor a)) = (0, Finsupp.single a 1)) (j : k ≃ k) (a : k) :
+    transport d j (cl J (factor a)) = cl J (factor (j a)) := by
+  change d.symm (permuteCoordinates j (d _)) = _
+  rw [hf, permuteCoordinates_single, ← hf, d.symm_apply_apply]
+
+private theorem transport_constant (J : Subgroup kˣ)
+    (d : D₁ J ≃+ Additive (kˣ ⧸ J) × (k →₀ ℤ))
+    (hc : ∀ c : kˣ, d (cl J (constant c)) = (.ofMul (c : kˣ ⧸ J), 0)) (j : k ≃ k) (c : kˣ) :
+    transport d j (cl J (constant c)) = cl J (constant c) := by
+  change d.symm (permuteCoordinates j (d _)) = _
+  rw [hc, permuteCoordinates_const, ← hc, d.symm_apply_apply]
+
 private theorem secant_const (J : Subgroup kˣ) (j : k ≃ k)
     (hj : ∀ a b : k, a ≠ b → ∃ u ∈ J, j a - j b = (u : k) * (a - b))
     {a b : k} (hab : a ≠ b) :
@@ -166,12 +180,8 @@ private theorem product_compat (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J)
       MilnorKRel (lineGroup J)) = symbol (lineGroup J) (factor a) (constant c))
     (x y : D₁ J) :
     product J (transport d j x) (transport d j y) = transport d₂ j (product J x y) := by
-  have hf' (a : k) : transport d j (cl J (factor a)) = cl J (factor (j a)) := by
-    change d.symm (permuteCoordinates j (d _)) = _
-    rw [hf, permuteCoordinates_single, ← hf, d.symm_apply_apply]
-  have hc' (c : kˣ) : transport d j (cl J (constant c)) = cl J (constant c) := by
-    change d.symm (permuteCoordinates j (d _)) = _
-    rw [hc, permuteCoordinates_const, ← hc, d.symm_apply_apply]
+  have hf' := transport_factor J d hf j
+  have hc' := transport_constant J d hc j
   let p := product J
   let T := transport d₂ j
   have hmixed (a : k) (c : kˣ) :
@@ -278,16 +288,9 @@ theorem permuteFactors [IsAlgClosed k] (J : Subgroup kˣ) (hsign : (-1 : kˣ) �
   refine ⟨φ, MilnorKRel.isGraded_of_apply_ι hφ, ?_, ?_⟩
   · intro a
     change f (ι (lineGroup J) (cl J (factor a))) = _
-    rw [hφ]
-    congr 1
-    change d.symm (permuteCoordinates j (d _)) = _
-    rw [hf, permuteCoordinates_single, ← hf, d.symm_apply_apply]
+    rw [hφ, transport_factor J d hf j]
   · intro c
     change f (ι (lineGroup J) (cl J (constant c))) = _
-    rw [hφ]
-    congr 1
-    apply d.injective
-    change d (d.symm (permuteCoordinates j (d _))) = _
-    rw [d.apply_symm_apply, hc, permuteCoordinates_const]
+    rw [hφ, transport_constant J d hc j]
 
 end MilnorAlgDep.Kronecker.RelativeLine
