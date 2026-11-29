@@ -110,15 +110,22 @@ private theorem chosenGerm_mul_class (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
   change ratCls (a (f n * g n) : D) = ratCls (a (f n) : D) + ratCls (a (g n) : D)
   rw [ha, ha, ha, Units.val_mul, ratCls_mul (f n).ne_zero (g n).ne_zero, map_add, map_add]
 
+-- TODO(move): Relative algebraic closure is part of the API for Lemma 3.
 private theorem mem_H_of_isAlgebraic (U : Ultrafilter ℕ) (x : Ω U)
     (hx : IsAlgebraic (H U) x) : x ∈ H U := by
   let : Algebra (ground U) (H U) := Subfield.inclusion (ground_le_H U) |>.toAlgebra
   let : IsScalarTower (ground U) (H U) (Ω U) := IsScalarTower.of_algebraMap_eq' rfl
+  let j := IsScalarTower.toAlgHom (ground U) (H U) (Ω U)
   let : Algebra.IsAlgebraic (ground U) (H U) :=
-    ⟨fun z ↦ (isAlgebraic_algHom_iff (IsScalarTower.toAlgHom (ground U) (H U) (Ω U))
-      (IsScalarTower.toAlgHom (ground U) (H U) (Ω U)).injective).1
-      (mem_H_iff.1 z.property)⟩
+    ⟨fun z ↦ (isAlgebraic_algHom_iff j j.injective).1 (mem_H_iff.1 z.property)⟩
   exact mem_H_iff.2 (hx.restrictScalars (ground U))
+
+private theorem phaseClass_mem_H_iff (U : Ultrafilter ℕ) {x y : (Ω U)ˣ}
+    (h : phaseClass U (.ofMul x) = phaseClass U (.ofMul y)) :
+    (x : Ω U) ∈ H U ↔ (y : Ω U) ∈ H U := by
+  let : IsRelAlgClosed (H U) (Ω U) := IsRelAlgClosed.of_subfield (mem_H_of_isAlgebraic U)
+  rw [← mem_constUnits_subfield (a := x), ← mem_constUnits_subfield (a := y),
+    ← V.cls_eq_zero_iff x, ← V.cls_eq_zero_iff y, relativeClass_eq_of_phaseClass_eq U h]
 
 private def diagonalInH (U : Ultrafilter ℕ) (i : l →+* D) : l →+* H U :=
   ((constHom U D).comp i).codRestrict (H U) (fun c ↦
@@ -334,15 +341,8 @@ theorem phaseTheoremA [CharZero k] (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
     rw [hψ]
     obtain ⟨u, v, hu, hv, huv⟩ :=
       lift_phase_relation U a α i ha F hrel x y hxy
-    have hu' := relativeClass_eq_of_phaseClass_eq U hu
-    have hv' := relativeClass_eq_of_phaseClass_eq U hv
-    have hzu : (u : Ω U) ∈ H U := by
-      rw [← mem_constUnits_subfield (a := u), ← V.cls_eq_zero_iff, hu']
-      exact hz
-    have hzv := mem_H_of_vertical_relation U i F hvert hzu huv
-    rw [← mem_constUnits_subfield (a := B y), ← V.cls_eq_zero_iff, ← hv',
-      V.cls_eq_zero_iff, mem_constUnits_subfield]
-    exact hzv
+    have hzu := (phaseClass_mem_H_iff U hu).2 ((hψ x).1 hz)
+    exact (phaseClass_mem_H_iff U hv).1 (mem_H_of_vertical_relation U i F hvert hzu huv)
   obtain ⟨E, hE⟩ := exists_kernel_subfield ψ (by simpa only [map_neg, map_one] using hconst (-1))
     hcomplement
   have A1 (x : Sˣ) : ψ (.ofMul x) = 0 ↔ (x : S) ∈ E :=
@@ -394,12 +394,285 @@ theorem phaseTheoremA [CharZero k] (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
       (θ (unitGerm U z : S)) ^ r.num ∈ H U at hm
     simpa only [chosenGerm_unitGerm, germToUnit_coe, Function.comp_apply] using hm
 
+private def correction (U : Ultrafilter ℕ) (a : kˣ → Dˣ) (θ : Ultra U k →+* Ω U)
+    (p : ℤ) (q : ℕ) (x : (Ultra U k)ˣ) : (Ω U)ˣ :=
+  chosenGerm U a x ^ q / Units.map θ.toMonoidHom x ^ p
+
+private theorem coe_correction (U : Ultrafilter ℕ) (a : kˣ → Dˣ) (θ : Ultra U k →+* Ω U)
+    (p : ℤ) (q : ℕ) (x : (Ultra U k)ˣ) :
+    (correction U a θ p q x : Ω U) =
+      (chosenGerm U a x : Ω U) ^ q / θ (x : Ultra U k) ^ p := by
+  unfold correction
+  rw [Units.val_div_eq_div_val, Units.val_pow_eq_pow_val, Units.val_zpow_eq_zpow_val]
+  rfl
+
+private theorem correction_class_mul (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
+    (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
+    (ha : ∀ x, ratCls (a x : D) = push i (α (ratCls (x : k))))
+    (θ : Ultra U k →+* Ω U) (p : ℤ) (q : ℕ) (x y : (Ultra U k)ˣ) :
+    phaseClass U (.ofMul (correction U a θ p q (x * y))) =
+      phaseClass U (.ofMul (correction U a θ p q x)) +
+        phaseClass U (.ofMul (correction U a θ p q y)) := by
+  let f := phaseClass U
+  let T := Units.map θ.toMonoidHom
+  have h (u v : (Ω U)ˣ) :
+      f (.ofMul (u ^ q / v ^ p)) = q • f (.ofMul u) - p • f (.ofMul v) := by
+    change f (q • Additive.ofMul u - p • Additive.ofMul v) = _
+    rw [map_sub, map_nsmul, map_zsmul]
+  change f (.ofMul (chosenGerm U a (x * y) ^ q / T (x * y) ^ p)) =
+    f (.ofMul (chosenGerm U a x ^ q / T x ^ p)) + f (.ofMul (chosenGerm U a y ^ q / T y ^ p))
+  rw [h, h, h, chosenGerm_mul_class U a α i ha, map_mul]
+  change q • (_ + _) - p • f (Additive.ofMul (T x) + Additive.ofMul (T y)) = _
+  rw [map_add, smul_add, smul_add]
+  abel
+
+private theorem exists_finite_correction_classes (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
+    (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
+    (ha : ∀ x, ratCls (a x : D) = push i (α (ratCls (x : k)))) (h : PhaseRelation α i)
+    (E : Subfield (Ultra U k)) (θ : Ultra U k →+* Ω U) (p : ℤ) (q : ℕ)
+    (hp : p ≠ 0) (hq : 0 < q) (hθ : ∀ x, θ x ∈ H U ↔ x ∈ E)
+    (hC : ∀ x, (correction U a θ p q x : Ω U) ∈ H U) :
+    ∃ S : Set (Ultra U (VQ D)), S.Finite ∧ ∀ x : (Ultra U k)ˣ, (x : Ultra U k) ∉ E →
+      phaseClass U (.ofMul (correction U a θ p q x)) ∈ S := by
+  classical
+  obtain ⟨F, hF, _, hrel⟩ := h
+  obtain ⟨G, hG, hpow⟩ := exists_relation_pow F hF q hq
+  let c := (H U).subtype
+  let G' := MvPolynomial.map (diagonalInH U i) G
+  have hG' : G' ≠ 0 :=
+    fun he ↦ hG (MvPolynomial.map_injective _ (diagonalInH U i).injective
+      (he.trans (map_zero (MvPolynomial.map (diagonalInH U i))).symm))
+  obtain ⟨S, hS, hscale⟩ := exists_finite_zpow_scalings c G' hG' p hp
+  let asUnit (s : H U) : (Ω U)ˣ :=
+    if hs : (s : Ω U) ≠ 0 then Units.mk0 (s : Ω U) hs else 1
+  let cl (s : H U) := phaseClass U (.ofMul (asUnit s))
+  refine ⟨cl '' S, hS.image _, fun x hx ↦ ?_⟩
+  -- Use the complement as the parameter, so the finite set bounds the correction at x.
+  have hy₀ : 1 - (x : Ultra U k) ≠ 0 := fun he ↦ hx ((sub_eq_zero.1 he) ▸ E.one_mem)
+  let y := Units.mk0 (1 - (x : Ultra U k)) hy₀
+  have hy : (y : Ultra U k) ∉ E := fun he ↦ hx (by
+    simpa [y] using E.sub_mem E.one_mem he)
+  let t := θ (y : Ultra U k)
+  have ht : ¬ IsAlgebraic c.fieldRange t := by
+    rw [show c.fieldRange = H U from Subfield.fieldRange_subtype _]
+    exact fun he ↦ hy ((hθ _).1 (mem_H_of_isAlgebraic U _ he))
+  have htx : 1 - t = θ (x : Ultra U k) := by simp [t, y]
+  obtain ⟨u, v, hu, hv, huv⟩ :=
+    lift_phase_relation U a α i ha F hrel y x (sub_add_cancel _ _)
+  let T := Units.map θ.toMonoidHom
+  let a' := u ^ q / T y ^ p
+  let b' := v ^ q / T x ^ p
+  have hphase {w : (Ultra U k)ˣ} {z : (Ω U)ˣ}
+      (hz : phaseClass U (.ofMul z) = phaseClass U (.ofMul (chosenGerm U a w))) :
+      phaseClass U (.ofMul (z ^ q / T w ^ p)) = phaseClass U (.ofMul (correction U a θ p q w)) := by
+    change phaseClass U (q • Additive.ofMul z - p • Additive.ofMul (T w)) =
+      phaseClass U (q • Additive.ofMul (chosenGerm U a w) - p • Additive.ofMul (T w))
+    simp only [map_sub, map_nsmul, hz]
+  let A : H U := ⟨a', (phaseClass_mem_H_iff U (hphase hu)).2 (hC y)⟩
+  let B : H U := ⟨b', (phaseClass_mem_H_iff U (hphase hv)).2 (hC x)⟩
+  have hA : A ≠ 0 := fun h ↦ a'.ne_zero (congrArg Subtype.val h)
+  have hB : B ≠ 0 := fun h ↦ b'.ne_zero (congrArg Subtype.val h)
+  have haeval : (u : Ω U) ^ q = c A * t ^ p := by
+    rw [show c A = (a' : Ω U) from rfl]
+    simp only [a', Units.val_div_eq_div_val, Units.val_pow_eq_pow_val, Units.val_zpow_eq_zpow_val]
+    exact (div_mul_cancel₀ _ (zpow_ne_zero _ (T y).ne_zero)).symm
+  have hbeval : (v : Ω U) ^ q = c B * (1 - t) ^ p := by
+    rw [htx, show c B = (b' : Ω U) from rfl]
+    simp only [b', Units.val_div_eq_div_val, Units.val_pow_eq_pow_val, Units.val_zpow_eq_zpow_val]
+    exact (div_mul_cancel₀ _ (zpow_ne_zero _ (T x).ne_zero)).symm
+  have hpair : (fun j ↦ (![↑u, ↑v] : Fin 2 → Ω U) j ^ q) =
+      ![c A * t ^ p, c B * (1 - t) ^ p] := by
+    ext j
+    fin_cases j
+    · exact haeval
+    · exact hbeval
+  have hp' := hpow ((constHom U D).comp i) ![(u : Ω U), (v : Ω U)] huv
+  rw [hpair] at hp'
+  have hscale' := hscale A B t ht hA hB (by rwa [show G' = _ from rfl, eval₂_map])
+  refine ⟨B, hscale', ?_⟩
+  have hBunit : asUnit B = b' := by
+    apply Units.ext
+    change (↑(if hs : (b' : Ω U) ≠ 0 then Units.mk0 (b' : Ω U) hs else 1) : Ω U) = b'
+    rw [dite_eq_left b'.ne_zero]
+    rfl
+  change phaseClass U (.ofMul (asUnit B)) = _
+  rw [hBunit, hphase hv]
+
+private theorem correction_class_eq_zero_of_finite (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
+    (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
+    (ha : ∀ x, ratCls (a x : D) = push i (α (ratCls (x : k))))
+    (E : Subfield (Ultra U k)) (hE : ∃ x, x ∉ E)
+    (θ : Ultra U k →+* Ω U) (p : ℤ) (q : ℕ) {S : Set (Ultra U (VQ D))} (hS : S.Finite)
+    (hC : ∀ x : (Ultra U k)ˣ, (x : Ultra U k) ∉ E →
+      phaseClass U (.ofMul (correction U a θ p q x)) ∈ S)
+    (c : (Ultra U k)ˣ) (hc : (c : Ultra U k) ∈ E) :
+    phaseClass U (.ofMul (correction U a θ p q c)) = 0 := by
+  obtain ⟨z, hz⟩ := hE
+  let x := Units.mk0 z (fun h ↦ hz (h ▸ E.zero_mem))
+  let f (w : (Ultra U k)ˣ) := phaseClass U (.ofMul (correction U a θ p q w))
+  have hmul : ∀ u v, f (u * v) = f u + f v := correction_class_mul U a α i ha θ p q
+  have hpow (n : ℕ) : f (c ^ n) = n • f c := by
+    induction n with
+    | zero =>
+      have he := hmul 1 1
+      rw [one_mul, left_eq_add] at he
+      simpa using he
+    | succ n hn => rw [pow_succ, hmul, hn, succ_nsmul]
+  -- The translates by powers of c all lie outside E.
+  have hmem (n : ℕ) : f (c ^ n * x) ∈ S := by
+    apply hC
+    intro h
+    have he := E.div_mem h (E.pow_mem hc n)
+    rw [Units.val_mul, Units.val_pow_eq_pow_val, mul_div_cancel_left₀ _ (pow_ne_zero _ c.ne_zero)]
+      at he
+    exact hz he
+  change f c = 0
+  by_contra hn
+  apply (Set.infinite_of_injective_forall_mem (f := fun n : ℕ ↦ f (c ^ n * x)) ?_ hmem) hS
+  intro m n h
+  change f (c ^ m * x) = f (c ^ n * x) at h
+  rw [hmul, hmul, hpow, hpow, add_left_inj, ← Nat.cast_smul_eq_nsmul ℚ,
+    ← Nat.cast_smul_eq_nsmul ℚ] at h
+  exact Nat.cast_injective (R := ℚ) (smul_left_injective ℚ hn h)
+
+private theorem exists_pow_mem_of_class {A B : Type*} [Field A] [Field B]
+    (i : A →+* B) {x : B} (hx : x ≠ 0) {v : VQ A} (h : ratCls x = push i v) :
+    ∃ n : ℕ, n ≠ 0 ∧ x ^ n ∈ i.fieldRange := by
+  obtain ⟨n, b, hn, hb⟩ := exists_nsmul_eq_cls v
+  rw [← ratCls_units] at hb
+  have he : ratCls (x ^ n) = ratCls (i (b : A)) := by
+    rw [ratCls_pow, h, ← map_nsmul, hb, push_ratCls]
+  obtain ⟨ζ, ⟨m, hm, hζ⟩, hprod⟩ :=
+    (ratCls_eq_ratCls_iff (pow_ne_zero _ hx) ((map_ne_zero i).2 b.ne_zero)).1 he
+  refine ⟨n * m, mul_ne_zero hn.ne' hm, ?_⟩
+  rw [pow_mul, hprod, mul_pow, hζ, one_mul, ← map_pow]
+  exact i.mem_fieldRange_self _
+
+private theorem mem_subfield_of_shift_powers (E : Subfield D) (z : D)
+    (h : ∀ j : ℕ, z + j ≠ 0 → ∃ n : ℕ, n ≠ 0 ∧ (z + j) ^ n ∈ E) : z ∈ E := by
+  by_contra hz
+  have hn : z ∉ (algebraMap E D).range := by
+    rintro ⟨x, hx⟩
+    exact hz (hx ▸ x.property)
+  have hshift (j : ℕ) : z + j ≠ 0 := by
+    intro he
+    have he' : z = -(j : D) := eq_neg_of_add_eq_zero_left he
+    exact hz (he' ▸ E.neg_mem (natCast_mem E j))
+  have hint : IsIntegral E z :=
+    ((Algebra.IsAlgebraic.isAlgebraic (R := ℚ) z).tower_top E).isIntegral
+  obtain ⟨z₁, z₂, hne, hconj⟩ := Kaplansky.exists_two_conjugates hint hn
+  apply Kaplansky.false_of_charZero hne
+  intro j
+  obtain ⟨n, hn', hpow⟩ := h j (hshift j)
+  let b : E := ⟨_, hpow⟩
+  have hroot : Polynomial.aeval z ((Polynomial.X + Polynomial.C (j : E)) ^ n -
+      Polynomial.C b) = 0 := by
+    simp only [map_sub, map_pow, map_add, Polynomial.aeval_X, Polynomial.aeval_C, map_natCast]
+    exact sub_self _
+  obtain ⟨h₁, h₂⟩ := hconj _ hroot
+  simp only [map_sub, map_pow, map_add, Polynomial.aeval_X, Polynomial.aeval_C, map_natCast]
+    at h₁ h₂
+  exact ⟨n, hn', (sub_eq_zero.1 h₂).trans (sub_eq_zero.1 h₁).symm⟩
+
 /-- Lemma 5 of `notes/rational-curves.md` (WP3). The polynomial relation
 forces the action on constants to be a field isomorphism times a nonzero rational scale. -/
 theorem phaseConstants [CharZero k] [Algebra.IsAlgebraic ℚ k]
     (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D) (h : PhaseRelation α i) :
     ∃ (σ : k ≃+* l) (s : ℚ), s ≠ 0 ∧ ∀ x : k, α (ratCls x) = s • ratCls (σ x) := by
-  sorry
+  classical
+  have hrep (x : kˣ) : ∃ y : Dˣ, ratCls (y : D) = push i (α (ratCls (x : k))) := by
+    obtain ⟨n, v, hn, hv⟩ := exists_nsmul_eq_cls (push i (α (ratCls (x : k))))
+    obtain ⟨y, hy⟩ := IsAlgClosed.exists_pow_nat_eq (v : D) hn
+    have hy₀ : y ≠ 0 := fun h ↦ v.ne_zero (by rw [← hy, h, zero_pow hn.ne'])
+    refine ⟨Units.mk0 y hy₀, ?_⟩
+    have he : n • ratCls y = n • push i (α (ratCls (x : k))) := by
+      rw [← ratCls_pow, hy, hv, ratCls_units]
+    rw [← Nat.cast_smul_eq_nsmul ℚ, ← Nat.cast_smul_eq_nsmul ℚ] at he
+    exact smul_right_injective (VQ D) (Nat.cast_ne_zero.2 hn.ne' : (n : ℚ) ≠ 0) he
+  choose a ha using hrep
+  let U := Filter.hyperfilter ℕ
+  let S := Ultra U k
+  obtain ⟨E, θ, p, q, hp, hq, hθ, hE, hconst, hC⟩ :=
+    phaseTheoremA α i h U Filter.hyperfilter_le_cofinite a ha
+  have hmem (x : Sˣ) : (correction U a θ p q x : Ω U) ∈ H U := by
+    obtain ⟨z, rfl⟩ := unitGerm_surjective U x
+    rw [coe_correction, chosenGerm_unitGerm, germToUnit_coe, germToUnit_coe]
+    exact hC z
+  obtain ⟨W, hW, hWmem⟩ := exists_finite_correction_classes U a α i ha h E θ p q hp hq hθ hmem
+  -- Restrict the ultrapower embedding to the diagonal source.
+  let θ₀ := θ.comp (constHom U k)
+  have hdiag (z : k) : θ₀ z ∈ constants U D := by
+    apply mem_constants_of_isAlgebraic U
+    exact (Algebra.IsAlgebraic.isAlgebraic (R := ℚ) z).ringHom_of_comp_eq
+      (algebraMap ℚ (constants U D)) θ₀ (algebraMap ℚ (constants U D)).injective
+      (RingHom.ext fun r ↦ by simp)
+  let δ : k →+* D :=
+    (constHom U D).rangeRestrictFieldEquiv.symm.toRingHom.comp (θ₀.codRestrict _ hdiag)
+  have hδ (z : k) : constHom U D (δ z) = θ (constHom U k z) :=
+    (constHom U D).rangeRestrictFieldEquiv_apply_symm_apply ⟨θ₀ z, hdiag z⟩
+  have hqn : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hq.ne'
+  let s : ℚ := (p : ℚ) / q
+  have hs : s ≠ 0 := div_ne_zero (Int.cast_ne_zero.2 hp) hqn
+  have hclass (z : k) : push i (α (ratCls z)) = s • ratCls (δ z) := by
+    rcases eq_or_ne z 0 with rfl | hz
+    · simp
+    let u := Units.mk0 z hz
+    let x := unitGerm U (fun _ ↦ u)
+    have hx : (x : S) ∈ E := hconst ⟨z, rfl⟩
+    have hphase := (phaseClass_eq_zero_iff U _).1
+      (correction_class_eq_zero_of_finite U a α i ha E hE θ p q hW hWmem x hx)
+    let d := (a u : D) ^ q / (δ z) ^ p
+    have hd : (correction U a θ p q x : Ω U) = constHom U D d := by
+      rw [coe_correction, show x = unitGerm U (fun _ ↦ u) from rfl, chosenGerm_unitGerm]
+      simp only [d, map_div₀, map_pow, map_zpow₀, hδ]
+      rfl
+    obtain ⟨g, hg, hge⟩ := hphase
+    obtain ⟨n, hn⟩ := (Germ.coe_eq.1 (hge.trans hd)).exists
+    change g n = d at hn
+    have hd' : IsOfFinOrder d := hn ▸ hg n
+    have hδz := (map_ne_zero δ).2 hz
+    have hzero := (ratCls_eq_zero_iff (div_ne_zero (pow_ne_zero _ (a u).ne_zero)
+      (zpow_ne_zero _ hδz))).2 (by
+        simpa only [Nat.pos_iff_ne_zero] using isOfFinOrder_iff_pow_eq_one.1 hd')
+    change ratCls d = 0 at hzero
+    rw [show d = _ from rfl, ratCls_div (pow_ne_zero _ (a u).ne_zero) (zpow_ne_zero _ hδz),
+      ratCls_pow, ratCls_zpow hδz, ha, sub_eq_zero, ← Nat.cast_smul_eq_nsmul ℚ,
+      ← Int.cast_smul_eq_zsmul ℚ] at hzero
+    change (q : ℚ) • push i (α (ratCls z)) = (p : ℚ) • ratCls (δ z) at hzero
+    calc push i (α (ratCls z)) = (q : ℚ)⁻¹ • ((q : ℚ) • push i (α (ratCls z))) :=
+          (inv_smul_smul₀ hqn _).symm
+      _ = s • ratCls (δ z) := by rw [hzero, smul_smul, mul_comm, ← div_eq_mul_inv]
+  -- The rational class identity puts a positive power of every nonzero shift in i(l).
+  have hδmem (z : k) : δ z ∈ i.fieldRange := by
+    apply mem_subfield_of_shift_powers
+    intro j hj
+    have he : ratCls (δ z + j) = push i (s⁻¹ • α (ratCls (z + j))) := by
+      rw [map_smul, hclass, inv_smul_smul₀ hs, map_add, map_natCast]
+    exact exists_pow_mem_of_class i hj he
+  let σ : k →+* l := i.rangeRestrictFieldEquiv.symm.toRingHom.comp (δ.codRestrict _ hδmem)
+  have hσ (z : k) : i (σ z) = δ z :=
+    i.rangeRestrictFieldEquiv_apply_symm_apply ⟨δ z, hδmem z⟩
+  have hσclass (z : k) : α (ratCls z) = s • ratCls (σ z) := by
+    apply push_injective i
+    rw [hclass, map_smul, push_ratCls, hσ]
+  let : CharZero l :=
+    ⟨fun m n h ↦ Nat.cast_injective (R := D) (by simpa only [map_natCast] using congrArg i h)⟩
+  have hsurj : Function.Surjective σ := by
+    have htop : σ.fieldRange = ⊤ := by
+      apply subfield_eq_top_of_forall_pow_mem
+      intro y hy
+      obtain ⟨n, u, hn, hu⟩ := exists_nsmul_eq_cls (α.symm (s • ratCls y))
+      rw [← ratCls_units] at hu
+      have he : n • (s • ratCls y) = s • ratCls (σ (u : k)) := by
+        rw [← hσclass, ← hu, map_nsmul, α.apply_symm_apply]
+      have he' : ratCls (y ^ n) = push σ (ratCls (u : k)) := by
+        rw [ratCls_pow, push_ratCls]
+        apply smul_right_injective (VQ l) hs
+        simpa only [smul_comm s n] using he
+      obtain ⟨m, hm, hpow⟩ := exists_pow_mem_of_class σ (pow_ne_zero n hy) he'
+      exact ⟨n * m, mul_ne_zero hn.ne' hm, by rwa [pow_mul]⟩
+    exact fun y ↦ RingHom.mem_fieldRange.1 (htop.symm ▸ Subfield.mem_top y)
+  exact ⟨RingEquiv.ofBijective σ ⟨σ.injective, hsurj⟩, s, hs, hσclass⟩
 
 end
 
