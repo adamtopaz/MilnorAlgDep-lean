@@ -51,6 +51,7 @@ private theorem value_class_eq_zero (p : Point k K) (a : Kˣ) :
   exact ⟨fun ⟨n, hn, h⟩ ↦ (ValuationExt.pow_mem_unitGroup_iff hn.ne').1 h,
     fun h ↦ ⟨1, one_pos, by simpa only [pow_one] using h⟩⟩
 
+-- TODO(move): This is the relative version of transported regularity.
 private theorem transported_units (C : Matches I J ψ) (dK : Algebra.trdeg k K = 1)
     {f : K} (hf : Transcendental k f) {e : ℕ → k} (he : Function.Injective e)
     (p : ℕ → Point l L) (hover : ∀ n, Over (C.π (p n)) f (e n)) (z : Lˣ) :
