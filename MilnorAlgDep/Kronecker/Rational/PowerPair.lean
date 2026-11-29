@@ -15,6 +15,7 @@ Lemma 7 of `notes/rational-curves.md`.
 
 namespace MilnorAlgDep.Kronecker.RationalCurve
 
+/-- A root of unity is integral over any base field. -/
 private theorem integral_of_finite_order (A : Type*) [Field A]
     {B : Type*} [Field B] [Algebra A B] {x : B} (hx : IsOfFinOrder x) :
     IsIntegral A x := by

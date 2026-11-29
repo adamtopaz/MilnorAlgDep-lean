@@ -53,12 +53,13 @@ theorem exists_relation_pow (F : MvPolynomial (Fin 2) l) (hF : F ≠ 0) (q : ℕ
   rw [← coe_eval₂Hom, ← he]
   exact (RingHom.congr_arg (eval₂Hom c v) hG).trans H
 
-private theorem eval₂_finSucc {n : ℕ} {L : Type v} [CommRing L] (c : l →+* L)
-    (x : L) (v : Fin n → L) (F : MvPolynomial (Fin (n + 1)) l) :
-    Polynomial.eval₂ (eval₂Hom c v) x (finSuccEquiv l n F) =
+/-- Evaluating after splitting off the first variable agrees with multivariate evaluation. -/
+private theorem eval₂_finSucc {R S : Type*} [CommRing R] [CommRing S] {n : ℕ} (c : R →+* S)
+    (x : S) (v : Fin n → S) (F : MvPolynomial (Fin (n + 1)) R) :
+    Polynomial.eval₂ (eval₂Hom c v) x (finSuccEquiv R n F) =
       eval₂ c (Fin.cases x v) F := by
   have h : (Polynomial.eval₂RingHom (eval₂Hom c v) x).comp
-      (finSuccEquiv l n).toRingEquiv.toRingHom = eval₂Hom c (Fin.cases x v) := by
+      (finSuccEquiv R n).toRingEquiv.toRingHom = eval₂Hom c (Fin.cases x v) := by
     apply MvPolynomial.ringHom_ext
     · intro a
       simp [finSuccEquiv_apply]
@@ -68,10 +69,18 @@ private theorem eval₂_finSucc {n : ℕ} {L : Type v} [CommRing L] (c : l →+*
       · simp [finSuccEquiv_X_succ]
   exact RingHom.congr_fun h F
 
+/-- Express a two-entry vector as a head and a singleton tail. -/
 private theorem pair_eq_cases {M : Type*} (x y : M) :
     (![x, y] : Fin 2 → M) = Fin.cases x (fun _ : Fin 1 ↦ y) := by
   ext i
   fin_cases i <;> rfl
+
+/-- The first-variable evaluation formula specialized to a pair. -/
+theorem eval₂_pair_finSucc {R S : Type*} [CommRing R] [CommRing S] (c : R →+* S)
+    (x y : S) (F : MvPolynomial (Fin 2) R) :
+    Polynomial.eval₂ (eval₂Hom c (fun _ : Fin 1 ↦ y)) x (finSuccEquiv R 1 F) =
+      eval₂ c ![x, y] F := by
+  rw [pair_eq_cases, eval₂_finSucc]
 
 /-- Reverse the polynomial in one variable to transfer a relation to the inverse coordinate. -/
 private theorem exists_relation_inv_first (F : MvPolynomial (Fin 2) l) (hF : F ≠ 0) :
@@ -86,7 +95,7 @@ private theorem exists_relation_inv_first (F : MvPolynomial (Fin 2) l) (hF : F �
     simpa [G, Polynomial.reverse_eq_zero] using congrArg E hz
   refine ⟨G, hG, ?_⟩
   intro L _ c x y hx hFxy
-  rw [pair_eq_cases, ← eval₂_finSucc] at hFxy ⊢
+  rw [← eval₂_pair_finSucc] at hFxy ⊢
   change Polynomial.eval₂ (eval₂Hom c (fun _ : Fin 1 ↦ y)) x⁻¹
     (E (E.symm (E F).reverse)) = 0
   rw [AlgEquiv.apply_symm_apply]
@@ -122,6 +131,7 @@ theorem exists_relation_inv (F : MvPolynomial (Fin 2) l) (hF : F ≠ 0) :
   rw [hrename]
   exact HP c x y hx hxy
 
+/-- Evaluating the substituted polynomial gives evaluation on the scaled pair. -/
 private theorem eval₂_scaled_polynomial {L : Type v} [Field L] (c : l →+* L)
     (F : MvPolynomial (Fin 2) l) (a b : l) (n : ℕ) (t : L) :
     Polynomial.eval₂ c t (eval₂ Polynomial.C
@@ -141,6 +151,7 @@ private theorem eval₂_scaled_polynomial {L : Type v} [Field L] (c : l →+* L)
     rw [map_mul, map_pow, map_sub, map_one]
     simp [e]
 
+/-- At a transcendental element, a vanishing evaluation forces the polynomial to be zero. -/
 private theorem eq_zero_of_eval₂_eq_zero {L : Type v} [Field L] (c : l →+* L) (t : L)
     (ht : ¬ IsAlgebraic c.fieldRange t) (P : Polynomial l)
     (h : Polynomial.eval₂ c t P = 0) : P = 0 := by
@@ -184,7 +195,7 @@ theorem exists_finite_scalings {L : Type v} [Field L] (c : l →+* L)
     have hx : x ≠ 0 := mul_ne_zero (map_ne_zero c |>.2 ha) (pow_ne_zero _ fun hz ↦ by
       subst t
       exact ht isAlgebraic_zero)
-    rw [pair_eq_cases, ← eval₂_finSucc] at hrel ⊢
+    rw [← eval₂_pair_finSucc] at hrel ⊢
     change Polynomial.eval₂ (eval₂Hom c v) x Q = 0 at hrel
     rw [show Q = Polynomial.X ^ Q.rootMultiplicity 0 * P from by
       simpa [P] using (Q.pow_mul_divByMonic_rootMultiplicity_eq 0).symm,
@@ -199,7 +210,7 @@ theorem exists_finite_scalings {L : Type v} [Field L] (c : l →+* L)
   rw [show T = _ from rfl, eval₂_scaled_polynomial] at hzero
   simp only [RingHom.id_apply, zero_pow hn.ne', mul_zero, sub_zero, one_pow, mul_one,
     Polynomial.eval₂_zero] at hzero
-  rw [pair_eq_cases, ← eval₂_finSucc, AlgEquiv.apply_symm_apply, Polynomial.eval₂_at_zero]
+  rw [← eval₂_pair_finSucc, AlgEquiv.apply_symm_apply, Polynomial.eval₂_at_zero]
     at hzero
   have hz : eval₂ (RingHom.id l) (fun _ : Fin 1 ↦ b) (P.eval 0) = 0 := by
     rw [← Polynomial.eval₂_id, Polynomial.eval₂_at_zero, RingHom.id_apply]

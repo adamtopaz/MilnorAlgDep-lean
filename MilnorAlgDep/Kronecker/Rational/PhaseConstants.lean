@@ -1,7 +1,7 @@
 module
 
 public import MilnorAlgDep.Kronecker.Rational.PhaseScales
-public import MilnorAlgDep.Kronecker.PolynomialPair
+public import MilnorAlgDep.Kronecker.PolynomialPair.Descent
 public import MilnorAlgDep.Kronecker.Kaplansky
 
 /-!
@@ -20,12 +20,15 @@ open Filter MvPolynomial VOf PolynomialPair
 
 variable {k l : Type*} [Field k] [Field l]
 
+/-- The ultrapower of a type indexed by the natural numbers. -/
 private abbrev Ultra (U : Ultrafilter ℕ) (A : Type*) := (U : Filter ℕ).Germ A
 
+/-- Turn a sequence of units into a unit of the ultrapower. -/
 private abbrev unitGerm {A : Type*} [Field A] (U : Ultrafilter ℕ) (f : ℕ → Aˣ) :
     (Ultra U A)ˣ :=
   germToUnit U A (f : Ultra U Aˣ)
 
+/-- Every ultrapower unit has a representative consisting entirely of units. -/
 private theorem unitGerm_surjective {A : Type*} [Field A] (U : Ultrafilter ℕ) :
     Function.Surjective (unitGerm (A := A) U) := by
   intro x
@@ -33,9 +36,11 @@ private theorem unitGerm_surjective {A : Type*} [Field A] (U : Ultrafilter ℕ) 
   induction g using Germ.inductionOn with
   | _ f => exact ⟨f, rfl⟩
 
+/-- Apply the chosen representatives to a germ of source units. -/
 private def chosenGerm (U : Ultrafilter ℕ) (a : kˣ → Dˣ) (x : (Ultra U k)ˣ) : (Ω U)ˣ :=
   germToUnit U D (Germ.map a ((germUnitEquiv U k).symm x))
 
+/-- On a unit sequence, the choice of representatives acts coordinatewise. -/
 private theorem chosenGerm_unitGerm (U : Ultrafilter ℕ) (a : kˣ → Dˣ) (f : ℕ → kˣ) :
     chosenGerm U a (unitGerm U f) = unitGerm U (a ∘ f) := by
   change germToUnit U D (Germ.map a ((germUnitEquiv U k).symm (germUnitEquiv U k f))) = _
@@ -59,12 +64,14 @@ private def phaseClass (U : Ultrafilter ℕ) : Additive (Ω U)ˣ →+ Ultra U (V
       unitGerm U f = germUnitEquiv U D f from fun _ ↦ rfl, MulEquiv.symm_apply_apply]
     exact Germ.coe_eq.2 (Eventually.of_forall fun n ↦ ratCls_mul (f n).ne_zero (g n).ne_zero)
 
+/-- The class of a unit sequence is the germ of its coordinate classes. -/
 private theorem phaseClass_unitGerm (U : Ultrafilter ℕ) (f : ℕ → Dˣ) :
     phaseClass U (.ofMul (unitGerm U f)) = ((fun n ↦ ratCls (f n : D)) : Ultra U (VQ D)) := by
   change Germ.map _ ((germUnitEquiv U D).symm (germUnitEquiv U D f)) = _
   rw [MulEquiv.symm_apply_apply, Germ.map_coe]
   rfl
 
+/-- The coordinate class vanishes precisely when the germ is a phase. -/
 private theorem phaseClass_eq_zero_iff (U : Ultrafilter ℕ) (x : (Ω U)ˣ) :
     phaseClass U (.ofMul x) = 0 ↔ IsPhase U (x : Ω U) := by
   obtain ⟨f, rfl⟩ := unitGerm_surjective U x
@@ -74,6 +81,7 @@ private theorem phaseClass_eq_zero_iff (U : Ultrafilter ℕ) (x : (Ω U)ˣ) :
   rw [ratCls_eq_zero_iff (f n).ne_zero, isOfFinOrder_iff_pow_eq_one]
   simp only [Nat.pos_iff_ne_zero]
 
+/-- Equal coordinate classes give equal classes relative to the phase field. -/
 private theorem relativeClass_eq_of_phaseClass_eq (U : Ultrafilter ℕ) {x y : (Ω U)ˣ}
     (h : phaseClass U (.ofMul x) = phaseClass U (.ofMul y)) :
     (〚x〛 : V (H U) (Ω U)) = 〚y〛 := by
@@ -84,6 +92,7 @@ private theorem relativeClass_eq_of_phaseClass_eq (U : Ultrafilter ℕ) {x y : (
   have hz := cls_eq_zero_of_mem ((mem_constUnits_subfield (l := H U)).2 hm)
   rwa [cls_div, sub_eq_zero] at hz
 
+/-- The chosen germ representatives are multiplicative up to phases. -/
 private theorem chosenGerm_mul_class (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
     (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
     (ha : ∀ x, ratCls (a x : D) = push i (α (ratCls (x : k)))) (x y : (Ultra U k)ˣ) :
@@ -98,17 +107,23 @@ private theorem chosenGerm_mul_class (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
   change ratCls (a (f n * g n) : D) = ratCls (a (f n) : D) + ratCls (a (g n) : D)
   rw [ha, ha, ha, Units.val_mul, ratCls_mul (f n).ne_zero (g n).ne_zero, map_add, map_add]
 
+/-- The phase field is relatively algebraically closed in the target ultrapower. -/
+private instance (U : Ultrafilter ℕ) : IsRelAlgClosed (H U) (Ω U) :=
+  IsRelAlgClosed.of_subfield fun _ ↦ mem_H_of_isAlgebraic
+
+/-- Two units with the same coordinate classes agree on membership in the phase field. -/
 private theorem phaseClass_mem_H_iff (U : Ultrafilter ℕ) {x y : (Ω U)ˣ}
     (h : phaseClass U (.ofMul x) = phaseClass U (.ofMul y)) :
     (x : Ω U) ∈ H U ↔ (y : Ω U) ∈ H U := by
-  let : IsRelAlgClosed (H U) (Ω U) := IsRelAlgClosed.of_subfield fun _ ↦ mem_H_of_isAlgebraic
   rw [← mem_constUnits_subfield (a := x), ← mem_constUnits_subfield (a := y),
     ← V.cls_eq_zero_iff x, ← V.cls_eq_zero_iff y, relativeClass_eq_of_phaseClass_eq U h]
 
+/-- Embed the coefficient field diagonally into the phase field. -/
 private def diagonalInH (U : Ultrafilter ℕ) (i : l →+* D) : l →+* H U :=
   ((constHom U D).comp i).codRestrict (H U) (fun c ↦
     ground_le_H U (constants_le_ground U ⟨i c, rfl⟩))
 
+/-- Polynomial evaluation with diagonal coefficients acts coordinatewise on germs. -/
 private theorem eval₂_diagonal_pair (U : Ultrafilter ℕ) (i : l →+* D)
     (F : MvPolynomial (Fin 2) l) (f g : ℕ → D) :
     eval₂ ((constHom U D).comp i) ![(f : Ω U), (g : Ω U)] F =
@@ -127,6 +142,7 @@ private theorem eval₂_diagonal_pair (U : Ultrafilter ℕ) (i : l →+* D)
   change eval (fun j ↦ v j n) (MvPolynomial.map i F) = eval₂ i ![f n, g n] F
   rw [h, eval_map]
 
+/-- Every sum-one pair of ultrapower units has representatives satisfying the relation. -/
 private theorem lift_phase_relation (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
     (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
     (ha : ∀ x, ratCls (a x : D) = push i (α (ratCls (x : k))))
@@ -159,6 +175,7 @@ private theorem lift_phase_relation (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
   · rw [germToUnit_coe, germToUnit_coe, eval₂_diagonal_pair]
     exact Germ.coe_eq.2 (he.mono huv)
 
+/-- If the first coordinate of the relation lies in the phase field, so does the second. -/
 private theorem mem_H_of_vertical_relation (U : Ultrafilter ℕ) (i : l →+* D)
     (F : MvPolynomial (Fin 2) l) (hF : ∀ z : D, ∃ w : D, eval₂ i ![z, w] F ≠ 0)
     {z w : Ω U} (hz : z ∈ H U) (hw : eval₂ ((constHom U D).comp i) ![z, w] F = 0) :
@@ -187,6 +204,7 @@ private theorem mem_H_of_vertical_relation (U : Ultrafilter ℕ) (i : l →+* D)
   obtain ⟨v, hv⟩ := hnonzero
   exact fun h ↦ hv (by rw [← he, h, map_zero])
 
+/-- Powers of one source unit produce two independent relative classes. -/
 private theorem chosenGerm_independence (U : Ultrafilter ℕ)
     (hU : (U : Filter ℕ) ≤ cofinite) (a : kˣ → Dˣ)
     (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
@@ -215,6 +233,7 @@ private theorem chosenGerm_independence (U : Ultrafilter ℕ)
   ext j
   fin_cases j <;> rfl
 
+/-- The kernel together with zero forms a subfield when it is closed under complements. -/
 private theorem exists_kernel_subfield {S : Type*} [Field S]
     {A : Type*} [AddCommGroup A] (ψ : Additive Sˣ →+ A)
     (hconst : ∀ x : Sˣ, (x : S) = -1 → ψ (.ofMul x) = 0)
@@ -276,7 +295,7 @@ private theorem exists_kernel_subfield {S : Type*} [Field S]
 
 /-- Lemma 4 of `notes/rational-curves.md` (WP3). Applying Theorem A in the
 ultrapower gives a field embedding with a signed rational scale and corrections in `H U`. -/
-theorem phaseTheoremA [CharZero k] (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
+theorem phaseTheoremA (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
     (h : PhaseRelation α i) (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ cofinite)
     (a : kˣ → Dˣ) (ha : ∀ x, ratCls (a x : D) = push i (α (ratCls (x : k)))) :
     ∃ (E : Subfield ((U : Filter ℕ).Germ k))
@@ -303,7 +322,6 @@ theorem phaseTheoremA [CharZero k] (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
         rw [← cls_mul]
         apply relativeClass_eq_of_phaseClass_eq
         exact (chosenGerm_mul_class U a α i ha _ _).trans (map_add (phaseClass U) _ _).symm }
-  let : IsRelAlgClosed (H U) (Ω U) := IsRelAlgClosed.of_subfield fun _ ↦ mem_H_of_isAlgebraic
   have hψ (x : Sˣ) : ψ (.ofMul x) = 0 ↔ (B x : Ω U) ∈ H U := by
     change (〚B x〛 : V (H U) (Ω U)) = 0 ↔ _
     rw [V.cls_eq_zero_iff, mem_constUnits_subfield]
@@ -372,10 +390,12 @@ theorem phaseTheoremA [CharZero k] (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
       (θ (unitGerm U z : S)) ^ r.num ∈ H U at hm
     simpa only [chosenGerm_unitGerm, germToUnit_coe, Function.comp_apply] using hm
 
+/-- The multiplicative correction left after comparing the powers of the two maps. -/
 private def correction (U : Ultrafilter ℕ) (a : kˣ → Dˣ) (θ : Ultra U k →+* Ω U)
     (p : ℤ) (q : ℕ) (x : (Ultra U k)ˣ) : (Ω U)ˣ :=
   chosenGerm U a x ^ q / Units.map θ.toMonoidHom x ^ p
 
+/-- Express the correction as a quotient in the target field. -/
 private theorem coe_correction (U : Ultrafilter ℕ) (a : kˣ → Dˣ) (θ : Ultra U k →+* Ω U)
     (p : ℤ) (q : ℕ) (x : (Ultra U k)ˣ) :
     (correction U a θ p q x : Ω U) =
@@ -384,6 +404,7 @@ private theorem coe_correction (U : Ultrafilter ℕ) (a : kˣ → Dˣ) (θ : Ult
   rw [Units.val_div_eq_div_val, Units.val_pow_eq_pow_val, Units.val_zpow_eq_zpow_val]
   rfl
 
+/-- The correction is multiplicative modulo phases. -/
 private theorem correction_class_mul (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
     (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
     (ha : ∀ x, ratCls (a x : D) = push i (α (ratCls (x : k))))
@@ -404,6 +425,7 @@ private theorem correction_class_mul (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
   rw [map_add, smul_add, smul_add]
   abel
 
+/-- Outside the kernel field the corrections have only finitely many classes. -/
 private theorem exists_finite_correction_classes (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
     (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
     (ha : ∀ x, ratCls (a x : D) = push i (α (ratCls (x : k)))) (h : PhaseRelation α i)
@@ -476,6 +498,7 @@ private theorem exists_finite_correction_classes (U : Ultrafilter ℕ) (a : kˣ 
   change phaseClass U (.ofMul (asUnit B)) = _
   rw [hBunit, hphase hv]
 
+/-- Finiteness on a multiplicative orbit forces the correction class to vanish on the kernel. -/
 private theorem correction_class_eq_zero_of_finite (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
     (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
     (ha : ∀ x, ratCls (a x : D) = push i (α (ratCls (x : k))))
@@ -513,6 +536,7 @@ private theorem correction_class_eq_zero_of_finite (U : Ultrafilter ℕ) (a : k�
     ← Nat.cast_smul_eq_nsmul ℚ] at h
   exact Nat.cast_injective (R := ℚ) (smul_left_injective ℚ hn h)
 
+/-- A class in the image of a field map has a positive power representative in its range. -/
 private theorem exists_pow_mem_of_class {A B : Type*} [Field A] [Field B]
     (i : A →+* B) {x : B} (hx : x ≠ 0) {v : VQ A} (h : ratCls x = push i v) :
     ∃ n : ℕ, n ≠ 0 ∧ x ^ n ∈ i.fieldRange := by
@@ -526,6 +550,8 @@ private theorem exists_pow_mem_of_class {A B : Type*} [Field A] [Field B]
   rw [pow_mul, hprod, mul_pow, hζ, one_mul, ← map_pow]
   exact i.mem_fieldRange_self _
 
+/-- An algebraic number belongs to a subfield if all its nonzero integer translates
+have some positive power in the subfield. -/
 private theorem mem_subfield_of_shift_powers (E : Subfield D) (z : D)
     (h : ∀ j : ℕ, z + j ≠ 0 → ∃ n : ℕ, n ≠ 0 ∧ (z + j) ^ n ∈ E) : z ∈ E := by
   by_contra hz

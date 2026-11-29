@@ -36,6 +36,7 @@ theorem linearIndependent_transcendental_pair {x : L} (hx : Transcendental l x) 
   have he : algebraMap l L a = x := by simpa [Algebra.smul_def] using ha
   exact he ▸ isAlgebraic_algebraMap a
 
+/-- An independent triple determines the three coefficients of an affine combination. -/
 private theorem affine_coefficients {A B : L} (hA : Transcendental l A)
     (hB : B ∉ Submodule.span l ({A, 1} : Set L))
     {u v w u' v' w' : l}
@@ -49,6 +50,7 @@ private theorem affine_coefficients {A B : L} (hA : Transcendental l A)
     simpa [Fin.sum_univ_three, Algebra.smul_def, add_comm, add_left_comm] using h)
   exact ⟨hcoeff 1, hcoeff 0, hcoeff 2⟩
 
+/-- Powers of a transcendental lift force an image outside any finitely generated span. -/
 private theorem exists_lift_outside_span {T : K → L} (hOne : T 1 = 1)
     (hMul : ∀ a b, ∃ c : l, c ≠ 0 ∧ T (a * b) = c • (T a * T b))
     {x : K} (hx : Transcendental l (T x)) (S : Set L) (hS : S.Finite) :
@@ -75,6 +77,8 @@ private theorem exists_lift_outside_span {T : K → L} (hOne : T 1 = 1)
   have := hpow.finite_of_le_span_finite _ S (Set.range_subset_iff.mpr hp)
   exact not_finite ℕ
 
+/-- Surjectivity on rational classes puts a positive power of each unit in the field range.
+Kaplansky’s theorem then gives surjectivity of the field map. -/
 private theorem surjective_of_lift [CharZero L] {s : ℚ} (hs : s ≠ 0)
     (ψ : VQ K ≃ₗ[ℚ] VQ L) (T : K →+* L)
     (hr : ∀ x, ψ (ratCls x) = s • ratCls (T x)) : Function.Surjective T := by
@@ -94,7 +98,7 @@ private theorem surjective_of_lift [CharZero L] {s : ℚ} (hs : s ≠ 0)
 
 /-- Lemma 10 of `notes/rational-curves.md` (WP5). A lift respecting constant
 translation and the rational class identities is a field isomorphism. -/
-theorem glue [CharZero k] [CharZero l]
+theorem glue [CharZero l]
     (el : IsIntegrallyClosedIn l L) (σ : k ≃+* l) (s : ℚ) (hs : s ≠ 0)
     (ψ : VQ K ≃ₗ[ℚ] VQ L) (T : K → L)
     (hc : ∀ c, T (algebraMap k K c) = algebraMap l L (σ c))

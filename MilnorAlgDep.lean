@@ -88,7 +88,6 @@ public import MilnorAlgDep.Kronecker.Rational.FunctionField
 public import MilnorAlgDep.Kronecker.Rational.Higher
 public import MilnorAlgDep.Kronecker.Rational.Local
 public import MilnorAlgDep.Kronecker.Rational.Milnor
-public import MilnorAlgDep.Kronecker.Rational.NumberFieldPairs
 public import MilnorAlgDep.Kronecker.Rational.PencilLift
 public import MilnorAlgDep.Kronecker.Rational.PhaseConstants
 public import MilnorAlgDep.Kronecker.Rational.PhaseDefs

@@ -82,6 +82,8 @@ theorem eq_of_degScale_comp_map_eq_functionField
   rw [RingEquiv.symm_apply_apply] at he
   exact he.symm
 
+/-- With a positive scale, the lifts of nonconstant functions and the map on constants
+combine into a field isomorphism. -/
 private theorem exists_lift_of_pos
     {k l K L : Type*} [Field k] [Field l] [Field K] [Field L] [Algebra k K] [Algebra l L]
     [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
@@ -113,7 +115,7 @@ private theorem exists_lift_of_pos
       have hd := (algebraMap k K).fieldRange.sub_mem hm
         (RingHom.mem_fieldRange_self (algebraMap k K) c)
       simpa using hd)
-    exact translate_pairLift hK hL ek el C σ hs hc hx c (hPair x hx) (hPair _ hxc)
+    exact translate_pairLift hK hL ek C σ hs hc hx c (hPair x hx) (hPair _ hxc)
   have hNonzero (x : K) (hx0 : x ≠ 0) : T x ≠ 0 := by
     by_cases hx : x ∈ (algebraMap k K).fieldRange
     · obtain ⟨c, rfl⟩ := hx
@@ -146,6 +148,7 @@ private theorem exists_lift_of_pos
   obtain ⟨τ, hτ⟩ := glue el σ s hs.ne' ψ T hConst hTranslate hNonzero hClass hTranscendental
   exact ⟨τ, fun x ↦ (hτ x).symm ▸ hClass x⟩
 
+/-- Reconstruct the field map and signed degree scale when both bases are the full constants. -/
 private theorem exists_eq_degScale_comp_map_of_exact_constants
     {k l K L : Type*} [Field k] [Field l] [Field K] [Field L] [Algebra k K] [Algebra l L]
     [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ k] [Algebra.IsAlgebraic ℚ l]
@@ -190,9 +193,14 @@ private theorem exists_eq_degScale_comp_map_of_exact_constants
   rw [← ratCls_units, ← ratCls_units]
   exact hφclass (a : K)
 
-/-- The main theorem of `notes/rational-curves.md` (WP5, assembled in Lemma 11). A graded
-rational Milnor isomorphism for curves over algebraic extensions of the rationals
-comes from a unique field isomorphism and a unique nonzero rational degree scale. -/
+/-- Rational Milnor reconstruction for function fields of one variable of every genus over
+characteristic-zero fields algebraic over `ℚ`. Every graded `ℚ`-algebra isomorphism of the
+absolute rational Milnor rings is induced by a unique pair `(τ, r)`, where `τ` is a field
+isomorphism and `r` is a nonzero rational number scaling degree `d` by `r^d`. The bases
+may be smaller than the full constant fields.
+
+This theorem is outside the blueprint. It is Lemma 11 of `notes/rational-curves.md` and
+includes the case of rational function fields over bases algebraic over `ℚ`. -/
 theorem existsUnique_eq_degScale_comp_map_functionField'
     {k l K L : Type*} [Field k] [Field l] [Field K] [Field L] [Algebra k K] [Algebra l L]
     [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ k] [Algebra.IsAlgebraic ℚ l]
@@ -216,8 +224,34 @@ theorem existsUnique_eq_degScale_comp_map_functionField'
     eq_of_degScale_comp_map_eq_functionField hL.algebraicClosure inferInstance hr (h.symm.trans h')
   rw [hτ, hscale]
 
-/-- The number-field specialization of the main theorem of `notes/rational-curves.md`
-(WP0, by application of the general theorem assembled in Lemma 11). -/
+/-- Every graded isomorphism of the absolute rational Milnor rings of two one-variable
+function fields over constants algebraic over `ℚ` comes from a field isomorphism and
+a nonzero rational degree scale. -/
+theorem exists_eq_degScale_comp_map_functionField'
+    {k l K L : Type*} [Field k] [Field l] [Field K] [Field L] [Algebra k K] [Algebra l L]
+    [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ k] [Algebra.IsAlgebraic ℚ l]
+    (hK : IsFunctionField k K) (hL : IsFunctionField l L)
+    (φ : MilnorKQ (⊥ : Subgroup Kˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ))
+    (hφ : IsGraded φ.toAlgHom) :
+    ∃ (τ : K ≃+* L) (r : ℚ), r ≠ 0 ∧
+      φ.toAlgHom = (degScale (⊥ : Subgroup Lˣ) r).comp (map (τ : K →+* L) bot_le) := by
+  obtain ⟨⟨τ, r⟩, ⟨hr, h⟩, _⟩ := existsUnique_eq_degScale_comp_map_functionField' hK hL φ hφ
+  exact ⟨τ, r, hr, h⟩
+
+/-- For one-variable function fields over constants algebraic over `ℚ`, the absolute rational
+Milnor rings are isomorphic as graded `ℚ`-algebras if and only if the fields are isomorphic. -/
+theorem nonempty_algEquiv_functionField_iff'
+    {k l K L : Type*} [Field k] [Field l] [Field K] [Field L] [Algebra k K] [Algebra l L]
+    [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ k] [Algebra.IsAlgebraic ℚ l]
+    (hK : IsFunctionField k K) (hL : IsFunctionField l L) :
+    (∃ φ : MilnorKQ (⊥ : Subgroup Kˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ),
+      IsGraded φ.toAlgHom) ↔ Nonempty (K ≃+* L) := by
+  refine ⟨fun ⟨φ, hφ⟩ ↦ ?_, fun ⟨τ⟩ ↦ ⟨mapAlgEquiv τ, isGraded_map _ _⟩⟩
+  obtain ⟨τ, -⟩ := exists_eq_degScale_comp_map_functionField' hK hL φ hφ
+  exact ⟨τ⟩
+
+/-- Over number fields, a graded isomorphism of absolute rational Milnor rings of function
+fields uniquely determines a field isomorphism and a nonzero rational degree scale. -/
 theorem existsUnique_eq_degScale_comp_map_functionField_of_numberField
     {k l K L : Type*} [Field k] [Field l] [Field K] [Field L] [Algebra k K] [Algebra l L]
     [NumberField k] [NumberField l]

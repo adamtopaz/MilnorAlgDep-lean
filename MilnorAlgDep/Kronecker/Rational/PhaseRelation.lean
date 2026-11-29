@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.RingTheory.Polynomial.ContentIdeal
+public import MilnorAlgDep.Kronecker.PolynomialPair.Descent
 public import MilnorAlgDep.Kronecker.Rational.Fiber
 
 /-!
@@ -18,10 +19,12 @@ open TauCeti MvPolynomial
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
 
+/-- Evaluate a nested polynomial at its inner and outer variables in order. -/
 private noncomputable def evalPair {R S : Type*} [CommRing R] [CommRing S] (i : R →+* S) (x y : S) :
     Polynomial (Polynomial R) →+* S :=
   Polynomial.eval₂RingHom (Polynomial.eval₂RingHom i x) y
 
+/-- Changing the target ring commutes with evaluation at a pair. -/
 private theorem comp_evalPair {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
     (i : R →+* S) (j : S →+* T) (x y : S) :
     j.comp (evalPair i x y) = evalPair (j.comp i) (j x) (j y) := by
@@ -47,22 +50,13 @@ private theorem exists_primitive_relation (hL : IsFunctionField l L) {x : L}
   let E : MvPolynomial (Fin 2) l →+* Polynomial (Polynomial l) :=
     (Polynomial.mapRingHom (uniqueAlgEquiv l (Fin 1)).toRingHom).comp
       (finSuccEquiv l 1).toRingHom
-  have hE : (evalPair (algebraMap l L) x y).comp E =
-      (aeval ![y, x] : MvPolynomial (Fin 2) l →ₐ[l] L).toRingHom := by
-    apply MvPolynomial.ringHom_ext
-    · intro r
-      simp [E, evalPair, finSuccEquiv_apply]
-    · intro j
-      fin_cases j
-      · simp [E, evalPair, finSuccEquiv_X_zero]
-      · change evalPair (algebraMap l L) x y
-          (Polynomial.map (uniqueAlgEquiv l (Fin 1)).toRingHom
-            (finSuccEquiv l 1 (X (Fin.succ (0 : Fin 1))))) =
-          (aeval ![y, x] : MvPolynomial (Fin 2) l →ₐ[l] L) (X (Fin.succ (0 : Fin 1)))
-        rw [finSuccEquiv_X_succ]
-        simp [evalPair, uniqueAlgEquiv]
-  have hJ : evalPair (algebraMap l L) x y (E G) = 0 :=
-    (DFunLike.congr_fun hE G).trans hG
+  have hcoeff : (Polynomial.eval₂RingHom (algebraMap l L) x).comp
+      (uniqueAlgEquiv l (Fin 1)).toRingHom = eval₂Hom (algebraMap l L) (fun _ ↦ x) :=
+    RingHom.ext fun _ ↦ eval₂_const_uniqueAlgEquiv
+  have hJ : evalPair (algebraMap l L) x y (E G) = 0 := by
+    change Polynomial.eval₂ (Polynomial.eval₂RingHom (algebraMap l L) x) y
+      (Polynomial.map (uniqueAlgEquiv l (Fin 1)).toRingHom (finSuccEquiv l 1 G)) = 0
+    rwa [Polynomial.eval₂_map, hcoeff, PolynomialPair.eval₂_pair_finSucc, ← aeval_def]
   have hJ₀ : E G ≠ 0 := by
     exact (map_ne_zero_iff _ ((Polynomial.map_injective _
       (uniqueAlgEquiv l (Fin 1)).injective).comp (finSuccEquiv l 1).injective)).mpr hG₀
@@ -88,6 +82,7 @@ private theorem exists_evalPair_ne_zero (i : l →+* D) {J : Polynomial (Polynom
   rw [Polynomial.eval_zero, Polynomial.eval_map]
   exact h w
 
+/-- A relation on a regular pair survives reduction and residue embedding. -/
 private theorem evalPair_value_eq_zero [Algebra l D] (P : Place l L) (i : l →+* D)
     (j : P.ResidueField →ₐ[l] D) (hi : algebraMap l D = i)
     {g h : L} (hg : g ∈ P.integers) (hh : h ∈ P.integers)
@@ -114,6 +109,7 @@ private theorem evalPair_value_eq_zero [Algebra l D] (P : Place l L) (i : l →+
   rw [hρ] at heval
   exact heval.symm.trans (by simp only [RingHom.comp_apply, hzero, map_zero])
 
+/-- An `N`-th root of a representative for `N • v` represents `v`. -/
 private theorem exists_pow_representative {N : ℕ} (hN : 0 < N) {z : D} (hz : z ≠ 0)
     {v : VQ D} (hclass : ratCls z = N • v) :
     ∃ a : Dˣ, (a : D) ^ N = z ∧ ratCls (a : D) = v := by
@@ -126,7 +122,7 @@ private theorem exists_pow_representative {N : ℕ} (hN : 0 < N) {z : D} (hz : z
 
 /-- Lemma 2 of `notes/rational-curves.md` (WP1). Transporting a pencil
 gives one polynomial relation on all unit pairs summing to one, up to roots of unity. -/
-theorem phaseRelation_of_horizontal [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
+theorem phaseRelation_of_horizontal [CharZero k]
     (hK : IsFunctionField k K) (hL : IsFunctionField l L)
     (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
     {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ) (i : l →+* D) :

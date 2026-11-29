@@ -40,6 +40,7 @@ theorem push_range_constants :
     rw [map_smul, push_ratCls, hc, ratCls_units, ← hv, ← Nat.cast_smul_eq_nsmul ℚ,
       smul_smul, inv_mul_cancel₀ hnq, one_smul]
 
+/-- Reduction at a place commutes with powers of regular functions. -/
 private theorem value_pow_of_mem (P : Place l L) {a : L} (ha : a ∈ P.integers) (m : ℕ) :
     value P (a ^ m) = value P a ^ m := by
   rw [value_of_mem P (pow_mem ha m), value_of_mem P ha]

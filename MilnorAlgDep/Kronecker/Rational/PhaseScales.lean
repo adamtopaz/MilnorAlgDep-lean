@@ -141,12 +141,14 @@ private def boundedIntegers (U : Ultrafilter ℕ) : Subring (Ω U) where
     refine ⟨fun n ↦ -a n, A, hA, rfl, ha.mono fun _ hn ↦ ?_⟩
     exact ⟨hn.1.neg, fun e ↦ by simpa only [map_neg, norm_neg] using hn.2 e⟩
 
+/-- Diagonal algebraic integers are bounded across all complex embeddings. -/
 private theorem const_mem_boundedIntegers (U : Ultrafilter ℕ) {a : D} (ha : IsIntegral ℤ a) :
     PolynomialPair.constHom U D a ∈ boundedIntegers U := by
   obtain ⟨C, hC⟩ := exists_embedding_bound a
   exact ⟨fun _ ↦ a, max C 0, le_max_right _ _, rfl,
     Eventually.of_forall fun _ ↦ ⟨ha, fun e ↦ (hC e).trans (le_max_left _ _)⟩⟩
 
+/-- All coordinates of a phase are integral and have conjugate modulus one. -/
 private theorem phase_mem_boundedIntegers {U : Ultrafilter ℕ} {x : Ω U} (hx : IsPhase U x) :
     x ∈ boundedIntegers U := by
   obtain ⟨a, ha, rfl⟩ := hx
@@ -159,9 +161,11 @@ private theorem phase_mem_boundedIntegers {U : Ultrafilter ℕ} {x : Ω U} (hx :
 private abbrev boundedGround (U : Ultrafilter ℕ) : Subring (ground U) :=
   (boundedIntegers U).comap (ground U).subtype
 
+/-- Scalars from the bounded integral ring act through its inclusion in the ultrapower. -/
 private instance (U : Ultrafilter ℕ) : Algebra (boundedGround U) (Ω U) :=
   ((ground U).subtype.comp (boundedGround U).subtype).toAlgebra
 
+/-- The bounded integral scalars act through the ground field. -/
 private instance (U : Ultrafilter ℕ) : IsScalarTower (boundedGround U) (ground U) (Ω U) :=
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
@@ -204,6 +208,7 @@ private def scaleExponent (b : ℕ) (m : Fin 2 →₀ ℕ) (n : ℕ) : ℕ :=
 /-- Compare the degree in the quadratic scale first. -/
 private def exponentOrder (m : Fin 2 →₀ ℕ) : ℕ ×ₗ ℕ := toLex (m 1, m 0)
 
+/-- The two exponents determine the monomial. -/
 private theorem exponentOrder_injective : Function.Injective exponentOrder := by
   intro i j h
   have h' : (i 1, i 0) = (j 1, j 0) := congrArg ofLex h
@@ -275,6 +280,7 @@ private theorem leading_term_ne_zero {ι : Type*} [DecidableEq ι] {s : Finset �
   exact (not_lt_of_ge ((mul_le_mul_of_nonneg_left hle (by positivity)).trans hscaled))
     (mul_lt_mul_of_pos_right hM (by positivity))
 
+/-- A polynomial over the bounded integral germs cannot vanish on the two scales. -/
 private theorem bounded_scales (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ cofinite)
     (b : ℕ) (hb : 0 < b) :
     AlgebraicIndependent (boundedGround U)

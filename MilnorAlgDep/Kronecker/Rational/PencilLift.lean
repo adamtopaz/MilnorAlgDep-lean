@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Algebra.Polynomial.Reverse
+public import MilnorAlgDep.Kronecker.PolynomialPair.Descent
 public import MilnorAlgDep.Kronecker.Rational.Fiber
 public import MilnorAlgDep.Kronecker.Rational.PhaseScales
 public import MilnorAlgDep.Kronecker.Rational.PowerPair
@@ -20,6 +20,7 @@ open Filter MvPolynomial TauCeti
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
 
+/-- Sample distinct fibres of a nonconstant function to embed the target into an ultrapower. -/
 private theorem exists_pencil_embedding [CharZero k]
     (hK : IsFunctionField k K) (hL : IsFunctionField l L) (ek : IsIntegrallyClosedIn k K)
     {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ)
@@ -63,6 +64,7 @@ private theorem exists_pencil_embedding [CharZero k]
   obtain ⟨J, hJ, hJc⟩ := specialize_injective_places hL U hU P hPinj i j hj
   exact ⟨P, j, J, hP, hj, hJ, hJc⟩
 
+/-- The transported residue classes give a power identity up to a phase. -/
 private theorem exists_phase_of_sampled_power {ψ : VQ K ≃ₗ[ℚ] VQ L}
     (C : Horizontal (k := k) (l := l) ψ) (σ : k ≃+* l)
     {s : ℚ} (hc : ∀ x : k, C.α (ratCls x) = s • ratCls (σ x))
@@ -109,6 +111,7 @@ private theorem exists_phase_of_sampled_power {ψ : VQ K ≃ₗ[ℚ] VQ L}
   filter_upwards [he] with n hn
   simpa [a, hn] using (hlocal n hn).choose_spec.2
 
+/-- A fibre of a function is a fibre of its complement at the complementary value. -/
 private theorem complement_fibre {ψ : VQ K ≃ₗ[ℚ] VQ L}
     (C : Horizontal (k := k) (l := l) ψ) (P : Place l L) {f : K} {e : k}
     (h : (C.π P).valuation (f - algebraMap k K e) < 1) :
@@ -117,6 +120,7 @@ private theorem complement_fibre {ψ : VQ K ≃ₗ[ℚ] VQ L}
     -(f - algebraMap k K e) by ring, Valuation.map_neg]
   exact h
 
+/-- The natural powers of two are distinct in characteristic zero. -/
 private theorem two_pow_injective (A : Type*) [Field A] [CharZero A] :
     Function.Injective fun n : ℕ ↦ (2 : A) ^ n := by
   intro m n h
@@ -124,32 +128,20 @@ private theorem two_pow_injective (A : Type*) [Field A] [CharZero A] :
   exact Nat.cast_injective (by simpa only [Nat.cast_pow, Nat.cast_ofNat] using h :
     ((2 ^ m : ℕ) : A) = ((2 ^ n : ℕ) : A))
 
+/-- An injective sequence eventually avoids any fixed value along a cofinite ultrafilter. -/
 private theorem eventually_ne_of_injective {A : Type*} {e : ℕ → A} (he : Function.Injective e)
     {U : Ultrafilter ℕ} (hU : (U : Filter ℕ) ≤ cofinite) (a : A) :
     ∀ᶠ n in (U : Filter ℕ), e n ≠ a := by
   exact hU (eventually_cofinite.mpr
     (((Set.finite_singleton a).preimage he.injOn).subset fun _ hn ↦ by simpa using hn))
 
+/-- The germ of powers of two is transcendental over the phase field. -/
 private theorem transcendental_two_pow (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ cofinite) :
     Transcendental (H U) (((fun n : ℕ ↦ (2 : D) ^ n) : ℕ → D) : Ω U) := by
   have h := independent_scales U hU 1 Nat.one_pos
   simpa using h.transcendental (0 : Fin 2)
 
-private theorem phase_ne_zero {U : Ultrafilter ℕ} {x : Ω U} (hx : IsPhase U x) :
-    x ≠ 0 := by
-  obtain ⟨a, ha, rfl⟩ := hx
-  intro he
-  have he' : (a : Ω U) = ((0 : ℕ → D) : Ω U) := he
-  exact (Filter.Eventually.exists (Germ.coe_eq.mp he')).elim fun n hn ↦ (ha n).isUnit.ne_zero hn
-
-private theorem finite_order_of_diagonal_phase {U : Ultrafilter ℕ} {d : D}
-    (hx : IsPhase U (PolynomialPair.constHom U D d)) : IsOfFinOrder d := by
-  obtain ⟨a, ha, he⟩ := hx
-  have he' : (a : Ω U) = ((fun _ : ℕ ↦ d) : Ω U) := he
-  obtain ⟨n, hn⟩ := (Germ.coe_eq.mp he').exists
-  change a n = d at hn
-  exact hn ▸ ha n
-
+/-- Write a positive rational scale as a ratio of positive naturals. -/
 private theorem exists_nat_scale {s : ℚ} (hs : 0 < s) :
     ∃ N m : ℕ, 0 < N ∧ 0 < m ∧ (m : ℚ) = N * s := by
   have hn : 0 < s.num := Rat.num_pos.mpr hs
@@ -161,31 +153,11 @@ private theorem exists_nat_scale {s : ℚ} (hs : 0 < s) :
     _ = (s.den : ℚ) * ((s.num : ℚ) / s.den) := by field_simp
     _ = _ := by rw [Rat.num_div_den]
 
+/-- Clearing the denominator turns a rational scalar action into a natural multiple. -/
 private theorem nsmul_eq_of_scale {V : Type*} [AddCommGroup V] [Module ℚ V]
     {N m : ℕ} {s : ℚ} (hscale : (m : ℚ) = N * s) (v : V) :
     N • (s • v) = m • v := by
   rw [← Nat.cast_smul_eq_nsmul ℚ, smul_smul, ← hscale, Nat.cast_smul_eq_nsmul]
-
--- TODO(move): share this evaluation identity with PolynomialPair.Descent.
-private theorem eval₂_pair_finSucc {A B : Type*} [CommRing A] [CommRing B] (c : A →+* B)
-    (x y : B) (F : MvPolynomial (Fin 2) A) :
-    Polynomial.eval₂ (eval₂Hom c (fun _ : Fin 1 ↦ y)) x (finSuccEquiv A 1 F) =
-      eval₂ c ![x, y] F := by
-  have h : (Polynomial.eval₂RingHom (eval₂Hom c (fun _ : Fin 1 ↦ y)) x).comp
-      (finSuccEquiv A 1).toRingEquiv.toRingHom = eval₂Hom c ![x, y] := by
-    apply MvPolynomial.ringHom_ext
-    · intro a
-      simp [finSuccEquiv_apply]
-    · intro i
-      refine Fin.cases ?_ (fun j ↦ ?_) i
-      · simp [finSuccEquiv_X_zero]
-      · have : j = 0 := Subsingleton.elim _ _
-        subst j
-        change Polynomial.eval₂ (eval₂Hom c (fun _ : Fin 1 ↦ y)) x
-          (finSuccEquiv A 1 (X (Fin.succ 0))) = (eval₂Hom c ![x, y]) (X (Fin.succ 0))
-        rw [finSuccEquiv_X_succ, Polynomial.eval₂_C, eval₂Hom_X', eval₂Hom_X']
-        rfl
-  exact RingHom.congr_fun h F
 
 /-- Removing the highest common power of the first variable and specializing it at zero
 gives a nonzero equation for the second scaling. -/
@@ -201,7 +173,7 @@ private theorem boundary_root {A B : Type*} [Field A] [Field B] (c : A →+* B)
   let F' := E.symm P
   have hQ : Q ≠ 0 := fun h ↦ hF (E.injective (h.trans (map_zero E).symm))
   have hP : eval₂ c ![a * t ^ m, b * (1 - t) ^ m] F' = 0 := by
-    rw [← eval₂_pair_finSucc] at hrel ⊢
+    rw [← PolynomialPair.eval₂_pair_finSucc] at hrel ⊢
     have hfactor : Q = Polynomial.X ^ Q.rootMultiplicity 0 * P :=
       by simpa [P] using (Q.pow_mul_divByMonic_rootMultiplicity_eq 0).symm
     change Polynomial.eval₂ _ _ Q = 0 at hrel
@@ -239,10 +211,11 @@ private theorem boundary_root {A B : Type*} [Field A] [Field B] (c : A →+* B)
     have hP0 : P.eval 0 = Q.trailingCoeff := by
       simpa [P] using Polynomial.eval_divByMonic_eq_trailingCoeff_comp (p := Q) (t := 0)
     exact Polynomial.trailingCoeff_ne_zero.2 hQ (hP0.symm.trans hP0')
-  · rw [← eval₂_pair_finSucc, Polynomial.eval₂_at_zero] at hbnd
+  · rw [← PolynomialPair.eval₂_pair_finSucc, Polynomial.eval₂_at_zero] at hbnd
     simpa only [F', E, AlgEquiv.apply_symm_apply, coe_eval₂Hom, Polynomial.coeff_zero_eq_eval_zero,
       ← eval₂_const_uniqueAlgEquiv] using hbnd
 
+/-- A phase satisfying a nonzero polynomial over diagonal coefficients is a root of unity. -/
 private theorem phase_of_boundary_root {A : Type*} [Field A] {U : Ultrafilter ℕ}
     (i : A →+* D) {x : Ω U} (hx : IsPhase U x) {p : Polynomial A} (hp : p ≠ 0)
     (hr : p.eval₂ ((PolynomialPair.constHom U D).comp i) x = 0) :
@@ -255,8 +228,9 @@ private theorem phase_of_boundary_root {A : Type*} [Field A] {U : Ultrafilter �
     rw [Polynomial.aeval_def, Polynomial.eval₂_map]
     exact hr
   obtain ⟨v, hv⟩ := PolynomialPair.mem_constants_of_isAlgebraic U x hxC
-  exact hv ▸ c.toMonoidHom.isOfFinOrder (finite_order_of_diagonal_phase (hv.symm ▸ hx))
+  exact hv ▸ c.toMonoidHom.isOfFinOrder ((isPhase_constHom_iff U v).1 (hv.symm ▸ hx))
 
+/-- Every root of unity belongs to the full constant field. -/
 private theorem finite_order_descends (el : IsIntegrallyClosedIn l L)
     {x : L} (hx : IsOfFinOrder x) : ∃ u : lˣ, IsOfFinOrder u ∧ algebraMap l L (u : l) = x := by
   obtain ⟨n, hn, hp⟩ := hx.exists_pow_eq_one
@@ -267,6 +241,7 @@ private theorem finite_order_descends (el : IsIntegrallyClosedIn l L)
   apply (algebraMap l L).injective
   simpa only [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one, map_pow, map_one, ha] using hp
 
+/-- Both field maps preserve the sampled powers of two. -/
 private theorem germ_sigma_two_pow (U : Ultrafilter ℕ) (i : l →+* D)
     (σ : k ≃+* l) :
     (((fun n : ℕ ↦ i (σ ((2 : k) ^ n))) : ℕ → D) : Ω U) =
@@ -275,8 +250,6 @@ private theorem germ_sigma_two_pow (U : Ultrafilter ℕ) (i : l →+* D)
   funext n
   simp only [map_pow, map_ofNat]
 
--- The frozen interface records positivity of the common denominator. This proof uses `hm`.
-set_option linter.unusedVariables false in
 /-- Lemma 8 of `notes/rational-curves.md` (WP4). The two representatives
 are powers of a transcendental function and its complement, up to roots of unity. -/
 theorem recover_powers [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
@@ -285,7 +258,7 @@ theorem recover_powers [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
     {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ) (σ : k ≃+* l)
     {s : ℚ} (hc : ∀ x : k, C.α (ratCls x) = s • ratCls (σ x))
     {f : K} (hf : f ∉ (algebraMap k K).fieldRange) {g h : Lˣ} {N m : ℕ}
-    (hN : 0 < N) (hm : 0 < m) (he : (m : ℚ) = N * s)
+    (hm : 0 < m) (he : (m : ℚ) = N * s)
     (hg : ratCls (g : L) = N • ψ (ratCls f))
     (hh : ratCls (h : L) = N • ψ (ratCls (1 - f))) :
     ∃ (t : L) (u v : lˣ), Transcendental l t ∧ IsOfFinOrder u ∧ IsOfFinOrder v ∧
@@ -330,7 +303,7 @@ theorem recover_powers [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
       fin_cases n <;> rfl
     rw [← hga, ← hhb, show c = _ from hJc.symm, ← hjpair, ← eval₂_comp_left, ← aeval_def,
       hF, map_zero]
-  obtain ⟨p, hp, hpb⟩ := boundary_root c (H U) hcH haH hbH (phase_ne_zero ha) hT hm hF₀ hFJ
+  obtain ⟨p, hp, hpb⟩ := boundary_root c (H U) hcH haH hbH ha.ne_zero hT hm hF₀ hFJ
   have hbfin : IsOfFinOrder b := phase_of_boundary_root i hb hp hpb
   have hT' : Transcendental (H U) (1 - T) := fun h ↦ hT (by
     simpa only [sub_sub_cancel] using (isAlgebraic_one.sub h))
@@ -343,7 +316,7 @@ theorem recover_powers [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
       fin_cases j <;> rfl
     rw [hswap]
     exact hFJ
-  obtain ⟨q, hq, hqa⟩ := boundary_root c (H U) hcH hbH haH (phase_ne_zero hb) hT' hm hFswap hFs
+  obtain ⟨q, hq, hqa⟩ := boundary_root c (H U) hcH hbH haH hb.ne_zero hT' hm hFswap hFs
   have hafin : IsOfFinOrder a := phase_of_boundary_root i ha hq hqa
   -- The pair of scaled powers generates `T` and both factors inside the image of `J`.
   let : Algebra l (Ω U) := (J.comp (algebraMap l L)).toAlgebra
@@ -402,7 +375,7 @@ theorem exists_pairLift [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
     dsimp [N]
     ring
   obtain ⟨t, u, v, ht, hu, hv, hgt, hht⟩ := recover_powers hK hL ek el C σ hc hf
-    hN hm hscale hgp hhp
+    hm hscale hgp hhp
   have ht₀ := ht.ne_zero
   have ht₁ : t ≠ 1 := fun h ↦ ht (h ▸ isAlgebraic_one)
   have hcls (w : lˣ) (hw : IsOfFinOrder w) {x : L} (hx : x ≠ 0) :
@@ -474,14 +447,11 @@ private theorem sampled_pairLift_eq {ψ : VQ K ≃ₗ[ℚ] VQ L}
   exact eq_of_scaled_complements hT (halg hT.ne_zero ha hga) (halg hT₁ hb hhb)
     (div_mul_cancel₀ _ hT.ne_zero).symm (div_mul_cancel₀ _ hT₁).symm
 
--- The frozen interface includes exactness of the target constants. Sampling only needs
--- exactness on the source to find a place in each fibre.
-set_option linter.unusedVariables false in
 /-- Lemma 9 of `notes/rational-curves.md` (WP4). Lifts are equivariant
 for translations by constants. The translation by zero gives uniqueness. -/
 theorem translate_pairLift [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
     (hK : IsFunctionField k K) (hL : IsFunctionField l L)
-    (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
+    (ek : IsIntegrallyClosedIn k K)
     {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ) (σ : k ≃+* l)
     {s : ℚ} (hs : 0 < s) (hc : ∀ x : k, C.α (ratCls x) = s • ratCls (σ x))
     {f : K} (hf : f ∉ (algebraMap k K).fieldRange) {t t' : L} (c : k)

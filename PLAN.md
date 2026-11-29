@@ -123,22 +123,27 @@ Function field theory comes from Tau Ceti.
 - *Relative integral Milnor rings* (`Milnor/Integral/Relative/`, `notes/integral.md`, Section 4):
   `MilnorKRel H = K^M_*(L) / ⟨{h} : h ∈ H⟩`, `MilnorKRel.integralTheoremB` (modulo constants,
   characteristic `0`), `MilnorKRel.integralTheoremD` (modulo roots of unity, any characteristic).
-- *Rational coefficients, genus 0* (`Kronecker/Rational/`): every graded `ℚ`-algebra isomorphism
-  `𝒦_*(k(t)) → 𝒦_*(l(t))`, `k` algebraic over `ℚ`, is `r^deg ∘ τ_*`
-  (`MilnorKQ.exists_eq_degScale_comp_map_ratFunc`).
+- *Rational coefficients, every genus* (`Kronecker/Rational/CurveTheorem.lean`): for function
+  fields of one variable over characteristic-zero constants algebraic over `ℚ`, every graded
+  `ℚ`-algebra isomorphism of their absolute rational Milnor rings is `r^deg ∘ τ_*` for a unique
+  field isomorphism `τ` and nonzero rational scale `r`
+  (`MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`). The genus-zero theorem
+  `MilnorKQ.exists_eq_degScale_comp_map_ratFunc` permits any characteristic-zero target base.
+  [Proof and Lean declarations](notes/rational-curves.md)
 
-**Also formalized, not used by that theorem.** `Kronecker/NoGo.lean` (Step B forces a
+**Other results outside the Section 9 integral proof.** `Kronecker/NoGo.lean` (Step B forces a
 derivation: differentials cannot see the arithmetic direction), `Kronecker/Tate.lean`
 (`ℚ ⊗ K₂(ℚ) = 0`), `Kronecker/Lang/` (torsion points on curves in `𝔾_m²`),
-`Kronecker/Rigidity.lean`, `Kronecker/Kaplansky.lean` (ingredients of the rational-coefficient
-approach, which is unfinished), `Milnor/Integral/` (integral form of Theorem D, its sharp form,
-and the twisted automorphisms `MilnorK.exists_twisted_ringEquiv`).
+`Kronecker/Rigidity.lean`, `Kronecker/Kaplansky.lean` (inputs to rational reconstruction),
+`Milnor/Integral/` (integral form of Theorem D, its sharp form, and the twisted
+automorphisms `MilnorK.exists_twisted_ringEquiv`).
 
-**Open.** Rational coefficients beyond rational function fields over fields algebraic over `ℚ`;
-homomorphisms that are not isomorphisms; fields not finitely generated over their constants;
-characteristic `p` when `k` or `k'` is algebraic over `𝔽_p`. (Done: constants not algebraic over
-`ℚ`, without hypothesis on the constants; characteristic `p` when neither constant field is
-algebraic over `𝔽_p`.) The working notes (`notes/kronecker.tex`) are on the branch `kronecker`.
+**Open in the arithmetic curve programme.** Homomorphisms that are not isomorphisms, fields
+not finitely generated over their constants, and characteristic `p` when a constant field
+is algebraic over `𝔽_p`. The integral theorem already covers characteristic `p` when
+both constant fields are transcendental over `𝔽_p`. Relative versions in the arithmetic
+regime have paper proofs only. The working notes `notes/kronecker.tex` are on the branch
+`kronecker`.
 
 **Follow-ups.**
 
@@ -149,7 +154,6 @@ algebraic over `𝔽_p`.) The working notes (`notes/kronecker.tex`) are on the b
 - A concrete `TamePair` example (non-vacuity of the hypotheses), for instance from a discrete
   valuation of `k(t)`.
 - A `ℚ_p` instance (`p` odd) for the hypotheses of `MilnorK.exists_twisted_ringEquiv`.
-- The rational-coefficient theorem for function fields of curves.
 - Homomorphisms of Milnor rings that are not isomorphisms.
 
 ```
@@ -162,8 +166,9 @@ MilnorAlgDep/
     Additivity.lean       additivity from zeros, poles and the fibre over one (Lemma 9.22)
     Integral/             the integral theorem (Section 9.2-9.8); README.md
       FunctionField/      curve data for function fields, Lemma R (Section 9.9); README.md
+    Rational/             rational reconstruction for curves of every genus
     NoGo.lean             no-go for differentials (motivation of Section 9)
-    Tate.lean, Lang/, Rigidity.lean, Kaplansky.lean    rational programme, not used
+    Tate.lean, Lang/, Rigidity.lean, Kaplansky.lean    outside the Section 9 integral proof
 ```
 
 ## Work packages
