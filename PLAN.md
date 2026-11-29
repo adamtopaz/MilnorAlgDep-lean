@@ -159,16 +159,18 @@ are written arguments outside the Lean formalization.
   ring cannot reconstruct the field. The fields `𝔽_p(t)` and `𝔽_{p²}(t)` have isomorphic
   rational Milnor rings. Degree two vanishes rationally by Milnor's computation of `K₂` of
   a rational function field, and both degree-one parts have countably infinite dimension.
-  Their constant fields differ. The open question there concerns reconstruction from the
-  integral ring or from the ring with an additional invariant.
+  Their constant fields differ. Nonisomorphic perfect fields of transcendence degree one over
+  `𝔽_p` can have isomorphic absolute integral Milnor rings. Which restrictions on the fields,
+  or which additional data, suffice for reconstruction?
   [Theorem 2.3](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/milnorktheoryforms.pdf#page=8)
 - **Homomorphisms.** Theorems B and C treat graded homomorphisms that are injective in
   degree one and have two algebraically independent degree-one values, under their stated
   hypotheses. In transcendence degree one, injectivity in degree one is insufficient.
-  For `F = ℚ(t)`, a linear injection of the degree-one part into the classes of rational
-  constants extends to a graded endomorphism because products of classes of rational
-  constants vanish rationally. No field embedding induces this endomorphism. The open
-  question is which hypotheses on the image suffice.
+  For `F = ℚ(t)`, choose a ℚ-linear injection of its rational degree-one part into the ℚ-span
+  of the classes of rational constants. All products in that span vanish, so the injection
+  extends to a graded endomorphism of the absolute rational Milnor ring of `F`.
+  No field embedding induces this endomorphism. The open question is which hypotheses on the
+  image suffice.
 - **Integral coefficients without finite generation.** By rationalization, an integral
   graded isomorphism determines the field up to isomorphism among characteristic-zero
   fields not algebraic over `ℚ` (`MilnorK.nonempty_ringEquiv_iff_charZero`). Torsion twists
@@ -178,7 +180,11 @@ are written arguments outside the Lean formalization.
 - **Relative reconstruction** in transcendence degree one when the subgroup divided out contains
   non-torsion constants. Unrestricted reconstruction can fail, as in the example below.
 
-[Integral reconstruction modulo any torsion subgroup](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion) is formalized as `MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion` in `Kronecker/Integral/Relative/Main.lean`.
+For one-variable function fields over base fields algebraic over ℚ,
+`MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion` classifies graded isomorphisms
+of the integral Milnor rings modulo arbitrary torsion subgroups on the two sides by a unique
+sign and a unique field isomorphism carrying one subgroup onto the other.
+[Theorem and proof](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion)
 For the relative rational Milnor ring, the naive statement with all constants divided out
 is false over an algebraically closed constant field because for `K = ℚ̄(t)` the classes
 `e_a = [t − a]` form a degree-one basis, the Steinberg relation for `(t − a)/(b − a)` gives
