@@ -22,6 +22,8 @@ open MvPolynomial
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
 
+namespace PhaseRelationProof
+
 /-- Evaluate a nested polynomial at its inner and outer variables in order. -/
 private noncomputable def evalPair {R S : Type*} [CommRing R] [CommRing S] (i : R →+* S) (x y : S) :
     Polynomial (Polynomial R) →+* S :=
@@ -120,8 +122,6 @@ private theorem exists_pow_representative {N : ℕ} (hN : 0 < N) {z : D} (hz : z
   change ratCls a = v
   simpa only [← ha, ratCls_pow, ← Nat.cast_smul_eq_nsmul ℚ, smul_right_inj hNq] using hclass
 
-namespace PhaseRelationProof
-
 /-- The reduction of a valuation unit is a unit in the residue field. -/
 theorem value_ne_zero (P : Point l L) {g : Lˣ} (hg : P.val.valuation g = 1) :
     value P g ≠ 0 := by
@@ -146,7 +146,17 @@ theorem exists_pair_representatives (v w : VQ L) :
   · rw [Units.val_pow_eq_pow_val, ratCls_pow, ratCls_units, ← hg, smul_smul, Nat.mul_comm n m]
   · rw [Units.val_pow_eq_pow_val, ratCls_pow, ratCls_units, ← hh, smul_smul]
 
+/-- A fibre of a function is a fibre of its complement at the complementary value. -/
+theorem complement_fibre (Q : Point k K) {f : K} {e : k} (h : Over Q f e) :
+    Over Q (1 - f) (1 - e) := by
+  change Q.val.valuation (1 - f - algebraMap k K (1 - e)) < 1
+  rw [map_sub (algebraMap k K), map_one, show 1 - f - (1 - algebraMap k K e) =
+    -(f - algebraMap k K e) by ring, Valuation.map_neg]
+  exact h
+
 end PhaseRelationProof
+
+open PhaseRelationProof
 
 variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
@@ -178,23 +188,19 @@ theorem phase_of_tests [CharZero k] {α : VQ k ≃ₗ[ℚ] VQ l} (i : l →+* D)
     exact hw (by rw [hzero, eval₂_zero])
   intro x y hxy
   obtain ⟨Q, P, j, hx, rule, hj⟩ := test (x : k)
-  have hxy' : algebraMap k K (x : k) + algebraMap k K (y : k) = 1 := by
-    rw [← map_add, hxy, map_one]
-  have hy : Over Q (1 - f) (y : k) := by
-    change Q.val.valuation (1 - f - algebraMap k K (y : k)) < 1
-    rw [show 1 - f - algebraMap k K (y : k) = -(f - algebraMap k K (x : k)) by
-      linear_combination -hxy', Valuation.map_neg]
-    exact hx
+  have hy_value : (y : k) = 1 - (x : k) := by linear_combination hxy
+  have hy : Over Q (1 - f) (y : k) :=
+    hy_value.symm ▸ complement_fibre Q hx
   obtain ⟨hgv, hgc⟩ := rule f x g N hg hx
   obtain ⟨hhv, hhc⟩ := rule (1 - f) y h N hh hy
   have hclass {z : κ P} {w : VQ l}
       (hz : ratCls z = push (algebraMap l (κ P)) (N • w)) :
       ratCls (j z) = N • push i w :=
-    (PhaseRelationProof.push_residue_class P j hj hz).trans (map_nsmul (push i) N w)
+    (push_residue_class P j hj hz).trans (map_nsmul (push i) N w)
   obtain ⟨a, ha, hac⟩ := exists_pow_representative hN
-    (map_ne_zero j |>.2 (PhaseRelationProof.value_ne_zero P hgv)) (hclass hgc)
+    (map_ne_zero j |>.2 (value_ne_zero P hgv)) (hclass hgc)
   obtain ⟨b, hb, hbc⟩ := exists_pow_representative hN
-    (map_ne_zero j |>.2 (PhaseRelationProof.value_ne_zero P hhv)) (hclass hhc)
+    (map_ne_zero j |>.2 (value_ne_zero P hhv)) (hclass hhc)
   refine ⟨a, b, hac, hbc, ?_⟩
   rw [hF, ha, hb]
   exact evalPair_value_eq_zero P i j hj
