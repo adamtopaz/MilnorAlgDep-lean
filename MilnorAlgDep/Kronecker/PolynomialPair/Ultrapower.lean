@@ -23,12 +23,8 @@ variable {k l : Type*} [Field k] [Field l]
 theorem finite_fiber (β : kˣ →* lˣ) (hβ : (β.ker : Set kˣ).Finite) (b : lˣ) :
     {a : kˣ | β a = b}.Finite := by
   by_cases h : ∃ a, β a = b
-  · obtain ⟨a, ha⟩ := h
-    refine Set.Finite.of_injOn (f := fun x ↦ x / a) (fun x hx ↦ ?_)
-      (fun x y _ _ hxy ↦ div_left_injective hxy) hβ
-    change β x = b at hx
-    change β (x / a) = 1
-    rw [map_div, hx, ha, div_self']
+  · obtain ⟨a, rfl⟩ := h
+    exact (β.fiberEquivKer a).set_finite_iff.2 hβ
   · convert Set.finite_empty using 1
     ext x
     exact iff_false_intro fun hx ↦ h ⟨x, hx⟩
