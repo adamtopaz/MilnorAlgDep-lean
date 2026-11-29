@@ -51,6 +51,7 @@ public import MilnorAlgDep.Kronecker.Integral.FunctionField.Basic
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.CurveData
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.LemmaR
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.Main
+public import MilnorAlgDep.Kronecker.Integral.FunctionField.MapConstants
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.Ramification
 public import MilnorAlgDep.Kronecker.Integral.Global
 public import MilnorAlgDep.Kronecker.Integral.Local
@@ -83,6 +84,11 @@ public import MilnorAlgDep.Milnor.Comparison.TauCeti
 public import MilnorAlgDep.Milnor.Defs
 public import MilnorAlgDep.Milnor.DegOne
 public import MilnorAlgDep.Milnor.Integral.DegOne
+public import MilnorAlgDep.Milnor.Integral.Relative.Comparison
+public import MilnorAlgDep.Milnor.Integral.Relative.Defs
+public import MilnorAlgDep.Milnor.Integral.Relative.Lattice
+public import MilnorAlgDep.Milnor.Integral.Relative.TheoremB
+public import MilnorAlgDep.Milnor.Integral.Relative.TheoremD
 public import MilnorAlgDep.Milnor.Integral.Sharp
 public import MilnorAlgDep.Milnor.Integral.TheoremD
 public import MilnorAlgDep.Milnor.Integral.Twist

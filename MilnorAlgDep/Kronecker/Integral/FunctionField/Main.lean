@@ -55,7 +55,10 @@ characteristic `0` (a posteriori `F' ≅ F`).
   as `ℂ`, without the hypothesis (T1) that the degree-one part of `φ` maps the constants onto the
   constants. With (T1), the abstract theorem `MilnorK.exists_eq_mapEquiv_of_map_mem_iff` applies
   to the curve data `functionFieldCurveData` over any constant field of characteristic `0`; this
-  case is not stated separately here.
+  case is `MilnorK.exists_eq_mapEquiv_functionField_of_map_mem_iff`,
+  `MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff` and
+  `MilnorK.existsUnique_eq_mapEquiv_functionField_of_isAlgebraic_iff` in
+  `Kronecker/Integral/FunctionField/MapConstants.lean`.
 -/
 
 @[expose] public section
