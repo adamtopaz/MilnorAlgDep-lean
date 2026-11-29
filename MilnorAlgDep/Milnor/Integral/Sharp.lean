@@ -396,11 +396,12 @@ theorem exists_rel_sign (h : Rel ψ τ r) {ε : ℤˣ} {m : ℤ} (hr : r = (ε :
 omit [PerfectRing Li p] in
 include p in
 /-- Step 6 of `notes/integral.md`, Theorem Z2, general form: if `[ψ x] = ε [τ x]` for all `x` and
-`ψ` is surjective modulo roots of unity, then `τ` restricts to an isomorphism `τ₀ : K ≅ L`, and
-`ψ x / τ₀ x ^ ε` has finite order for all `x`. -/
+`ψ` is surjective modulo roots of unity, then `τ` restricts to an isomorphism `τ₀ : K ≅ L`
+(`τ (x) = τ₀ (x)` for `x ∈ K`), and `ψ x / τ₀ x ^ ε` has finite order for all `x`. -/
 theorem exists_restrict_of_relFun {ε : ℤˣ} (h : RelFun ψf τ (ε : ℚ))
     (hψ : ∀ y : Lˣ, ∃ x : Kˣ, cls (⊥ : Subgroup Lˣ) (.ofMul (ψf x)) = cls ⊥ (.ofMul y)) :
-    ∃ τ₀ : K ≃+* L, ∀ x, IsOfFinOrder (ψf x / Units.map ((τ₀ : K →+* L) : K →* L) x ^ (ε : ℤ)) := by
+    ∃ τ₀ : K ≃+* L, (∀ x : K, τ (algebraMap K Ki x) = algebraMap L Li (τ₀ x)) ∧
+      ∀ x, IsOfFinOrder (ψf x / Units.map ((τ₀ : K →+* L) : K →* L) x ^ (ε : ℤ)) := by
   set jL : Lˣ →* Liˣ := Units.map (algebraMap L Li : L →* Li)
   set jK : Kˣ →* Kiˣ := Units.map (algebraMap K Ki : K →* Ki)
   set τu : Kiˣ →* Liˣ := Units.map ((τ : Ki →+* Li) : Ki →* Li)
@@ -461,7 +462,7 @@ theorem exists_restrict_of_relFun {ε : ℤˣ} (h : RelFun ψf τ (ε : ℚ))
     exact congrArg Units.val key
   let τ₀e : K ≃+* L := RingEquiv.ofBijective τ₀ ⟨τ₀.injective, hsurj⟩
   have hτ₀e : ∀ x, jL (Units.map ((τ₀e : K →+* L) : K →* L) x) = τu (jK x) := hτ₀u
-  refine ⟨τ₀e, fun x ↦ ?_⟩
+  refine ⟨τ₀e, fun x ↦ (hτ₀ x).symm, fun x ↦ ?_⟩
   have hζ : jL (ψf x / Units.map ((τ₀e : K →+* L) : K →* L) x ^ (ε : ℤ)) = u x := by
     rw [map_div, map_zpow, hτ₀e]
   rw [← orderOf_pos_iff, ← orderOf_injective jL hjL, hζ]
@@ -475,7 +476,7 @@ taking values of finite order. -/
 theorem exists_restrict {ε : ℤˣ} (h : Rel ψ τ (ε : ℚ)) (hψ : Function.Surjective ψ) :
     ∃ (τ₀ : K ≃+* L) (ζ : Kˣ →* Lˣ), (∀ x, IsOfFinOrder (ζ x)) ∧
       ∀ x, ψ x = ζ x * Units.map ((τ₀ : K →+* L) : K →* L) x ^ (ε : ℤ) := by
-  obtain ⟨τ₀, hτ₀⟩ :=
+  obtain ⟨τ₀, -, hτ₀⟩ :=
     exists_restrict_of_relFun (p := p) h.relFun (forall_exists_cls_eq_of_surjective hψ)
   refine ⟨τ₀, ψ / (zpowGroupHom (ε : ℤ)).comp (Units.map ((τ₀ : K →+* L) : K →* L)),
     fun x ↦ hτ₀ x, fun x ↦ ?_⟩

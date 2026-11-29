@@ -431,6 +431,7 @@ namespace VOf
 
 variable {H H' : Subgroup Lˣ}
 
+-- TODO(move): belongs to `Foundations/VOf.lean`, next to `VOf.proj_surjective`.
 /-- If `H ≤ H'` and `H'/H` is torsion, the projection `VOf H → VOf H'` is injective (hence
 bijective, `VOf.proj_surjective`). -/
 theorem proj_injective_of_forall_pow_mem (h : H ≤ H')
@@ -451,6 +452,8 @@ namespace MilnorKQ
 
 variable {H H' : Subgroup Lˣ}
 
+-- TODO(move): belongs to `Milnor/Basic.lean`, next to `MilnorKQ.proj` (as do `projInv`,
+-- `projEquiv`, `torsionEquiv` and their lemmas below).
 /-- The projection `VOf H ≃ VOf H'` when `H'/H` is torsion (auxiliary). -/
 noncomputable def projLinearEquiv (h : H ≤ H') (ht : ∀ c ∈ H', ∃ n : ℕ, 0 < n ∧ c ^ n ∈ H) :
     VOf H ≃ₗ[ℚ] VOf H' :=
@@ -462,6 +465,7 @@ theorem projLinearEquiv_symm_cls (h : H ≤ H') (ht : ∀ c ∈ H', ∃ n : ℕ,
   rw [LinearEquiv.symm_apply_eq]
   exact (proj_cls h a).symm
 
+-- TODO(move): belongs to `Milnor/Basic.lean`, next to `MilnorKQ.proj`.
 /-- The inverse of the projection `MilnorKQ H → MilnorKQ H'` when `H'/H` is torsion (auxiliary
 for `MilnorKQ.projEquiv`). -/
 noncomputable def projInv (h : H ≤ H') (ht : ∀ c ∈ H', ∃ n : ℕ, 0 < n ∧ c ^ n ∈ H) :
@@ -474,6 +478,7 @@ theorem projInv_ι_cls (h : H ≤ H') (ht : ∀ c ∈ H', ∃ n : ℕ, 0 < n ∧
     projInv h ht (ι H' (cls H' (.ofMul a))) = ι H (cls H (.ofMul a)) := by
   rw [projInv, lift_ι, LinearMap.comp_apply, LinearEquiv.coe_coe, projLinearEquiv_symm_cls]
 
+-- TODO(move): belongs to `Milnor/Basic.lean`, next to `MilnorKQ.proj`.
 /-- For subgroups `H ≤ H'` of `Lˣ` with `H'/H` torsion, the projection
 `MilnorKQ H → MilnorKQ H'` is an isomorphism of graded `ℚ`-algebras (`MilnorKQ.isGraded_proj`):
 rationally, a torsion subgroup can be added to `H` without changing the Milnor ring. -/
@@ -508,6 +513,7 @@ theorem exists_pow_mem_bot_of_mem_torsion {c : Lˣ} (hc : c ∈ CommGroup.torsio
   obtain ⟨n, hn, hcn⟩ := isOfFinOrder_iff_pow_eq_one.1 hc
   exact ⟨n, hn, Subgroup.mem_bot.2 hcn⟩
 
+-- TODO(move): belongs to `Milnor/Basic.lean`, next to `MilnorKQ.proj`.
 variable (L) in
 /-- `MilnorKQ ⊥ ≅ MilnorKQ (torsion Lˣ)`: rationally, dividing by the roots of unity does not
 change the Milnor ring `𝒦_*(L)`. -/

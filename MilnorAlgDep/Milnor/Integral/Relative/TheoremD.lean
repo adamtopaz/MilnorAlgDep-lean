@@ -128,7 +128,7 @@ theorem integralTheoremD
   -- Step 3: the steps of Theorem Z2
   obtain ⟨ε, m, hεm⟩ := exists_eq_sign_mul_zpow_of_relFun (p := ringExpChar L) hrel hψ hr hND
   obtain ⟨τ', hτ'⟩ := exists_relFun_sign (p := ringExpChar L) hrel hεm
-  obtain ⟨τ₀, hτ₀⟩ := exists_restrict_of_relFun (p := ringExpChar L) hτ' hψ
+  obtain ⟨τ₀, -, hτ₀⟩ := exists_restrict_of_relFun (p := ringExpChar L) hτ' hψ
   refine ⟨τ₀, eq_mapEquiv_or_of_apply_ι _ (ε := ε) fun x ↦ ?_⟩
   rw [apply_ι_ofMul φ hφ, ← QuotientGroup.out_eq' (degOneEquiv φ hφ _),
     QuotientGroup.eq_iff_div_mem.2 (hτ₀ x)]

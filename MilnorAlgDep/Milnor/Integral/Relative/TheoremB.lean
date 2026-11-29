@@ -63,6 +63,7 @@ section Aux
 
 variable {H₁ : Subgroup Kˣ} {H₂ : Subgroup Lˣ}
 
+-- TODO(move): belongs to `Milnor/DegOne.lean`, next to `MilnorKQ.degOne_bijective`.
 /-- The degree one part of the inverse of a graded algebra isomorphism of rational Milnor rings
 is the inverse of its degree one part. -/
 theorem degOne_symm_degOne (Φ : MilnorKQ H₁ ≃ₐ[ℚ] MilnorKQ H₂) (hΦ : IsGraded Φ.toAlgHom)
@@ -72,6 +73,8 @@ theorem degOne_symm_degOne (Φ : MilnorKQ H₁ ≃ₐ[ℚ] MilnorKQ H₂) (hΦ :
     AlgHom.ext fun x ↦ Φ.symm_apply_apply x
   rw [h, degOne_id, LinearMap.id_apply]
 
+-- TODO(move): belongs to `Milnor/TheoremD.lean`, as the generalization of
+-- `TheoremD.smul_cls_comp_eq` to arbitrary subgroups.
 /-- If `Φ = r^deg ∘ τ_*` and `Φ⁻¹ = s^deg ∘ σ_*`, then `(s r) [σ τ x] = [x]`. -/
 theorem smul_cls_comp_eq_of_symm (Φ : MilnorKQ H₁ ≃ₐ[ℚ] MilnorKQ H₂) {τ : K →+* L}
     {σ : L →+* K} {hτ : H₁ ≤ H₂.comap (Units.map (τ : K →* L))}
@@ -95,13 +98,26 @@ namespace MilnorKRel
 
 variable {k : Subfield K} {l : Subfield L}
 
+/-- **The non-divisibility hypothesis of `MilnorKRel.integralTheoremB` from a valuation.** If some
+surjective homomorphism `v : Lˣ → ℤ` (for instance a discrete valuation) vanishes on the
+constants `lˣ`, then for every prime `ℓ` some `y ∈ Lˣ` is not of the form `c z ^ ℓ` with `c ∈ l`
+(a special case of `MilnorKRel.exists_forall_cls_ne_nsmul_of_surjective`). -/
+theorem forall_exists_div_pow_not_mem_of_surjective (v : Additive Lˣ →+ ℤ)
+    (hv : Function.Surjective v) (hvl : ∀ c : Lˣ, (c : L) ∈ l → v (.ofMul c) = 0) :
+    ∀ ℓ : ℕ, ℓ.Prime → ∃ y : Lˣ, ∀ z : Lˣ, ((y / z ^ ℓ : Lˣ) : L) ∉ l := fun ℓ hℓ ↦
+  (exists_forall_cls_ne_nsmul_of_surjective (H := constUnits l L) v hv
+    (fun c hc ↦ hvl c (mem_constUnits_subfield.1 hc)) hℓ.two_le).imp fun _ hy z hz ↦ hy z (by
+      rw [← sub_eq_zero, ← cls_pow, ← cls_div]
+      exact cls_eq_zero_of_mem (mem_constUnits_subfield.2 hz))
+
 /-- **Integral form of Blueprint Theorem B relative to the constants** (not in the blueprint;
 `notes/integral.md`, section "Relative integral Milnor rings"). Let `K`, `L` be fields of
 characteristic `0`, `k ⊆ K` and `l ⊆ L` relatively algebraically closed subfields, such that `L`
 contains two elements algebraically independent over `l` and the group `Lˣ ⧸ lˣ` is not
 `ℓ`-divisible for any prime `ℓ` (for every prime `ℓ` some `y ∈ Lˣ` is not of the form `c z ^ ℓ`
-with `c ∈ l`; this holds for instance if `L` has a discrete valuation trivial on `l`,
-`MilnorKRel.exists_forall_cls_ne_nsmul_of_surjective`). Then every graded ring isomorphism
+with `c ∈ l`; this holds for instance if `L` has a discrete valuation trivial on `l`, or more
+generally a surjective homomorphism `Lˣ → ℤ` killing `lˣ`:
+`MilnorKRel.forall_exists_div_pow_not_mem_of_surjective`). Then every graded ring isomorphism
 `φ : K^M_*(K/kˣ) ≃ K^M_*(L/lˣ)` of the integral Milnor rings relative to the constants is
 `τ₀_*` or `(-1)^deg ∘ τ₀_*` (multiplication by `(-1)^n` in degree `n`) for a field isomorphism
 `τ₀ : K ≃ L` with `τ₀⁻¹(l) = k`. -/
