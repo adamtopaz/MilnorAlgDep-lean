@@ -246,8 +246,10 @@ private theorem descend [Finite k] [Finite l] (hK : IsFunctionField k K)
   rw [hrep x y hy.symm, poleHeight_mk, poleHeight_mk]
   exact he
 
-/-- If the signed field map on full-constant quotients carries `H` onto `J`, the compatible
-graded isomorphism modulo `H` and `J` is induced by the same pair. -/
+/-- Assume `K` is a one-variable function field over `k` and `H ≤ constUnits k K`.
+Let a pair `(σ, s)` induce the graded map modulo all base-field units, with `σ` carrying
+`H` onto `J`. If the graded map modulo `H` and `J` is compatible on degree-one
+representatives with the full-quotient map, then `(σ, s)` induces it as well. -/
 private theorem remove_twist (hK : IsFunctionField k K) (hH : H ≤ constUnits k K)
     (φ : MilnorKRel H ≃+* MilnorKRel J) (hφ : IsGraded φ.toRingHom)
     (f : MilnorKRel (constUnits k K) ≃+* MilnorKRel (constUnits l L))

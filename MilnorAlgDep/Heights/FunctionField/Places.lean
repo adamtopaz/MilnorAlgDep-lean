@@ -44,9 +44,9 @@ end Places
 
 set_option maxSynthPendingDepth 10 in
 /-- For one-variable function fields over exact constants, assume every degree-zero divisor on
-either side has a positive principal multiple. A scale equation for pole height on the full
-constant unit quotients extends to a real-linear equivalence of the zero-sum spaces scaling
-mass by the same factor.
+either side has a positive principal multiple. A multiplicative equivalence of the unit quotients
+modulo all base-field units that scales pole height extends in weighted divisor coordinates to a
+real-linear equivalence of the zero-sum spaces scaling mass by the same factor.
 Stage I, Lemma 4 of `notes/heights-function-fields.md`. -/
 theorem extend_mass (hK : IsFunctionField k K) (hL : IsFunctionField l L)
     (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
@@ -84,8 +84,10 @@ private theorem le_weighted_abs (d : ℝ) (hd : 0 ≤ d) (n : ℤ)
   have hle : (1 : ℝ) ≤ |(n : ℝ)| := by exact_mod_cast Int.one_le_abs hn
   simpa only [mul_one] using mul_le_mul_of_nonneg_left hle hd
 
-/-- For two places of one-variable function fields, a signed match of the weighted coordinates
-on all classes with a positive scale gives that degree ratio and the same sign on orders. -/
+/-- Let `u` be a multiplicative equivalence of the full base-unit quotients of two one-variable
+function fields. If the weighted coordinate at `Q` of every image is `s * c` times the source
+coordinate at `P`, with sign `s` and `c > 0`, then the degree of `Q` is `c` times the degree
+of `P` and the normalized orders match with sign `s`. -/
 private theorem orders_of_coordinates (hK : IsFunctionField k K) (hL : IsFunctionField l L)
     (u : PG k K ≃* PG l L) {c : ℝ} (hc : 0 < c) (s : ℤˣ) (P : Place k K) (Q : Place l L)
     (hcoord : ∀ x : PG k K, (logVector hL (.ofMul (u x))).val Q =

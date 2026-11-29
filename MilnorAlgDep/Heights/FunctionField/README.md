@@ -17,8 +17,8 @@ the class orders after multiplication by that common sign.
 - **F1.** If `u : PG k K ≃* PG l L` scales the height by a positive real factor `c`, then
   `c = 1` and the constant fields have equal sizes and the function fields equal genera.
   There is a unique place bijection with one common sign matching the normalized orders
-  of every class, and matched places have equal degrees. See `places_of_height` and
-  `places_of_height_preserving` for the scale-one hypothesis.
+  of every class, and matched places have equal degrees. `places_of_height` proves the factor
+  is one. `places_of_height_preserving` assumes height preservation.
 - **F2.** If `φ : MilnorKRel H ≃+* MilnorKRel J` is graded and its degree-one map scales the
   height by a positive real factor `c`, then `c = 1`. There is exactly one pair `(σ, s)` such
   that the field isomorphism `σ` carries `H` onto `J`, the sign `s` lies in `{1, −1}`, and `φ`
@@ -45,13 +45,13 @@ Lean names below belong to `MilnorAlgDep.Heights.FunctionField` unless otherwise
 - `Lattice.lean` — `lattice` embeds the full-constant classes as principal divisors in the
   degree-zero lattice. `lattice_index` computes the index over a finite base. `realification`
   uses principal multiples of two-place divisors to span the real zero-sum space.
-- `Places.lean` — `mass_logVector` from the lattice identifies height with mass. `extend_mass`
-  extends the identity to the real space, and `scaled_places` gives the unique signed order
-  match with proportional degrees.
+- `Places.lean` — `mass_logVector` identifies pole height with mass. In weighted divisor
+  coordinates, `extend_mass` extends the given height-scaling group isomorphism to the real
+  zero-sum spaces. `scaled_places` gives the unique signed order match with proportional degrees.
 - `Counts.lean` — `sections_equiv` identifies projective sections along the signed order match.
-  For large place multiples, `sections_card` and `count_tail` count nonzero sections modulo
-  constant scalars. With eventual Riemann–Roch, `count_invariants` recovers the common
-  constant-field size, the matched degrees and the genus.
+  `sections_card` gives the projective section count for each divisor. For large multiples of a
+  place, `count_invariants` uses eventual Riemann–Roch and applies `count_tail` to the equal
+  geometric sums to recover the common constant-field size, the matched degrees and the genus.
 - `StageI.lean` — `places_of_height` combines the signed order match with the counts and forces
   scale one. This module is independent of integral Milnor reconstruction.
 - `Evaluation.lean` — `ker_evalAt` describes the kernel of evaluation at `W ≠ P` on functions
