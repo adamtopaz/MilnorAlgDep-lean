@@ -29,21 +29,18 @@ variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
 /-- §10 of `notes/rational-general.md` (WP7). A positive scale on constants gives a field
 isomorphism inducing the entire degree-one map. -/
-theorem positive_lift [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
+theorem positive_lift [CharZero l] [Algebra.IsAlgebraic ℚ l]
     (hK : Algebra.trdeg k K = 1) (hL : Algebra.trdeg l L = 1)
     (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
     (C : Horizontal k l ψ) (σ : k ≃+* l) {s : ℚ} (hs : 0 < s)
     (hc : ∀ c : k, C.α (ratCls c) = s • ratCls (σ c)) :
     ∃ τ : K ≃+* L, ∀ x, ψ (ratCls x) = s • ratCls (τ x) := by
   classical
+  let : CharZero k := σ.toRingHom.charZero
   let i : l →+* D := (IsAlgClosed.lift : l →ₐ[ℚ] D).toRingHom
   let U := hyperfilter ℕ
   have hU : (U : Filter ℕ) ≤ cofinite := hyperfilter_le_cofinite
-  have he : Function.Injective (fun n : ℕ ↦ (2 : k) ^ n) := by
-    intro m n h
-    apply pow_right_injective₀ (by decide : (0 : ℕ) < 2) (by decide : (2 : ℕ) ≠ 1)
-    exact Nat.cast_injective (by simpa only [Nat.cast_pow, Nat.cast_ofNat] using h :
-      ((2 ^ m : ℕ) : k) = ((2 ^ n : ℕ) : k))
+  have he := PencilLiftProof.two_pow_injective k
   have hSample (x : K) (hx : x ∉ (algebraMap k K).fieldRange) :
       Nonempty (Sample ψ C.α x (fun n ↦ (2 : k) ^ n) i U) := by
     have hxtr : Transcendental k x := fun halg ↦ by
@@ -114,8 +111,13 @@ open MilnorAlgDep.Kronecker MilnorAlgDep.Kronecker.RationalCurve
 
 variable {K L : Type*} [Field K] [Field L] [CharZero K] [CharZero L]
 
-/-- §11 of `notes/rational-general.md` (WP7). Target A. In transcendence degree one a graded
-equivalence is induced by a unique field isomorphism and nonzero degree scale. -/
+/-- For fields of characteristic zero and transcendence degree one over `ℚ`, each graded
+`ℚ`-algebra isomorphism of the absolute rational Milnor rings is induced by a unique pair
+`(τ, r)`. Here `τ` is a field isomorphism and `r` is a nonzero rational number acting in
+degree `d` by multiplication by `r^d`. The fields need not be finitely generated, even over
+their full constant fields.
+
+This theorem is outside the blueprint. It is Target A of `notes/rational-general.md`. -/
 theorem existsUnique_eq_degScale_comp_map_trdegOne
     (hK : Algebra.trdeg ℚ K = 1) (hL : Algebra.trdeg ℚ L = 1)
     (φ : MilnorKQ (⊥ : Subgroup Kˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ))
@@ -129,7 +131,7 @@ theorem existsUnique_eq_degScale_comp_map_trdegOne
   obtain ⟨C⟩ := RationalGeneral.horizontal_of_graded hk hl inferInstance inferInstance φ hφ
   let i : l →+* D := (IsAlgClosed.lift : l →ₐ[ℚ] D).toRingHom
   obtain ⟨σ, r, hr, hc⟩ :=
-    phaseConstants C.α i (phase_of_horizontal hk hl inferInstance inferInstance C i)
+    phaseConstants C.α i (phase_of_horizontal hk hl inferInstance C i)
   -- The orientation is determined by the scale on constants.
   let ε : ℚ := if 0 < r then 1 else -1
   have hε : ε ≠ 0 := by
@@ -167,6 +169,18 @@ theorem existsUnique_eq_degScale_comp_map_trdegOne
   refine ⟨(τ, r), ⟨hr, h⟩, fun ⟨τ', r'⟩ ⟨_, h'⟩ ↦ ?_⟩
   obtain ⟨hτ', hr'⟩ := eq_of_degScale_comp_map_eq_charZero hLalg hr (h.symm.trans h')
   rw [hτ', hr']
+
+/-- Over fields of characteristic zero and transcendence degree one over `ℚ`, every graded
+`ℚ`-algebra isomorphism of the absolute rational Milnor rings comes from a field isomorphism
+and a nonzero rational degree scale. -/
+theorem exists_eq_degScale_comp_map_trdegOne
+    (hK : Algebra.trdeg ℚ K = 1) (hL : Algebra.trdeg ℚ L = 1)
+    (φ : MilnorKQ (⊥ : Subgroup Kˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ))
+    (hφ : IsGraded φ.toAlgHom) :
+    ∃ (τ : K ≃+* L) (r : ℚ), r ≠ 0 ∧
+      φ.toAlgHom = (degScale (⊥ : Subgroup Lˣ) r).comp (map (τ : K →+* L) bot_le) := by
+  obtain ⟨⟨τ, r⟩, ⟨hr, h⟩, _⟩ := existsUnique_eq_degScale_comp_map_trdegOne hK hL φ hφ
+  exact ⟨τ, r, hr, h⟩
 
 /-- The function-field theorem over algebraic bases follows by computing the absolute
 transcendence degrees in the two towers. -/

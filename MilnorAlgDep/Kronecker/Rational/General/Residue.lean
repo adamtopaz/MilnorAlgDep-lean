@@ -31,6 +31,7 @@ def residueIn (P : Point k K) : VQ (κ P) →ₗ[ℚ] W P :=
     A.unitsModPrincipalUnitsEquivResidueFieldUnits.symm.toMonoidHom
   LinearMap.baseChange ℚ (QuotientGroup.lift ⊥ fromResidue bot_le).toAdditive.toIntLinearMap
 
+/-- The residue class of a valuation unit maps to its class modulo principal units. -/
 private theorem residue_in_unit (P : Point k K) (x : P.val.unitGroup) :
     residueIn P (VOf.cls ⊥ (.ofMul (P.val.unitGroupToResidueFieldUnits x))) =
       VOf.cls P.val.principalUnitGroup (.ofMul (x : Kˣ)) := by
@@ -44,10 +45,12 @@ private theorem residue_in_unit (P : Point k K) (x : P.val.unitGroup) :
   rw [MulEquiv.symm_apply_apply, QuotientGroup.map_mk]
   rfl
 
+/-- Evaluation on a valuation unit agrees with the reduction map on units. -/
 private theorem residue_value_unit (P : Point k K) (x : P.val.unitGroup) :
     value P (x : Kˣ) = (P.val.unitGroupToResidueFieldUnits x : κ P) := by
   rw [MilnorAlgDep.Tame.coe_unitGroupToResidueFieldUnits, (value_spec P).1]
 
+/-- The value projection factors through the quotient by principal units. -/
 private theorem residue_wv_uq (P : Point k K) (w : VQ K) :
     wv P (uq P w) = vq P w :=
   LinearMap.congr_fun (VOf.proj_comp_proj bot_le P.val.principal_units_le_units) w
@@ -100,6 +103,7 @@ def tameSymbol (P : Point k K) (d : Coordinate P) :
   -((TensorProduct.lid ℚ _).toLinearMap ∘ₗ
     TensorProduct.map d.line.toLinearMap LinearMap.id ∘ₗ MilnorAlgDep.tameSymbol P.val)
 
+/-- The contracted tame symbol on a product pairs the value and unit components. -/
 private theorem residue_tame_product (P : Point k K) (d : Coordinate P) (a b : VQ K) :
     tameSymbol P d (MilnorKQ.ι ⊥ a * MilnorKQ.ι ⊥ b) =
       d.line (vq P b) • MilnorAlgDep.Tame.unitPart P.val a -
@@ -108,6 +112,7 @@ private theorem residue_tame_product (P : Point k K) (d : Coordinate P) (a b : V
     tameSymbol_ι_mul_ι, map_sub, TensorProduct.map_tmul, LinearMap.id_apply,
     LinearEquiv.coe_coe, TensorProduct.lid_tmul, neg_sub]
 
+/-- On the value kernel, the unit component gives the class modulo principal units. -/
 private theorem residue_unitPart_eq (P : Point k K) (w : VQ K) (hw : vq P w = 0) :
     residueIn P (MilnorAlgDep.Tame.unitPart P.val w) = uq P w := by
   obtain ⟨n, x, hn, rfl⟩ := VOf.exists_eq_inv_smul_cls w
@@ -182,6 +187,7 @@ theorem tame_degOne (φ : MilnorKQ (⊥ : Subgroup Kˣ) →ₐ[ℚ] MilnorKQ (�
 
 variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
+/-- Constant classes modulo principal units can be computed by reduction in the residue field. -/
 private theorem residue_const_comm (P : Point k K) :
     (residueIn P).comp (push (algebraMap k (κ P))) =
       (uq P).comp (push (algebraMap k K)) := by

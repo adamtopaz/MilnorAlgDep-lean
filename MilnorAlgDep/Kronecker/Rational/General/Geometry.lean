@@ -80,13 +80,7 @@ theorem value_commensurable (hK : Algebra.trdeg k K = 1) (P : Point k K)
     valuation_aeval_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X s hs hq,
     hs_inv, inv_pow, inv_pow, inv_div_inv, zpow_sub₀ ht₀, zpow_natCast, zpow_natCast]
 
-private theorem Geometry.exists_small_unit (P : Point k K) :
-    ∃ t : Kˣ, P.val.valuation t < 1 := by
-  have h := P.property.1
-  rw [Ne, ValuationSubring.eq_top_iff, not_not, Valuation.isNontrivial_iff_exists_lt_one] at h
-  obtain ⟨t, ht₀, ht⟩ := h
-  exact ⟨Units.mk0 t ht₀, ht⟩
-
+/-- A power equality in the value group gives the corresponding equality of rational values. -/
 private theorem Geometry.nsmul_value_eq_zsmul (P : Point k K) (x t : Kˣ) (n : ℕ) (j : ℤ)
     (h : P.val.valuation x ^ n = P.val.valuation t ^ j) :
     n • vq P (ratCls (x : K)) = j • vq P (ratCls (t : K)) := by
@@ -104,7 +98,7 @@ private theorem Geometry.nsmul_value_eq_zsmul (P : Point k K) (x t : Kˣ) (n : �
 coordinate. -/
 theorem coordinate_nonempty (hK : Algebra.trdeg k K = 1) (P : Point k K) :
     Nonempty (Coordinate P) := by
-  obtain ⟨t, ht⟩ := Geometry.exists_small_unit P
+  obtain ⟨t, ht⟩ := P.exists_small_unit
   let v := vq P (ratCls (t : K))
   have hv : v ≠ 0 := fun h ↦ ht.ne ((vq_eq_zero P t).mp h)
   let m : ℚ →ₗ[ℚ] G P := (LinearMap.id : ℚ →ₗ[ℚ] ℚ).smulRight v
@@ -142,14 +136,17 @@ theorem coordinate_nonempty (hK : Algebra.trdeg k K = 1) (P : Point k K) :
     _ ↔ P.val.valuation x < 1 := by
       rw [← hvalue, pow_lt_one_iff_of_nonneg zero_le hn.ne']
 
+/-- Evaluating a polynomial over the base stays compatible with inclusion into the field. -/
 private theorem Geometry.aeval_coe (P : Point k K) (y : P.val) (p : k[X]) :
     (aeval y p : K) = aeval (y : K) p :=
   (aeval_algHom_apply (IsScalarTower.toAlgHom k P.val K) y p).symm
 
+/-- Reduction commutes with evaluation of a polynomial over the base. -/
 private theorem Geometry.residue_aeval (P : Point k K) (y : P.val) (p : k[X]) :
     IsLocalRing.residue P.val (aeval y p) = aeval (IsLocalRing.residue P.val y) p :=
   (aeval_algHom_apply (IsScalarTower.toAlgHom k P.val (κ P)) y p).symm
 
+/-- A regular element with nonzero residue can serve as a denominator in the valuation ring. -/
 private theorem Geometry.div_mem_of_residue_ne_zero (P : Point k K) (a b : P.val)
     (hb : IsLocalRing.residue P.val b ≠ 0) : (a : K) / (b : K) ∈ P.val := by
   have hunit := (IsLocalRing.residue_ne_zero_iff_isUnit b).mp hb
@@ -185,41 +182,43 @@ theorem residue_algebraic (hK : Algebra.trdeg k K = 1) (P : Point k K) :
     rw [Geometry.residue_aeval]
     exact fun hzero ↦ hz ⟨q, hq, hzero⟩
   have : Algebra.IsAlgebraic E K := algebraic_over_parameter hK htr
-  obtain ⟨t, ht⟩ := Geometry.exists_small_unit P
+  obtain ⟨t, ht⟩ := P.exists_small_unit
   exact ht.ne (ValuationExt.valuation_eq_one_of_isAlgebraic hE
     (Algebra.IsAlgebraic.isAlgebraic (R := E) (t : K)) t.ne_zero)
 
+/-- Rational classes from the base field have zero value at every horizontal point. -/
+theorem vq_eq_zero_of_mem_constants (Q : Point k K) {w : VQ K}
+    (hw : w ∈ LinearMap.range (push (algebraMap k K))) : vq Q w = 0 := by
+  obtain ⟨c, rfl⟩ := hw
+  obtain ⟨n, u, -, rfl⟩ := VOf.exists_eq_inv_smul_cls c
+  rw [← ratCls_units, map_smul, push_ratCls, map_smul]
+  let y : Kˣ := Units.map (algebraMap k K).toMonoidHom u
+  change (n : ℚ)⁻¹ • vq Q (ratCls (y : K)) = 0
+  rw [(vq_eq_zero Q y).mpr (Valuation.IsTrivialOn.eq_one _ u.ne_zero), smul_zero]
+
 /-- §1 of `notes/rational-general.md` (WP1). The intersection of the value kernels consists of
-rational constant classes. -/
+rational constant classes when the base is relatively algebraically closed. -/
 theorem constants_iff (ek : IsIntegrallyClosedIn k K) (w : VQ K) :
     w ∈ LinearMap.range (push (algebraMap k K)) ↔ ∀ Q : Point k K, vq Q w = 0 := by
-  constructor
-  · rintro ⟨c, rfl⟩ Q
-    obtain ⟨n, u, hn, hu⟩ := VOf.exists_nsmul_eq_cls c
-    have hnq : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
+  refine Iff.intro (fun hw Q ↦ vq_eq_zero_of_mem_constants Q hw) ?_
+  intro h
+  obtain ⟨n, u, hn, hu⟩ := VOf.exists_eq_inv_smul_cls w
+  have hall (Q : Point k K) : Q.val.valuation u = 1 := by
+    apply (vq_eq_zero Q u).mp
+    have hnq : (n : ℚ)⁻¹ ≠ 0 := inv_ne_zero (by exact_mod_cast hn.ne')
     apply (smul_right_injective _ hnq)
-    change (n : ℚ) • vq Q (push (algebraMap k K) c) = (n : ℚ) • (0 : G Q)
-    rw [smul_zero, Nat.cast_smul_eq_nsmul, ← map_nsmul, ← map_nsmul, hu, ← ratCls_units,
-      push_ratCls]
-    exact (vq_eq_zero Q (Units.map (algebraMap k K).toMonoidHom u)).mpr
-      (Valuation.IsTrivialOn.eq_one _ u.ne_zero)
-  · intro h
-    obtain ⟨n, u, hn, hu⟩ := VOf.exists_eq_inv_smul_cls w
-    have hall (Q : Point k K) : Q.val.valuation u = 1 := by
-      apply (vq_eq_zero Q u).mp
-      have hnq : (n : ℚ)⁻¹ ≠ 0 := inv_ne_zero (by exact_mod_cast hn.ne')
-      apply (smul_right_injective _ hnq)
-      change (n : ℚ)⁻¹ • vq Q (ratCls (u : K)) = (n : ℚ)⁻¹ • (0 : G Q)
-      rw [smul_zero, ← map_smul, ratCls_units, ← hu]
-      exact h Q
-    have ha : IsAlgebraic k (u : K) := by
-      by_contra htr
-      obtain ⟨Q, hQ⟩ := exists_over (show Transcendental k (u : K) from htr) (0 : k)
-      exact (show Q.val.valuation (u : K) < 1 by simpa using hQ).ne (hall Q)
-    obtain ⟨c, hc⟩ := IsIntegrallyClosedIn.algebraMap_eq_of_integral ha.isIntegral
-    refine ⟨(n : ℚ)⁻¹ • ratCls c, ?_⟩
-    rw [map_smul, push_ratCls, hc, ratCls_units, ← hu]
+    change (n : ℚ)⁻¹ • vq Q (ratCls (u : K)) = (n : ℚ)⁻¹ • (0 : G Q)
+    rw [smul_zero, ← map_smul, ratCls_units, ← hu]
+    exact h Q
+  have ha : IsAlgebraic k (u : K) := by
+    by_contra htr
+    obtain ⟨Q, hQ⟩ := exists_over (show Transcendental k (u : K) from htr) (0 : k)
+    exact (show Q.val.valuation (u : K) < 1 by simpa using hQ).ne (hall Q)
+  obtain ⟨c, hc⟩ := IsIntegrallyClosedIn.algebraMap_eq_of_integral ha.isIntegral
+  refine ⟨(n : ℚ)⁻¹ • ratCls c, ?_⟩
+  rw [map_smul, push_ratCls, hc, ratCls_units, ← hu]
 
+/-- A parameter lifts to the valuation ring at each point over its prescribed base value. -/
 private theorem Geometry.lift_over (Q : Point k K) {f : K} {e : k} (hQ : Over Q f e) :
     ∃ y : Q.val, (y : K) = f ∧ IsLocalRing.residue Q.val y = algebraMap k (κ Q) e := by
   let z : Q.val := ⟨f - algebraMap k K e, ValuationExt.mem_of_valuation_lt_one hQ⟩
@@ -231,6 +230,8 @@ private theorem Geometry.lift_over (Q : Point k K) {f : K} {e : k} (hQ : Over Q 
   · rw [map_add, hz, zero_add]
     rfl
 
+/-- A common polynomial denominator ensures regularity of an algebraic element at every point
+over a base value where the denominator is nonzero. -/
 private theorem Geometry.exists_denominator {f a : K}
     (ha : IsAlgebraic (IntermediateField.adjoin k {f}) a) :
     ∃ b : k[X], b ≠ 0 ∧ ∀ (e : k), b.eval e ≠ 0 →

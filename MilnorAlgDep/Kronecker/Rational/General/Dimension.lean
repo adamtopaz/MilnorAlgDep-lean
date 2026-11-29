@@ -24,6 +24,7 @@ open MilnorAlgDep.Kronecker MilnorAlgDep.Kronecker.RationalCurve
 
 variable {K L : Type*} [Field K] [Field L] [CharZero K] [CharZero L]
 
+/-- In characteristic zero, independence over the prime subfield is independence over ℚ. -/
 private theorem dimension_algebraicIndependent_bot_iff {ι : Type*} {x : ι → K} :
     AlgebraicIndependent (⊥ : Subfield K) x ↔ AlgebraicIndependent ℚ x :=
   algebraicIndependent_ringHom_iff_of_comp_eq (Subfield.botEquivRat K).symm (RingHom.id K)

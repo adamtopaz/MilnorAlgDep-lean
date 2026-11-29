@@ -3,12 +3,12 @@ module
 public import Mathlib.RingTheory.Polynomial.ContentIdeal
 public import MilnorAlgDep.Kronecker.PolynomialPair.Descent
 public import MilnorAlgDep.Kronecker.Rational.Fiber
-public import MilnorAlgDep.Kronecker.Rational.General.Interfaces
+public import MilnorAlgDep.Kronecker.Rational.General.Geometry
 
 /-!
 # A polynomial relation on transported constant classes
 
-Lemma 2 of `notes/rational-curves.md`.
+Lemma 2 of `notes/rational-curves.md` and §2 of `notes/rational-general.md`.
 -/
 
 @[expose] public section
@@ -39,8 +39,8 @@ private theorem comp_evalPair {R S T : Type*} [CommRing R] [CommRing S] [CommRin
       using Polynomial.hom_eval₂ p i j x
   · simp [evalPair]
 
-/-- A pair of functions satisfies a primitive relation in the second variable if the first
-function is transcendental over the constants. -/
+/-- In transcendence degree one, a pair of functions satisfies a primitive relation in the
+second variable if the first function is transcendental over the constants. -/
 private theorem exists_primitive_relation (hL : Algebra.trdeg l L = 1) {x : L}
     (hx : Transcendental l x) (y : L) :
     ∃ J : Polynomial (Polynomial l), J.IsPrimitive ∧ evalPair (algebraMap l L) x y J = 0 := by
@@ -146,6 +146,29 @@ theorem exists_pair_representatives (v w : VQ L) :
   · rw [Units.val_pow_eq_pow_val, ratCls_pow, ratCls_units, ← hg, smul_smul, Nat.mul_comm n m]
   · rw [Units.val_pow_eq_pow_val, ratCls_pow, ratCls_units, ← hh, smul_smul]
 
+/-- Transport across the constant square preserves transcendence of representatives of
+nonzero multiples of rational classes. -/
+theorem transcendental_of_transport {ψ : VQ K ≃ₗ[ℚ] VQ L} {α : VQ k ≃ₗ[ℚ] VQ l}
+    (commutes : ∀ w, ψ (push (algebraMap k K) w) = push (algebraMap l L) (α w))
+    (el : IsIntegrallyClosedIn l L) {f : K} (hf : Transcendental k f)
+    {g : L} {N : ℕ} (hN : 0 < N) (hg : ratCls g = N • ψ (ratCls f)) :
+    Transcendental l g := by
+  intro hAlg
+  obtain ⟨c, hc⟩ := IsIntegrallyClosedIn.algebraMap_eq_of_integral hAlg.isIntegral
+  have hNq : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  let v := (N : ℚ)⁻¹ • ratCls c
+  have hv : push (algebraMap l L) v = ψ (ratCls f) := by
+    change push (algebraMap l L) ((N : ℚ)⁻¹ • ratCls c) = ψ (ratCls f)
+    rw [map_smul, push_ratCls, hc, hg, ← Nat.cast_smul_eq_nsmul ℚ, smul_smul,
+      inv_mul_cancel₀ hNq, one_smul]
+  have hfconst : push (algebraMap k K) (α.symm v) = ratCls f := by
+    apply ψ.injective
+    rw [commutes, LinearEquiv.apply_symm_apply, hv]
+  obtain ⟨Q, hQ⟩ := exists_over hf 0
+  have hsmall : Q.val.valuation f < 1 := by simpa only [Over, map_zero, sub_zero] using hQ
+  let u := Units.mk0 f hf.ne_zero
+  exact hsmall.ne ((vq_eq_zero Q u).mp (vq_eq_zero_of_mem_constants Q ⟨α.symm v, hfconst⟩))
+
 /-- A fibre of a function is a fibre of its complement at the complementary value. -/
 theorem complement_fibre (Q : Point k K) {f : K} {e : k} (h : Over Q f e) :
     Over Q (1 - f) (1 - e) := by
@@ -162,7 +185,7 @@ variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
 /-- §2 of `notes/rational-general.md` (WP5). Fibre tests for a fixed pair of representatives give
 the polynomial phase relation on constants. -/
-theorem phase_of_tests [CharZero k] {α : VQ k ≃ₗ[ℚ] VQ l} (i : l →+* D)
+theorem phase_of_tests {α : VQ k ≃ₗ[ℚ] VQ l} (i : l →+* D)
     {f : K} {g h : Lˣ} {N : ℕ} (hN : 0 < N) (hg : ratCls (g : L) = N • ψ (ratCls f))
     (hh : ratCls (h : L) = N • ψ (ratCls (1 - f))) (hgtr : Transcendental l (g : L))
     (hL : Algebra.trdeg l L = 1)
@@ -212,7 +235,7 @@ namespace MilnorAlgDep.Kronecker.RationalCurve
 
 open TauCeti
 open RationalGeneral (ofPlace phase_of_tests fibre_rule_of_curve κ Over)
-open RationalGeneral.PhaseRelationProof (exists_pair_representatives)
+open RationalGeneral.PhaseRelationProof (exists_pair_representatives transcendental_of_transport)
 
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
@@ -229,26 +252,9 @@ theorem phaseRelation_of_horizontal [CharZero k]
   have hfconst : f ∉ FunctionFieldCurve.constants k K := by
     rintro ⟨c, rfl⟩
     exact hf (isAlgebraic_algebraMap c)
-  have hf₀ : f ≠ 0 := fun hf₀ ↦ hfconst (hf₀ ▸ zero_mem _)
   obtain ⟨N, g, h, hN, hg, hh⟩ :=
     exists_pair_representatives (ψ (ratCls f)) (ψ (ratCls (1 - f)))
-  have hgtr : Transcendental l (g : L) := by
-    intro halg
-    obtain ⟨c, hc⟩ := (hL.isAlgebraic_iff_mem_range_algebraMap hL el).mp halg
-    have hNq : (N : ℚ) ≠ 0 := by exact_mod_cast hN.ne'
-    let v := (N : ℚ)⁻¹ • ratCls c
-    have hv : push (algebraMap l L) v = ψ (ratCls f) := by
-      change push (algebraMap l L) ((N : ℚ)⁻¹ • ratCls c) = ψ (ratCls f)
-      rw [map_smul, push_ratCls, hc, hg, ← Nat.cast_smul_eq_nsmul ℚ, smul_smul,
-        inv_mul_cancel₀ hNq, one_smul]
-    have hfc : ratCls f = push (algebraMap k K) (C.α.symm v) := by
-      apply ψ.injective
-      rw [C.commutes, LinearEquiv.apply_symm_apply, hv]
-    have hmem : ratCls f ∈ constSubmodule (FunctionFieldCurve.constants k K) :=
-      (push_range_constants (l := k) (L := K)) ▸
-        (show ratCls f ∈ LinearMap.range (push (algebraMap k K)) from ⟨C.α.symm v, hfc.symm⟩)
-    rw [ratCls_of_ne_zero hf₀] at hmem
-    exact hfconst ((cls_mem_constSubmodule_iff DK (Units.mk0 f hf₀)).mp hmem)
+  have hgtr := transcendental_of_transport C.commutes el hf hN hg
   refine phase_of_tests i hN hg hh hgtr hL.trdeg_eq_one ?_
   intro e
   have hnotconst : f - algebraMap k K e ∉ FunctionFieldCurve.constants k K := by

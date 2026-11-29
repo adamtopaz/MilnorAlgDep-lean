@@ -36,21 +36,14 @@ theorem eq_of_vq_kernel {P Q : Point k K}
   rw [ValuationSubring.mem_unitGroup_iff, ValuationSubring.mem_unitGroup_iff,
     ← vq_eq_zero P, ← vq_eq_zero Q, ← LinearMap.mem_ker, h, LinearMap.mem_ker]
 
+/-- A nonzero element of infinite order has nonzero rational class. -/
 private theorem correspondence_cls_ne_zero {x : K} (hx : x ≠ 0) (hnt : NotTorsion x) :
     ratCls x ≠ 0 := by
   intro h
   obtain ⟨n, hn, hn1⟩ := (ratCls_eq_zero_iff hx).mp h
   exact hnt n hn hn1
 
-private theorem correspondence_const_value (P : Point l L) {w : VQ L}
-    (hw : w ∈ LinearMap.range (push (algebraMap l L))) : vq P w = 0 := by
-  obtain ⟨c, rfl⟩ := hw
-  obtain ⟨n, x, _, rfl⟩ := VOf.exists_eq_inv_smul_cls c
-  rw [← ratCls_units, map_smul, push_ratCls, map_smul]
-  let y : Lˣ := Units.map (algebraMap l L).toMonoidHom x
-  change (n : ℚ)⁻¹ • vq P (ratCls (y : L)) = 0
-  rw [(vq_eq_zero P y).mpr (Valuation.IsTrivialOn.eq_one _ x.ne_zero), smul_zero]
-
+/-- A rational constant class is zero if its image modulo principal units is zero. -/
 private theorem correspondence_const_eq_zero (P : Point l L) {w : VQ L}
     (hw : w ∈ LinearMap.range (push (algebraMap l L))) (h : uq P w = 0) : w = 0 := by
   obtain ⟨c, rfl⟩ := hw
@@ -88,7 +81,7 @@ theorem prime_constants [CharZero l] [CharZero K]
     have hx1 : 1 - x ≠ 0 := sub_ne_zero.mpr (fun h ↦ hnt 1 one_ne_zero (by simp [← h]))
     refine (constants_iff el _).mpr fun P ↦ ?_
     obtain ⟨d⟩ := coordinate_nonempty hL P
-    have hval : vq P (ψ (ratCls x)) = 0 := correspondence_const_value P hx
+    have hval : vq P (ψ (ratCls x)) = 0 := vq_eq_zero_of_mem_constants P hx
     have hunit : uq P (ψ (ratCls x)) ≠ 0 := by
       intro hu
       have hx' := correspondence_const_eq_zero P hx hu
@@ -173,7 +166,7 @@ theorem point_under [CharZero K] (hK : Algebra.trdeg ℚ K = 1)
       obtain ⟨a, ha⟩ := hc'
       change m (VOf.cls ⊥ (.ofMul c)) = 0
       rw [← ratCls_units, ← ha]
-      exact (hm_zero _).mpr (correspondence_const_value P (hc a)))
+      exact (hm_zero _).mpr (vq_eq_zero_of_mem_constants P (hc a)))
     (by
       intro c hc' hu
       rw [Subfield.bot_eq_of_charZero] at hc'
@@ -234,6 +227,7 @@ theorem point_under [CharZero K] (hK : Algebra.trdeg ℚ K = 1)
   ext w
   simpa only [LinearMap.mem_ker] using (hQ'.1 w).trans (hvalue w).symm
 
+/-- Two surjective linear maps with the same kernel identify their targets. -/
 private theorem correspondence_quotient_equiv {E F G : Type*}
     [AddCommGroup E] [Module ℚ E] [AddCommGroup F] [Module ℚ F] [AddCommGroup G] [Module ℚ G]
     (f : E →ₗ[ℚ] F) (g : E →ₗ[ℚ] G) (hf : Function.Surjective f) (hg : Function.Surjective g)

@@ -23,6 +23,7 @@ variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
 namespace LocalAction
 
+/-- The field isomorphism sends source valuation units to target valuation units and vice versa. -/
 private theorem valuation_unit_iff (C : Horizontal k l ψ) (τ : K ≃+* L) {r : ℚ} (hr : r ≠ 0)
     (hτ : ∀ x, ψ (ratCls x) = r • ratCls (τ x)) (P : Point l L) (x : Kˣ) :
     (C.π P).val.valuation x = 1 ↔ P.val.valuation (τ (x : K)) = 1 := by
@@ -35,6 +36,7 @@ private theorem valuation_unit_iff (C : Horizontal k l ψ) (τ : K ≃+* L) {r :
   rw [← (C.atPair P).onValue.map_eq_zero_iff, h, smul_eq_zero]
   simp [hr]
 
+/-- The source point has the valuation ring obtained by pulling back the target ring. -/
 private theorem pullback (C : Horizontal k l ψ) (τ : K ≃+* L) {r : ℚ} (hr : r ≠ 0)
     (hτ : ∀ x, ψ (ratCls x) = r • ratCls (τ x)) (P : Point l L) :
     (C.π P).val = P.val.comap (τ : K →+* L) := by
@@ -63,12 +65,8 @@ theorem common_sign (C : Horizontal k l ψ) (τ : K ≃+* L) {r : ℚ} (hr : r �
         0 < c / r := by
   have hR := LocalAction.pullback C τ hr hτ P
   refine ⟨hR, fun c hc ↦ ?_⟩
-  have hNontrivial : (C.π P).val.valuation.IsNontrivial := by
-    simpa [ValuationSubring.eq_top_iff] using (C.π P).property.1
-  obtain ⟨z, hz0, hz⟩ := hNontrivial.exists_lt_one
-  let x : Kˣ := Units.mk0 z hz0
+  obtain ⟨x, hx⟩ := (C.π P).exists_small_unit
   let y := Units.map (τ : K →+* L).toMonoidHom x
-  have hx : (C.π P).val.valuation (x : K) < 1 := hz
   have hy : P.val.valuation (y : L) < 1 := by
     rw [← P.val.mem_nonunits_iff, P.val.mem_nonunits_iff_or]
     right

@@ -5,11 +5,13 @@ public import MilnorAlgDep.Kronecker.Rational.FunctionField
 public import MilnorAlgDep.Kronecker.Rational.Theorem
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.Main
 public import MilnorAlgDep.Kronecker.Rational.General.Evaluation
+public import MilnorAlgDep.Kronecker.Rational.General.Geometry
 
 /-!
 # Fibre correspondence and specialization along places
 
-Lemmas 1 and 6 of `notes/rational-curves.md`.
+Lemmas 1 and 6 of `notes/rational-curves.md`, with adapters for the valuation-ring
+and sampling interfaces of `notes/rational-general.md`.
 -/
 
 @[expose] public section
@@ -246,19 +248,19 @@ theorem fibre_rule_of_curve {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
 /-- §6 of `notes/rational-general.md` (WP4). A curve correspondence supplies a sample at distinct
 constant values of a nonconstant parameter. -/
-theorem sample_of_curve [CharZero k] (hK : TauCeti.IsFunctionField k K)
+theorem sample_of_curve (hK : TauCeti.IsFunctionField k K)
     (hL : TauCeti.IsFunctionField l L) (ek : IsIntegrallyClosedIn k K)
     (C : RationalCurve.Horizontal (k := k) (l := l) ψ) {f : K}
     (hf : f ∉ (algebraMap k K).fieldRange) {e : ℕ → k} (he : Function.Injective e)
     (i : l →+* D) (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ cofinite) :
     Nonempty (Sample ψ C.α f e i U) := by
+  have hftr : Transcendental k f := fun ha ↦
+    hf (IsIntegrallyClosedIn.algebraMap_eq_of_integral ha.isIntegral)
   have hzero (n : ℕ) :
       ∃ Q : TauCeti.Place k K, Q.valuation (f - algebraMap k K (e n)) < 1 := by
-    apply (functionFieldCurveData k K hK ek).exists_v_lt_one
-    intro h
-    apply hf
-    change f ∈ FunctionFieldCurve.constants k K
-    simpa only [sub_add_cancel] using add_mem h (FunctionFieldCurve.algebraMap_mem_constants (e n))
+    obtain ⟨Q, hQ⟩ := exists_over hftr (e n)
+    obtain ⟨p, rfl⟩ := (ofPlace_bijective hK).2 Q
+    exact ⟨p, (fiber_valuation_equiv p).lt_one_iff_lt_one.2 hQ⟩
   choose Q hQ using hzero
   let P (n : ℕ) : TauCeti.Place l L := C.π.symm (Q n)
   have hPinj : Function.Injective P := by

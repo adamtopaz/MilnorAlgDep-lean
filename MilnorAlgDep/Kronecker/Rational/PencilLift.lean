@@ -66,7 +66,7 @@ private theorem exists_phase_of_sampled_power {ψ : VQ K ≃ₗ[ℚ] VQ L}
   simpa [a, hn] using (hlocal n hn).choose_spec.2
 
 /-- The natural powers of two are distinct in characteristic zero. -/
-private theorem two_pow_injective (A : Type*) [Field A] [CharZero A] :
+theorem two_pow_injective (A : Type*) [Field A] [CharZero A] :
     Function.Injective fun n : ℕ ↦ (2 : A) ^ n := by
   intro m n h
   apply pow_right_injective₀ (by decide : (0 : ℕ) < 2) (by decide : (2 : ℕ) ≠ 1)
@@ -245,7 +245,6 @@ private theorem sampled_pairLift_eq {ψ : VQ K ≃ₗ[ℚ] VQ L}
   exact eq_of_scaled_complements hT (halg hT.ne_zero ha hga) (halg hT₁ hb hhb)
     (div_mul_cancel₀ _ hT.ne_zero).symm (div_mul_cancel₀ _ hT₁).symm
 
-
 end PencilLiftProof
 
 open PencilLiftProof
@@ -254,7 +253,7 @@ variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
 section Pencil
 
-variable [CharZero k] [CharZero l] {α : VQ k ≃ₗ[ℚ] VQ l} (σ : k ≃+* l)
+variable {α : VQ k ≃ₗ[ℚ] VQ l} (σ : k ≃+* l)
 variable {s : ℚ} (hc : ∀ c : k, α (ratCls c) = s • ratCls (σ c))
 variable {f : K} {i : l →+* D} {U : Ultrafilter ℕ} (hU : (U : Filter ℕ) ≤ cofinite)
 variable (S : Sample ψ α f (fun n ↦ (2 : k) ^ n) i U)
@@ -269,6 +268,8 @@ theorem recover_in_adjoin (hL : Algebra.trdeg l L = 1) (el : IsIntegrallyClosedI
       Transcendental l t ∧ IsOfFinOrder u ∧ IsOfFinOrder v ∧
       (g : L) = algebraMap l L (u : l) * t ^ m ∧
       (h : L) = algebraMap l L (v : l) * (1 - t) ^ m := by
+  let : CharZero l := i.charZero
+  let : CharZero k := σ.toRingHom.charZero
   let e : ℕ → k := fun n ↦ (2 : k) ^ n
   have he₀ : ∀ᶠ n in (U : Filter ℕ), e n ≠ 0 :=
     Eventually.of_forall fun n ↦ pow_ne_zero n two_ne_zero
@@ -405,6 +406,7 @@ satisfy exact translation under the same sample. -/
 theorem translate_of_sample (hs : 0 < s) {t t' : L} (c : k)
     (ht : PairLift ψ s f t) (ht' : PairLift ψ s (f + algebraMap k K c) t') :
     t' = t + algebraMap l L (σ c) := by
+  let : CharZero k := (i.comp σ.toRingHom).charZero
   let e : ℕ → k := fun n ↦ (2 : k) ^ n
   let e' : ℕ → k := fun n ↦ e n + c
   have he : Function.Injective e := two_pow_injective k

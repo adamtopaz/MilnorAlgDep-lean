@@ -116,6 +116,13 @@ theorem vq_eq_zero (P : Point k K) (x : Kˣ) :
     vq P (ratCls (x : K)) = 0 ↔ P.val.valuation x = 1 := by
   rw [ratCls_units, MilnorAlgDep.Tame.val_cls_eq_zero_iff, ValuationSubring.mem_unitGroup_iff]
 
+/-- Every proper valuation ring has a nonzero element in its maximal ideal. -/
+theorem Point.exists_small_unit (P : Point k K) : ∃ t : Kˣ, P.val.valuation t < 1 := by
+  have h := P.property.1
+  rw [Ne, ValuationSubring.eq_top_iff, not_not, Valuation.isNontrivial_iff_exists_lt_one] at h
+  obtain ⟨t, ht₀, ht⟩ := h
+  exact ⟨Units.mk0 t ht₀, ht⟩
+
 /-- §§1 and 6 of `notes/rational-general.md` (WP0). Regular elements reduce by the residue map,
 which restricts to the base embedding on constants. -/
 theorem value_spec (P : Point k K) :
