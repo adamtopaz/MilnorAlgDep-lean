@@ -29,7 +29,7 @@ This file is the shared source of truth. The supervisor keeps the status table c
 
 ```
 MilnorAlgDep/
-  Heights/              number fields with height (see Heights/README.md)
+  Heights/              number fields and global function fields with height (see Heights/README.md)
   Foundations/          setting l ⊆ L, the group V_{L|l}, classes [a], (V1)-(V3),
                         points Q_a, algebraic (in)dependence in V            (Section 2.1-2.3)
   Standard/             (S1)-(S3), Lemma 2.2 (eigenvalue lemma), Lemma 3.1   (Sections 2.4, 3)
@@ -113,6 +113,22 @@ Rational degree-two vanishing is formalized for `ℚ` and for `ℚ(i)`
 [tate-rational-heights]: MilnorAlgDep/Kronecker/Tate.lean
 
 [Module guide and proof map](MilnorAlgDep/Heights/README.md)
+
+### Global function fields
+
+For one-variable function fields `K/k` and `L/l` over exact finite constant fields, an
+isomorphism of the groups of field units modulo all constants that scales the pole-degree
+height by a positive factor determines a unique pair of a place bijection and a common sign
+matching the normalized orders. The factor is one, and the matched place degrees,
+constant-field sizes and genera agree (`Heights.FunctionField.places_of_height`).
+For subgroups of the constant units on each side, a graded isomorphism of the integral Milnor
+rings modulo those subgroups whose degree-one map scales the same height by a positive factor
+also has factor one. There is exactly one pair of a field isomorphism and a grading sign
+such that the field isomorphism identifies the subgroups and the pair induces the given
+graded isomorphism
+(`Heights.FunctionField.reconstruction`).
+
+[Module guide and proof map](MilnorAlgDep/Heights/FunctionField/README.md)
 
 ## The Kronecker programme (blueprint Sections 9–12)
 
@@ -243,6 +259,8 @@ they appear.
   Their constant fields differ. Nonisomorphic perfect fields of transcendence degree one over
   `𝔽_p` can have isomorphic absolute integral Milnor rings. Which restrictions on the fields,
   or which additional data, suffice for reconstruction?
+  For global function fields over exact finite constants, the pole-degree height on degree one
+  suffices with the integral ring (`Heights.FunctionField.reconstruction`).
   For the rational-function-field computation, see Milnor, *Algebraic K-theory and quadratic
   forms*, [Theorem 2.3][milnor-rational-function-field].
   [Written counterexamples](notes/reconstruction-counterexamples.md)

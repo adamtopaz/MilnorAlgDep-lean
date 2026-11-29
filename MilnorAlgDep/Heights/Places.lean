@@ -1,9 +1,9 @@
 module
 
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
-public import Mathlib.RingTheory.Localization.FractionRing
 public import MilnorAlgDep.Heights.Geometry
 public import MilnorAlgDep.Heights.Realification
+public import MilnorAlgDep.Heights.SpanMass
 
 /-!
 # The place correspondence from height
@@ -36,61 +36,6 @@ private theorem log_span :
     exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self x))
   | add a b ha hb => exact map_add E a b ▸ Submodule.add_mem _ ha hb
 
-/-- The mass of a finite linear combination is continuous in its real coefficients. -/
-private theorem continuous_mass_sum {I ι : Type*} [Fintype ι] (z : ι → X I) :
-    Continuous (fun r : ι → ℝ ↦ mass (∑ i, r i • z i)) := by
-  classical
-  -- This support bound works for every tuple of coefficients.
-  let s := Finset.univ.biUnion fun i ↦ (z i).val.support
-  have heval (r : ι → ℝ) (j : I) :
-      (∑ i, r i • z i).val j = ∑ i, r i * (z i).val j := by
-    simp [smul_eq_mul]
-  have hsupport (r : ι → ℝ) : (∑ i, r i • z i).val.support ⊆ s := by
-    intro j hj
-    by_contra hnot
-    apply Finsupp.mem_support_iff.mp hj
-    rw [heval]
-    refine Finset.sum_eq_zero fun i hi ↦ ?_
-    have hji : j ∉ (z i).val.support :=
-      fun hmem ↦ hnot (Finset.mem_biUnion.mpr ⟨i, hi, hmem⟩)
-    rw [Finsupp.notMem_support_iff.mp hji, mul_zero]
-  have hmass (r : ι → ℝ) :
-      mass (∑ i, r i • z i) = (∑ j ∈ s, |∑ i, r i * (z i).val j|) / 2 := by
-    simp only [mass, Finsupp.sum_of_support_subset _ (hsupport r) _ (fun _ _ ↦ abs_zero), heval]
-  simp_rw [hmass]
-  exact (continuous_finsetSum s fun j _ ↦
-    (continuous_finsetSum Finset.univ fun i _ ↦
-      (continuous_apply i).mul continuous_const).abs).div_const 2
-
-/-- A linear equivalence scaling the mass of every group logarithm scales the mass of all their
-finite real linear combinations by the same factor. -/
-private theorem mass_sum_log (A : X (Places K) ≃ₗ[ℝ] X (Places L)) {c : ℝ}
-    (h : ∀ x : Additive (G K), mass (A (logVector K x)) = c * mass (logVector K x))
-    {ι : Type*} [Fintype ι] (x : ι → Additive (G K)) (r : ι → ℝ) :
-    mass (A (∑ i, r i • logVector K (x i))) = c * mass (∑ i, r i • logVector K (x i)) := by
-  have hleft : Continuous (fun r : ι → ℝ ↦ mass (A (∑ i, r i • logVector K (x i)))) := by
-    simpa only [map_sum, map_smul] using continuous_mass_sum (fun i ↦ A (logVector K (x i)))
-  have hright : Continuous (fun r : ι → ℝ ↦ c * mass (∑ i, r i • logVector K (x i))) :=
-    continuous_const.mul (continuous_mass_sum _)
-  have hdense : DenseRange (fun q : ι → ℚ ↦ fun i ↦ (q i : ℝ)) :=
-    DenseRange.piMap (fun _ ↦ Rat.denseRange_cast)
-  refine isClosed_property hdense (isClosed_eq hleft hright) (fun q ↦ ?_) r
-  -- A positive common denominator turns the combination into one group element.
-  obtain ⟨d, hd⟩ := IsLocalization.exist_integer_multiples_of_finite (Submonoid.pos ℤ) q
-  choose n hn using hd
-  have hcoeff (i : ι) : (d.val : ℝ) * (q i : ℝ) = (n i : ℝ) := by
-    have hi : (d.val : ℚ) * q i = (n i : ℚ) := by
-      simpa [Algebra.smul_def] using (hn i).symm
-    exact_mod_cast hi
-  have hdpos : (0 : ℝ) < d.val := Int.cast_pos.mpr d.property
-  let z := ∑ i, (q i : ℝ) • logVector K (x i)
-  have hz : (d.val : ℝ) • z = logVector K (∑ i, n i • x i) := by
-    simp only [z, Finset.smul_sum, smul_smul, hcoeff, map_sum, map_zsmul, Int.cast_smul_eq_zsmul]
-  have hm := h (∑ i, n i • x i)
-  rw [← hz, map_smul, mass_smul, mass_smul, abs_of_pos hdpos] at hm
-  change mass (A z) = c * mass z
-  exact mul_left_cancel₀ hdpos.ne' (by simpa only [mul_left_comm c (d.val : ℝ)] using hm)
-
 end Places
 
 /-- A height similarity on the quotient groups extends to a linear mass similarity with the same
@@ -108,14 +53,7 @@ theorem extend_similarity (u : G K ≃* G L) {c : ℝ}
   have hA (x : G K) : A (logVector K (.ofMul x)) = logVector L (.ofMul (u x)) := by
     rw [← hE, ← hF]
     simp [A, U]
-  refine ⟨A, hA, fun z ↦ ?_⟩
-  have hz : z ∈ Submodule.span ℝ (Set.range (logVector K)) := by
-    rw [Places.log_span]
-    exact Submodule.mem_top
-  obtain ⟨r, rfl⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hz
-  simp only [Finsupp.sum]
-  rw [← Finset.sum_coe_sort]
-  refine Places.mass_sum_log A (fun x ↦ ?_) (fun i : r.support ↦ i.val) (fun i ↦ r i.val)
+  refine ⟨A, hA, mass_on_span (logVector K) Places.log_span A (fun x ↦ ?_)⟩
   change mass (A (logVector K (.ofMul x.toMul))) = c * mass (logVector K (.ofMul x.toMul))
   rw [hA x.toMul, log_mass, log_mass, h]
 

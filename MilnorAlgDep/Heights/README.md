@@ -60,6 +60,8 @@ Lean names below are in `MilnorAlgDep.Heights` unless otherwise qualified.
   `log_realification` using `logVector_mk`, `principal_powers`, `unit_kernel` and the
   Dirichlet lattice basis. Separately, `log_mass` identifies mass with height for
   `extend_similarity`.
+- `SpanMass.lean` proves `mass_on_span` for an additive homomorphism whose range spans
+  the real zero-sum space. Both the number-field and the function-field proofs use it.
 - `Places.lean` extends the height identity to the realification in `extend_similarity`.
   With `finite_coord`, `infinite_coord` and `places_infinite` from `Coordinates.lean`,
   `places_of_height` distinguishes the two kinds of places. `matched_orders` extracts the
@@ -112,3 +114,9 @@ Kummer–Dedekind (`NumberField.Ideal.primesOverSpanEquivMonicFactorsMod` and it
 formula), the Galois action on primes (`Ideal.inertiaDeg_eq_of_isGaloisGroup`,
 `Ideal.exists_comap_galRestrict_eq`), and Mathlib's Chinese remainder and Lagrange
 interpolation results. The principal-unit test uses the project's relative integral tame symbol.
+
+## Global function fields
+
+`FunctionField/` treats one-variable function fields over exact finite constant fields.
+The height there is the degree of the pole divisor over those constants.
+[Statements and proof map](FunctionField/README.md)
