@@ -35,6 +35,8 @@ be algebraic over `ℚ`.
 ## Main statements
 
 * `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`: the theorem.
+* `MilnorKQ.eq_of_degScale_comp_map_eq`, `MilnorKQ.existsUnique_eq_degScale_comp_map_ratFunc`:
+  `τ` and `r` are unique.
 * `MilnorKQ.nonempty_algEquiv_ratFunc_iff`: `𝒦_*(k(t)) ≅ 𝒦_*(l(t))` as graded `ℚ`-algebras if and
   only if `k(t) ≅ l(t)`.
 * `MilnorKQ.isGraded_iff_ratFunc_rat`: the graded automorphisms of `𝒦_*(ℚ(t))` are exactly the
@@ -211,6 +213,96 @@ theorem exists_eq_degScale_comp_map_ratFunc [Algebra.IsAlgebraic ℚ k]
     (τ : RatFunc k →+* RatFunc l) bot_le) h2
   rw [mapRingHom_mapRingHom_symm, map_smul, mapRingHom_cls] at h3
   exact h3
+
+/-- Roots of unity of `l(t)` are constants. -/
+theorem mem_constants_of_pow_eq_one {ζ : RatFunc l} {n : ℕ} (hn : n ≠ 0) (h : ζ ^ n = 1) :
+    ζ ∈ constants l := by
+  refine (ratFuncCurveData l).mem_of_isAlgebraic (IsIntegral.isAlgebraic ?_)
+  exact ⟨Polynomial.X ^ n - Polynomial.C 1, Polynomial.monic_X_pow_sub_C 1 hn, by simp [h]⟩
+
+omit [CharZero k] in
+/-- **Uniqueness**: for `r ≠ 0`, `r^deg ∘ τ_* = r'^deg ∘ τ'_*` implies `τ = τ'` and `r = r'`. On
+degree one `r [τ x] = r' [τ' x]`; `x = 2` gives `r = r'`, and then `ρ = τ ∘ τ'⁻¹` multiplies every
+element by a root of unity, which is a constant; comparing `ρ t`, `ρ (t + 1)`, `ρ (c + t)` shows
+that `ρ` fixes `t` and the constants. -/
+theorem eq_of_degScale_comp_map_eq {τ τ' : RatFunc k ≃+* RatFunc l} {r r' : ℚ} (hr : r ≠ 0)
+    (h : (degScale (⊥ : Subgroup (RatFunc l)ˣ) r).comp (map (τ : RatFunc k →+* RatFunc l) bot_le) =
+      (degScale (⊥ : Subgroup (RatFunc l)ˣ) r').comp
+        (map (τ' : RatFunc k →+* RatFunc l) bot_le)) :
+    τ = τ' ∧ r = r' := by
+  have h1 (x : RatFunc k) : r • ratCls (τ x) = r' • ratCls (τ' x) := by
+    have := LinearMap.congr_fun (congrArg degOne h) (ratCls x)
+    rwa [degOne_degScale_comp_map, degOne_degScale_comp_map, LinearMap.smul_apply,
+      LinearMap.smul_apply, mapRingHom_ratCls, mapRingHom_ratCls] at this
+  have hrr' : r = r' := by
+    have h2 := h1 2
+    rw [map_ofNat, map_ofNat, ← sub_eq_zero, ← sub_smul, smul_eq_zero, sub_eq_zero] at h2
+    refine h2.resolve_right fun h0 ↦ ?_
+    obtain ⟨n, hn, h2n⟩ := (ratCls_eq_zero_iff two_ne_zero).1 h0
+    exact notTorsion_two n hn h2n
+  subst hrr'
+  set ρ : RatFunc l ≃+* RatFunc l := τ'.symm.trans τ
+  have hρ (y : RatFunc l) : ρ y = τ (τ'.symm y) := rfl
+  -- `ρ` multiplies every element by a constant root of unity
+  have hζ (y : RatFunc l) (hy : y ≠ 0) : ∃ z : l, ρ y = RatFunc.C z * y := by
+    have h3 := h1 (τ'.symm y)
+    rw [RingEquiv.apply_symm_apply] at h3
+    have h4 := smul_right_injective _ hr h3
+    obtain ⟨ζ, ⟨n, hn, hζn⟩, h5⟩ := (ratCls_eq_ratCls_iff ((map_ne_zero ρ).2 hy) hy).1 h4
+    obtain ⟨z, hz⟩ := mem_constants.mp (mem_constants_of_pow_eq_one hn hζn)
+    exact ⟨z, by rw [h5, ← hz, RatFunc.algebraMap_eq_C]⟩
+  have hlin {a b : l} (h' : RatFunc.C a * RatFunc.X + RatFunc.C b = 0) : a = 0 ∧ b = 0 :=
+    _root_.RatFunc.C_mul_X_add_C_eq_zero_iff.1 h'
+  -- `ρ` fixes `t`
+  have hX : ρ RatFunc.X = RatFunc.X := by
+    obtain ⟨a, ha⟩ := hζ RatFunc.X RatFunc.X_ne_zero
+    obtain ⟨b, hb⟩ := hζ (RatFunc.X + 1) (by
+      rw [← map_one RatFunc.C, ← sub_neg_eq_add, ← map_neg]
+      exact TauCeti.RatFunc.X_sub_C_ne_zero _)
+    rw [map_add, map_one, ha] at hb
+    have := hlin (a := a - b) (b := 1 - b) (by
+      rw [map_sub, map_sub, map_one]
+      linear_combination hb)
+    rw [ha, show a = 1 by linear_combination this.1 - this.2, map_one, one_mul]
+  -- `ρ` fixes the constants
+  have hC (c : l) : ρ (RatFunc.C c) = RatFunc.C c := by
+    rcases eq_or_ne c 0 with rfl | hc
+    · rw [map_zero, map_zero]
+    obtain ⟨z, hz⟩ := hζ (RatFunc.C c) (C_ne_zero hc)
+    obtain ⟨z', hz'⟩ := hζ (RatFunc.C c + RatFunc.X) (by
+      rw [add_comm, ← sub_neg_eq_add, ← map_neg]
+      exact TauCeti.RatFunc.X_sub_C_ne_zero _)
+    rw [map_add, hX, hz] at hz'
+    have := hlin (a := 1 - z') (b := z * c - z' * c) (by
+      rw [map_sub, map_sub, map_one, map_mul, map_mul]
+      linear_combination hz')
+    have hz'1 : z' = 1 := by linear_combination -this.1
+    have hz1 : z = 1 := by
+      have h6 : (z - 1) * c = 0 := by linear_combination this.2 + c * hz'1
+      exact sub_eq_zero.1 ((mul_eq_zero.1 h6).resolve_right hc)
+    rw [hz, hz1, map_one, one_mul]
+  -- so `ρ` is the identity
+  set ρa : RatFunc l ≃ₐ[l] RatFunc l :=
+    { ρ with commutes' := fun c ↦ by rw [RatFunc.algebraMap_eq_C]; exact hC c }
+  have hρa : ρa = AlgEquiv.refl := RatFunc.algEquiv_ext hX
+  refine ⟨RingEquiv.ext fun x ↦ ?_, rfl⟩
+  have := congrArg (fun e : RatFunc l ≃ₐ[l] RatFunc l ↦ e (τ' x)) hρa
+  change ρ (τ' x) = τ' x at this
+  rwa [hρ, RingEquiv.symm_apply_apply] at this
+
+/-- **Existence and uniqueness**: the field isomorphism `τ` and the factor `r` of
+`MilnorKQ.exists_eq_degScale_comp_map_ratFunc` are unique. -/
+theorem existsUnique_eq_degScale_comp_map_ratFunc [Algebra.IsAlgebraic ℚ k]
+    (φ : MilnorKQ (⊥ : Subgroup (RatFunc k)ˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup (RatFunc l)ˣ))
+    (hφ : IsGraded φ.toAlgHom) :
+    ∃! p : (RatFunc k ≃+* RatFunc l) × ℚ, p.2 ≠ 0 ∧
+      φ.toAlgHom =
+        (degScale (⊥ : Subgroup (RatFunc l)ˣ) p.2).comp
+          (map (p.1 : RatFunc k →+* RatFunc l) bot_le) := by
+  obtain ⟨τ, r, hr, h⟩ := exists_eq_degScale_comp_map_ratFunc φ hφ
+  refine ⟨(τ, r), ⟨hr, h⟩, fun ⟨τ', r'⟩ ⟨_, h'⟩ ↦ ?_⟩
+  obtain ⟨hτ, hr'⟩ := eq_of_degScale_comp_map_eq hr (h.symm.trans h')
+  rw [hτ, hr']
 
 /-- **Rational function fields are determined by their rational Milnor rings**: for fields `k`, `l`
 of characteristic `0` with `k` algebraic over `ℚ`, `𝒦_*(k(t))` and `𝒦_*(l(t))` are isomorphic as

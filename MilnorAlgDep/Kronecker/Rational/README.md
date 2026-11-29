@@ -22,7 +22,8 @@ theorem MilnorKQ.exists_eq_degScale_comp_map_ratFunc {k l : Type*} [Field k] [Fi
           (map (τ : RatFunc k →+* RatFunc l) bot_le)
 ```
 
-Corollaries (`Theorem.lean`): `MilnorKQ.nonempty_algEquiv_ratFunc_iff` (`𝒦_*(k(t)) ≅ 𝒦_*(l(t))` as
+Uniqueness of `τ` and `r` (`Theorem.lean`): `MilnorKQ.eq_of_degScale_comp_map_eq`,
+`MilnorKQ.existsUnique_eq_degScale_comp_map_ratFunc`. Corollaries: `MilnorKQ.nonempty_algEquiv_ratFunc_iff` (`𝒦_*(k(t)) ≅ 𝒦_*(l(t))` as
 graded algebras iff `k(t) ≅ l(t)`), `MilnorKQ.isGraded_iff_ratFunc_rat` (the graded automorphisms of
 `𝒦_*(ℚ(t))` are exactly the `r^deg ∘ τ_*`, `r ≠ 0`).
 
@@ -58,7 +59,7 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
 | `Sigma.lean` | `RatFuncCurve.valueAt`; `RatLocalCorrespondence.pt`, `σ₀`, `γ`, `map_C_sub` (evaluation at `P_b`), `γ_eq`, `exists_ringEquiv_σ` (rigidity), `exists_coordinates` | 5 |
 | `RootsOfUnity.lean` | `finite_rootsOfUnity_adjoin`, `exists_eq_C_mul_of_forall_rat` | 6 (arithmetic input) |
 | `Higher.lean` | `map_mem_constSubmodule_iff_of_map_C`; `RatLocalCorrespondence.pt_eq`, `pointInfty_eq`, `weight_eq_one`, `map_ratCls_irreducible`; `eq_self_of_forall_map_C_eq` | 6 |
-| `Theorem.lean` | `MilnorKQ.degOneEquiv`, `MilnorKQ.mapAlgEquiv`; `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, `MilnorKQ.nonempty_algEquiv_ratFunc_iff`, `MilnorKQ.isGraded_iff_ratFunc_rat` | 7 |
+| `Theorem.lean` | `MilnorKQ.degOneEquiv`, `MilnorKQ.mapAlgEquiv`; `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, `MilnorKQ.eq_of_degScale_comp_map_eq`, `MilnorKQ.existsUnique_eq_degScale_comp_map_ratFunc`, `MilnorKQ.nonempty_algEquiv_ratFunc_iff`, `MilnorKQ.isGraded_iff_ratFunc_rat` | 7 |
 
 ## Deviations from the written proof
 
@@ -89,8 +90,6 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
 
 ## Possible follow-ups
 
-* Uniqueness of `τ` and `r` (as in `MilnorK.existsUnique_eq_mapEquiv_ratFunc` for the integral
-  ring).
 * Curves of positive genus: Stage A (`Defs`, `TamePair`, `Constants`, `Local`, `Points`,
   `Milnor`) is generic; what is missing is `AllPlaces` for `functionFieldCurveData` and a
   replacement for steps 3–6, which use the coordinate of the projective line (see the section
