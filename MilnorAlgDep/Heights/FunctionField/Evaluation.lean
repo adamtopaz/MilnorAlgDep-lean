@@ -52,14 +52,50 @@ theorem evalAt_apply {P W : Place k K} (hPW : P ≠ W)
 Stage II, Lemma 9 of `notes/heights-function-fields.md` (FF4). -/
 theorem ker_evalAt {P W : Place k K} (hPW : P ≠ W) :
     (evalAt hPW).ker = (riemannRochSpace (WeilDivisor.ofPoint P - WeilDivisor.ofPoint W)).comap
-      (riemannRochSpace (WeilDivisor.ofPoint P)).subtype := by sorry
+      (riemannRochSpace (WeilDivisor.ofPoint P)).subtype := by
+  ext z
+  rw [LinearMap.mem_ker, Submodule.mem_comap, Submodule.subtype_apply]
+  by_cases hz : (z : K) = 0
+  · rw [show z = 0 from Subtype.ext hz]
+    simp only [map_zero, Submodule.coe_zero, Submodule.zero_mem]
+  rw [evalAt_apply, Kronecker.RationalCurve.value_of_mem W (section_mem_integers hPW z),
+    W.residue_eq_zero_iff_ord_pos hz, mem_riemannRochSpace_iff_neg_le_ord hz]
+  change 0 < W.ord (z : K) ↔ _
+  constructor
+  · intro h Q
+    by_cases hQ : Q = W
+    · subst Q
+      simp only [WeilDivisor.coeff_sub, WeilDivisor.coeff_ofPoint_of_ne hPW.symm,
+        WeilDivisor.coeff_ofPoint_self]
+      omega
+    · simpa only [WeilDivisor.coeff_sub, WeilDivisor.coeff_ofPoint_of_ne hQ, sub_zero] using
+        (mem_riemannRochSpace_iff_neg_le_ord hz).mp z.property Q
+  · intro h
+    have hW := h W
+    simp only [WeilDivisor.coeff_sub, WeilDivisor.coeff_ofPoint_of_ne hPW.symm,
+      WeilDivisor.coeff_ofPoint_self] at hW
+    omega
 
 /-- Evaluation is onto when the dimension drop equals the residue degree.
 Stage II, Lemma 9 of `notes/heights-function-fields.md` (FF4). -/
 theorem evalAt_surjective_of_dim (hK : IsFunctionField k K) {P W : Place k K} (hPW : P ≠ W)
     (hd : Divisor.dim (WeilDivisor.ofPoint P) =
       Divisor.dim (WeilDivisor.ofPoint P - WeilDivisor.ofPoint W) + W.degree) :
-    Function.Surjective (evalAt hPW) := by sorry
+    Function.Surjective (evalAt hPW) := by
+  let _ := finiteDimensional_riemannRochSpace hK (WeilDivisor.ofPoint P)
+  let _ := W.finiteDimensional_residueField hK
+  have hle : riemannRochSpace (WeilDivisor.ofPoint P - WeilDivisor.ofPoint W) ≤
+      riemannRochSpace (WeilDivisor.ofPoint P) :=
+    riemannRochSpace_mono (sub_le_self _ (WeilDivisor.ofPoint_nonneg W))
+  have hker : Module.finrank k (evalAt hPW).ker =
+      Divisor.dim (WeilDivisor.ofPoint P - WeilDivisor.ofPoint W) := by
+    rw [ker_evalAt hPW, Divisor.dim_def]
+    exact (Submodule.comapSubtypeEquivOfLe hle).finrank_eq
+  have hrank := (evalAt hPW).finrank_range_add_finrank_ker
+  rw [hker, ← Divisor.dim_def, hd] at hrank
+  apply LinearMap.range_eq_top.mp (Submodule.eq_top_of_finrank_eq ?_)
+  rw [← W.degree_eq_finrank]
+  omega
 
 /-- The high-degree Riemann–Roch bound, in integers, ensures surjectivity.
 Stage II, Lemma 9 of `notes/heights-function-fields.md` (FF4). -/
