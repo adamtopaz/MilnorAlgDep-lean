@@ -141,9 +141,17 @@ automorphisms `MilnorK.exists_twisted_ringEquiv`).
 **Open in the arithmetic curve programme.** Homomorphisms that are not isomorphisms, fields
 not finitely generated over their constants, and characteristic `p` when a constant field
 is algebraic over `𝔽_p`. The integral theorem already covers characteristic `p` when
-both constant fields are transcendental over `𝔽_p`. Relative versions in the arithmetic
-regime have paper proofs only. The working notes `notes/kronecker.tex` are on the branch
-`kronecker`.
+both constant fields are transcendental over `𝔽_p`.
+
+Relative reconstruction in transcendence degree one, with a subgroup of constants
+divided out, is outside this repository's scope.
+The naive statement with all constants divided out is false over an algebraically closed
+constant field because for `K = ℚ̄(t)` the classes `e_a = [t − a]` form a degree-one basis,
+the Steinberg relation for `(t − a)/(b − a)` gives `e_a e_b = 0` for `a ≠ b`, and squares
+vanish over `ℚ`, so multiplying one `e_a` by `2` gives a graded automorphism that no field
+automorphism induces, even after a common degree scaling.
+
+The working notes `notes/kronecker.tex` are on the branch `kronecker`.
 
 **Follow-ups.**
 

@@ -100,7 +100,9 @@ Products, division and statements about torsion of representatives below use non
 
 ## 1. Points, constants and evaluation
 
-Formalized as `horizontal_of_graded`, `horizontal_of_graded_symm`.
+The place, constant and residue correspondence is formalized by `horizontal_of_graded`
+and `horizontal_of_graded_symm`. The order formula is
+`Kronecker.RatLocalCorrespondence.ordQ_map`.
 
 Let $\psi:V(K)\simeq V(L)$ be the degree-one part. There are an isomorphism
 $\alpha:V(k)\simeq V(l)$ induced by $\psi$, a bijection $\pi:|Y|\to|X|$, and nonzero
@@ -134,14 +136,14 @@ Consequently functions agreeing at a point in each of infinitely many distinct t
 fibres are equal, provided both are regular there. Their difference would otherwise have
 infinitely many zeros. This test applies even to curves without a degree-one place. ∎
 
-## 2. One equation for every unit pair, with torsion in the representatives
+## 2. One equation up to torsion for nonzero constants summing to one
 
 Formalized as `phaseRelation_of_horizontal`.
 
 Fix an embedding $i:l\hookrightarrow D=\overline{\mathbb Q}$ and identify $l$ with its
-image when taking values. There is a nonzero $F\in l[U,V]$ such that $F(z,V)\ne0$ for
-every $z$ in any extension of $l$, and, for every $x,y\in k^\times$ with $x+y=1$,
-there are $a,b\in D^\times$ satisfying
+image when taking values. There is a nonzero $F\in l[U,V]$ such that for every $z\in D$
+some $w\in D$ has $F(z,w)\ne0$, and for every $x,y\in k^\times$ with $x+y=1$ there are
+$a,b\in D^\times$ satisfying
 
 $$
  [a]=i_*\alpha[x],\quad [b]=i_*\alpha[y],\qquad F(a,b)=0.
@@ -335,7 +337,8 @@ recovers the scalings themselves in that field. ∎
 
 ## 8. Recovering a function
 
-Formalized as `recover_powers`, `exists_pairLift`.
+The theorem `recover_powers` supplies a witness transcendental over the target base.
+The theorem `exists_pairLift` exports the two rational class equations in `PairLift`.
 
 If the scale in Lemma 5 is negative, compose the graded map with $(-1)^{\deg}$ on the
 target. Its degree-one map is $-\psi$, its restriction is $-\alpha$, and Lemma 1 applies
@@ -470,7 +473,7 @@ This proves uniqueness on the fields themselves, including their full constants.
 
 ## A paper proof for number fields
 
-A separate argument proves Lemma 5 over number fields by constructing an actual
+This alternative paper proof of Lemma 5 over number fields constructs an actual
 multiplicative character. Lemmas 6–11 can then be used with the resulting $\sigma,s$.
 
 **Additional classical input.** A nonzero Laurent polynomial over $\mathbb C$
@@ -592,9 +595,13 @@ no common bound as $(a,b)$ varies. Lemmas 2–8 dispense with both kinds of boun
 
 - The target here has both bases algebraic over $\mathbb Q$. Passing to full constants in the
   primed statement preserves this property. A proof requiring bounded-order torsion even in
-  degree one misses $\overline{\mathbb Q}$. Finiteness in the fixed small fields in Lemmas 5
-  and 9 still holds. The stronger genus-zero theorem needs algebraicity of just the source.
-- Lemma 2 uses a primitive equation and every closed fibre. No construction of a geometrically
+  degree one misses $\overline{\mathbb Q}$. The finiteness argument in Lemma 5 takes place in
+  a fixed number field. The general theorem covers rational function fields when both bases
+  are algebraic over $\mathbb Q$. The separate theorem
+  `MilnorKQ.exists_eq_degScale_comp_map_ratFunc` requires algebraicity only for the source base
+  and permits any characteristic-zero target base.
+- Lemma 2 uses a primitive equation and evaluates it at a place over each fibre $f=x$ with
+  $x,1-x\in k^\times$. No construction of a geometrically
   irreducible plane image is needed on the main route. In Lemma 4 the kernel field can be
   strictly larger than diagonal $k$ because we kill nonstandard roots of unity *before*
   applying Theorem A. The two independent images are independent over this enlarged target
