@@ -1,7 +1,8 @@
 module
 
 public import Mathlib.FieldTheory.Galois.Basic
-public import Mathlib.NumberTheory.NumberField.Discriminant.Defs
+public import Mathlib.NumberTheory.NumberField.Discriminant.Different
+public import Mathlib.NumberTheory.RamificationInertia.Galois
 public import MilnorAlgDep.Heights.Defs
 
 /-!
@@ -20,6 +21,7 @@ set_option autoImplicit false
 namespace MilnorAlgDep.Heights
 
 open NumberField
+open scoped NumberField
 
 variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
 
@@ -50,13 +52,53 @@ def badModulus (K : Type*) [Field K] [NumberField K] := (NumberField.discr K).na
 
 /-- A rational prime away from the discriminant has ramification index one at all places over
 it. Part of Lemma 7 of `notes/heights.md` (package W5). -/
-theorem prime_good {p : ℕ} (hp : p.Prime) (h : ¬ p ∣ badModulus K) : Good K p := by sorry
+theorem prime_good {p : ℕ} (hp : p.Prime) (h : ¬ p ∣ badModulus K) : Good K p := by
+  have hd : ¬ (p : ℤ) ∣ discr K := by
+    intro hd
+    exact h (by simpa [badModulus] using (Int.natAbs_dvd_natAbs.mpr hd))
+  have hu := (NumberField.not_dvd_discr_iff_isUnramifiedIn K (𝓞 K)
+    (Nat.prime_iff_prime_int.mp hp)).mp hd
+  exact fun _ hv ↦ hu.ramificationIdx_eq_one hv
 
 variable {N : Type*} [Field N] [NumberField N]
 
+private theorem PrimePlaces.exists_over [Algebra K N] (v : FinitePlace K) :
+    ∃ V : FinitePlace N, V.maximalIdeal.asIdeal.LiesOver v.maximalIdeal.asIdeal := by
+  obtain ⟨P, -, hP, hcomap⟩ := Ideal.exists_ideal_over_prime_of_isIntegral
+    v.maximalIdeal.asIdeal (⊥ : Ideal (𝓞 N)) (by simp)
+  have hne : P ≠ ⊥ := by
+    intro h
+    exact v.maximalIdeal.ne_bot (by
+      simpa [h, Ideal.under, ← RingHom.ker_eq_comap_bot, RingOfIntegers.ker_algebraMap_eq_bot]
+        using hcomap.symm)
+  let V : FinitePlace N := FinitePlace.equivHeightOneSpectrum.symm ⟨P, hP, hne⟩
+  refine ⟨V, ⟨?_⟩⟩
+  change v.maximalIdeal.asIdeal = (FinitePlace.equivHeightOneSpectrum V).asIdeal.under (𝓞 K)
+  rw [Equiv.apply_symm_apply]
+  exact hcomap.symm
+
 /-- Complete splitting descends along an embedding of number fields. Part of Lemma 7 of
 `notes/heights.md` (package W5). -/
-theorem split_down (i : K →ₐ[ℚ] N) {p : ℕ} (hs : Split N p) : Split K p := by sorry
+theorem split_down (i : K →ₐ[ℚ] N) {p : ℕ} (hs : Split N p) : Split K p := by
+  let : Algebra K N := i.toRingHom.toAlgebra
+  have split_at (v : FinitePlace K) (hv : Over v p) :
+      v.maximalIdeal.asIdeal.ramificationIdx ℤ = 1 ∧ normAt v = p := by
+    obtain ⟨V, hV⟩ := PrimePlaces.exists_over (N := N) v
+    let := hV
+    let : v.maximalIdeal.asIdeal.LiesOver (Ideal.span {(p : ℤ)}) := hv
+    have hVp : Over V p :=
+      Ideal.LiesOver.trans V.maximalIdeal.asIdeal v.maximalIdeal.asIdeal (Ideal.span {(p : ℤ)})
+    let : V.maximalIdeal.asIdeal.LiesOver (Ideal.span {(p : ℤ)}) := hVp
+    have hdiv := Ideal.ramificationIdx_below_dvd (R := ℤ)
+      v.maximalIdeal.asIdeal V.maximalIdeal.asIdeal
+    refine ⟨Nat.dvd_one.mp ((hs.2.1 V hVp) ▸ hdiv), ?_⟩
+    have hpow := (Ideal.pow_inertiaDeg p V.maximalIdeal.asIdeal).trans (hs.2.2 V hVp)
+    have hf : V.maximalIdeal.asIdeal.inertiaDeg ℤ = 1 :=
+      (Nat.pow_right_inj hs.1.one_lt).mp (hpow.trans (pow_one p).symm)
+    have hd := Ideal.inertiaDeg_below_dvd (R := ℤ) v.maximalIdeal.asIdeal V.maximalIdeal.asIdeal
+    have hvf := Nat.dvd_one.mp (hf ▸ hd)
+    simpa only [hvf, pow_one] using (Ideal.pow_inertiaDeg p v.maximalIdeal.asIdeal).symm
+  exact ⟨hs.1, fun v hv ↦ (split_at v hv).1, fun v hv ↦ (split_at v hv).2⟩
 
 /-- The place upstairs has the same predicate of absolute value less than one on the embedded
 field. This transports the valuation ideals in Lemma 10. Used in “Recovering the field” in
@@ -64,12 +106,52 @@ field. This transports the valuation ideals in Lemma 10. Used in “Recovering t
 def Extends (i : K →ₐ[ℚ] N) (v : FinitePlace K) (V : FinitePlace N) : Prop :=
   ∀ x : K, v x < 1 ↔ V (i x) < 1
 
+private theorem PrimePlaces.extends_of_comap (i : K →ₐ[ℚ] N) (v : FinitePlace K)
+    (V : FinitePlace N)
+    (h : V.maximalIdeal.asIdeal.comap (RingOfIntegers.mapRingHom i.toRingHom) =
+      v.maximalIdeal.asIdeal) : Extends i v V := by
+  let : Algebra K N := i.toRingHom.toAlgebra
+  let : V.maximalIdeal.asIdeal.LiesOver v.maximalIdeal.asIdeal := ⟨h.symm⟩
+  intro x
+  have he := FinitePlace.equivHeightOneSpectrum_symm_apply_algebraMap
+    v.maximalIdeal V.maximalIdeal x
+  change (FinitePlace.equivHeightOneSpectrum.symm (FinitePlace.equivHeightOneSpectrum V)) (i x) =
+    (FinitePlace.equivHeightOneSpectrum.symm (FinitePlace.equivHeightOneSpectrum v)) x ^ _ at he
+  rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at he
+  have hpos := mul_pos (V.maximalIdeal.asIdeal.ramificationIdx_pos (𝓞 K))
+    (V.maximalIdeal.asIdeal.inertiaDeg_pos (𝓞 K))
+  rw [he, pow_lt_one_iff_of_nonneg (apply_nonneg v x) hpos.ne']
+
+private theorem PrimePlaces.exists_extension (i : K →ₐ[ℚ] N) {p : ℕ} (v : FinitePlace K)
+    (hv : Over v p) : ∃ V : FinitePlace N, Over V p ∧ Extends i v V := by
+  let : Algebra K N := i.toRingHom.toAlgebra
+  obtain ⟨V, hV⟩ := PrimePlaces.exists_over (N := N) v
+  let := hV
+  let : v.maximalIdeal.asIdeal.LiesOver (Ideal.span {(p : ℤ)}) := hv
+  exact ⟨V, Ideal.LiesOver.trans V.maximalIdeal.asIdeal v.maximalIdeal.asIdeal
+    (Ideal.span {(p : ℤ)}), PrimePlaces.extends_of_comap i v V hV.over.symm⟩
+
+-- Galois transitivity only needs the common contraction, so the primality hypothesis is unused.
+set_option linter.unusedVariables false in
 /-- Two places over the same rational prime lift to places in the common Galois field whose
 valuation ideals are matched by an automorphism. Part of Lemma 10 of `notes/heights.md` (package
 W5). -/
 theorem aligned_lifts [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N) {p : ℕ}
     (hp : p.Prime) {v : FinitePlace K} {w : FinitePlace L} (hv : Over v p) (hw : Over w p) :
     ∃ (V W : FinitePlace N) (σ : N ≃ₐ[ℚ] N), Over V p ∧ Over W p ∧
-      Extends i v V ∧ Extends j w W ∧ ∀ z : N, V z < 1 ↔ W (σ z) < 1 := by sorry
+      Extends i v V ∧ Extends j w W ∧ ∀ z : N, V z < 1 ↔ W (σ z) < 1 := by
+  obtain ⟨V, hV, hi⟩ := PrimePlaces.exists_extension i v hv
+  obtain ⟨W, hW, hj⟩ := PrimePlaces.exists_extension j w hw
+  obtain ⟨σ, hσ⟩ := Ideal.exists_comap_galRestrict_eq ℤ ℚ N (𝓞 N)
+    (p := Ideal.span {(p : ℤ)}) ⟨inferInstance, hW⟩ ⟨inferInstance, hV⟩
+  refine ⟨V, W, σ, hV, hW, hi, hj, PrimePlaces.extends_of_comap σ.toAlgHom V W ?_⟩
+  have hrestrict : RingOfIntegers.mapRingHom σ.toAlgHom.toRingHom =
+      (galRestrict ℤ ℚ N (𝓞 N) σ).toRingEquiv.toRingHom := by
+    apply RingHom.ext
+    intro x
+    apply RingOfIntegers.coe_injective
+    exact (algebraMap_galRestrict_apply ℤ σ x).symm
+  rw [hrestrict]
+  exact hσ
 
 end MilnorAlgDep.Heights
