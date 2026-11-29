@@ -18,10 +18,12 @@ variable {K L : Type*} [Field K] [Field L]
 
 namespace Glue
 
+-- TODO(move): the relative analogue of `ratCls_units` belongs next to `cl`.
 /-- The relative class of an actual unit agrees with the class of its field value. -/
 theorem cl_unit (H : Subgroup Lˣ) (x : Lˣ) : cl H (x : L) = VOf.cls H (.ofMul x) := by
   rw [cl, dite_eq_right x.ne_zero, Units.mk0_val]
 
+-- TODO(move): the relative analogue of `ratCls_mul` belongs next to `cl`.
 private theorem cl_mul (H : Subgroup Lˣ) {x y : L} (hx : x ≠ 0) (hy : y ≠ 0) :
     cl H (x * y) = cl H x + cl H y := by
   let a := Units.mk0 x hx
@@ -125,7 +127,8 @@ end
 
 end Glue
 
-open Glue RationalCurve
+open Glue
+open RationalCurve (linearIndependent_transcendental_pair)
 
 /-- The class formulas and compatibility with translation by constants imply that
 the pencil lifts assemble to a field embedding.
