@@ -67,24 +67,12 @@ private theorem phaseClass_unitGerm (U : Ultrafilter ℕ) (f : ℕ → Dˣ) :
 
 private theorem phaseClass_eq_zero_iff (U : Ultrafilter ℕ) (x : (Ω U)ˣ) :
     phaseClass U (.ofMul x) = 0 ↔ IsPhase U (x : Ω U) := by
-  classical
   obtain ⟨f, rfl⟩ := unitGerm_surjective U x
-  rw [phaseClass_unitGerm, germToUnit_coe, ← Germ.coe_zero, Germ.coe_eq]
-  have ht (n : ℕ) : ratCls (f n : D) = 0 ↔ IsOfFinOrder (f n : D) := by
-    rw [ratCls_eq_zero_iff (f n).ne_zero, isOfFinOrder_iff_pow_eq_one]
-    simp only [Nat.pos_iff_ne_zero]
-  constructor
-  · intro h
-    refine ⟨fun n ↦ if IsOfFinOrder (f n : D) then f n else 1, fun n ↦ ?_, Germ.coe_eq.2 ?_⟩
-    · change IsOfFinOrder (if IsOfFinOrder (f n : D) then (f n : D) else 1)
-      split_ifs with hn
-      · exact hn
-      · exact IsOfFinOrder.one
-    · filter_upwards [h] with n hn
-      exact ite_eq_left ((ht n).1 hn)
-  · rintro ⟨g, hg, he⟩
-    filter_upwards [Germ.coe_eq.1 he] with n hn
-    exact (ht n).2 (hn ▸ hg n)
+  rw [phaseClass_unitGerm, germToUnit_coe, ← Germ.coe_zero, Germ.coe_eq, isPhase_coe_iff]
+  refine Filter.eventually_congr (Eventually.of_forall fun n ↦ ?_)
+  change ratCls (f n : D) = 0 ↔ IsOfFinOrder (f n : D)
+  rw [ratCls_eq_zero_iff (f n).ne_zero, isOfFinOrder_iff_pow_eq_one]
+  simp only [Nat.pos_iff_ne_zero]
 
 private theorem relativeClass_eq_of_phaseClass_eq (U : Ultrafilter ℕ) {x y : (Ω U)ˣ}
     (h : phaseClass U (.ofMul x) = phaseClass U (.ofMul y)) :
@@ -110,20 +98,10 @@ private theorem chosenGerm_mul_class (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
   change ratCls (a (f n * g n) : D) = ratCls (a (f n) : D) + ratCls (a (g n) : D)
   rw [ha, ha, ha, Units.val_mul, ratCls_mul (f n).ne_zero (g n).ne_zero, map_add, map_add]
 
--- TODO(move): Relative algebraic closure is part of the API for Lemma 3.
-private theorem mem_H_of_isAlgebraic (U : Ultrafilter ℕ) (x : Ω U)
-    (hx : IsAlgebraic (H U) x) : x ∈ H U := by
-  let : Algebra (ground U) (H U) := Subfield.inclusion (ground_le_H U) |>.toAlgebra
-  let : IsScalarTower (ground U) (H U) (Ω U) := IsScalarTower.of_algebraMap_eq' rfl
-  let j := IsScalarTower.toAlgHom (ground U) (H U) (Ω U)
-  let : Algebra.IsAlgebraic (ground U) (H U) :=
-    ⟨fun z ↦ (isAlgebraic_algHom_iff j j.injective).1 (mem_H_iff.1 z.property)⟩
-  exact mem_H_iff.2 (hx.restrictScalars (ground U))
-
 private theorem phaseClass_mem_H_iff (U : Ultrafilter ℕ) {x y : (Ω U)ˣ}
     (h : phaseClass U (.ofMul x) = phaseClass U (.ofMul y)) :
     (x : Ω U) ∈ H U ↔ (y : Ω U) ∈ H U := by
-  let : IsRelAlgClosed (H U) (Ω U) := IsRelAlgClosed.of_subfield (mem_H_of_isAlgebraic U)
+  let : IsRelAlgClosed (H U) (Ω U) := IsRelAlgClosed.of_subfield fun _ ↦ mem_H_of_isAlgebraic
   rw [← mem_constUnits_subfield (a := x), ← mem_constUnits_subfield (a := y),
     ← V.cls_eq_zero_iff x, ← V.cls_eq_zero_iff y, relativeClass_eq_of_phaseClass_eq U h]
 
@@ -205,7 +183,7 @@ private theorem mem_H_of_vertical_relation (U : Ultrafilter ℕ) (i : l →+* D)
         fin_cases j <;> simp [e]
         rfl
     exact RingHom.congr_fun h F
-  refine mem_H_of_isAlgebraic U w ⟨e F, ?_, (he w).trans hw⟩
+  refine mem_H_of_isAlgebraic ⟨e F, ?_, (he w).trans hw⟩
   obtain ⟨v, hv⟩ := hnonzero
   exact fun h ↦ hv (by rw [← he, h, map_zero])
 
@@ -325,7 +303,7 @@ theorem phaseTheoremA [CharZero k] (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
         rw [← cls_mul]
         apply relativeClass_eq_of_phaseClass_eq
         exact (chosenGerm_mul_class U a α i ha _ _).trans (map_add (phaseClass U) _ _).symm }
-  let : IsRelAlgClosed (H U) (Ω U) := IsRelAlgClosed.of_subfield (mem_H_of_isAlgebraic U)
+  let : IsRelAlgClosed (H U) (Ω U) := IsRelAlgClosed.of_subfield fun _ ↦ mem_H_of_isAlgebraic
   have hψ (x : Sˣ) : ψ (.ofMul x) = 0 ↔ (B x : Ω U) ∈ H U := by
     change (〚B x〛 : V (H U) (Ω U)) = 0 ↔ _
     rw [V.cls_eq_zero_iff, mem_constUnits_subfield]
@@ -376,7 +354,7 @@ theorem phaseTheoremA [CharZero k] (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D)
       (VAlgIndep.cls_iff.1 hx).transcendental 0 (isAlgebraic_algebraMap (⟨_, hm⟩ : H U))⟩
   have A4 : ringChar (Ω U) ≠ 0 → ringChar S ≠ 0 := fun h ↦ (h (ringChar.eq_zero (R := Ω U))).elim
   obtain ⟨θ, r, hr, hθ, hclass⟩ :=
-    (theoremA_perfect E (H U) (mem_H_of_isAlgebraic U) ψ A1 A2 A3 A4).2.2
+    (theoremA_perfect E (H U) (fun _ ↦ mem_H_of_isAlgebraic) ψ A1 A2 A3 A4).2.2
   refine ⟨E, θ, r.num, r.den, Rat.num_ne_zero.2 hr, r.den_pos, hθ, hproper, ?_, ?_⟩
   · rintro _ ⟨z, rfl⟩
     exact (hE _).2 (hconst z)
@@ -455,7 +433,7 @@ private theorem exists_finite_correction_classes (U : Ultrafilter ℕ) (a : kˣ 
   let t := θ (y : Ultra U k)
   have ht : ¬ IsAlgebraic c.fieldRange t := by
     rw [show c.fieldRange = H U from Subfield.fieldRange_subtype _]
-    exact fun he ↦ hy ((hθ _).1 (mem_H_of_isAlgebraic U _ he))
+    exact fun he ↦ hy ((hθ _).1 (mem_H_of_isAlgebraic he))
   have htx : 1 - t = θ (x : Ultra U k) := by simp [t, y]
   obtain ⟨u, v, hu, hv, huv⟩ :=
     lift_phase_relation U a α i ha F hrel y x (sub_add_cancel _ _)
@@ -626,10 +604,7 @@ theorem phaseConstants [CharZero k] [Algebra.IsAlgebraic ℚ k]
       rw [coe_correction, show x = unitGerm U (fun _ ↦ u) from rfl, chosenGerm_unitGerm]
       simp only [d, map_div₀, map_pow, map_zpow₀, hδ]
       rfl
-    obtain ⟨g, hg, hge⟩ := hphase
-    obtain ⟨n, hn⟩ := (Germ.coe_eq.1 (hge.trans hd)).exists
-    change g n = d at hn
-    have hd' : IsOfFinOrder d := hn ▸ hg n
+    have hd' : IsOfFinOrder d := (isPhase_constHom_iff U d).1 (hd ▸ hphase)
     have hδz := (map_ne_zero δ).2 hz
     have hzero := (ratCls_eq_zero_iff (div_ne_zero (pow_ne_zero _ (a u).ne_zero)
       (zpow_ne_zero _ hδz))).2 (by
