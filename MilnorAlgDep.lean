@@ -47,7 +47,9 @@ public import MilnorAlgDep.Heights.Conjugacy
 public import MilnorAlgDep.Heights.Coordinates
 public import MilnorAlgDep.Heights.Defs
 public import MilnorAlgDep.Heights.FullRoots
+public import MilnorAlgDep.Heights.GaussianArithmetic
 public import MilnorAlgDep.Heights.GaussianExample
+public import MilnorAlgDep.Heights.GaussianTate
 public import MilnorAlgDep.Heights.Geometry
 public import MilnorAlgDep.Heights.IntegralDefs
 public import MilnorAlgDep.Heights.Interpolation
