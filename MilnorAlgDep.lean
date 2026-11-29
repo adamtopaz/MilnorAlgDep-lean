@@ -74,6 +74,7 @@ public import MilnorAlgDep.Kronecker.Places
 public import MilnorAlgDep.Kronecker.Rational.Constants
 public import MilnorAlgDep.Kronecker.Rational.Coordinate
 public import MilnorAlgDep.Kronecker.Rational.Defs
+public import MilnorAlgDep.Kronecker.Rational.Higher
 public import MilnorAlgDep.Kronecker.Rational.Local
 public import MilnorAlgDep.Kronecker.Rational.Milnor
 public import MilnorAlgDep.Kronecker.Rational.Points
