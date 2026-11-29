@@ -96,7 +96,7 @@ derivatives, in every characteristic. The integral form needs, in characteristic
 elements with a power in `H`, `H'` are `p`-th powers (true for roots of unity, or for perfect
 `k`, `l`); open: the integral form of Theorem B in characteristic `p` for imperfect `k`, `l`.
 
-### Number fields: Milnor rings with a height
+### Number fields: Milnor rings with a height (Section 13)
 
 For number fields `K` and `L`, an isomorphism of their multiplicative groups modulo all
 roots of unity that scales the normalized absolute logarithmic height by a given positive
@@ -232,7 +232,7 @@ constants are the relative algebraic closure of `D(M)`, where `M` consists of ge
 sequences of roots of unity. Section 10 also describes the polynomial-pair lemma.
 [Proof and declarations](notes/rational-curves.md)
 
-### Rational coefficients in characteristic zero
+### Rational coefficients in characteristic zero (Section 12)
 
 For any two characteristic-zero fields not algebraic over `ℚ`, every graded `ℚ`-algebra
 isomorphism of their absolute rational Milnor rings is `r^deg ∘ τ_*` for a unique pair
@@ -240,7 +240,7 @@ consisting of a field isomorphism `τ` and a nonzero rational `r`. There is no f
 hypothesis. The Lean theorems are `MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne` in
 transcendence degree one over `ℚ` and `MilnorKQ.existsUnique_eq_degScale_comp_map_charZero`
 in positive transcendence degree. The latter combines the former with Blueprint Theorem D
-and exclusion of the mixed case. These results are outside the blueprint.
+and exclusion of the mixed case.
 [Proof and Lean declarations](notes/rational-general.md)
 
 The function-field theorem for curves of every genus
@@ -281,7 +281,9 @@ are written arguments outside the Lean formalization.
   Their constant fields differ. Nonisomorphic perfect fields of transcendence degree one over
   `𝔽_p` can have isomorphic absolute integral Milnor rings. Which restrictions on the fields,
   or which additional data, suffice for reconstruction?
-  [Theorem 2.3](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/milnorktheoryforms.pdf#page=8)
+  For the rational-function-field computation, see Milnor, *Algebraic K-theory and quadratic
+  forms*, [Theorem 2.3][milnor-rational-function-field].
+  [Written counterexamples](notes/reconstruction-counterexamples.md)
 - **Homomorphisms.** Theorems B and C treat graded homomorphisms that are injective in
   degree one and have two algebraically independent degree-one values, under their stated
   hypotheses. In transcendence degree one, injectivity in degree one is insufficient.
@@ -302,6 +304,8 @@ are written arguments outside the Lean formalization.
 The rescaling example for `ℚ̄(t)` in Remark 9.29 has no Lean counterpart. The written
 calculation rules out naive rational reconstruction with all constants divided out over an
 algebraically closed constant field. [Calculation](notes/relative-curves.md)
+
+[milnor-rational-function-field]: https://doi.org/10.1007/BF01425486
 
 The working notes `notes/kronecker.tex` are on the branch `kronecker`.
 

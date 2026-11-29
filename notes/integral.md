@@ -150,11 +150,11 @@ those of sharp Theorem 11.7 is written. It uses Hensel's lemma and, for `ℚ_p`,
 argument.
 
 Proposition 11.8 permits a nondiscrete valuation and a nontrivial sign character of its value
-group, under the square, characteristic and transcendence hypotheses above. Section 3.3 instead
-takes a normalized discrete valuation and a character `x ↦ ζ^{v(x)}` of any order dividing `n`
-under its principal-unit power hypothesis. And the non-existence of `τ` is proved without
-transcendence when `ε = 1` (`τ(x₀) = -x₀` and `τ(1 + x₀) = ±(1 + x₀)` contradict `2 ≠ 0`); for
-`ε = -1` a transcendental `t` would be a root of `X² + (1 + s - s')X + s` with `s, s' = ±1`.
+group, under the square, characteristic and transcendence hypotheses above.
+In Section 3.3, choose a nontrivial `ζ ∈ μₙ(K)`. The normalized discrete valuation gives
+the character `x ↦ ζ^{v(x)}`, and the principal-unit power hypothesis gives Steinberg
+compatibility. In the Lean proof of Proposition 11.8, additivity rules out the positive
+sign, and a transcendental element rules out the negative sign.
 
 ### 3.1. Local vanishing
 

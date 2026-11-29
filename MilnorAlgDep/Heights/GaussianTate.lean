@@ -7,9 +7,7 @@ public import MilnorAlgDep.Milnor.Integral.Twist
 /-!
 # Tate's method for the Gaussian field
 
-The degree-two vanishing used in Lemma 14 of `notes/heights.md`. Induct on the Gaussian norm.
-For a prime of the current norm, bounded Euclidean representatives give a homomorphism from the
-finite residue-unit group. Pairs of entries of the same norm are handled by one further division.
+Rational degree-two vanishing (Blueprint Proposition 13.17). Induct on the Gaussian norm.
 -/
 
 @[expose] public section
@@ -413,7 +411,7 @@ end GaussianTate
 
 open GaussianTate in
 /-- Tate's method for `ℤ[i]`: degree-two symbols vanish rationally over the Gaussian field.
-This is the degree-two vanishing used in Lemma 14 of `notes/heights.md`. -/
+Blueprint Proposition 13.17. -/
 theorem gaussian_square_zero (x y : Gaussianˣ) :
     MilnorKQ.symbol (⊥ : Subgroup Gaussianˣ) x y = 0 := by
   obtain ⟨a, b, ha, hb, rfl⟩ := exists_int_ratio x

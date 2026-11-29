@@ -14,8 +14,8 @@ In both statements every such pair gives a graded isomorphism.
 
 Sections 1–11 follow the numbering of the eleven lemmas of the curve proof. Section 6
 replaces finite support on a curve with a bound on exceptional parameter values. Neither
-target requires finite generation, even over the full constant fields. Both results are
-outside the blueprint. [Curve proof](rational-curves.md)
+target requires finite generation, even over the full constant fields. See Blueprint
+Theorems 12.1 and 12.6. [Curve proof](rational-curves.md)
 
 Write $A(F)=K^M_*(F)\otimes\mathbb Q$ and $V(F)=F^\times\otimes_{\mathbb Z}\mathbb Q$.
 The presentation `MilnorKQ ⊥` has $V(F)$ in degree one and the Steinberg relations

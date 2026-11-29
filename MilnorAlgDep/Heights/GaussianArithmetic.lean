@@ -6,8 +6,7 @@ public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 /-!
 # Arithmetic of the Gaussian field
 
-The identification of the integers of the fourth cyclotomic field with Gaussian integers,
-and the division bound used in the Gaussian case of Lemma 14 of `notes/heights.md`.
+Gaussian integers and the Euclidean remainder bound for Blueprint Proposition 13.17.
 -/
 
 @[expose] public section
@@ -20,7 +19,7 @@ open NumberField
 open scoped NumberField nonZeroDivisors
 
 /-- The Gaussian number field `ℚ(i)`, realized as the fourth cyclotomic field for the exchange
-example in Lemma 14 of `notes/heights.md`. -/
+example in Blueprint Example 13.18. -/
 abbrev Gaussian := CyclotomicField 4 ℚ
 
 namespace GaussianArithmetic

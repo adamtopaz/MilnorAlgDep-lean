@@ -10,7 +10,7 @@ public import TauCeti.RingTheory.AlgebraicIndependent.TranscendenceBasis
 /-!
 # Correspondence of horizontal points
 
-The prime-field bootstrap and pullback of points in §1 of `notes/rational-general.md`.
+The prime-field bootstrap and pullback of points in Blueprint Lemma 12.2 and Proposition 12.3.
 -/
 
 @[expose] public section
@@ -26,7 +26,7 @@ variable [Algebra k K] [Algebra l L]
 
 variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
-/-- §1 of `notes/rational-general.md` (WP3). The rational value kernel determines the valuation
+/-- Blueprint Lemma 12.2 and Proposition 12.3. The rational value kernel determines the valuation
 ring. -/
 theorem eq_of_vq_kernel {P Q : Point k K}
     (h : LinearMap.ker (vq P) = LinearMap.ker (vq Q)) : P = Q := by
@@ -52,7 +52,7 @@ private theorem correspondence_const_eq_zero (P : Point l L) {w : VQ L}
     simpa only [LinearMap.comp_apply, map_zero] using h
   rw [constants_in_quotient P hc, map_zero]
 
-/-- §1 of `notes/rational-general.md` (WP3). The degree-one map takes rational-number classes
+/-- Blueprint Lemma 12.2 and Proposition 12.3. The degree-one map takes rational-number classes
 into the target constants. -/
 theorem prime_constants [CharZero l] [CharZero K]
     (hL : Algebra.trdeg l L = 1) (el : IsIntegrallyClosedIn l L)
@@ -145,7 +145,7 @@ theorem prime_constants [CharZero l] [CharZero K]
   rw [Rat.cast_def]
   exact div_mem_C (int_mem_C a.num) (nat_mem_C a.den)
 
-/-- §1 of `notes/rational-general.md` (WP3). Each target point pulls back to a unique source
+/-- Blueprint Lemma 12.2 and Proposition 12.3. Each target point pulls back to a unique source
 point with the same value kernel and with compatible principal-unit kernels. -/
 theorem point_under [CharZero K] (hK : Algebra.trdeg ℚ K = 1)
     (hk : ∀ a : k, IsAlgebraic ℚ (algebraMap k K a))
@@ -240,7 +240,7 @@ private theorem correspondence_quotient_equiv {E F G : Type*}
     ((Submodule.quotEquivOfEq _ _ hk).trans (g.quotKerEquivOfSurjective hg)), fun w ↦ ?_⟩
   simp
 
-/-- §1 of `notes/rational-general.md` (WP3). A graded equivalence determines the horizontal
+/-- Blueprint Lemma 12.2 and Proposition 12.3. A graded equivalence determines the horizontal
 correspondence on points, constants and local quotients. -/
 theorem horizontal_of_graded [CharZero k] [CharZero l]
     [Algebra.IsAlgebraic ℚ k] [Algebra.IsAlgebraic ℚ l]

@@ -11,7 +11,7 @@ public import MilnorAlgDep.Milnor.Integral.Relative.Comparison
 /-!
 # Number-field reconstruction from height
 
-The number-field reconstruction theorem A2 and its converse (Lemmas 11–13 of `notes/heights.md`).
+Number-field reconstruction and the converse (Blueprint Theorem 13.8 and Corollary 13.16).
 -/
 
 @[expose] public section
@@ -178,7 +178,7 @@ end Main
 
 open Main in
 /-- A2 holds given infinitely many split primes in a specified common Galois field. Part of
-Lemma 12 of `notes/heights.md` (package W8). -/
+Blueprint Lemma 13.14. -/
 theorem reconstruction_in_normal [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
     (hs : {p : ℕ | Split N p}.Infinite) (φ : MilnorKRel H ≃+* MilnorKRel H')
     (hφ : IsGraded φ.toRingHom) (hH : H ≤ Mu K) (hH' : H' ≤ Mu L)
@@ -188,11 +188,12 @@ theorem reconstruction_in_normal [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L �
   have hφg := remove_twist φ hφ hH hH' f hf hrep hg
   exact ⟨g, hφg, fun _ h ↦ unique_inducing hH' h hφg⟩
 
-/-- A2 of `notes/heights.md` (outside the blueprint). For number fields `K` and `L`, let
+/-- Blueprint Theorem 13.8. For number fields `K` and `L`, let
 `φ` be a graded isomorphism of the integral Milnor rings modulo subgroups `H` and `H'` of
 their roots of unity. If the degree-one map preserves the normalized absolute logarithmic
 height, a unique field isomorphism carrying `H` onto `H'` and a unique grading sign induce
-`φ`. In the Gaussian example `gaussian_exchange` (Lemma 14), write `G` for the Gaussian
+`φ`. In the Gaussian example `gaussian_exchange` (Blueprint Example 13.18), write `G` for the
+Gaussian
 field units modulo all roots of unity.
 The exchange preserves the height on `G`. A graded ℚ-algebra automorphism of the
 rational Milnor ring modulo all roots of unity agrees with it on the classes of field units.
@@ -287,7 +288,7 @@ theorem numberField_reconstruction_absolute (φ : MilnorK K ≃+* MilnorK L)
 
 open Main in
 /-- Every signed field isomorphism of the pairs induces a graded isomorphism preserving the
-height. Part of Lemma 13 of `notes/heights.md` (package W8). -/
+height. Part of Blueprint Lemma 13.15. -/
 theorem inducing_preserves {φ : MilnorKRel H ≃+* MilnorKRel H'} {g : (K ≃+* L) × ℤˣ}
     (hg : Induces g φ) (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) :
     ∃ hφ : IsGraded φ.toRingHom, HeightPreserving φ hφ hH hH' := by

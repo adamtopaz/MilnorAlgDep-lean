@@ -6,7 +6,7 @@ public import Mathlib.NumberTheory.NumberField.Basic
 /-!
 # Interpolation in a subfield
 
-Descent from powers of integer translates via interpolation (Lemma 11 of `notes/heights.md`).
+Descent from powers of integer translates (Blueprint Lemma 13.13).
 -/
 
 @[expose] public section
@@ -20,7 +20,7 @@ open NumberField
 variable {N : Type*} [Field N] [NumberField N]
 
 /-- An element belongs to a subfield when the prescribed powers of its consecutive integer
-translates belong to the subfield. Part of Lemma 11 of `notes/heights.md` (package W7). -/
+translates belong to the subfield. Part of Blueprint Lemma 13.13. -/
 theorem translates_descend (S : Subfield N) {z : N} {m : ℕ} (hm : 0 < m)
     (h : ∀ j : Fin (m + 1), (z + (j.val : N)) ^ m ∈ S) : z ∈ S := by
   let nodes : Finset (Fin (m + 1)) := Finset.univ

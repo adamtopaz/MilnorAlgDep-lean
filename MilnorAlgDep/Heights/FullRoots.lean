@@ -10,8 +10,7 @@ public import MilnorAlgDep.Heights.TameUnits
 /-!
 # Full-root reconstruction
 
-Reconstruction modulo all roots of unity in a common Galois field (Lemmas 7–11 of
-`notes/heights.md`).
+Full-root reconstruction in a common normal field (Blueprint Lemmas 13.9–13.13).
 -/
 
 @[expose] public section
@@ -177,8 +176,8 @@ private theorem reconstruct_positive [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j :
 end FullRoots
 
 /-- Given infinitely many split primes in a common Galois field, a height-preserving graded
-isomorphism modulo all roots comes from a signed field isomorphism. Part of Lemma 11 of
-`notes/heights.md` (package W7). -/
+isomorphism modulo all roots comes from a signed field isomorphism. Part of Blueprint Lemma 13.13.
+-/
 theorem full_roots_in_normal [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
     (hS : {p : ℕ | Split N p}.Infinite) (φ : MilnorKRel (Mu K) ≃+* MilnorKRel (Mu L))
     (hφ : IsGraded φ.toRingHom) (hh : HeightPreserving φ hφ le_rfl le_rfl) :

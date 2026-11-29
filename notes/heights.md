@@ -1,7 +1,8 @@
 # Number fields from the height on Milnor degree one
 
-A1 and A2 are machine-checked as `Heights.places_of_height` and
-`Heights.numberField_reconstruction`, with `Heights.matched_orders` for the finite orders and
+Blueprint Theorems 13.6 and 13.8 (A1 and A2 below) are machine-checked as
+`Heights.places_of_height` and `Heights.numberField_reconstruction`. See also
+`Heights.matched_orders` for the finite orders and
 `Heights.inducing_preserves` for the converse. Lemma 14 is machine-checked as
 `Heights.gaussian_exchange`, using `Heights.gaussian_square_zero`. General number-field
 rational degree-two vanishing and the tuple-height calculation are outside the formalization.
@@ -190,7 +191,7 @@ embedded source group onto the embedded target group.
 **Remark (not formalized).** With $t=c\,d_L/d_K$, matched weights and unique prime ideal
 factorization give a bijection of nonzero integral ideals sending norm $n$ to norm $n^t$,
 so their counting functions satisfy $A_K(X)=A_L(X^t)$. By Mathlib's
-`Ideal.tendsto_norm_le_div_atTop₀`, the quotient $(A_L(X^t)/X^t)/(A_K(X)/X)=X^{1-t}$
+`NumberField.Ideal.tendsto_norm_le_div_atTop₀`, the quotient $(A_L(X^t)/X^t)/(A_K(X)/X)=X^{1-t}$
 has a positive finite limit, so $t=1$.
 For a rational prime $p$ completely split in a common Galois field, the ideals of norm $p$ in
 each field are exactly its primes above $p$, and their number is the field degree by the
@@ -322,7 +323,7 @@ residue in $\bar C$, and the corrected lift has residue one.
 
 **Lemma 10 (a power lift and one Galois automorphism).** Let $m=|\mu(L)|$. There is a
 homomorphism $T:K^\times\to L^\times$ with $T(x)=b^m$ for each lift $b$ of $\psi[x]$.
-In the common normal field $N$ of Lemma 7 there is a single
+In the common normal field $N$ of Lemma 7 there exists
 $\sigma\in{\rm Gal}(N/\mathbb Q)$ with $T(x)=(\sigma x)^m$ for all $x\in K^\times$.
 
 Lean's `power_lift` removes dependence on the choice of representative using

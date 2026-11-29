@@ -7,7 +7,7 @@ public import MilnorAlgDep.Milnor.Integral.TheoremD
 /-!
 # Reconstruction in positive transcendence degree over `ℚ`
 
-The dimension split and Target B in §12 of `notes/rational-general.md`, with an integral
+The dimension split and Target B in Blueprint Theorem 12.6, with an integral
 isomorphism criterion obtained by rationalization.
 -/
 
@@ -24,7 +24,7 @@ each graded `ℚ`-algebra isomorphism of the absolute rational Milnor rings is i
 pair `(τ, r)`. Here `τ` is a field isomorphism and `r` is a nonzero rational number acting
 in degree `d` by multiplication by `r^d`. There is no finite generation hypothesis.
 
-This theorem is outside the blueprint. Target B of `notes/rational-general.md` combines the
+Blueprint Theorem 12.6 combines the
 transcendence-degree-one theorem with Blueprint Theorem D and the exclusion of a graded
 isomorphism when one field has transcendence degree one and the other has a larger degree. -/
 theorem existsUnique_eq_degScale_comp_map_charZero

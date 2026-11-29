@@ -6,7 +6,7 @@ public import MilnorAlgDep.Heights.TameUnits
 /-!
 # Descent to smaller root subgroups
 
-Passage to full-root quotients and removal of the residual twist (Lemma 12 of `notes/heights.md`).
+Relative descent and elimination of the twist (Blueprint Lemma 13.14).
 -/
 
 @[expose] public section
@@ -200,7 +200,7 @@ end Relative
 omit [NumberField K] [NumberField L] in
 open Relative in
 /-- A graded isomorphism modulo root subgroups descends to the full-root quotients with the same
-action on representatives. Part of Lemma 12 of `notes/heights.md` (package W8). -/
+action on representatives. Part of Blueprint Lemma 13.14. -/
 theorem quotient_roots (φ : MilnorKRel H ≃+* MilnorKRel H') (hφ : IsGraded φ.toRingHom)
     (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) :
     ∃ (f : MilnorKRel (Mu K) ≃+* MilnorKRel (Mu L)) (hf : IsGraded f.toRingHom),
@@ -223,7 +223,7 @@ theorem quotient_roots (φ : MilnorKRel H ≃+* MilnorKRel H') (hφ : IsGraded �
 omit [NumberField K] in
 open Relative in
 /-- Given a field isomorphism and an isomorphism of degree-one quotient groups, the field
-isomorphism identifies the root subgroups. Part of Lemma 12 of `notes/heights.md` (package W8). -/
+isomorphism identifies the root subgroups. Part of Blueprint Lemma 13.14. -/
 theorem subgroups_match (τ : K ≃+* L) (u : Kˣ ⧸ H ≃* Lˣ ⧸ H')
     (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) : H'.comap (Units.map (τ : K →* L)) = H := by
   let e := Units.mapEquiv τ.toMulEquiv
@@ -253,7 +253,7 @@ theorem subgroups_match (τ : K ≃+* L) (u : Kˣ ⧸ H ≃* Lˣ ⧸ H')
 
 open Relative in
 /-- A graded automorphism modulo a root subgroup is the identity if its degree-one action is the
-identity modulo all roots. Part of Lemma 12 of `notes/heights.md` (package W8). -/
+identity modulo all roots. Part of Blueprint Lemma 13.14. -/
 theorem relative_no_twist (φ : MilnorKRel H ≃+* MilnorKRel H)
     (hφ : IsGraded φ.toRingHom) (hH : H ≤ Mu K)
     (h : ∀ x y : Kˣ, degOneEquiv φ hφ (x : Kˣ ⧸ H) = (y : Kˣ ⧸ H) → y / x ∈ Mu K) :

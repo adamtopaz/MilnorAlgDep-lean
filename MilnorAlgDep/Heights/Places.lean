@@ -8,8 +8,7 @@ public import MilnorAlgDep.Heights.Realification
 /-!
 # The place correspondence from height
 
-Extension of height similarities and the place correspondence A1 (Lemmas 3 and 6 of
-`notes/heights.md`).
+Places and orders from the height (Blueprint Lemma 13.3 and Theorem 13.6).
 -/
 
 @[expose] public section
@@ -95,7 +94,7 @@ private theorem mass_sum_log (A : X (Places K) ≃ₗ[ℝ] X (Places L)) {c : �
 end Places
 
 /-- A height similarity on the quotient groups extends to a linear mass similarity with the same
-ratio. Part of Lemma 3 of `notes/heights.md` (package W3). -/
+ratio. Part of Blueprint Lemma 13.3. -/
 theorem extend_similarity (u : G K ≃* G L) {c : ℝ}
     (h : ∀ x, height L le_rfl (u x) = c * height K le_rfl x) :
     ∃ A : X (Places K) ≃ₗ[ℝ] X (Places L),
@@ -233,7 +232,7 @@ private theorem linear_matches {u : G K ≃* G L} {c : ℝ}
 
 end Places
 
-/-- A1 of `notes/heights.md` (outside the blueprint). Let `K` and `L` be number fields and
+/-- Blueprint Theorem 13.6. Let `K` and `L` be number fields and
 let `u` be an isomorphism of their multiplicative groups modulo all roots of unity. If `u`
 scales the normalized absolute logarithmic height by a given positive ratio `c`, there are
 unique bijections of their finite and infinite places and a unique common sign such that the
@@ -284,7 +283,7 @@ theorem places_of_height_preserving (u : G K ≃* G L)
   places_of_height u zero_lt_one (fun x ↦ by simpa only [one_mul] using h x)
 
 /-- At matched finite places the weights scale by the height ratio and primitive orders agree up
-to the common sign. Part of Lemma 6 of `notes/heights.md` (package W3). -/
+to the common sign. Part of Blueprint Theorem 13.6. -/
 theorem matched_orders {u : G K ≃* G L} {c : ℝ} (hc : 0 < c)
     {a : PlaceAction K L} (ha : Matches u c a) (v : FinitePlace K) :
     weight (a.fin v) = c * weight v ∧ ∀ (x : Kˣ) (y : Lˣ),

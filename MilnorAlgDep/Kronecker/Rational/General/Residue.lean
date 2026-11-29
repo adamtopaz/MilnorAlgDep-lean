@@ -5,7 +5,7 @@ public import MilnorAlgDep.Kronecker.Rational.General.Interfaces
 /-!
 # Rational residues and tame symbols
 
-The quotient sequence and tame determinant in §1 of `notes/rational-general.md`.
+The quotient sequence and tame determinant in Blueprint Lemma 12.2 and Proposition 12.3.
 -/
 
 @[expose] public section
@@ -21,7 +21,7 @@ variable [Algebra k K] [Algebra l L]
 
 /-- The inclusion of rational residue classes into the rational multiplicative group modulo
 principal units. It is induced by inverse reduction on units modulo principal units. Used in
-§1 of `notes/rational-general.md`. -/
+Blueprint Lemma 12.2 and Proposition 12.3. -/
 def residueIn (P : Point k K) : VQ (κ P) →ₗ[ℚ] W P :=
   let A := P.val
   let includeUnits :=
@@ -55,7 +55,7 @@ private theorem residue_wv_uq (P : Point k K) (w : VQ K) :
     wv P (uq P w) = vq P w :=
   LinearMap.congr_fun (VOf.proj_comp_proj bot_le P.val.principal_units_le_units) w
 
-/-- §1 of `notes/rational-general.md` (WP2). Rational residue classes identify with the kernel of
+/-- Blueprint Lemma 12.2 and Proposition 12.3. Rational residue classes identify with the kernel of
 the projection to values, compatibly with reduction of valuation units. -/
 theorem residue_exact (P : Point k K) :
     Function.Injective (residueIn P) ∧
@@ -97,7 +97,7 @@ theorem residue_exact (P : Point k K) :
       rw [map_smul, reduce a ha, map_smul, ratCls_units]
 
 /-- The tame symbol contracted with a positive coordinate and oriented to give the positive sign
-for a valuation unit in the first slot. Used in §1 of `notes/rational-general.md`. -/
+for a valuation unit in the first slot. Used in Blueprint Lemma 12.2 and Proposition 12.3. -/
 def tameSymbol (P : Point k K) (d : Coordinate P) :
     MilnorKQ (⊥ : Subgroup Kˣ) →ₗ[ℚ] VQ (κ P) :=
   -((TensorProduct.lid ℚ _).toLinearMap ∘ₗ
@@ -122,7 +122,7 @@ private theorem residue_unitPart_eq (P : Point k K) (w : VQ K) (hw : vq P w = 0)
   rw [map_smul, MilnorAlgDep.Tame.unitPart_cls_of_mem _ hx, map_smul, residue_in_unit,
     map_smul, VOf.proj_cls]
 
-/-- §1 of `notes/rational-general.md` (WP2). The tame symbol is onto and acts on degree-two
+/-- Blueprint Lemma 12.2 and Proposition 12.3. The tame symbol is onto and acts on degree-two
 products by the local determinant. -/
 theorem tame_symbol (P : Point k K) (d : Coordinate P) :
     Function.Surjective (tameSymbol P d) ∧
@@ -164,13 +164,13 @@ theorem tame_symbol (P : Point k K) (d : Coordinate P) :
     rfl
 
 /-- The determinant of transported classes modulo principal units vanishes on all Steinberg
-pairs. Used in §1 of `notes/rational-general.md`. -/
+pairs. Used in Blueprint Lemma 12.2 and Proposition 12.3. -/
 def Tame (ψ : VQ K →ₗ[ℚ] VQ L) (P : Point l L) (d : Coordinate P) : Prop :=
   ∀ a b : Kˣ, (a : K) + b = 1 →
     d.line (vq P (ψ (ratCls (b : K)))) • uq P (ψ (ratCls (a : K))) =
       d.line (vq P (ψ (ratCls (a : K)))) • uq P (ψ (ratCls (b : K)))
 
-/-- §1 of `notes/rational-general.md` (WP2). The degree-one part of a graded map satisfies the
+/-- Blueprint Lemma 12.2 and Proposition 12.3. The degree-one part of a graded map satisfies the
 local tame relation. -/
 theorem tame_degOne (φ : MilnorKQ (⊥ : Subgroup Kˣ) →ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ))
     (hφ : MilnorKQ.IsGraded φ) (P : Point l L) (d : Coordinate P) :
@@ -200,14 +200,14 @@ private theorem residue_const_comm (P : Point k K) :
     push_ratCls, push_ratCls, ← (value_spec P).2 (x : k)]
   exact (residue_exact P).2.2 y hy
 
-/-- §1 of `notes/rational-general.md` (WP2). Constant classes inject into classes modulo
+/-- Blueprint Lemma 12.2 and Proposition 12.3. Constant classes inject into classes modulo
 principal units at each point. -/
 theorem constants_in_quotient (P : Point l L) :
     Function.Injective ((uq P).comp (push (algebraMap l L))) := by
   rw [← residue_const_comm]
   exact (residue_exact P).1.comp (push_injective (algebraMap l (κ P)))
 
-/-- §§1 and 11 of `notes/rational-general.md` (WP2). The value equivalence in the two coordinates
+/-- Blueprint Proposition 12.3 and Theorem 12.1. The value equivalence in the two coordinates
 is multiplication by a unique nonzero rational number. -/
 theorem signed_value {Q : Point k K} {P : Point l L} (A : AtPair ψ Q P)
     (a : Coordinate Q) (b : Coordinate P) :
@@ -220,7 +220,7 @@ theorem signed_value {Q : Point k K} {P : Point l L} (A : AtPair ψ Q P)
   · simpa [F, mul_comm] using heval (a.line w)
   · simpa [F] using (hr.2 (a.line.symm 1)).symm
 
-/-- §1 of `notes/rational-general.md` (WP2). The principal-unit quotient equivalence induces the
+/-- Blueprint Lemma 12.2 and Proposition 12.3. The principal-unit quotient equivalence induces the
 residue equivalence on the value kernels. -/
 theorem residue_equiv {Q : Point k K} {P : Point l L} (A : AtPair ψ Q P) :
     ∃! ρ : VQ (κ Q) ≃ₗ[ℚ] VQ (κ P),
@@ -252,7 +252,7 @@ theorem residue_equiv {Q : Point k K} {P : Point l L} (A : AtPair ψ Q P) :
   ext w
   exact (residue_exact P).1 ((hρ' w).trans (hρ w).symm)
 
-/-- §1 of `notes/rational-general.md` (WP2). The local quotient squares transport rational
+/-- Blueprint Lemma 12.2 and Proposition 12.3. The local quotient squares transport rational
 residues over nonzero constant fibres. -/
 theorem fibre_rule (C : Horizontal k l ψ) (P : Point l L) :
     FibreRule ψ C.α (C.π P) P := by

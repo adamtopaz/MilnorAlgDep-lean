@@ -9,7 +9,7 @@ public import Mathlib.RingTheory.Valuation.IsTrivialOn
 /-!
 # Valuation geometry in transcendence degree one
 
-The value line, residue fields and fibres in §§1 and 6 of `notes/rational-general.md`.
+The value line, residue fields and fibres in Blueprint Lemmas 12.2 and 12.4 and Proposition 12.3.
 -/
 
 @[expose] public section
@@ -22,7 +22,7 @@ open RationalCurve Polynomial
 
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
 
-/-- §1 of `notes/rational-general.md` (WP1). A transcendental parameter generates a subfield over
+/-- Blueprint Lemma 12.2 and Proposition 12.3. A transcendental parameter generates a subfield over
 which the field is algebraic. -/
 theorem algebraic_over_parameter (hK : Algebra.trdeg k K = 1) {f : K}
     (hf : Transcendental k f) : Algebra.IsAlgebraic (IntermediateField.adjoin k {f}) K := by
@@ -32,7 +32,7 @@ theorem algebraic_over_parameter (hK : Algebra.trdeg k K = 1) {f : K}
   have hrange : Set.range (fun _ : Unit ↦ f) = {f} := Set.range_const
   exact hrange ▸ hb.isAlgebraic_field
 
-/-- §1 of `notes/rational-general.md` (WP1). Every constant fibre of a transcendental parameter
+/-- Blueprint Lemma 12.2 and Proposition 12.3. Every constant fibre of a transcendental parameter
 has a point. -/
 theorem exists_over {f : K} (hf : Transcendental k f) (e : k) :
     ∃ Q : Point k K, Over Q f e := by
@@ -46,7 +46,7 @@ theorem exists_over {f : K} (hf : Transcendental k f) (e : k) :
     exact (Valuation.isNontrivial_iff_exists_lt_one R.valuation).mpr ⟨_, htr.ne_zero, hsmall⟩
   exact ⟨⟨R, hproper, ⟨fun _ hx ↦ ValuationExt.valuation_algebraMap_eq_one hR hx⟩⟩, hsmall⟩
 
-/-- §1 of `notes/rational-general.md` (WP1). Every value is commensurable with the value of a
+/-- Blueprint Lemma 12.2 and Proposition 12.3. Every value is commensurable with the value of a
 nonzero element of the maximal ideal. -/
 theorem value_commensurable (hK : Algebra.trdeg k K = 1) (P : Point k K)
     (t : Kˣ) (ht : P.val.valuation t < 1) (x : Kˣ) :
@@ -94,7 +94,7 @@ private theorem Geometry.nsmul_value_eq_zsmul (P : Point k K) (x t : Kˣ) (n : �
     ratCls_div (pow_ne_zero n x.ne_zero) (zpow_ne_zero j t.ne_zero),
     ratCls_pow, ratCls_zpow t.ne_zero, map_sub, map_nsmul, map_zsmul, sub_eq_zero] using hzero
 
-/-- §1 of `notes/rational-general.md` (WP1). The rational value group admits a positive
+/-- Blueprint Lemma 12.2 and Proposition 12.3. The rational value group admits a positive
 coordinate. -/
 theorem coordinate_nonempty (hK : Algebra.trdeg k K = 1) (P : Point k K) :
     Nonempty (Coordinate P) := by
@@ -154,7 +154,7 @@ private theorem Geometry.div_mem_of_residue_ne_zero (P : Point k K) (a b : P.val
   rw [← P.val.valuation_le_one_iff, map_div₀, hval, div_one]
   exact P.val.valuation_le_one a
 
-/-- §1 of `notes/rational-general.md` (WP1). The residue field at a point is algebraic over the
+/-- Blueprint Lemma 12.2 and Proposition 12.3. The residue field at a point is algebraic over the
 base. -/
 theorem residue_algebraic (hK : Algebra.trdeg k K = 1) (P : Point k K) :
     Algebra.IsAlgebraic k (κ P) := by
@@ -196,7 +196,7 @@ theorem vq_eq_zero_of_mem_constants (Q : Point k K) {w : VQ K}
   change (n : ℚ)⁻¹ • vq Q (ratCls (y : K)) = 0
   rw [(vq_eq_zero Q y).mpr (Valuation.IsTrivialOn.eq_one _ u.ne_zero), smul_zero]
 
-/-- §1 of `notes/rational-general.md` (WP1). The intersection of the value kernels consists of
+/-- Blueprint Lemma 12.2 and Proposition 12.3. The intersection of the value kernels consists of
 rational constant classes when the base is relatively algebraically closed. -/
 theorem constants_iff (ek : IsIntegrallyClosedIn k K) (w : VQ K) :
     w ∈ LinearMap.range (push (algebraMap k K)) ↔ ∀ Q : Point k K, vq Q w = 0 := by
@@ -276,7 +276,7 @@ private theorem Geometry.exists_denominator {f a : K}
   obtain ⟨a', rfl⟩ := IsIntegrallyClosed.isIntegral_iff.mp ⟨q, hmonic, hqa⟩
   exact a'.property
 
-/-- §6 of `notes/rational-general.md` (WP1). Only finitely many parameter values can have a point
+/-- Blueprint Lemma 12.4. Only finitely many parameter values can have a point
 where a given nonzero element fails to be a valuation unit. -/
 theorem finite_bad_fibres (hK : Algebra.trdeg k K = 1) {f : K} (hf : Transcendental k f)
     (a : Kˣ) : {e : k | ∃ Q : Point k K, Over Q f e ∧ Q.val.valuation a ≠ 1}.Finite := by

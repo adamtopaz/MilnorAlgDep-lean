@@ -9,7 +9,7 @@ public import MilnorAlgDep.Heights.PrimePlaces
 /-!
 # Degrees, norms and rational primes
 
-Degree and norm matching and the action on rational primes (Lemmas 7–8 of `notes/heights.md`).
+Matched degrees and norms and rational-prime inputs (Blueprint Lemmas 13.9–13.10).
 -/
 
 @[expose] public section
@@ -40,7 +40,7 @@ private theorem RationalInputs.norm_pos (v : FinitePlace K) : 0 < (normAt v : �
   exact Nat.cast_pos.mpr (zero_lt_one.trans (HeightOneSpectrum.one_lt_absNorm v.maximalIdeal))
 
 /-- A match with height ratio one identifies the field degrees, finite place norms and residue
-characteristics when a common split prime exists. Part of Lemma 7 of `notes/heights.md` (package
+characteristics when a common split prime exists. Part of Blueprint Lemma 13.9 (package
 W7). -/
 theorem degree_norms (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N) (hs : ∃ p, Split N p)
     {u : G K ≃* G L} {a : PlaceAction K L} (ha : Matches u 1 a) :
@@ -248,7 +248,7 @@ private theorem RationalInputs.good_of_lt {q : ℕ} (hq : q.Prime) (h : badModul
 /-- For a unit-scale match of positive sign between equal-degree number fields, matching the
 rational primes below the finite places forces the infinite multiplicities to agree and fixes
 the classes of primes unramified in both fields.
-Part of Lemma 8 of `notes/heights.md` (package W7). -/
+Part of Blueprint Lemma 13.10. -/
 theorem rational_primes {u : G K ≃* G L} {a : PlaceAction K L}
     (ha : Matches u 1 a) (hs : a.sign = 1) (hd : Module.finrank ℚ K = Module.finrank ℚ L)
     (hp : ∀ v p, p.Prime → (Over (a.fin v) p ↔ Over v p)) :
