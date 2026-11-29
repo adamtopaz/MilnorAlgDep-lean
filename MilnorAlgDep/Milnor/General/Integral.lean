@@ -22,8 +22,10 @@ characteristic, and `φ : K^M_*(K/H) ≃ K^M_*(L/H')` a graded ring isomorphism.
 Then there are a field isomorphism `τ₀ : K ≃ L` with `τ₀⁻¹(sat H') = sat H` and a sign `ε` such
 that `φ {x} = {u_x · τ₀(x) ^ ε}` with `u_x ∈ sat(H')` (`integralTheorem_general`); if `H'` is
 saturated, `φ = τ₀_*` or `φ = (-1)^deg ∘ τ₀_*` (`integralTheorem_general_of_saturated`). This
-contains `MilnorKRel.integralTheoremD` (`integralTheoremD_of_general`) and, in characteristic `0`,
-`MilnorKRel.integralTheoremB` (`integralTheoremB_of_general`).
+contains `MilnorKRel.integralTheoremD` (`integralTheoremD_of_general`, every characteristic) and
+`MilnorKRel.integralTheoremB` (`integralTheoremB_of_general`, characteristic `0`); in
+characteristic `p` the integral Theorem B follows for perfect `k`, `l`
+(`integralTheoremB_of_perfect`).
 
 ## Proof
 
@@ -726,6 +728,67 @@ theorem integralTheoremB_of_general [CharZero K] [CharZero L] {k : Subfield K} {
     (fun y n hn hy ↦ mem_constUnits_subfield.2 (hl _ (V.isAlgebraic_of_pow_mem hn hy)))
     (fun x _ ↦ exists_pow_ringExpChar_eq_of_charZero x)
     (fun y _ ↦ exists_pow_ringExpChar_eq_of_charZero y) hNDcls φ hφ
+  have hτ₀ : ∀ x : K, τ₀ x ∈ l ↔ x ∈ k := by
+    intro x
+    rcases eq_or_ne x 0 with rfl | hx
+    · simp only [map_zero, zero_mem]
+    · have := congrArg (Units.mk0 x hx ∈ ·) h
+      simp only [Subgroup.mem_comap, eq_iff_iff, mem_constUnits_subfield, Units.coe_map,
+        MonoidHom.coe_ofClass, Units.val_mk0] at this
+      exact this
+  exact ⟨τ₀, hτ₀, hφτ₀⟩
+
+/-- Condition (P) for `H = kˣ` with `k` perfect and relatively algebraically closed: every element
+of `sat(kˣ) = kˣ` is a `p`-th power. -/
+theorem exists_pow_ringExpChar_eq_of_mem_sat_constUnits {F : Type*} [Field F] {k : Subfield F}
+    [PerfectField k] (hk : ∀ x : F, IsAlgebraic k x → x ∈ k) {x : Fˣ}
+    (hx : x ∈ Subgroup.sat (constUnits k F)) : ∃ z : Fˣ, z ^ ringExpChar F = x := by
+  obtain ⟨n, hn, hxn⟩ := hx
+  have hxk : (x : F) ∈ k := hk _ (V.isAlgebraic_of_pow_mem hn hxn)
+  have hp : ringExpChar k = ringExpChar F := by
+    have : ExpChar F (ringExpChar k) :=
+      expChar_of_injective_algebraMap (algebraMap k F).injective _
+    exact ExpChar.eq this inferInstance
+  obtain ⟨c, hc⟩ := surjective_frobenius k (ringExpChar k) ⟨x, hxk⟩
+  have hc' : (c : F) ^ ringExpChar F = x := by
+    rw [← hp]
+    have h1 := congrArg Subtype.val hc
+    simpa [frobenius_def] using h1
+  have hc0 : (c : F) ≠ 0 := fun h ↦ x.ne_zero (by
+    rw [← hc', h, zero_pow (expChar_ne_zero F (ringExpChar F))])
+  exact ⟨Units.mk0 c hc0, Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, hc'])⟩
+
+/-- **The integral form of Theorem B relative to the constants, in every characteristic, for
+perfect constant fields** (a special case of `integralTheorem_general`; not in the blueprint). Let
+`k ⊆ K`, `l ⊆ L` be perfect relatively algebraically closed subfields, each field containing two
+elements algebraically independent over its subfield, and assume (ND) for `Lˣ/lˣ` and primes
+`ℓ ≠ p`. Then every graded ring isomorphism `K^M_*(K/kˣ) ≃ K^M_*(L/lˣ)` is `τ₀_*` or
+`(-1)^deg ∘ τ₀_*` for a field isomorphism `τ₀ : K ≃ L` with `τ₀⁻¹(l) = k`. (For imperfect `k`, `l`
+in characteristic `p` this is open; see `notes/general-constants.md`.) -/
+theorem integralTheoremB_of_perfect {k : Subfield K} {l : Subfield L} [PerfectField k]
+    [PerfectField l] (hk : ∀ x : K, IsAlgebraic k x → x ∈ k)
+    (hl : ∀ x : L, IsAlgebraic l x → x ∈ l)
+    (hK : ∃ x : Fin 2 → K, AlgebraicIndependent k x)
+    (hL : ∃ y : Fin 2 → L, AlgebraicIndependent l y)
+    (hND : ∀ ℓ : ℕ, ℓ.Prime → (ℓ : L) ≠ 0 → ∃ y : Lˣ, ∀ z : Lˣ, ((y / z ^ ℓ : Lˣ) : L) ∉ l)
+    (φ : MilnorKRel (constUnits k K) ≃+* MilnorKRel (constUnits l L))
+    (hφ : IsGraded (φ : MilnorKRel (constUnits k K) →+* MilnorKRel (constUnits l L))) :
+    ∃ (τ₀ : K ≃+* L) (hτ₀ : ∀ x : K, τ₀ x ∈ l ↔ x ∈ k),
+      φ = mapEquiv τ₀ (comap_constUnits_eq hτ₀) ∨
+        φ = (mapEquiv τ₀ (comap_constUnits_eq hτ₀)).trans (negDeg (constUnits l L)) := by
+  have : IsRelAlgClosed l L := IsRelAlgClosed.of_subfield hl
+  have hNDcls : ∀ ℓ : ℕ, ℓ.Prime → (ℓ : L) ≠ 0 → ∃ y : Lˣ, ∀ z : Lˣ,
+      cls (constUnits l L) (.ofMul y) ≠ ℓ • cls (constUnits l L) (.ofMul z) := by
+    intro ℓ hℓ hℓL
+    obtain ⟨y, hy⟩ := hND ℓ hℓ hℓL
+    refine ⟨y, fun z hz ↦ hy z ?_⟩
+    rw [← sub_eq_zero, ← cls_pow, ← cls_div, V.cls_eq_zero_iff, mem_constUnits_subfield] at hz
+    exact hz
+  obtain ⟨τ₀, h, hφτ₀⟩ := integralTheorem_general_of_saturated k hk hK (constUnits k K) le_rfl
+    l hl hL (constUnits l L) le_rfl
+    (fun y n hn hy ↦ mem_constUnits_subfield.2 (hl _ (V.isAlgebraic_of_pow_mem hn hy)))
+    (fun _ hx ↦ exists_pow_ringExpChar_eq_of_mem_sat_constUnits hk hx)
+    (fun _ hy ↦ exists_pow_ringExpChar_eq_of_mem_sat_constUnits hl hy) hNDcls φ hφ
   have hτ₀ : ∀ x : K, τ₀ x ∈ l ↔ x ∈ k := by
     intro x
     rcases eq_or_ne x 0 with rfl | hx

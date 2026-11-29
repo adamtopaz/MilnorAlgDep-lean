@@ -60,7 +60,7 @@ see `notes/general-constants.md`.
 |-----------|------|------|
 | Theorem C for `MilnorKQ H → MilnorKQ H'` (homomorphisms) | `theoremC_general`, `theoremC_general_of_saturated`; Theorem C recovered: `theoremC_of_general` | `Milnor/General/TheoremC.lean` |
 | Theorem D for `MilnorKQ H ≅ MilnorKQ H'` (isomorphisms, perfect closures) | `theoremD_general`; Theorem D recovered: `theoremD_of_general` | `Milnor/General/TheoremD.lean` |
-| Integral form for `K^M_*(K/H) ≅ K^M_*(L/H')` | `MilnorKRel.integralTheorem_general`, `MilnorKRel.integralTheorem_general_of_saturated`; recovered: `MilnorKRel.integralTheoremD_of_general`, `MilnorKRel.integralTheoremB_of_general` | `Milnor/General/Integral.lean` |
+| Integral form for `K^M_*(K/H) ≅ K^M_*(L/H')` | `MilnorKRel.integralTheorem_general`, `MilnorKRel.integralTheorem_general_of_saturated`; recovered: `MilnorKRel.integralTheoremD_of_general`, `MilnorKRel.integralTheoremB_of_general`; integral Theorem B in characteristic `p` for perfect constants: `MilnorKRel.integralTheoremB_of_perfect` | `Milnor/General/Integral.lean` |
 
 The generalized Lemma 7.3 is proved with the exchange property of points instead of logarithmic
 derivatives, in every characteristic. The integral form needs, in characteristic `p`, that the
@@ -144,8 +144,9 @@ Also formalized, and **not** used by the Section 9 theorem (Theorem 9.3) above:
   `τ_*` or `(-1)^deg ∘ τ_*` for a unique field isomorphism `τ` with `τ(k) = l`
   (`MilnorKRel.integralTheoremB`); every graded ring isomorphism `K^M_*(K/μ(K)) ≅ K^M_*(L/μ(L))`
   (hypotheses of the sharp form above, any characteristic) is `τ_*` or `(-1)^deg ∘ τ_*` for a
-  unique `τ` (`MilnorKRel.integralTheoremD`). See `notes/integral.md`, Section 4. Open: the
-  relative theorem `MilnorKRel.integralTheoremB` in characteristic `p`.
+  unique `τ` (`MilnorKRel.integralTheoremD`). See `notes/integral.md`, Section 4. The relative
+  theorem `MilnorKRel.integralTheoremB` in characteristic `p` is proved for perfect `k`, `l`
+  (`MilnorKRel.integralTheoremB_of_perfect`, see `Milnor/General/` above) and open otherwise.
 
 Tate, Lang, rigidity and Kaplansky are ingredients of an approach to the version with rational
 coefficients. Open: rational coefficients (isomorphisms `ℚ ⊗ K^M_*(F) → ℚ ⊗ K^M_*(F')`) beyond

@@ -112,7 +112,8 @@ If `H'` is saturated: `τ₀⁻¹(H') = H` and `φ = τ₀_*` or `(-1)^deg ∘ �
 `H' = μ(L)`, `k = k₀`, `l = l₀` (`MilnorKRel.integralTheoremD_of_general`).
 `MilnorKRel.integralTheoremB` (characteristic `0`) is the case `H = kˣ`, `H' = lˣ`
 (`MilnorKRel.integralTheoremB_of_general`; the independent elements of `K` come from Theorem B).
-In characteristic `p` the case `H = kˣ` is covered only when `k` and `l` are perfect.
+In characteristic `p` the case `H = kˣ` is covered only when `k` and `l` are perfect
+(`MilnorKRel.integralTheoremB_of_perfect`; for `H = kˣ`, (P) holds iff `k` is perfect).
 
 *Proof.* `Φ = ratAlgEquiv φ`; G2 gives `τ`, `r` with `[ψx] = r[τx]` in `VOf H'^i`, `ψx` a
 representative of `φ₁[x]`. Then Steps 1-4 of Theorem Z2 (`notes/integral.md`) with `VOf ⊥` replaced
