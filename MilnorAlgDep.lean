@@ -47,6 +47,17 @@ public import MilnorAlgDep.Heights.Conjugacy
 public import MilnorAlgDep.Heights.Coordinates
 public import MilnorAlgDep.Heights.Defs
 public import MilnorAlgDep.Heights.FullRoots
+public import MilnorAlgDep.Heights.FunctionField.Counts
+public import MilnorAlgDep.Heights.FunctionField.Defs
+public import MilnorAlgDep.Heights.FunctionField.Evaluation
+public import MilnorAlgDep.Heights.FunctionField.IntegralDefs
+public import MilnorAlgDep.Heights.FunctionField.Lattice
+public import MilnorAlgDep.Heights.FunctionField.Lines
+public import MilnorAlgDep.Heights.FunctionField.Main
+public import MilnorAlgDep.Heights.FunctionField.Places
+public import MilnorAlgDep.Heights.FunctionField.ProjectiveLift
+public import MilnorAlgDep.Heights.FunctionField.Relative
+public import MilnorAlgDep.Heights.FunctionField.StageI
 public import MilnorAlgDep.Heights.GaussianArithmetic
 public import MilnorAlgDep.Heights.GaussianExample
 public import MilnorAlgDep.Heights.GaussianTate
@@ -62,6 +73,7 @@ public import MilnorAlgDep.Heights.Realification
 public import MilnorAlgDep.Heights.Relative
 public import MilnorAlgDep.Heights.Residues
 public import MilnorAlgDep.Heights.Space
+public import MilnorAlgDep.Heights.SpanMass
 public import MilnorAlgDep.Heights.SplitPrimes
 public import MilnorAlgDep.Heights.TameUnits
 public import MilnorAlgDep.Heights.Uniqueness
