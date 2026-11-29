@@ -17,8 +17,8 @@ For curve data `D` on `L` and a point `P`, the bilinear form
 the maximal ideal, `1 - a` is a principal unit; if `a` is a unit and `1 - a` too, both orders
 vanish; if `a` has a pole, `1 - a = -a (1 - a⁻¹)` with `1 - a⁻¹` a principal unit and `-1`
 torsion. It therefore induces a `ℚ`-linear map `𝒦_*(L) → VOf (1 + 𝔪_P)`
-(`Kronecker.CurveData.tameSymbolQ`, through `MilnorAlgDep.MilnorKQ.ofBilin`) with `ι α * ι β ↦ B_P(α, β)`: the rational tame symbol.
-(It is the tame symbol of Blueprint Lemma 7.1 written without residue field and uniformizer.)
+(`Kronecker.CurveData.tameSymbolQ`, through `MilnorAlgDep.MilnorKQ.ofBilin`) with
+`ι α * ι β ↦ B_P(α, β)`: the rational tame symbol. (It is the tame symbol of Blueprint Lemma 7.1 written without residue field and uniformizer.)
 
 ## Main statements
 
