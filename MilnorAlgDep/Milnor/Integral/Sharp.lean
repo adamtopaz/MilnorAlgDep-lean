@@ -198,7 +198,12 @@ namespace IntegralSharp
 
 Throughout, `ψ : K^× → L^×` is a homomorphism, `τ : K^i ≅ L^i` an isomorphism of perfect closures
 (or more generally of `p`-radical extensions, `L^i` perfect) and `[ψ x] = r [τ x]` in
-`(L^i)^× ⊗ ℚ` for all `x`. -/
+`(L^i)^× ⊗ ℚ` for all `x`.
+
+The general forms (`*_of_relFun`) only assume that `ψ : K^× → L^×` is a map which is surjective
+modulo roots of unity (every `[y]`, `y ∈ L^×`, is some `[ψ x]` in `L^× ⊗ ℚ`): for instance a choice
+of representatives of an isomorphism `K^×/μ(K) ≅ L^×/μ(L)`. They are used for the integral Milnor
+rings modulo roots of unity (`MilnorAlgDep.Milnor.Integral.Relative.TheoremD`). -/
 
 variable {K L Ki Li : Type*} [Field K] [Field L] [Field Ki] [Field Li] [Algebra K Ki]
   [Algebra L Li] {p : ℕ} [ExpChar Ki p] [ExpChar Li p] [PerfectRing Li p]
@@ -210,12 +215,33 @@ def Rel (ψ : Kˣ →* Lˣ) (τ : Ki ≃+* Li) (r : ℚ) : Prop :=
     r • cls ⊥ (.ofMul (Units.map ((τ : Ki →+* Li) : Ki →* Li)
       (Units.map (algebraMap K Ki : K →* Ki) x)))
 
-variable {ψ : Kˣ →* Lˣ} {τ : Ki ≃+* Li} {r : ℚ}
+/-- The relation `[ψ x] = r [τ x]` in `(L^i)^× ⊗ ℚ`, for all `x ∈ K^×`, for a map `ψ : Kˣ → Lˣ`
+which need not be a homomorphism. For a homomorphism this is `Rel` (`Rel.relFun`). -/
+def RelFun (ψ : Kˣ → Lˣ) (τ : Ki ≃+* Li) (r : ℚ) : Prop :=
+  ∀ x : Kˣ, cls (⊥ : Subgroup Liˣ) (.ofMul (Units.map (algebraMap L Li : L →* Li) (ψ x))) =
+    r • cls ⊥ (.ofMul (Units.map ((τ : Ki →+* Li) : Ki →* Li)
+      (Units.map (algebraMap K Ki : K →* Ki) x)))
+
+variable {ψ : Kˣ →* Lˣ} {ψf : Kˣ → Lˣ} {τ : Ki ≃+* Li} {r : ℚ}
+
+theorem Rel.relFun (h : Rel ψ τ r) : RelFun ψ τ r :=
+  h
+
+/-- A surjective map is surjective modulo roots of unity. -/
+theorem forall_exists_cls_eq_of_surjective {f : Kˣ → Lˣ} (hf : Function.Surjective f) :
+    ∀ y : Lˣ, ∃ x : Kˣ, cls (⊥ : Subgroup Lˣ) (.ofMul (f x)) = cls ⊥ (.ofMul y) :=
+  fun y ↦ (hf y).imp fun _ hx ↦ by rw [hx]
+
+/-- An element `a` of `Lˣ` has finite order if and only if `[a] = 0` in `L^× ⊗ ℚ`. -/
+theorem isOfFinOrder_iff_cls_eq_zero {a : Lˣ} :
+    IsOfFinOrder a ↔ cls (⊥ : Subgroup Lˣ) (.ofMul a) = 0 := by
+  rw [cls_eq_zero_iff, isOfFinOrder_iff_pow_eq_one]
+  simp only [Subgroup.mem_bot]
 
 omit [ExpChar Ki p] [IsPRadical (algebraMap L Li) p] in
 include p in
-/-- Step 1: `r A ⊆ A`, where `A` is the image of `(L^i)^×` in `(L^i)^× ⊗ ℚ`. -/
-theorem smul_mem_range (h : Rel ψ τ r) :
+/-- Step 1: `r A ⊆ A`, where `A` is the image of `(L^i)^×` in `(L^i)^× ⊗ ℚ` (general form). -/
+theorem smul_mem_range_of_relFun (h : RelFun ψf τ r) :
     ∀ a ∈ (cls (⊥ : Subgroup Liˣ)).range, r • a ∈ (cls (⊥ : Subgroup Liˣ)).range := by
   have : PerfectField Li := PerfectRing.toPerfectField Li p
   rintro _ ⟨y, rfl⟩
@@ -232,16 +258,26 @@ theorem smul_mem_range (h : Rel ψ τ r) :
   rw [h1, cls_pow, show Additive.ofMul y.toMul = y from rfl] at h2
   have hp : ((p ^ k : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (pow_ne_zero _ (expChar_ne_zero Li p))
   have key : r • cls ⊥ y = ((ringExpChar Li : ℚ) ^ (-(k : ℤ))) •
-      cls ⊥ (.ofMul (Units.map (algebraMap L Li : L →* Li) (ψ (Units.mk0 x hx0)))) := by
+      cls ⊥ (.ofMul (Units.map (algebraMap L Li : L →* Li) (ψf (Units.mk0 x hx0)))) := by
     rw [h2, ringExpChar.eq Li p, ← Nat.cast_smul_eq_nsmul ℚ, smul_comm r, smul_smul, zpow_neg,
       zpow_natCast, ← Nat.cast_pow, inv_mul_cancel₀ hp, one_smul]
   rw [key]
   exact zpow_smul_cls_mem_range _ _
 
+omit [ExpChar Ki p] [IsPRadical (algebraMap L Li) p] in
+include p in
+/-- Step 1: `r A ⊆ A`, where `A` is the image of `(L^i)^×` in `(L^i)^× ⊗ ℚ`. -/
+theorem smul_mem_range (h : Rel ψ τ r) :
+    ∀ a ∈ (cls (⊥ : Subgroup Liˣ)).range, r • a ∈ (cls (⊥ : Subgroup Liˣ)).range :=
+  smul_mem_range_of_relFun (p := p) h.relFun
+
 omit [ExpChar Ki p] [IsPRadical (algebraMap K Ki) p] in
 include p in
-/-- Step 1: `r⁻¹ A ⊆ A`, where `A` is the image of `(L^i)^×` in `(L^i)^× ⊗ ℚ`. -/
-theorem inv_smul_mem_range (h : Rel ψ τ r) (hψ : Function.Surjective ψ) (hr : r ≠ 0) :
+/-- Step 1: `r⁻¹ A ⊆ A`, where `A` is the image of `(L^i)^×` in `(L^i)^× ⊗ ℚ` (general form, for
+`ψ` surjective modulo roots of unity). -/
+theorem inv_smul_mem_range_of_relFun (h : RelFun ψf τ r)
+    (hψ : ∀ y : Lˣ, ∃ x : Kˣ, cls (⊥ : Subgroup Lˣ) (.ofMul (ψf x)) = cls ⊥ (.ofMul y))
+    (hr : r ≠ 0) :
     ∀ a ∈ (cls (⊥ : Subgroup Liˣ)).range, r⁻¹ • a ∈ (cls (⊥ : Subgroup Liˣ)).range := by
   have : PerfectField Li := PerfectRing.toPerfectField Li p
   rintro _ ⟨y, rfl⟩
@@ -251,11 +287,15 @@ theorem inv_smul_mem_range (h : Rel ψ τ r) (hψ : Function.Surjective ψ) (hr 
     rw [map_zero] at hy₀
     exact pow_ne_zero _ (Units.ne_zero _) hy₀.symm
   obtain ⟨x, hx⟩ := hψ (Units.mk0 y₀ hy0)
-  have h1 : Units.map (algebraMap L Li : L →* Li) (ψ x) = y.toMul ^ p ^ k := by
-    rw [hx]
-    exact Units.ext (by simp [hy₀])
+  have hy₀' : Units.map (algebraMap L Li : L →* Li) (Units.mk0 y₀ hy0) = y.toMul ^ p ^ k :=
+    Units.ext (by simp [hy₀])
+  have h1 : cls (⊥ : Subgroup Liˣ) (.ofMul (Units.map (algebraMap L Li : L →* Li) (ψf x))) =
+      (p ^ k) • cls ⊥ y := by
+    have h1' := congrArg (VOf.mapRingHom (algebraMap L Li) (H₀ := ⊥) (H' := ⊥) bot_le) hx
+    rw [mapRingHom_cls, mapRingHom_cls, hy₀', cls_pow] at h1'
+    exact h1'
   have h2 := h x
-  rw [h1, cls_pow, show Additive.ofMul y.toMul = y from rfl] at h2
+  rw [h1] at h2
   have hp : ((p ^ k : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (pow_ne_zero _ (expChar_ne_zero Li p))
   have key : r⁻¹ • cls ⊥ y = ((ringExpChar Li : ℚ) ^ (-(k : ℤ))) •
       cls ⊥ (.ofMul (Units.map ((τ : Ki →+* Li) : Ki →* Li)
@@ -267,9 +307,19 @@ theorem inv_smul_mem_range (h : Rel ψ τ r) (hψ : Function.Surjective ψ) (hr 
   rw [key]
   exact zpow_smul_cls_mem_range _ _
 
+omit [ExpChar Ki p] [IsPRadical (algebraMap K Ki) p] in
 include p in
-/-- Step 4: under (ND), the scalar is `r = ± p ^ m`. -/
-theorem exists_eq_sign_mul_zpow (h : Rel ψ τ r) (hψ : Function.Surjective ψ) (hr : r ≠ 0)
+/-- Step 1: `r⁻¹ A ⊆ A`, where `A` is the image of `(L^i)^×` in `(L^i)^× ⊗ ℚ`. -/
+theorem inv_smul_mem_range (h : Rel ψ τ r) (hψ : Function.Surjective ψ) (hr : r ≠ 0) :
+    ∀ a ∈ (cls (⊥ : Subgroup Liˣ)).range, r⁻¹ • a ∈ (cls (⊥ : Subgroup Liˣ)).range :=
+  inv_smul_mem_range_of_relFun (p := p) h.relFun (forall_exists_cls_eq_of_surjective hψ) hr
+
+include p in
+/-- Step 4: under (ND), the scalar is `r = ± p ^ m` (general form, for `ψ` surjective modulo roots
+of unity). -/
+theorem exists_eq_sign_mul_zpow_of_relFun (h : RelFun ψf τ r)
+    (hψ : ∀ y : Lˣ, ∃ x : Kˣ, cls (⊥ : Subgroup Lˣ) (.ofMul (ψf x)) = cls ⊥ (.ofMul y))
+    (hr : r ≠ 0)
     (hND : ∀ ℓ : ℕ, ℓ.Prime → (ℓ : L) ≠ 0 → ∃ y : Lˣ, ∀ z : Lˣ, ¬IsOfFinOrder (y / z ^ ℓ)) :
     ∃ (ε : ℤˣ) (m : ℤ), r = (ε : ℚ) * (p : ℚ) ^ m := by
   set A := (cls (⊥ : Subgroup Liˣ)).range
@@ -295,9 +345,9 @@ theorem exists_eq_sign_mul_zpow (h : Rel ψ τ r) (hψ : Function.Surjective ψ)
       exact Nat.eq_one_iff_not_exists_prime_dvd.2 fun ℓ hℓ hℓd ↦ hℓ.ne_one (hprime hℓ hℓd)
     · exact ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd hd0 hprime⟩
   obtain ⟨a, ha⟩ := hpow r.den r.den_nz fun _ ↦
-    AddSubgroup.inv_den_smul_mem (smul_mem_range (p := p) h)
+    AddSubgroup.inv_den_smul_mem (smul_mem_range_of_relFun (p := p) h)
   obtain ⟨b, hb⟩ := hpow r.num.natAbs (Int.natAbs_ne_zero.2 (Rat.num_ne_zero.2 hr)) fun _ hx ↦ by
-    have := AddSubgroup.inv_den_smul_mem (inv_smul_mem_range (p := p) h hψ hr) hx
+    have := AddSubgroup.inv_den_smul_mem (inv_smul_mem_range_of_relFun (p := p) h hψ hr) hx
     rwa [Rat.den_inv_of_ne_zero hr] at this
   have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (expChar_ne_zero Li p)
   have hr' : r = (r.num : ℚ) / ((p : ℚ) ^ a) := by
@@ -313,11 +363,20 @@ theorem exists_eq_sign_mul_zpow (h : Rel ψ τ r) (hψ : Function.Surjective ψ)
     push_cast
     ring
 
+include p in
+/-- Step 4: under (ND), the scalar is `r = ± p ^ m`. -/
+theorem exists_eq_sign_mul_zpow (h : Rel ψ τ r) (hψ : Function.Surjective ψ) (hr : r ≠ 0)
+    (hND : ∀ ℓ : ℕ, ℓ.Prime → (ℓ : L) ≠ 0 → ∃ y : Lˣ, ∀ z : Lˣ, ¬IsOfFinOrder (y / z ^ ℓ)) :
+    ∃ (ε : ℤˣ) (m : ℤ), r = (ε : ℚ) * (p : ℚ) ^ m :=
+  exists_eq_sign_mul_zpow_of_relFun (p := p) h.relFun (forall_exists_cls_eq_of_surjective hψ) hr
+    hND
+
 omit [ExpChar Ki p] [IsPRadical (algebraMap K Ki) p] [IsPRadical (algebraMap L Li) p] in
 include p in
-/-- Step 4: if `r = ε p ^ m`, a Frobenius twist of `τ` gives `[ψ x] = ε [τ' x]`. -/
-theorem exists_rel_sign (h : Rel ψ τ r) {ε : ℤˣ} {m : ℤ} (hr : r = (ε : ℚ) * (p : ℚ) ^ m) :
-    ∃ τ' : Ki ≃+* Li, Rel ψ τ' (ε : ℚ) := by
+/-- Step 4: if `r = ε p ^ m`, a Frobenius twist of `τ` gives `[ψ x] = ε [τ' x]` (general
+form). -/
+theorem exists_relFun_sign (h : RelFun ψf τ r) {ε : ℤˣ} {m : ℤ}
+    (hr : r = (ε : ℚ) * (p : ℚ) ^ m) : ∃ τ' : Ki ≃+* Li, RelFun ψf τ' (ε : ℚ) := by
   have : PerfectField Li := PerfectRing.toPerfectField Li p
   refine ⟨τ.trans (frobeniusEquiv Li (ringExpChar Li) ^ m), fun x ↦ ?_⟩
   have hcomp : Units.map (((τ.trans (frobeniusEquiv Li (ringExpChar Li) ^ m) : Ki ≃+* Li) :
@@ -327,20 +386,27 @@ theorem exists_rel_sign (h : Rel ψ τ r) {ε : ℤˣ} {m : ℤ} (hr : r = (ε :
     Units.ext rfl
   rw [h x, hcomp, cls_frobeniusEquiv_zpow, smul_smul, ringExpChar.eq Li p, hr]
 
+omit [ExpChar Ki p] [IsPRadical (algebraMap K Ki) p] [IsPRadical (algebraMap L Li) p] in
+include p in
+/-- Step 4: if `r = ε p ^ m`, a Frobenius twist of `τ` gives `[ψ x] = ε [τ' x]`. -/
+theorem exists_rel_sign (h : Rel ψ τ r) {ε : ℤˣ} {m : ℤ} (hr : r = (ε : ℚ) * (p : ℚ) ^ m) :
+    ∃ τ' : Ki ≃+* Li, Rel ψ τ' (ε : ℚ) :=
+  exists_relFun_sign (p := p) h.relFun hr
+
 omit [PerfectRing Li p] in
 include p in
-/-- Step 6 of `notes/integral.md`, Theorem Z2: if `[ψ x] = ε [τ x]` for all `x` and `ψ` is
-surjective, then `τ` restricts to an isomorphism `τ₀ : K ≅ L`, and `ψ x = ζ x * τ₀ x ^ ε` with `ζ`
-taking values of finite order. -/
-theorem exists_restrict {ε : ℤˣ} (h : Rel ψ τ (ε : ℚ)) (hψ : Function.Surjective ψ) :
-    ∃ (τ₀ : K ≃+* L) (ζ : Kˣ →* Lˣ), (∀ x, IsOfFinOrder (ζ x)) ∧
-      ∀ x, ψ x = ζ x * Units.map ((τ₀ : K →+* L) : K →* L) x ^ (ε : ℤ) := by
+/-- Step 6 of `notes/integral.md`, Theorem Z2, general form: if `[ψ x] = ε [τ x]` for all `x` and
+`ψ` is surjective modulo roots of unity, then `τ` restricts to an isomorphism `τ₀ : K ≅ L`, and
+`ψ x / τ₀ x ^ ε` has finite order for all `x`. -/
+theorem exists_restrict_of_relFun {ε : ℤˣ} (h : RelFun ψf τ (ε : ℚ))
+    (hψ : ∀ y : Lˣ, ∃ x : Kˣ, cls (⊥ : Subgroup Lˣ) (.ofMul (ψf x)) = cls ⊥ (.ofMul y)) :
+    ∃ τ₀ : K ≃+* L, ∀ x, IsOfFinOrder (ψf x / Units.map ((τ₀ : K →+* L) : K →* L) x ^ (ε : ℤ)) := by
   set jL : Lˣ →* Liˣ := Units.map (algebraMap L Li : L →* Li)
   set jK : Kˣ →* Kiˣ := Units.map (algebraMap K Ki : K →* Ki)
   set τu : Kiˣ →* Liˣ := Units.map ((τ : Ki →+* Li) : Ki →* Li)
   have hjL : Function.Injective jL := Units.map_injective (algebraMap L Li).injective
   -- `u x = [ψ x] / τ(x) ^ ε` is a root of unity of `L^i`
-  set u : Kˣ → Liˣ := fun x ↦ jL (ψ x) / τu (jK x) ^ (ε : ℤ)
+  set u : Kˣ → Liˣ := fun x ↦ jL (ψf x) / τu (jK x) ^ (ε : ℤ)
   have hu : ∀ x, IsOfFinOrder (u x) := by
     intro x
     have h0 : cls (⊥ : Subgroup Liˣ) (.ofMul (u x)) = 0 := by
@@ -350,7 +416,7 @@ theorem exists_restrict {ε : ℤˣ} (h : Rel ψ τ (ε : ℚ)) (hψ : Function.
     exact isOfFinOrder_iff_pow_eq_one.2 ⟨n, hn, Subgroup.mem_bot.1 hmem⟩
   choose z hz using fun x ↦ exists_units_map_eq_of_isOfFinOrder L Li p (hu x)
   -- so `τ x = (ψ x / z x) ^ ε` lies in `L`
-  have hv : ∀ x, jL ((ψ x / z x) ^ (ε : ℤ)) = τu (jK x) := by
+  have hv : ∀ x, jL ((ψf x / z x) ^ (ε : ℤ)) = τu (jK x) := by
     intro x
     rw [map_zpow, map_div, hz x, div_div_cancel, ← zpow_mul, ← Units.val_mul, Int.units_mul_self,
       Units.val_one, zpow_one]
@@ -374,25 +440,47 @@ theorem exists_restrict {ε : ℤˣ} (h : Rel ψ τ (ε : ℚ)) (hψ : Function.
     rcases eq_or_ne y 0 with rfl | hy
     · exact ⟨0, map_zero _⟩
     obtain ⟨x, hx⟩ := hψ (Units.mk0 y hy)
+    -- `w = u x / (ψ x / y)` is a root of unity of `L^i`, hence the image of one of `K`
+    set w : Liˣ := u x / jL (ψf x / Units.mk0 y hy)
+    have hw : IsOfFinOrder w := by
+      have ht : cls (⊥ : Subgroup Liˣ) (.ofMul (jL (ψf x / Units.mk0 y hy))) = 0 := by
+        rw [← mapRingHom_cls (algebraMap L Li) (H₀ := ⊥) (H' := ⊥) bot_le, cls_div, hx, sub_self,
+          map_zero]
+      rw [isOfFinOrder_iff_cls_eq_zero, cls_div, ht, isOfFinOrder_iff_cls_eq_zero.1 (hu x),
+        sub_zero]
     obtain ⟨η, hη⟩ := exists_units_map_eq_of_isOfFinOrder K Ki p
-      ((Units.map ((τ.symm : Li →+* Ki) : Li →* Ki)).isOfFinOrder (hu x))
+      ((Units.map ((τ.symm : Li →+* Ki) : Li →* Ki)).isOfFinOrder hw)
     refine ⟨((η * x ^ (ε : ℤ) : Kˣ) : K), (algebraMap L Li).injective ?_⟩
     have key : jL (Units.map (τ₀ : K →* L) (η * x ^ (ε : ℤ))) = jL (Units.mk0 y hy) := by
-      rw [hτ₀u, map_mul, map_mul, hη, map_zpow, map_zpow, ← hx]
-      have hτη : τu (Units.map ((τ.symm : Li →+* Ki) : Li →* Ki) (u x)) = u x :=
+      rw [hτ₀u, map_mul, map_mul, hη, map_zpow, map_zpow]
+      have hτη : τu (Units.map ((τ.symm : Li →+* Ki) : Li →* Ki) w) = w :=
         Units.ext (τ.apply_symm_apply _)
-      rw [hτη, div_mul_cancel]
+      rw [hτη]
+      simp only [w, u, map_div]
+      rw [div_div_div_cancel_left, div_mul_cancel]
     exact congrArg Units.val key
   let τ₀e : K ≃+* L := RingEquiv.ofBijective τ₀ ⟨τ₀.injective, hsurj⟩
-  refine ⟨τ₀e, ψ / (zpowGroupHom (ε : ℤ)).comp (Units.map (τ₀ : K →* L)), fun x ↦ ?_,
-    fun x ↦ ?_⟩
-  · have hζ : jL ((ψ / (zpowGroupHom (ε : ℤ)).comp (Units.map (τ₀ : K →* L))) x) = u x := by
-      rw [MonoidHom.div_apply, MonoidHom.comp_apply, zpowGroupHom_apply, map_div, map_zpow,
-        hτ₀u]
-    rw [← orderOf_pos_iff, ← orderOf_injective jL hjL, hζ]
-    exact (hu x).orderOf_pos
-  · rw [MonoidHom.div_apply, MonoidHom.comp_apply, zpowGroupHom_apply]
-    exact (div_mul_cancel (ψ x) (Units.map (τ₀ : K →* L) x ^ (ε : ℤ))).symm
+  have hτ₀e : ∀ x, jL (Units.map ((τ₀e : K →+* L) : K →* L) x) = τu (jK x) := hτ₀u
+  refine ⟨τ₀e, fun x ↦ ?_⟩
+  have hζ : jL (ψf x / Units.map ((τ₀e : K →+* L) : K →* L) x ^ (ε : ℤ)) = u x := by
+    rw [map_div, map_zpow, hτ₀e]
+  rw [← orderOf_pos_iff, ← orderOf_injective jL hjL, hζ]
+  exact (hu x).orderOf_pos
+
+omit [PerfectRing Li p] in
+include p in
+/-- Step 6 of `notes/integral.md`, Theorem Z2: if `[ψ x] = ε [τ x]` for all `x` and `ψ` is
+surjective, then `τ` restricts to an isomorphism `τ₀ : K ≅ L`, and `ψ x = ζ x * τ₀ x ^ ε` with `ζ`
+taking values of finite order. -/
+theorem exists_restrict {ε : ℤˣ} (h : Rel ψ τ (ε : ℚ)) (hψ : Function.Surjective ψ) :
+    ∃ (τ₀ : K ≃+* L) (ζ : Kˣ →* Lˣ), (∀ x, IsOfFinOrder (ζ x)) ∧
+      ∀ x, ψ x = ζ x * Units.map ((τ₀ : K →+* L) : K →* L) x ^ (ε : ℤ) := by
+  obtain ⟨τ₀, hτ₀⟩ :=
+    exists_restrict_of_relFun (p := p) h.relFun (forall_exists_cls_eq_of_surjective hψ)
+  refine ⟨τ₀, ψ / (zpowGroupHom (ε : ℤ)).comp (Units.map ((τ₀ : K →+* L) : K →* L)),
+    fun x ↦ hτ₀ x, fun x ↦ ?_⟩
+  rw [MonoidHom.div_apply, MonoidHom.comp_apply, zpowGroupHom_apply]
+  exact (div_mul_cancel (ψ x) (Units.map ((τ₀ : K →+* L) : K →* L) x ^ (ε : ℤ))).symm
 
 end IntegralSharp
 
