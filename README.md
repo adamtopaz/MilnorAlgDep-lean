@@ -78,7 +78,11 @@ The theory of algebraic function fields (places, divisors, the product formula, 
 theorem, the different) comes from Tau Ceti. The proof uses neither Tate's nor Lang's theorem
 (below); the hypothesis that `k` is algebraic over `ℚ` is used only to show that the degree-one
 part maps constants to constants, and for arbitrary constant fields of characteristic `0` that
-is a hypothesis of `MilnorK.exists_eq_mapEquiv_of_map_mem_iff`.
+is a hypothesis of `MilnorK.exists_eq_mapEquiv_of_map_mem_iff`. For function fields of one
+variable over arbitrary constant fields of characteristic `0` (for instance `ℂ`), with this
+hypothesis, the theorem is `MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff` and
+`MilnorK.existsUnique_eq_mapEquiv_functionField_of_isAlgebraic_iff`
+(`MilnorAlgDep/Kronecker/Integral/FunctionField/MapConstants.lean`).
 
 Also formalized, and **not** used by the theorem above:
 
@@ -97,6 +101,17 @@ Also formalized, and **not** used by the theorem above:
   `MilnorK.integralTheoremD_sharp` under a non-divisibility hypothesis), and twisted automorphisms
   `x ↦ χ(x) x` of `K^M_*(K)` for fields with a suitable valuation, which show that the roots of
   unity in the sharp form cannot be removed in general (`MilnorK.exists_twisted_ringEquiv`).
+- `Milnor/Integral/Relative/`: integral Milnor rings relative to a subgroup `H ≤ Lˣ`,
+  `K^M_*(L/H) = K^M_*(L) / ⟨{h} : h ∈ H⟩` (`MilnorKRel H`, with
+  `ℚ ⊗ K^M_*(L/H) ≅ MilnorKQ H`), a lattice lemma, and two reconstruction theorems without twist
+  (not in the blueprint): every
+  graded ring isomorphism `K^M_*(K/kˣ) ≅ K^M_*(L/lˣ)` (characteristic `0`, `k`, `l` relatively
+  algebraically closed, two elements of `L` independent over `l`, `Lˣ/lˣ` not `ℓ`-divisible) is
+  `τ_*` or `(-1)^deg ∘ τ_*` for a unique field isomorphism `τ` with `τ(k) = l`
+  (`MilnorKRel.integralTheoremB`); every graded ring isomorphism `K^M_*(K/μ(K)) ≅ K^M_*(L/μ(L))`
+  (hypotheses of the sharp form above, any characteristic) is `τ_*` or `(-1)^deg ∘ τ_*` for a
+  unique `τ` (`MilnorKRel.integralTheoremD`). See `notes/integral.md`, Section 4. Open: the
+  relative theorem `MilnorKRel.integralTheoremB` in characteristic `p`.
 
 Tate, Lang, rigidity and Kaplansky are ingredients of an approach to the version with rational
 coefficients, which is unfinished. Open: rational coefficients (isomorphisms
@@ -115,6 +130,7 @@ MilnorAlgDep/Kronecker/
   Additivity.lean      additivity from zeros, poles and the fibre over one (Lemma 9.22)
   NoGo.lean, Tate.lean, Lang/, Rigidity.lean, Kaplansky.lean    (not used by Section 9)
 MilnorAlgDep/Milnor/Integral/    integral form of Theorem D, twisted automorphisms
+  Relative/                      K^M_*(L/H), integral Theorems B and D without twist
 ```
 
 ## Building
@@ -154,6 +170,9 @@ import MilnorAlgDep
 #print axioms MilnorAlgDep.MilnorK.existsUnique_eq_mapEquiv_functionField
 #print axioms MilnorAlgDep.MilnorK.eq_of_eq_mapEquiv_or
 #print axioms MilnorAlgDep.MilnorK.nonempty_ringEquiv_functionField_iff'
+#print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff
+#print axioms MilnorAlgDep.MilnorKRel.integralTheoremB
+#print axioms MilnorAlgDep.MilnorKRel.integralTheoremD
 ```
 
 with `lake env lean -DmaxSynthPendingDepth=3 Scratch.lean`. Each line should report
