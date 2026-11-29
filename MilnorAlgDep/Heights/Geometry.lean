@@ -11,8 +11,7 @@ public import MilnorAlgDep.Heights.Space
 /-!
 # Similarities of the zero-sum space
 
-Classification of similarities on infinite index sets by extreme points and root stars,
-as in Lemmas 4–5 of `notes/heights.md`.
+Extreme points and signed permutations (Blueprint Lemma 13.4 and Theorem 13.5).
 -/
 
 @[expose] public section
@@ -280,7 +279,7 @@ open Geometry
 variable [Infinite I] [Infinite J]
 
 /-- For an infinite index set, the extreme points of the mass unit ball are exactly the roots.
-Part of Lemma 4 of `notes/heights.md` (package W1). -/
+Part of Blueprint Lemma 13.4. -/
 theorem extreme_iff (x : X I) :
     x ∈ ({a : X I | mass a ≤ 1} : Set _).extremePoints ℝ ↔ IsRoot x := by
   let ball : Set (X I) := {a | mass a ≤ 1}
@@ -329,8 +328,8 @@ theorem extreme_iff (x : X I) :
 
 
 omit [Infinite I] in
-/-- Distinct roots differ by a root exactly when they share a head or a tail. Part of Lemma 5 of
-`notes/heights.md` (package W1). -/
+/-- Distinct roots differ by a root exactly when they share a head or a tail. Part of Blueprint
+Theorem 13.5. -/
 theorem root_difference {i j k l : I} (h₁ : i ≠ j) (h₂ : k ≠ l)
     (hne : (i, j) ≠ (k, l)) :
     IsRoot (root i j - root k l) ↔ i = k ∨ j = l := by
@@ -437,7 +436,7 @@ end Geometry
 open scoped Pointwise
 
 /-- For an infinite index set, the maximal root cliques are exactly the head and tail stars.
-Part of Lemma 5 of `notes/heights.md` (package W1). -/
+Part of Blueprint Theorem 13.5. -/
 theorem maximal_stars (S : Set (X I)) :
     (IsRootClique S ∧ ∀ T, IsRootClique T → S ⊆ T → T ⊆ S) ↔
       ∃ i, S = headStar i ∨ S = (fun x ↦ -x) '' headStar i := by
@@ -710,7 +709,7 @@ end Geometry
 
 /-- For infinite source and target index sets, a linear equivalence preserving the roots
 in both directions acts by a unique signed permutation.
-Part of Lemma 5 of `notes/heights.md` (package W1). -/
+Part of Blueprint Theorem 13.5. -/
 theorem root_stars (A : X I ≃ₗ[ℝ] X J) (hr : ∀ x, IsRoot (A x) ↔ IsRoot x) :
     ∃! g : (I ≃ J) × ℤˣ, ∀ x i, (A x).val (g.1 i) = (g.2 : ℤ) * x.val i := by
   suffices hex : ∃ g : (I ≃ J) × ℤˣ, ∀ x i, (A x).val (g.1 i) = (g.2 : ℤ) * x.val i by
@@ -735,8 +734,8 @@ theorem root_stars (A : X I ≃ₗ[ℝ] X J) (hr : ∀ x, IsRoot (A x) ↔ IsRoo
     simpa using neg_eq_iff_eq_neg.mp he
 
 omit [Infinite I] [Infinite J] in
-/-- An additive mass similarity is homogeneous over the real numbers. Part of Lemma 5 of
-`notes/heights.md` (package W1). -/
+/-- An additive mass similarity is homogeneous over the real numbers. Part of Blueprint Theorem
+13.5. -/
 theorem similarity_smul (A : X I ≃+ X J) {c : ℝ} (hc : 0 < c)
     (h : ∀ x, mass (A x) = c * mass x) (r : ℝ) (x : X I) :
     A (r • x) = r • A x := by
@@ -766,7 +765,7 @@ theorem similarity_smul (A : X I ≃+ X J) {c : ℝ} (hc : 0 < c)
 
 /-- For infinite source and target index sets, an additive mass similarity of positive
 ratio acts by a unique signed permutation at that ratio.
-Part of Lemma 5 of `notes/heights.md` (package W1). -/
+Part of Blueprint Theorem 13.5. -/
 theorem additive_similarity (A : X I ≃+ X J) {c : ℝ} (hc : 0 < c)
     (h : ∀ x, mass (A x) = c * mass x) :
     ∃! g : (I ≃ J) × ℤˣ, ∀ x i, (A x).val (g.1 i) = (g.2 : ℤ) * c * x.val i := by

@@ -11,6 +11,8 @@ import MilnorAlgDepSite.Chapters.Remarks
 import MilnorAlgDepSite.Chapters.Curves
 import MilnorAlgDepSite.Chapters.RationalCurves
 import MilnorAlgDepSite.Chapters.Complements
+import MilnorAlgDepSite.Chapters.RationalGeneral
+import MilnorAlgDepSite.Chapters.Heights
 import MilnorAlgDepSite.Chapters.Appendix
 import MilnorAlgDepSite.Chapters.References
 import MilnorAlgDepSite.Chapters.Formalization
@@ -60,8 +62,20 @@ relative reconstruction, and the integral curve theorem over arbitrary character
 It also treats integral reconstruction modulo torsion subgroups over algebraic extensions
 of $`\QQ` ({cref "thm:curvestorsion"}[]).
 
+{ref "sec:rationalgeneral"}[Chapter 12] classifies graded isomorphisms of the absolute
+rational Milnor rings of two characteristic-zero fields of positive transcendence degree
+over $`\QQ`. Each comes from a unique field isomorphism and a unique nonzero rational
+degree scale. Rationalization gives the integral isomorphism criterion for the same fields.
+For number fields $`K,L`, {cref "thm:heightplaces"}[] uses a group isomorphism
+$`K^\times/\mu(K)\to L^\times/\mu(L)` scaling normalized absolute logarithmic height
+by a positive factor to recover unique place bijections and a common sign.
+For subgroups of roots of unity on both sides, {cref "thm:heightreconstruction"}[] gives
+a unique field isomorphism carrying one subgroup onto the other and a unique grading
+sign from a graded integral Milnor-ring isomorphism modulo those subgroups that
+preserves height in degree one.
+
 The text follows the numbering of `blueprint/milnor-k-fields.tex`, an unrefereed draft.
-Lean checks the reconstruction theorems. {ref "sec:formalization"}[Chapter 12] identifies
+Lean checks the reconstruction theorems. {ref "sec:formalization"}[Chapter 14] identifies
 the Lean declarations for component results and indicates replacements and partial formalizations.
 Some of the written proofs use alternative arguments, described in {cref "ss:deviations"}[].
 The rescaling example in {cref "rem:notcovered"}[] is a written calculation.
@@ -90,6 +104,10 @@ The library has no `sorry`, and the main declarations use the standard axioms
 {include 1 MilnorAlgDepSite.Chapters.RationalCurves}
 
 {include 1 MilnorAlgDepSite.Chapters.Complements}
+
+{include 1 MilnorAlgDepSite.Chapters.RationalGeneral}
+
+{include 1 MilnorAlgDepSite.Chapters.Heights}
 
 {include 1 MilnorAlgDepSite.Chapters.Appendix}
 

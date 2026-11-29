@@ -19,7 +19,7 @@ This chapter corresponds to Section 9 of the blueprint, which was added after th
 proofs of Theorems A–D had been formalized.
 It is independent of Theorems A–D and of {ref "sec:conv"}[Chapters 2–8]: apart from the
 motivation it uses only the definition of $`\KM_*`.
-Lean checks the integral curve theorem. {ref "sec:formalization"}[Chapter 12] gives the
+Lean checks the integral curve theorem. {ref "sec:formalization"}[Chapter 14] gives the
 declarations for its components and records when a statement is proved within a larger
 result. The function-field theory comes from Tau Ceti
 ({cref "ss:taucetidep"}[]). The formal development lives in `MilnorAlgDep/Kronecker/`.
@@ -63,7 +63,10 @@ symbols carry the arithmetic information ({cref "prop:constants"}[]).
 The main result, {cref "thm:curves"}[], says that the integral Milnor ring of the function field
 of a curve over a field algebraic over $`\QQ` determines the field, and determines the
 isomorphisms as well.
-The rational version over algebraic extensions of $`\QQ` is {cref "thm:rationalcurves"}[].
+For the fields of {cref "thm:curves"}[], a graded $`\QQ`-algebra isomorphism of their absolute
+rational Milnor rings comes from a unique field isomorphism and a unique nonzero rational degree
+scale by {cref "thm:rationalcharzero"}[].
+{cref "thm:rationalcurves"}[] gives the curve proof when both bases are algebraic over $`\QQ`.
 
 # Curve data and the statements
 %%%
@@ -1119,21 +1122,27 @@ tag := "ss:curvesremarks"
 %%%
 
 :::rmk "9.29" (title := "Scope and open cases") (tag := "rem:notcovered")
-{cref "thm:rationalcurves"}[] gives the rational analogue of {cref "thm:curves"}[] when
-both bases are algebraic over $`\QQ`. {cref "prop:curvespreserveconstants"}[] and
-{cref "thm:curvesarbitraryconstants"}[] treat arbitrary bases of characteristic zero for
-the integral ring. The latter also applies in positive characteristic when both bases are
-transcendental over their prime fields. {cref "cor:integralfg"}[] covers the integral
+{cref "thm:rationalcharzero"}[] gives the rational analogue of {cref "thm:curves"}[]
+and applies to two characteristic-zero fields of positive transcendence degree over $`\QQ`.
+{cref "prop:curvespreserveconstants"}[] treats arbitrary characteristic-zero bases when the
+degree-one map identifies the full constant groups.
+{cref "thm:curvesarbitraryconstants"}[] handles arbitrary characteristic-zero bases and also
+applies in positive characteristic when both bases are transcendental over their prime fields.
+{cref "cor:integralfg"}[] covers the integral
 ring for finitely generated fields of positive transcendence degree over $`\QQ`.
 {cref "thm:curvestorsion"}[] covers the integral curve theorem modulo subgroups of roots
 of unity when both bases are algebraic over $`\QQ`.
 
-Open cases of the arithmetic curve programme include homomorphisms that are not
-isomorphisms, fields not finitely generated over their constants, and positive
-characteristic when a constant field is algebraic over the prime field. The integral
-and rational curve proofs here both use the inverse map. Relative reconstruction in
-transcendence degree one with non-torsion constants divided out remains outside the scope
-of these results. The following written calculation has no Lean counterpart and gives a
+For characteristic-zero fields of absolute transcendence degree one, it remains to identify
+image hypotheses that suffice for rational homomorphisms that are injective in degree one.
+For characteristic-zero fields of positive transcendence degree over $`\QQ`,
+{cref "cor:rationalcharzero"}[] gives the field isomorphism criterion for the absolute
+integral ring without finite generation. Further hypotheses are needed to classify the maps.
+In characteristic $`p` and absolute transcendence degree one, a reconstruction question
+must restrict the fields or add data.
+{cref "rem:generalcounterexamples"}[] gives the obstructions in each case.
+Relative reconstruction in transcendence degree one with non-torsion constants divided out
+also needs restrictions. The following calculation is not formalized and gives a
 counterexample to the naive rational statement with all constants divided out. In
 $`\overline{\QQ}(t)` the classes $`e_a=[t-a]` form a basis of
 relative degree one. The Steinberg relation for $`(t-a)/(b-a)` gives $`e_ae_b=0` for $`a\ne b`,
@@ -1160,7 +1169,7 @@ nonconstant function supply such valuations in a function field of one variable.
 
 :::rmk "9.31" (title := "On the formalization") (tag := "rem:curvesformal")
 Lean checks {cref "thm:curves"}[] and {cref "thm:curvesabstract"}[].
-{ref "sec:formalization"}[Chapter 12] identifies the declarations for their component results.
+{ref "sec:formalization"}[Chapter 14] identifies the declarations for their component results.
 The two theorems depend only on the standard axioms. The rescaling example in
 {cref "rem:notcovered"}[] is a written calculation.
 {cref "cor:T1"}[] and {cref "prop:fieldiso"}[] have no separate Lean declaration: they are proved
@@ -1171,8 +1180,11 @@ The facts about function fields used in {cref "ss:curvesff"}[] (places, the prod
 formula, the classification of valuation rings, Riemann's theorem and the different) are taken
 from the Tau Ceti library, which the project uses as a dependency.
 The motivating no-go statement of {cref "ss:curvesmotivation"}[] is formalized as well.
-The later results are in {ref "sec:rationalcurves"}[Chapter 10] and
-{ref "sec:complements"}[Chapter 11].
+Further rational and integral results are in {ref "sec:rationalcurves"}[Chapter 10],
+{ref "sec:complements"}[Chapter 11] and {ref "sec:rationalgeneral"}[Chapter 12].
+The library also checks a rigidity theorem for maps from a characteristic-zero field to a field
+embeddable in $`\mathbb C` that send $`1` to $`1` and preserve differences and products
+up to roots of unity. See {name}`exists_ringHom_of_rootsOfUnity`.
 :::
 
 The Lean docstrings cite the statements of this chapter as "Blueprint Lemma 9.18" and so on, and

@@ -16,10 +16,10 @@ tag := "sec:intro"
 
 Theorem A is about homomorphisms of multiplicative groups; Theorems B, C and D, about rational
 Milnor $`K`-theory, are consequences of it.
-Each theorem is followed by its formal statement in Lean; {ref "ss:reading"}[Section 12.2]
+Each theorem is followed by its formal statement in Lean; {ref "ss:reading"}[Section 14.2]
 explains how to read these statements.
 The Lean statements of Theorems A–D were fixed before the proofs were written; they are the
-_frozen_ statements of {ref "ss:organization"}[Section 12.1].
+_frozen_ statements of {ref "ss:organization"}[Section 14.1].
 
 # Statement for multiplicative groups
 %%%
@@ -205,11 +205,21 @@ The present approach avoids both: the only input from $`K`-theory is the Steinbe
 $`\{x, 1 - x\} = 0` and one family of homomorphisms out of $`K_2`, the tame symbols of
 {cref "lem:tame"}[].
 
-Theorem D says nothing about fields of transcendence degree one over $`\QQ`.
-For function fields of curves over fields algebraic over $`\QQ`, {ref "sec:curves"}[Chapter 9],
-which is new and independent of Theorems A–D, proves the integral analogue: every isomorphism of
-graded rings $`\KM_*(F) \to \KM_*(F')` is $`\tau_*` or $`(-1)^{\deg} \circ \tau_*` for a
-unique field isomorphism $`\tau \colon F \to F'` ({cref "thm:curves"}[]).
+For one-variable function fields $`F/k` and $`F'/k'` in characteristic zero with source
+base $`k` algebraic over $`\QQ`, {ref "sec:curves"}[Chapter 9] gives the integral curve theorem,
+independently of Theorems A–D. Each graded ring isomorphism $`\KM_*(F)\to\KM_*(F')` is
+$`\tau_*` or $`(-1)^{\deg}\circ\tau_*` for a unique field isomorphism $`\tau:F\to F'`.
+{cref "thm:rationalcurves"}[] gives the rational theorem for curves when both bases are algebraic
+over $`\QQ`.
+
+{ref "sec:rationalgeneral"}[Chapter 12] classifies graded isomorphisms of absolute rational
+Milnor rings for two characteristic-zero fields of positive transcendence degree over $`\QQ`.
+The degree-one case allows algebraic extensions of rational function fields without finite
+generation, and rationalization gives an integral criterion for field isomorphism.
+{ref "sec:height"}[Chapter 13] treats number fields. A graded isomorphism of the integral
+Milnor rings modulo subgroups of roots of unity that preserves normalized absolute logarithmic
+height in degree one comes from a unique field isomorphism carrying one subgroup onto the other
+and a unique grading sign.
 
 # The idea
 %%%
@@ -261,7 +271,8 @@ Once the levels are known to agree, the characteristic $`0` computation runs in 
 A reader interested only in characteristic $`0` can skip {ref "sec:levels"}[Chapters 3] and
 {ref "sec:models"}[4], the second half of {ref "sec:leading"}[Chapter 5], {cref "sec:stepA"}[],
 {cref "ss:roots"}[] and the parts of {ref "sec:main"}[Chapter 6] marked "characteristic p",
-read $`L_A = L` everywhere, and ignore all statements about levels, heights and Frobenius.
+read $`L_A = L` throughout the proof of Theorem A, and skip its model levels, model heights
+and Frobenius.
 This is also how the formalization is organized: the characteristic $`0` case of Theorem A is a
 separate proof ({name}`theoremA_perfect_of_charZero`), and the two cases share only
 the standard facts of {ref "sec:conv"}[Chapter 2], the reduction to a perfect field $`L`, the
@@ -277,13 +288,17 @@ Besides linear algebra, the proof uses Kähler differentials of separably genera
 extensions, Gauss' lemma and unique factorization in polynomial rings, the norm of a finite
 separable extension, and, for the $`K`-theoretic statements only, the existence of an extension
 of a valuation to a larger field.
-No result about Milnor $`K`-theory beyond its definition is used.
+The proofs of Theorems A–D derive the needed Milnor $`K`-theory from the presentation.
 {ref "sec:curves"}[Chapter 9] uses in addition the theory of algebraic function fields of one
 variable, as in Stichtenoth's book (_Algebraic Function Fields and Codes_, 2nd edition, Springer,
 2009): places, divisors, the product formula, Riemann's theorem and the finiteness of
 ramification. In the formalization it comes from the Tau Ceti library ({cref "ss:taucetidep"}[]).
 {ref "sec:rationalcurves"}[Chapter 10] also uses ultrapowers, finite separable extensions and
 the norm of algebraic integers.
+{ref "sec:rationalgeneral"}[Chapter 12] replaces discrete orders by rational value lines and
+uses evaluation along the fibres of a fixed function.
+{ref "sec:height"}[Chapter 13] uses the product formula, Dirichlet's unit theorem,
+class group finiteness and completely split primes in a common finite Galois field.
 
 {cref "prop:rational"}[] uses a norm in the positive-characteristic argument.
 {cref "lem:phasescales"}[] also uses the norm of a nonzero algebraic integer in
@@ -307,7 +322,7 @@ tag := "ss:status"
 The blueprint is an unrefereed working draft.
 The statements go beyond the literature cited (in the transcendence degree, and in allowing
 non-surjective homomorphisms), so it should be read as a detailed proposal for a proof.
-Lean checks the reconstruction theorems. {ref "sec:formalization"}[Chapter 12] gives the
+Lean checks the reconstruction theorems. {ref "sec:formalization"}[Chapter 14] gives the
 declarations for component results and records replacements and partial formalizations.
 Some of the written proofs use alternative arguments.
 Lean replaces Lemma 3.1 by a differential criterion. Lemmas A.1–A.5 of
@@ -388,7 +403,7 @@ An earlier version of the blueprint singled out {cref "lem:trichotomy"}[],
 {cref "lem:quadrangle"}[], {cref "lem:gauge"}[] and {cref "lem:cocycle"}[], which are now in the
 appendix and not used.
 Their Lean declarations and the proof differences are described in {cref "ss:formalAdds"}[]
-and {ref "ss:deviations"}[Section 12.4].
+and {ref "ss:deviations"}[Section 14.4].
 
 The integral curve theorem in {ref "sec:curves"}[Chapter 9] is independent of Theorems A–D.
 Its Lean proof uses the theory of algebraic function fields from Tau Ceti
@@ -407,7 +422,6 @@ Its Lean proof uses the theory of algebraic function fields from Tau Ceti
   [propext, Classical.choice, Quot.sound]
 ```
 
-{ref "sec:rationalcurves"}[Chapter 10] and {ref "sec:complements"}[Chapter 11] describe the
-rational curve theorem, the valuation-or-derivation theorem, the results for subgroups of
-constants, and the extensions of the integral theorem. Their main declarations are included
+Chapters 10–13 cover the rational curve theorem, complements, rational reconstruction
+in characteristic zero and number fields with a height. The main declarations are included
 in the axiom checks of {cref "ss:formalStatus"}[].

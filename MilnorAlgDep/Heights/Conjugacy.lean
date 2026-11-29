@@ -6,7 +6,7 @@ public import MilnorAlgDep.Heights.Residues
 /-!
 # Power lifts in a common Galois field
 
-One Galois automorphism for the power lift on all inputs (Lemma 10 of `notes/heights.md`).
+One Galois automorphism valid for all inputs in the proof of Blueprint Lemma 13.12.
 -/
 
 @[expose] public section
@@ -92,10 +92,11 @@ private theorem Conjugacy.congruence (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
   apply (Conjugacy.lt_one_iff W _).mpr
   exact h
 
-/-- With infinitely many common split primes, matching the primes below, preserving principal
-units and agreeing with the `m`th power on positive integers coprime to a nonzero modulus
-give one Galois automorphism valid for every input. Part of Lemma 10 of `notes/heights.md`
-(package W7). -/
+/-- Embed two number fields into a common finite Galois field with infinitely many completely
+split primes, and match their finite places over the same rational primes. If a multiplicative
+homomorphism `T` preserves principal units at matched places and agrees with the `m`th power on
+positive integers coprime to a nonzero modulus, one Galois automorphism `σ` satisfies
+`j (T x) = (σ (i x)) ^ m` for every source unit `x`. Part of Blueprint Lemma 13.12. -/
 theorem fixed_conjugate [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
     (hS : {p : ℕ | Split N p}.Infinite) (π : FinitePlace K ≃ FinitePlace L)
     (hp : ∀ v p, p.Prime → (Over (π v) p ↔ Over v p))
