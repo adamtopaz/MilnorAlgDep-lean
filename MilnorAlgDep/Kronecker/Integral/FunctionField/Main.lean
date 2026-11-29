@@ -50,12 +50,18 @@ characteristic `0` (a posteriori `F' ≅ F`).
 * Homomorphisms that are not isomorphisms: the proof uses the inverse of the degree-one part.
 * Fields that are not function fields of one variable, in particular fields that are not
   finitely generated over their constants (for instance the algebraic closure of `ℚ(t)`).
-* Characteristic `p`.
+* Characteristic `p` (by this proof). When neither `k` nor `k'` is algebraic over `𝔽_p`, the
+  theorem holds by another proof: `MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic`
+  in `Kronecker/Integral/FunctionField/General.lean`.
 * Constant fields that are not algebraic over `ℚ`, for instance algebraically closed ones such
   as `ℂ`, without the hypothesis (T1) that the degree-one part of `φ` maps the constants onto the
-  constants. With (T1), the abstract theorem `MilnorK.exists_eq_mapEquiv_of_map_mem_iff` applies
-  to the curve data `functionFieldCurveData` over any constant field of characteristic `0`; this
-  case is `MilnorK.exists_eq_mapEquiv_functionField_of_map_mem_iff`,
+  constants (by this proof). The theorem holds for arbitrary constant fields of characteristic
+  `0` by another proof, which removes the twist of the sharp integral Theorem D with two places:
+  `MilnorK.exists_eq_mapEquiv_functionField_of_charZero` in
+  `Kronecker/Integral/FunctionField/General.lean`. With (T1), the abstract theorem
+  `MilnorK.exists_eq_mapEquiv_of_map_mem_iff` applies to the curve data `functionFieldCurveData`
+  over any constant field of characteristic `0`; this case is
+  `MilnorK.exists_eq_mapEquiv_functionField_of_map_mem_iff`,
   `MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff` and
   `MilnorK.existsUnique_eq_mapEquiv_functionField_of_isAlgebraic_iff` in
   `Kronecker/Integral/FunctionField/MapConstants.lean`.
