@@ -74,6 +74,9 @@ public import MilnorAlgDep.Kronecker.Lang.Main
 public import MilnorAlgDep.Kronecker.Lang.Stabilizer
 public import MilnorAlgDep.Kronecker.NoGo
 public import MilnorAlgDep.Kronecker.Places
+public import MilnorAlgDep.Kronecker.PolynomialPair
+public import MilnorAlgDep.Kronecker.PolynomialPair.Descent
+public import MilnorAlgDep.Kronecker.PolynomialPair.Ultrapower
 public import MilnorAlgDep.Kronecker.Rational.Constants
 public import MilnorAlgDep.Kronecker.Rational.Coordinate
 public import MilnorAlgDep.Kronecker.Rational.Defs
