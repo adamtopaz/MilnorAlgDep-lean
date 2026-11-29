@@ -39,7 +39,7 @@
 \newcommand{\ord}{\operatorname{ord}}
 
 \title[Milnor $K$-theory and field embeddings]{Steinberg-compatible homomorphisms of multiplicative groups\\ and the reconstruction of fields from Milnor $K$-theory}
-\date{November 28, 2026. Working draft.}
+\date{November 29, 2026. Working draft.}
 
 \begin{document}
 
@@ -111,6 +111,12 @@ the classification of ``alternating pairs'' by valuations and through the recons
 The present approach avoids both: the only input from $K$-theory is the Steinberg relation $\{x,1-x\}=0$ and one family of homomorphisms out of $K_2$ (Lemma~\ref{lem:tame}).
 
 Theorem~\ref{thm:D} says nothing about fields of transcendence degree one over $\QQ$. For function fields of curves over fields algebraic over $\QQ$, Section~\ref{sec:curves}, which is new and independent of Theorems~\ref{thm:A}--\ref{thm:D}, proves the integral analogue: every isomorphism of graded rings $\KM_*(F)\to\KM_*(F')$ is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique field isomorphism $\tau\colon F\to F'$ (Theorem~\ref{thm:curves}).
+Section~\ref{sec:rationalcurves} reconstructs the same fields with rational coefficients
+when both bases are algebraic over $\QQ$, with a nonzero rational scaling in each degree
+(Theorem~\ref{thm:rationalcurves}). Section~\ref{sec:complements} gives the
+valuation-or-derivation theorem for alternating homomorphisms, integral and subgroup
+versions of reconstruction, and the extension of the integral curve theorem to arbitrary
+bases in characteristic zero.
 
 \subsection{The idea}
 In characteristic $0$ the proof of Theorem~\ref{thm:A} takes two pages.
@@ -134,12 +140,16 @@ Besides linear algebra, the proof uses the following standard material, collecte
 K\"ahler differentials of separably generated field extensions; Gauss' lemma and unique factorization in polynomial rings; the norm of a finite separable extension;
 and, for the $K$-theoretic statements only, the existence of an extension of a valuation to a larger field. No result about Milnor $K$-theory beyond its definition is used.
 Section~\ref{sec:curves} uses in addition the theory of algebraic function fields of one variable, as in Stichtenoth's book~\cite{St}: places, divisors, the product formula, Riemann's theorem and the finiteness of ramification.
+Section~\ref{sec:rationalcurves} also uses ultrapowers, finite separable extensions and the
+norm of algebraic integers.
 
 \subsection{Status}
 This is a working draft which has not been refereed. The statements go beyond the literature cited (in the transcendence degree, and in allowing non-surjective homomorphisms).
 Theorems~\ref{thm:A}--\ref{thm:D}, as stated here, have been formally verified in Lean~4 with Mathlib; the formalization and a companion text are available at \url{https://github.com/adamtopaz/MilnorAlgDep-lean}.
 The formal proofs follow this text, with some simplifications which are listed in the companion text. Lemma~\ref{lem:sepcrit} is not formalized (a criterion in terms of differentials is used instead), and Lemmas~\ref{lem:lax}--\ref{lem:cocycle} of the appendix are formalized but not used in the proofs of the theorems.
 Section~\ref{sec:curves} is new and independent of Theorems~\ref{thm:A}--\ref{thm:D}; its numbered results, Theorem~\ref{thm:curves} included, have been formally verified as well, with the theory of algebraic function fields taken from the Tau Ceti library~\cite{TC}.
+The rational curve theorem and the complements are also formalized in Lean, with the
+same standard axioms. The companion text links the declarations and the proof notes.
 
 An earlier version of this text required three independent elements in \ref{A3} when $\chr L>0$, and proved Proposition~\ref{prop:levels} with the lemmas which are now in Appendix~\ref{sec:app}.
 The proof given in Section~\ref{sec:stepA} was found later; it is shorter and needs only two elements.
@@ -853,7 +863,9 @@ Hence $\tau$ is an isomorphism. \qed
 
 \begin{remark}[The hypotheses]
 \ref{A1} cannot be dropped: if $v$ is a valuation of $K$ and $\chi\colon\Gamma_v\to V_{L|l}$ is any homomorphism, then $\psi=\chi\circ v$ satisfies $\psi(1-x)\in\{0,\psi(x)\}$ whenever $\psi(x)\ne0$, so the dependence condition in \ref{A2} holds trivially.
-More generally one expects that without injectivity $\psi$ is governed by a place of $K$ rather than an embedding; this is not treated here.
+Without the kernel hypothesis, classifying the maps in Theorem~\ref{thm:A} remains open.
+Theorem~\ref{thm:valder} treats the linear-dependence condition for vector-valued homomorphisms
+and produces a valuation or a logarithmic derivation of a valuation.
 \ref{A3} excludes the homomorphisms whose image lies in a single point. In the proof of Theorem~\ref{thm:A}, hypothesis \ref{A4} is used only in Lemma~\ref{lem:nosmall}, to extract roots of order a power of the characteristic of $K$ when $\chr L>0$; the proof of Theorem~\ref{thm:C} uses it once more, in Lemma~\ref{lem:kprime}.
 \end{remark}
 
@@ -874,7 +886,8 @@ Section~\ref{sec:K} needs, in addition, the extension of valuations. The appendi
 \section{Function fields of curves over number fields: the integral Milnor ring}\label{sec:curves}
 
 This section is new. It is independent of Theorems~\ref{thm:A}--\ref{thm:D} and of Sections~\ref{sec:conv}--\ref{sec:remarks}: apart from the motivation it uses only the definition of $\KM_*$ given in the introduction.
-Its numbered results, and the facts about function fields quoted in Section~\ref{ss:curvesff}, have been formally verified (Remark~\ref{rem:curvesformal}); the examples in Remark~\ref{rem:twist} and the expected statement in Remark~\ref{rem:notcovered}(1) are not.
+Its numbered results and the facts about function fields quoted in Section~\ref{ss:curvesff}
+have been formally verified (Remark~\ref{rem:curvesformal}).
 
 \subsection{Motivation}\label{ss:curvesmotivation}
 The \emph{Kronecker dimension} of a field is its transcendence degree over the prime field, plus one in characteristic~$0$.
@@ -1283,25 +1296,764 @@ For $F=k(t)$ the curve data and (C5) can be written down directly: by Ostrowski'
 
 \subsection{Remarks}
 
-\begin{remark}[What is not covered]\label{rem:notcovered}
-\begin{enumerate}[label=(\arabic*)]
-\item \emph{Rational coefficients.} For isomorphisms of graded $\QQ$-algebras $\Kr_*(F)\to\Kr_*(F')$ the expected conclusion is $\varphi=r^{\deg}\circ\tau_*$; this is not proved here. The proof above uses in an essential way that $\psi$ takes values in $L^\times$ and not in $L^\times\otimes\QQ$: to extend $\psi$ by $0\mapsto0$, to compare residues exactly (Lemma~\ref{lem:exact}, which needs $r_P=\pm1$), and in Proposition~\ref{prop:constants}. Theorem~\ref{thm:places} is already a statement about tame pairs with values in an arbitrary $\QQ$-vector space. Further ingredients of an approach with rational coefficients are formally verified, but they are not used here: Tate's theorem that $\QQ\otimes K_2(\QQ)=0$; Lang's theorem on torsion points of curves in $\GG_m^2$; a rigidity statement for maps from a field of characteristic $0$ to a field embeddable into $\mathbb{C}$ which are additive and multiplicative up to roots of unity; and a theorem of Kaplansky (an extension $E\supset F$ of fields of characteristic $0$ in which every non-zero element has a non-zero power in $F$ is trivial).
-\item \emph{Homomorphisms which are not isomorphisms.} The proof uses $\psi^{-1}$: its tame compatibility, the bijection of points and the signs $r_P=\pm1$.
-\item \emph{Other fields.} Fields which are not function fields of one variable over their constants, for instance fields which are not finitely generated over them, such as an algebraic closure of $\QQ(t)$; and fields of positive characteristic.
-\item \emph{Constants not algebraic over $\QQ$.} If $k$ is not algebraic over $\QQ$, for instance $k=\mathbb{C}$, Theorem~\ref{thm:curvesabstract} still applies to every $\varphi$ whose degree-one part maps $k^\times$ onto $l^\times$, but without this hypothesis nothing is proved here. Function fields over such constant fields contain two elements algebraically independent over $\QQ$, so Theorem~\ref{thm:D} and Remark~\ref{rem:twist} apply to them.
-\end{enumerate}
+\begin{remark}[Scope and open cases]\label{rem:notcovered}
+Theorem~\ref{thm:rationalcurves} gives the rational analogue of Theorem~\ref{thm:curves} when
+both bases are algebraic over $\QQ$. Proposition~\ref{prop:curvespreserveconstants} and
+Theorem~\ref{thm:curvesarbitraryconstants} treat arbitrary bases of characteristic zero for
+the integral ring. The latter also applies in positive characteristic when both bases are
+transcendental over their prime fields. Corollary~\ref{cor:integralfg} covers the integral
+ring for finitely generated fields of positive transcendence degree over $\QQ$.
+
+Open cases of the arithmetic curve programme include homomorphisms that are not
+isomorphisms, fields not finitely generated over their constants, and positive
+characteristic when a constant field is algebraic over the prime field. The integral
+and rational curve proofs here both use the inverse map. Relative reconstruction in
+transcendence degree one also remains outside the results here. With all constants divided
+out it cannot hold in general: in $\overline{\QQ}(t)$ the classes $e_a=[t-a]$ form a basis of
+relative degree one. The Steinberg relation for $(t-a)/(b-a)$ gives $e_ae_b=0$ for $a\ne b$,
+and the squares vanish over $\QQ$. Scaling just one basis vector by $2$ therefore gives a
+graded automorphism. On
+the degree-one lattice $\overline{\QQ}(t)^\times/\overline{\QQ}^\times$ a field automorphism
+takes primitive vectors to primitive vectors. A common scaling cannot produce both a
+primitive vector and twice a primitive vector from primitive vectors.
 \end{remark}
 
 \begin{remark}[The integral form of Theorem~\ref{thm:D}, and twists]\label{rem:twist}
-Let $K$ and $L$ be fields each of which contains two elements algebraically independent over the prime field, and $\varphi\colon\KM_*(K)\to\KM_*(L)$ an isomorphism of graded rings. Theorem~\ref{thm:D}, applied to $\QQ\otimes\varphi$, gives a field isomorphism $\tau\colon K^i\to L^i$ and $r\in\QQ^\times$ such that $\varphi$ and $r^{\deg}\circ\tau_*$ agree after passing to $\Kr_*(L^i)$.
-If moreover $L^\times/\mu(L)$ is not $\ell$-divisible for any prime $\ell$ different from the characteristic, then $\varphi\{x\}=\{\zeta(x)\,\tau_0(x)^\varepsilon\}$ for a field isomorphism $\tau_0\colon K\to L$, a sign $\varepsilon=\pm1$, and a homomorphism $\zeta\colon K^\times\to L^\times$ with values in the roots of unity. Both statements are formally verified.
-The twist $\zeta$ cannot be removed in general. Let $K$ be a field with $2\neq0$, containing an element transcendental over the prime field, with a valuation ring $A$ such that every element of $1+\mathfrak m_A$ is a square, and let $\chi\colon K^\times\to\{\pm1\}$ be a non-trivial character which is trivial on $A^\times$. Then $x\mapsto\chi(x)x$ extends to a graded ring automorphism of $\KM_*(K)$ which is not of the form $(\pm1)^{\deg}\circ\tau_*$ for any field automorphism $\tau$ (this is also formally verified). Examples are $K=\QQ_p$ for odd $p$ and $K=k((t))$ with $\chr k\neq2$, with $\chi=(-1)^{v}$ for the discrete valuation $v$; that these fields satisfy the hypotheses is standard and not formalized.
-Theorem~\ref{thm:curves} shows that no such twist exists for function fields of curves over fields algebraic over $\QQ$, which have many discrete valuations: the proof uses the tame symbols at all of them.
+Theorem~\ref{thm:integralD} gives the comparison on perfect closures and its sharp form:
+under nondivisibility, a degree-one isomorphism is a signed field isomorphism times a
+character with values in roots of unity. Proposition~\ref{prop:twistedautomorphisms} gives
+nontrivial examples under a valuation hypothesis. Theorem~\ref{thm:notwist} shows that
+two discrete valuations whose principal units contain no nontrivial roots of unity force
+the character to vanish after removing the signed field isomorphism. In particular, places
+supply such valuations in every function field of one variable.
 \end{remark}
 
 \begin{remark}[On the formalization]\label{rem:curvesformal}
-The numbered results of this section are formalized in the directory \texttt{MilnorAlgDep/Kronecker} of the repository, with no \texttt{sorry}; Theorems~\ref{thm:curves} and~\ref{thm:curvesabstract} depend only on the standard axioms. The formal proofs follow the order of this section; Corollary~\ref{cor:T1} and Proposition~\ref{prop:fieldiso} have no separate formal statement: the former is proved inside the formal version of Theorem~\ref{thm:curvesabstract} for group isomorphisms with $k$ algebraic over $\QQ$, the latter inside the version with $\psi(k^\times)=l^\times$ (its case $r_P=1$ is a separate formal statement). The facts about function fields used in Section~\ref{ss:curvesff} (places, the product formula, the classification of valuation rings, Riemann's theorem and the different) are taken from the Tau Ceti library~\cite{TC}, which the project uses as a dependency. The motivating no-go statement of Section~\ref{ss:curvesmotivation} and the results listed in Remark~\ref{rem:notcovered}(1) and Remark~\ref{rem:twist} are formalized as well, the latter in \texttt{MilnorAlgDep/Milnor/Integral}.
+The numbered results of this section are formalized in the directory \texttt{MilnorAlgDep/Kronecker} of the repository, with no \texttt{sorry}; Theorems~\ref{thm:curves} and~\ref{thm:curvesabstract} depend only on the standard axioms. The formal proofs follow the order of this section; Corollary~\ref{cor:T1} and Proposition~\ref{prop:fieldiso} have no separate formal statement: the former is proved inside the formal version of Theorem~\ref{thm:curvesabstract} for group isomorphisms with $k$ algebraic over $\QQ$, the latter inside the version with $\psi(k^\times)=l^\times$ (its case $r_P=1$ is a separate formal statement). The facts about function fields used in Section~\ref{ss:curvesff} (places, the product formula, the classification of valuation rings, Riemann's theorem and the different) are taken from the Tau Ceti library~\cite{TC}, which the project uses as a dependency. The motivating no-go statement of Section~\ref{ss:curvesmotivation} is formalized as well.
+The rational theorem and the integral results beyond this section are described in
+Sections~\ref{sec:rationalcurves} and~\ref{sec:complements}.
 \end{remark}
+
+\section{Rational coefficients for function fields of curves}\label{sec:rationalcurves}
+
+The degree-one group of the rational Milnor ring is $V(F)=F^\times\otimes_\ZZ\QQ$.
+We write $[x]$ for the class of $x\in F^\times$ and $\mu(F)$ for the roots of unity in $F$.
+Every class has a positive integral multiple represented by a unit. Two unit classes agree
+exactly when their ratio is in $\mu(F)$. A field embedding induces an injection on these groups,
+by denominator clearing and injectivity on units.
+
+\begin{theorem}[Rational reconstruction]\label{thm:rationalcurves}
+Let $k,l$ be algebraic extensions of $\QQ$, and $K/k$ and $L/l$ function fields of one variable.
+Every graded $\QQ$-algebra isomorphism $\varphi\colon\Kr_*(K)\to\Kr_*(L)$ is
+$r^{\deg}\circ\tau_*$ for a unique pair $(\tau,r)$, where $\tau\colon K\to L$ is a field
+isomorphism and $r\in\QQ^\times$. Conversely, every such pair induces a graded isomorphism.
+\end{theorem}
+
+Both bases can be replaced by their relative algebraic closures, which are finite over the
+original bases and still algebraic over $\QQ$. From now on $k,l$ denote the full constants.
+The isomorphism identifies the full constants and need not identify the original bases.
+Write $X,Y$ for the sets of places and $\psi\colon V(K)\to V(L)$ for the degree-one isomorphism.
+As in Section~\ref{sec:curves}, we first recover places and residues. Residue classes give
+one polynomial equation for constant pairs, with roots of unity allowed in each coordinate.
+An ultrapower makes these factors part of the constants of Theorem~\ref{thm:A}. A second
+evaluation into the ultrapower then recovers actual functions from their rational classes.
+
+\subsection{Places, residues and the equation on constants}
+
+\begin{proposition}[Rational local correspondence]\label{prop:ratlocal}
+There is a restriction $\alpha\colon V(k)\xrightarrow{\sim}V(l)$ of $\psi$, a bijection
+$\pi\colon Y\to X$, and $r_P\in\QQ^\times$ with
+$\ord_{P,\QQ}\circ\psi=r_P\ord_{\pi(P),\QQ}$, where the orders are extended linearly.
+If $f(\pi(P))=e\in k^\times$ and $[g]=N\psi[f]$ with $N$ a positive integer, then $g$ is a unit
+at $P$ and $[g(P)]=N\alpha[e]$ in $V(\kappa(P))$, with constants included via the residue map.
+\end{proposition}
+
+\begin{proof}
+Let $u_P$ be the map to the rationalized group of units of the field modulo principal units,
+$V_P$ from Section~\ref{ss:curvesdegone}.
+The tame symbol, tensored with $\QQ$, applied to the image of the Steinberg relation gives
+\[
+ (\ord_{P,\QQ}\psi[1-x])u_P\psi[x]
+ = (\ord_{P,\QQ}\psi[x])u_P\psi[1-x].
+\]
+Indeed the identity of Lemma~\ref{lem:tamecons}(b) is bilinear in the two classes, and one may
+clear their denominators. A class is in $V(l)$ precisely when all orders vanish, by clearing
+one denominator and using \ref{C1}. To see that constants correspond, put
+$M_0=\{0\}\cup\{x\in K^\times:\psi[x]\in V(l)\}$.
+If $x\in M_0$ is a non-torsion unit, $u_P\psi[x]\ne0$ since constants inject into the rational
+residue group. The displayed identity puts $1-x$ in $M_0$.
+For any subfield $E\subset M_0$, $(\ord_{P,\QQ}\psi[\cdot],u_P\psi[\cdot])$ is a tame pair
+for $E\subset K$. Theorem~\ref{thm:places}(a) and integral closure of its valuation ring imply
+that units algebraic over $E$ have zero image under all these orders.
+By surjectivity the preimage of $[2]$ has a positive integral multiple represented by a
+non-torsion unit of $M_0$. As in Proposition~\ref{prop:constants}(c), for such a unit $z$,
+$(1-z)/(1+z)$ or $(1-z^2)/(1+z^2)$ is non-torsion by Lemma~\ref{lem:numbers}. Closure under
+$1-x$ for non-torsion units then gives $2\in M_0$, and successively all integers and $\QQ$.
+The algebraic closure property just proved puts $k$ in $M_0$ and handles $1-x$ for roots of
+unity. Hence $M_0$ is a subfield. It is proper by surjectivity and the existence of nonconstant
+functions on $L$. Since $\trdeg(K/k)=1$, the algebraic closure property gives $M_0=k$.
+Denominator clearing now gives the asserted isomorphism on the constant subspaces.
+
+For each $P$ the same tame pair with $E=k$ has nonzero order component by surjectivity.
+Theorem~\ref{thm:places}(b) gives a proper valuation ring over $k$ whose unit group is the
+kernel of this component. It is the ring of a place $Q$ by \ref{C2}. A uniformizer at $Q$
+therefore gives the nonzero multiplier $r_P$. The same construction for $\psi^{-1}$ gives
+the inverse on places, because proportional nonzero orders have equal unit groups, which
+determine the place here. Both orders extend linearly to $V(K)$.
+For a principal unit $1-z$ at $Q$ with $\ord_Qz=1$, the displayed identity gives
+$u_P\psi[1-z]=0$, since $\ord_{P,\QQ}\psi[z]=r_P\ne0$ and $\ord_Q(1-z)=0$.
+Lemma~\ref{lem:oneunits} gives this for every principal unit. The inverse gives equality
+of the kernels in degree one: the kernel of $u_Q$ consists of rational multiples of classes
+of principal units, by clearing a denominator and then killing the torsion in the quotient.
+On the kernel of the order, $u_P$ is the rational residue class, by exactness of tensoring
+with $\QQ$. Apply this to $f/e$ at $Q$, and use the order formula to see that $g$ is a unit.
+This proves the residue formula.
+\end{proof}
+
+Every nonconstant $f$ has a fibre over each $e\in k$: apply \ref{C1} to $f-e$.
+These fibres are disjoint since constants inject into every residue field. All residue fields
+are finite over their constants. Fix an embedding of $l$ into $D=\overline{\QQ}$, and use it to
+identify $l$ with its image. Write $\alpha$ also for its composite with $V(l)\hookrightarrow V(D)$
+when the values are taken in $D$.
+
+\begin{lemma}[An equation modulo roots of unity]\label{lem:phaseequation}
+There is a nonzero $F\in l[U,V]$ such that $F(a,V)$ is nonzero for every $a\in D$. For every
+$x,y\in k^\times$ with $x+y=1$ there are $a,b\in D^\times$ with
+$[a]=\alpha[x]$, $[b]=\alpha[y]$, and $F(a,b)=0$.
+\end{lemma}
+
+\begin{proof}
+Fix $f\notin k$, and take $[g]=N\psi[f]$, $[h]=N\psi[1-f]$ for a common $N>0$.
+The function $g$ is nonconstant by Proposition~\ref{prop:ratlocal}. Take a nonzero relation
+$J(g,h)=0$ over $l$, which exists by transcendence degree one. Divide out the gcd of the
+coefficients of $J$ as a polynomial in $V$ over $l[U]$. This is legitimate since $g$ is
+transcendental over $l$. The resulting coefficients generate the unit ideal, even after
+extension of scalars. Put $F(U,V)=J(U^N,V^N)$ with this primitive $J$.
+The substitution is injective on monomials and preserves nonvanishing on vertical lines.
+Choose a point over $f=x$ and its corresponding $P$. Embed $\kappa(P)$ in $D$ over $l$.
+The residue classes of $g,h$ are $N\alpha[x],N\alpha[y]$ by Proposition~\ref{prop:ratlocal}.
+Taking $N$-th roots $a,b$ of the residues in $D$ proves the claim.
+\end{proof}
+
+Choose a representative $a(x)\in D^\times$ of $\alpha[x]$ for each unit of $k$; such
+representatives exist since $D$ has all roots. The choice is multiplicative modulo $\mu(D)$.
+The lemma gives $F(\xi a(x),\eta a(1-x))=0$ with possibly different roots of unity for each
+pair. In particular this gives a uniform polynomial without assuming a bound on their orders.
+
+\subsection{The ultrapower and two independent elements}
+
+Choose a nonprincipal ultrafilter $\mathcal U$ on $\mathbb N$. A set is called large if it
+belongs to $\mathcal U$. Put $S=k^{\mathbb N}/\mathcal U$ and $\Omega=D^{\mathbb N}/\mathcal U$;
+these are fields of germs of sequences, with equality on large sets. Embed $k,D$ diagonally.
+Let $M\subset\Omega^\times$ consist of germs represented by sequences of roots of unity.
+It is a subgroup, saturated in $\Omega^\times$ since $u^a\in M$, $a>0$, forces each relevant
+coordinate of $u$ to have finite order. Also $M\cap D^\times=\mu(D)$. Put $F_0=D(M)$ and let
+$H$ be its relative algebraic closure in $\Omega$. Transitivity of algebraicity makes $H$
+relatively algebraically closed in $\Omega$.
+
+\begin{lemma}[Two independent elements]\label{lem:phasescales}
+For every positive integer $b$, the germs $(2^{bn})$ and $(2^{bn^2})$ are algebraically
+independent over $H$.
+\end{lemma}
+
+\begin{proof}
+The field $F_0$ is the fraction field of the ring of finite sums of $d\epsilon$ with
+$d\in D$, $\epsilon\in M$. In an alleged nonzero polynomial relation over $F_0$, clear
+denominators and multiply by a positive integer so that the finitely many $d$ are algebraic
+integers. Coordinatewise, on a large set, the relation reads
+\[
+ \sum_{i,j} B_{ij}(n)2^{b(in+jn^2)}=0.
+\]
+The $B_{ij}(n)$ are integral and bounded in modulus by one constant under every complex
+embedding: the conjugate moduli of the fixed $d$ are bounded and every root of unity has
+modulus one. Take the lexicographically greatest $(j,i)$ with nonzero coefficient germ.
+On a large set it is nonzero and higher terms vanish. For each such coordinate choose an
+embedding of a number field containing the coefficients in which the leading coefficient has
+modulus at least $1$. An embedding exists since its nonzero integer norm has modulus at least
+$1$, and an embedding of the field it generates extends to the field of coefficients.
+Divide by the leading power of $2$. For each lower term the exponent gap tends to infinity,
+so for all sufficiently large indices the sum of their moduli is less than $1$.
+This contradicts the relation on a large set. Independence persists over $H$: the first
+germ remains transcendental over the algebraic extension $H/F_0$, and $H(t_1)/F_0(t_1)$
+is algebraic for the first germ $t_1$, so the second remains transcendental over $H(t_1)$.
+\end{proof}
+
+\begin{lemma}[Theorem A on the ultrapower]\label{lem:phaseA}
+For $x\in S^\times$ write $A_x$ for the germ of the representatives $a(x_n)$, filling
+nonunit coordinates with $1$. There are a field embedding $\theta\colon S\to\Omega$ and
+integers $p\ne0$, $q>0$ such that
+\[
+ C_x=A_x^q/\theta(x)^p\in H^\times\qquad(x\in S^\times).
+\]
+The set $E=\{0\}\cup\{x\in S^\times:A_x\in H^\times\}$ is a proper subfield containing
+$k$, and $\theta^{-1}(H)=E$. The assignment $x\mapsto C_xM$ is multiplicative.
+\end{lemma}
+
+\begin{proof}
+The assignment $x\mapsto[A_x]$ to $V_{\Omega|H}$ is well defined and multiplicative in
+additive notation, since the multiplicative defect belongs to $M$. The quotient by
+$H^\times$ is torsion-free by relative algebraic closure, giving kernel $E^\times$.
+For $x+y=1$ in $S^\times$, choose the two roots of unity at each coordinate on the large set
+of unit sum-one pairs. Lemma~\ref{lem:phaseequation} gives $F(\xi A_x,\eta A_y)=0$ with
+$\xi,\eta\in M$. If $x\in E$, then $F(\xi A_x,V)$ is a nonzero polynomial over $H$ by the
+unit-ideal property from that lemma. Thus $A_y$ is algebraic over $H$ and belongs to $H$.
+The nonzero elements of $E$ form a group containing diagonal $k^\times$.
+Closure under $1-x$, including the two endpoints, gives closure under subtraction via
+$a-b=a(1-b/a)$ for $a\ne0$.
+
+Condition \ref{A1} holds by the kernel description and \ref{A2} holds by the nonzero polynomial
+relation, after the invertible scalings of its variables over $H$. For \ref{A3}, choose
+$u\in k^\times$ and $b>0$ with $\alpha[u]=b[2]$ by clearing a denominator of $\alpha^{-1}[2]$.
+The germs $(u^n)$ and $(u^{n^2})$ have representatives given by the two germs of
+Lemma~\ref{lem:phasescales} up to factors in $M$. Hence their classes are independent over
+$H$, and $E$ is proper. The target has characteristic zero and is perfect. Theorem~\ref{thm:A}
+gives $\theta$ and the scale $p/q$. Clear $q$ and use the torsion-free quotient to obtain the
+formula for $C_x$. Raising the multiplicative defect of $A_x$ to $q$ keeps it in $M$.
+\end{proof}
+
+\subsection{Descent and the scale on constants}
+
+Two polynomial facts will be used for descent. For a nonzero polynomial $F(U,V)$ over a
+characteristic-zero field $l$ and $q>0$, there is a nonzero $G\in l[U,V]$ vanishing on the
+coordinatewise $q$-th powers of the zeros of $F$ in any extension. Indeed, over the splitting
+field of $X^q-1$, the product of $F(\xi U,\eta V)$ over all $q$-th roots of unity $\xi,\eta$
+is invariant under scaling either variable by a $q$-th root. Its coefficients lie in $l$ by
+Galois invariance, and all exponents are divisible by $q$. It is therefore $G(U^q,V^q)$,
+and the factor $F(U,V)$ proves the assertion after extending scalars if needed.
+
+For fixed nonzero $G$ and $p\in\ZZ\sm\{0\}$, an identity $G(A t^p,B(1-t)^p)=0$ with $t$
+transcendental over a field containing $l,A,B$, and $A,B\ne0$, allows only finitely many
+values of $A$ in that field. For $p<0$, reverse both variables, clearing monomial denominators
+and replacing $A,B$ by their inverses. With a positive exponent, divide out the maximal power
+of $V$ and set $t=1$. The resulting nonzero polynomial $G_0(U,0)$ vanishes at $A$.
+Setting $t=0$ after dividing out the maximal power of $U$ likewise bounds $B$.
+
+We also use Kaplansky's theorem in characteristic zero: if a subfield $l_0$ of a field $L_0$
+contains a positive power of every nonzero element, then $L_0=l_0$. Here is a conjugate
+argument. For $z\in L_0$ and any $l_0$-conjugate $z'$ of $z$, each ratio
+$(z'+j)/(z+j)$ for integers $j$ with $z+j\ne0$ is a root of unity, by the power condition
+on $z+j$. A finitely generated field of characteristic zero has finitely many roots of unity:
+over a rational function field on a transcendence basis it has some finite degree $d$,
+and adjoining a root of unity of order $n$ to the rational function field has degree
+$\phi(n)$, since irreducible polynomials over $\QQ$ stay irreducible over that field.
+Thus $\phi(n)\le d$, and $n\le 2\phi(n)^2$ by the prime-power formula.
+Apply this to $\QQ(z,z')$. A ratio repeats for two distinct integers and cross multiplication
+gives $z'=z$. Every $z$ is algebraic by the power condition, and separability now gives
+$z\in l_0$.
+
+\begin{proposition}[Descent on constants]\label{prop:phaseconstants}
+There are a field isomorphism $\sigma\colon k\to l$ and $s\in\QQ^\times$ such that
+$\alpha[x]=s[\sigma(x)]$ for all $x\in k^\times$.
+\end{proposition}
+
+\begin{proof}
+Take $G$ for $F,q$ as above, and choose $x\notin E$, $y=1-x$, $t=\theta(x)$. Then
+\[
+ G(\xi^q C_x t^p,\eta^q C_y(1-t)^p)=0 .
+\]
+The scalings are in $H^\times$, and $t$ is transcendental over $H$ since $\theta(x)\notin H$.
+The finite set of possible first scalings bounds the values of $C_x M$ for $x\notin E$.
+For fixed such $x$ and diagonal $c\in k^\times$, the elements $c^j x$ remain outside $E$.
+Two of the values $C_{c^j x}M=(C_cM)^j C_xM$ coincide. Saturation gives $C_c\in M$.
+The rational minimal polynomial of $c$ splits over diagonal $D$, so $\theta(c)$ is diagonal.
+Thus $\theta$ restricts to an embedding $\sigma\colon k\to D$. Intersecting $M$ with the
+diagonal gives $q\alpha[c]=p[\sigma(c)]$ in $V(D)$. Set $s=p/q$.
+
+For $z=\sigma(c)$, the class of $z+j$ for $z+j\ne0$ comes from $V(l)$ by the same identity
+for $c+j$. After clearing a denominator and killing the resulting torsion ratio, some positive
+power of $z+j$ belongs to $l$. For an $l$-conjugate $z'$ the preceding conjugate argument
+then shows $z'=z$. Thus $z\in l$, and injectivity of $V(l)\to V(D)$ gives the asserted
+identity in $V(l)$. Surjectivity of $\alpha$ implies that some positive power of every unit
+of $l$ lies in $\sigma(k)$, again by clearing denominators and killing the torsion ratio.
+Kaplansky's theorem yields $\sigma(k)=l$.
+\end{proof}
+
+\begin{lemma}[The polynomial-pair lemma]\label{lem:polynomialpair}
+Let $\beta\colon k^\times\to l^\times$ be a homomorphism of multiplicative groups of
+characteristic-zero fields with finite kernel. Suppose that a nonzero polynomial over $l$
+vanishes on $(\beta(x),\beta(y))$ whenever $x,y$ are units and $x+y=1$. Then there are a field
+embedding $\sigma\colon k\to l$, integers $p\ne0$, $q>0$, and a finite-image character
+$\chi\colon k^\times\to l^\times$ such that $\beta(x)^q=\chi(x)\sigma(x)^p$.
+If the cokernel of $\beta$ has bounded exponent, one can take $\sigma$ surjective.
+\end{lemma}
+
+\begin{proof}
+Take an ultrafilter on $k^\times\times k^\times$ containing the nonvanishing loci of all
+nonzero polynomials over $l$ on the pair of $\beta$-images. These loci have the finite
+intersection property: their finite products are nonzero and cannot vanish on the grid
+of an infinite subset of $l$ with itself. The image of $\beta$ is infinite by finite kernel.
+The coordinatewise map $\beta$ gives a multiplicative map of units of the ultrapowers.
+In an ultrapower the diagonal field is relatively algebraically closed: a root of a
+polynomial with diagonal coefficients is represented on a large set by a sequence in the
+finite set of roots in the original field, hence by a constant. The preimage of the diagonal
+units is exactly the diagonal units, since each fibre of $\beta$ is finite.
+In the rational quotient by diagonal $l^\times$, this is still the kernel by relative
+algebraic closure. The polynomial identity holds on germs and gives dependence of the
+complementary classes. The two coordinate units give independence by choice of ultrafilter.
+Theorem~\ref{thm:A} gives a field embedding $\theta$ of the ultrapowers taking diagonal $k$
+into diagonal $l$, and a nonzero scale $p/q$. The correction $C_x=\beta(x)^q/\theta(x)^p$
+for a unit germ is therefore diagonal and multiplicative. It has finite range on the
+units outside diagonal $k$, by the two polynomial facts above. Indeed the powered relation
+has scalings $C_x,C_{1-x}$ and parameter $\theta(x)$, transcendental over diagonal $l$.
+Multiplication by a fixed nonconstant unit puts the range on diagonal $k^\times$ into a
+translate of this finite set. Restricting $\theta$ and $C$ to the diagonal gives $\sigma$ and
+$\chi$. If the cokernel has bounded exponent $n$, every $y^n$ is a $\beta$-value, and raising
+$y^{nq}=\chi(x)\sigma(x)^p$ to the order of the finite image of $\chi$ puts a positive power
+of $y$ in $\sigma(k)$. Kaplansky's theorem gives surjectivity.
+\end{proof}
+
+\subsection{Evaluation and recovery from two powers}
+
+\begin{lemma}[Evaluation along distinct places]\label{lem:ratgerms}
+Let $P_n$ be pairwise distinct places of $L/l$ and fix residue embeddings
+$j_n\colon\kappa(P_n)\to D$ over $l$. Sending a function $z$ to the germ of $j_n(z(P_n))$,
+with value zero assigned at poles, defines an embedding $J\colon L\to\Omega$ over diagonal $l$.
+\end{lemma}
+
+\begin{proof}
+Every function is regular off a finite set. On the cofinite set where both inputs are
+regular the residue maps preserve their sum and product. The resulting map of germs
+preserves $1$, so is injective, and every residue embedding agrees on $l$.
+\end{proof}
+
+\begin{lemma}[Recovery from two powers]\label{lem:twopowers}
+Let $t$ be transcendental over a characteristic-zero field $l$ in an extension, let $u,v$
+be roots of unity in the extension, and let $m>0$ be an integer. Then
+$l(u t^m,v(1-t)^m)=l(u,v,t)$.
+\end{lemma}
+
+\begin{proof}
+The right-hand field is finite separable over the left-hand field: adjoin $u,v$, which are
+algebraic, then $t$, whose $m$-th power is known. In any embedding over the left-hand field
+into an algebraic closure, the images satisfy $u't'^m=u t^m$ and
+$v'(1-t')^m=v(1-t)^m$. Thus $t'=a t$ and $1-t'=b(1-t)$ with $a,b$ algebraic over $l$,
+since their $m$-th powers are ratios of roots of unity. Then $(a-b)t=1-b$ and
+transcendence gives $a=b=1$. It follows that $u'=u,v'=v,t'=t$. The extension has only one
+embedding and hence has degree one.
+\end{proof}
+
+If the scale $s$ on constants is negative, compose the original graded map with
+$(-1)^{\deg}$ on the target and apply Proposition~\ref{prop:ratlocal} to the oriented map.
+The scale on constants is now positive, and we use $s>0$ for that scale until the end.
+The two scales in the argument are the scale on constants, obtained from Theorem~\ref{thm:A},
+and the a priori place-dependent order factors $r_P$. The next step uses the constant scale
+to recover lifts everywhere without first comparing the order factors.
+
+\begin{proposition}[Lifting a function and its complement]\label{prop:pairlift}
+For every $f\notin k$ there is $T_f\notin l$ such that
+$\psi[f]=s[T_f]$ and $\psi[1-f]=s[1-T_f]$.
+\end{proposition}
+
+\begin{proof}
+Take $N>0$ clearing both function classes and the denominator of $s$. Write
+$[g]=N\psi[f]$, $[h]=N\psi[1-f]$, and $m=Ns\in\ZZ_{>0}$. For $n\ge1$ choose a point over
+$f=2^n$ and the corresponding $P_n$. They are distinct. Choose residue embeddings and use
+Lemma~\ref{lem:ratgerms}. With $t=(2^n)$, Proposition~\ref{prop:ratlocal} gives
+\[
+ J(g)=u t^m,\qquad J(h)=v(1-t)^m,\qquad u,v\in M,
+\]
+because $\sigma$ fixes the rationals and the two ratios at each coordinate have zero
+rational class. Omission of the index $0$ has no effect on germs.
+
+Take a relation $R(g,h)=0$ over $l$ and divide out all common monomial factors to ensure
+$R(U,0)$ and $R(0,V)$ are nonzero. Lemma~\ref{lem:phasescales} makes $t$ transcendental
+over $H$. Thus $R(u Z^m,v(1-Z)^m)=0$ as a polynomial in $Z$ over $H$. The evaluations at
+$Z=1,0$ give $R(u,0)=R(0,v)=0$. These nonzero univariate polynomials split over diagonal
+$D$, so both scalings are diagonal. Their membership in $M$ now makes them roots of unity
+in $D$. By Lemma~\ref{lem:twopowers}, $u,v,t$ all belong to $J(l(g,h))$. Their preimages
+$u_0,v_0,T_f$ give $g=u_0 T_f^m$, $h=v_0(1-T_f)^m$. The first two preimages are roots
+of unity and $T_f$ is transcendental over $l$. Taking classes and dividing by $N$ proves
+the proposition.
+\end{proof}
+
+\begin{lemma}[Uniqueness and translations]\label{lem:rattranslate}
+The two class identities of Proposition~\ref{prop:pairlift} specify $T_f$ uniquely.
+Setting $T_c=\sigma(c)$ for $c\in k$, one has $T_{f+c}=T_f+\sigma(c)$ for all $f\in K,c\in k$.
+\end{lemma}
+
+\begin{proof}
+For $f\notin k$, use the same $J$ as in the proof of Proposition~\ref{prop:pairlift} for both
+lifts. Write $d=\sigma(c)$ in the diagonal. The transported evaluations of $f,f+c$ are
+represented by $z=t,t+d$ respectively. Both are transcendental over $H$.
+For any lift $T$ for either function, clear the denominator of $s$ to get $Ns=m>0$.
+The residue assertion of Proposition~\ref{prop:ratlocal} applied to $T^m,(1-T)^m$ gives
+\[
+ J(T)^m=u z^m,\qquad (1-J(T))^m=v(1-z)^m,\qquad u,v\in M.
+\]
+Finitely many evaluations at $0$ or $1$ can be omitted. The ratios $a=J(T)/z$ and
+$b=(1-J(T))/(1-z)$ are algebraic over $H$ since their $m$-th powers lie there.
+The equation $(a-b)z=1-b$ forces $a=b=1$. Thus $J(T_f)=t$ and $J(T_{f+c})=t+d$ for any
+choice of lift. Injectivity proves both claims for nonconstants, and $\sigma$ is additive.
+\end{proof}
+
+\subsection{Gluing and uniqueness}
+
+\begin{proposition}[Gluing the lifts]\label{prop:ratglue}
+The assignment $T\colon K\to L$, $f\mapsto T_f$, is a field isomorphism.
+\end{proposition}
+
+\begin{proof}
+Write $A=T(a)$ and $B=T(b)$. For nonzero $a,b$, comparison of classes gives
+$T(ab)=w A B$ for $w\in\mu(l)$, since the ratio has zero rational class and $l$ is the full
+constant field. We also have
+\begin{equation}\label{eq:ratglue}
+ T(a+b)=u A+v B\qquad(u,v\in\mu(l)).
+\end{equation}
+For $a,b,a+b$ nonzero apply the multiplicative formula to $a(1+b/a)$, then use exact
+translation by $1$ and the multiplicative formula for $b=a(b/a)$. If $a+b=0$ with $a\ne0$,
+then $B=-w A$ by the formula for $(-1)a$. For a zero argument take $u=v=1$.
+
+If $1,A,B$ are linearly independent over $l$, compare \eqref{eq:ratglue} at $(a,b)$ and
+$(a+1,b)$. Exact translation gives $u A+v B+1=u'(A+1)+v'B$, so $u=u'=1$.
+Comparison at $(a,b+1)$ gives $v=1$. For arbitrary nonconstant $a,b$, choose $z$ so
+that $Z=T(z)$ lies outside the span of $1,A,B,T(a+b)$. Such a $Z$ exists because the
+$T(x^j)$ for a fixed nonconstant $x$ and $j\ge1$ are nonzero constant multiples of the
+powers of the transcendental $T(x)$ and are linearly independent over $l$.
+Apply the independent case to $(b,z)$ and $(a,b+z)$, giving $T(a+(b+z))=A+B+Z$.
+For $(a+b,z)$ use the independent case if $a+b$ is nonconstant and Lemma~\ref{lem:rattranslate}
+otherwise. Cancelling $Z$ gives $T(a+b)=A+B$. Constant summands are covered by that lemma.
+
+For $a\ne0$ and $b$ nonconstant, let $w_0,w_1$ be the multiplicative factors for $ab,a(b+1)$.
+Additivity gives $w_1(B+1)=w_0B+1$, and transcendence of $B$ forces $w_0=w_1=1$.
+Commutativity, multiplication of constants by $\sigma$, and $T(0)=0$ handle the remaining
+pairs. Thus $T$ is a field embedding. The equality $\psi=s T_*$ on rational classes and
+surjectivity of $\psi$ imply that every nonzero $y\in L$ has a positive power in $T(K)$,
+by clearing a denominator and then killing the torsion ratio. Kaplansky's theorem gives
+$T(K)=L$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rationalcurves}]
+Undo the sign change and take $\tau=T$ and $r$ the original signed constant scale.
+The graded maps agree in degree one, hence on the algebra it generates. Conversely a field
+isomorphism and any nonzero rational degree scale induce an isomorphism by functoriality,
+with inverse scale $1/r$.
+
+If two pairs give the same map, evaluation at $[2]$ gives $r=r'$ since $[2]\ne0$.
+Then $b=\tau'\circ\tau^{-1}$ fixes every rational class in $L$. For nonconstant $x$ write
+$b(x)=u x$, $b(x+1)=v(x+1)$ with $u,v\in\mu(l)$. Additivity gives $(u-v)x=v-1$, hence
+$u=v=1$. Every nonzero constant is a ratio $(cx)/x$ of nonconstants and is also fixed.
+The resulting map also identifies all local order factors of the original $\psi$ with $r$,
+since normalized orders are preserved by field isomorphisms. This proves uniqueness on the
+fields themselves.
+\end{proof}
+
+\begin{remark}[Rational function fields]\label{rem:rationalratfunc}
+For $K=k(t), L=l(t)$ a graded rational Milnor isomorphism has the same form assuming only
+that $k/\QQ$ is algebraic and $l$ has characteristic zero. The separate genus-zero proof
+in \texttt{Kronecker/Rational/Theorem.lean} uses the rational local correspondence and the
+linear fibres of a rational coordinate to recover the scale and the field isomorphism.
+The general proof above uses algebraicity of both bases for the residue embeddings into $D$.
+\end{remark}
+
+The proofs of Theorem~\ref{thm:rationalcurves} and Lemma~\ref{lem:polynomialpair} are
+formalized in \nolinkurl{MilnorAlgDep/Kronecker/Rational} and
+\nolinkurl{MilnorAlgDep/Kronecker/PolynomialPair.lean}, respectively. The companion text
+links the declarations for each step. The proof map for the curve theorem is in
+\href{https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/rational-curves.md}%
+{\texttt{notes/rational-curves.md}}.
+
+\section{Complements}\label{sec:complements}
+
+\subsection{Alternating maps, valuations and derivations}
+
+Let $K,E$ be fields and $\Omega$ an $E$-vector space. A homomorphism
+$\Delta\colon K^\times\to\Omega$ is \emph{alternating} if $\Delta(x),\Delta(1-x)$ are linearly
+dependent for every $x\ne0,1$. For $T=\ker\Delta$, call $x\in K^\times$ \emph{non-rigid}
+if $x\notin T$ and $1+x\notin T\cup xT$. A valuation ring $O$ of $K$ is compatible with
+$\Delta$ if $\Delta(1+\mathfrak m_O)=0$.
+
+\begin{definition}[Logarithmic derivation of a valuation]\label{def:valder}
+A logarithmic derivation of a valuation consists of a valuation ring $O$ of $K$, a ring
+map $\tau\colon O\to E$ with kernel $\mathfrak m_O$, a homomorphism
+$\Delta\colon K^\times\to\Omega$, and an additive map $\delta\colon O\to\Omega$ with
+$\delta(x)=\tau(x)\Delta(x)$, where $\Delta(0)=0$. It has residual rank at least two if
+$\Delta(O^\times)$ contains two $E$-linearly independent vectors.
+\end{definition}
+
+The formula and multiplicativity of the argument of $\Delta$ give the Leibniz rule
+$\delta(xy)=\tau(x)\delta(y)+\tau(y)\delta(x)$. Since $\delta$ vanishes on $\mathfrak m_O$,
+it induces a derivation on the residue field along the embedding induced by $\tau$.
+Also $\delta(1+a)=0$ for $a\in\mathfrak m_O$, so $O$ is compatible with $\Delta$.
+
+\begin{theorem}[Valuation or derivation]\label{thm:valder}
+Suppose $2\ne0$ in $E$ and $\Delta$ is alternating. Exactly one of the following holds.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The images of the non-rigid elements lie in some $Ew$, $w\in\Omega$. There is a
+compatible valuation ring $O$ for which $\Delta(O^\times)\subset Ew$.
+\item Two non-rigid elements have linearly independent images. There is a unique logarithmic
+derivation of a valuation with homomorphism $\Delta$ and residual rank at least two.
+Its valuation ring is the least compatible valuation ring under inclusion.
+\end{enumerate}
+Conversely, either kind of valuation datum implies alternation. In the derivation case,
+the converse holds for any residual rank.
+\end{theorem}
+
+See \href{https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/valuation-derivation.md}%
+{\texttt{notes/valuation-derivation.md}}, Sections 3--9. In the first case apply rigid elements
+to $(\ker\Delta,\Delta^{-1}(Ew))$. In the second, the multiplier of Section~\ref{sec:main},
+$\Delta(1-x)=\mu(x)\Delta(x)$ when $\Delta(x)\ne0$, gives the projective value
+$[\mu(x):\mu(x)-1]$. Transverse non-rigid elements allow one to extend it to $K$.
+The finite values form $O$, on which the multiplier relation implies additivity of $\delta$.
+The least compatible ring and the same multiplier recover $O$ and $\tau$ from $\Delta$.
+
+\begin{theorem}[Rigid elements, Arason--Elman--Jacob]\label{thm:rigidelements}
+Let $T\subset H\subset K^\times$ be subgroups with $-1\in T$ and suppose that for every
+$x\in K^\times\sm H$, $1+x\in T$ or $1+x^{-1}\in T$. There are $t\in K^\times$ with
+$t^2\in H$ and a valuation ring $O$ with $O^\times\subset H\cup tH$ and
+$1+\mathfrak m_O\subset T$. If $H$ is $2$-saturated, meaning $x^2\in H$ implies
+$x\in H$, one can take $O^\times\subset H$.
+\end{theorem}
+
+See the rigid-elements proof in the
+\href{https://github.com/adamtopaz/MilnorAlgDep-lean/tree/main/MilnorAlgDep/AlternatingPairs}%
+{\texttt{AlternatingPairs} proof notes and Lean files}. For the $2$-saturated case the ring is
+$O^-\cup O^+$, where $O^-=\{x\notin H:1+x\in T\}$ and $O^+=\{x\in H:xO^-\subset O^-\}$.
+The general case first adjoins a square root of an element of $H$ to make this construction
+work, enlarging $H$ by at most one coset.
+
+A pair of homomorphisms $f,g\colon K^\times\to E$ is \emph{alternating} if
+$f(x)g(1-x)=f(1-x)g(x)$ for $x\ne0,1$. The \emph{Key Claim} for $(K,E)$ says that
+for every alternating map to $E^2$ killing $-1$, the images of any two non-rigid elements
+are dependent. By Theorem~\ref{thm:valder}, when $2\ne0$ it is equivalent to the absence of
+logarithmic derivations of valuations with values in $E^2$ of residual rank at least two.
+It holds if $E$ is algebraic over its prime field: applying $\delta$ to an integer polynomial
+at an element $x\in O$ gives $f'(\tau(x))\delta(x)$, which vanishes if $\tau(x)$ is a root of $f$,
+and $f$ can be chosen with $f'(\tau(x))\ne0$. For $K=E=\QQ(s,t)$ the two partial logarithmic
+derivatives give a counterexample to the Key Claim, with $O=K$. See the valuation--derivation
+notes, Section 10.
+
+\begin{theorem}[Alternating pairs, Topaz Theorem 3.1]\label{thm:alternatingpairs}
+Assume $2\ne0$ in $E$ and the Key Claim for $(K,E)$.
+A subspace $D\subset\operatorname{Hom}(K^\times,E)$ is pairwise alternating if and only if
+there is a valuation ring $O$ such that every element of $D$ kills $1+\mathfrak m_O$ and
+the restriction of $D$ to $O^\times$ has dimension at most one over $E$. Equivalently, in
+the pair form for $f,g$, both kill $1+\mathfrak m_O$ and a nonzero linear combination of
+the pair kills $O^\times$.
+\end{theorem}
+
+Apply the first case of Theorem~\ref{thm:valder} to the evaluation map $x\mapsto(f(x))_{f\in D}$.
+The Key Claim applies after projecting any two independent vectors to $E^2$ by a linear map
+preserving their independence and alternation. If their preimages are non-rigid, the vectors
+of those two elements and their respective complements lie on the same lines with scalars
+different from $0,1$, so non-rigidity persists under this projection. Thus the images of all
+non-rigid elements lie on one line. The converse is the valuation implication in that theorem.
+The map and pair forms also hold over $\FF_2$ under the explicit requirement of vanishing on
+$-1$. An alternating map into an $\FF_2$-vector space has rigid pair $(T,T)$ for $T$ its kernel,
+since two dependent nonzero vectors are equal. Theorem~\ref{thm:rigidelements} applies and the
+image of $O^\times$ has at most two elements. See \cite{T} and the \texttt{AlternatingPairs} notes.
+
+\begin{proposition}[The centre, Topaz Proposition 3.7]\label{prop:altcentre}
+Under the coefficient hypotheses of Theorem~\ref{thm:alternatingpairs}, let $Z(D)$ consist of
+$f\in D$ which form an alternating pair with every element of $D$. If $Z(D)\ne D$, there is a
+valuation ring $O$ such that $D$ kills $1+\mathfrak m_O$ and $Z(D)$ kills $O^\times$.
+\end{proposition}
+
+The proof in the \texttt{AlternatingPairs} notes, under ``Subspace form and centre'', shows
+that the annihilators of $D$ and $Z(D)$ form a rigid pair. It uses the two valuation rings
+obtained by adjoining each of two non-alternating elements of $D$ to $Z(D)$.
+
+\begin{proposition}[Tame pairs without a constant field]\label{prop:tamenoConstants}
+Under the same coefficient hypotheses, let $A$ be an $E$-vector space and let
+$m\colon K^\times\to E$, $u\colon K^\times\to A$ be homomorphisms satisfying
+$m(x)u(1-x)=m(1-x)u(x)$ for $x\ne0,1$. There is a valuation ring $O$ such that both maps kill
+$1+\mathfrak m_O$, and either $m$ kills $O^\times$ or there is $c\in A$ with
+$u(x)=m(x)c$ on $O^\times$.
+\end{proposition}
+
+\begin{proof}
+In the span $D$ of $m$ and the $\lambda\circ u$ for $\lambda\in A^*$, the element $m$ is
+central. If $Z(D)\ne D$, apply Proposition~\ref{prop:altcentre} and use separation by linear
+functionals. Otherwise apply Theorem~\ref{thm:alternatingpairs}. If $m$ is nonzero on a unit
+$x_0$, the rank-one conclusion yields $u(x)=m(x)u(x_0)/m(x_0)$ by separation again.
+\end{proof}
+
+\subsection{Integral reconstruction and twists}
+
+In the next theorem $K,L$ each contain two elements algebraically independent over their
+prime fields. Write $K^i,L^i$ for perfect closures, $p$ for the exponential characteristic
+($p=1$ in characteristic zero), and $\psi\colon K^\times\to L^\times$ for the degree-one
+part of a graded isomorphism $\varphi\colon\KM_*(K)\to\KM_*(L)$.
+
+\begin{theorem}[Integral Theorem D and its sharp form]\label{thm:integralD}
+There are a field isomorphism $\tau\colon K^i\to L^i$ and $r\in\QQ^\times$ such that
+$\varphi$ and $r^{\deg}\circ\tau_*$ agree as maps $\KM_*(K)\to\Kr_*(L^i)$ after the
+canonical comparison maps. If $L^\times/\mu(L)$ is not $\ell$-divisible for any prime
+$\ell\ne p$, there exist a field isomorphism $\tau_0\colon K\to L$, a sign $\varepsilon$,
+and a homomorphism $\zeta\colon K^\times\to\mu(L)$ such that
+$\psi(x)=\zeta(x)\tau_0(x)^\varepsilon$ for every $x\in K^\times$.
+\end{theorem}
+
+See \href{https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/integral.md}%
+{\texttt{notes/integral.md}}, Sections 1--2. The direct form is rationalization and
+Theorem~\ref{thm:D}. The degree-one lattice and the nondivisibility hypothesis force
+$r=\pm p^j$. Absorbing $p^j$ into Frobenius and restricting to the original fields leaves
+only the torsion error. A discrete valuation of $L$ supplies nondivisibility, by taking
+the order of a uniformizer.
+
+A \emph{twist} of $K$ is a homomorphism $\psi\colon K^\times\to K^\times$ preserving
+Steinberg relations and such that $\psi(x)/x\in\mu(K)$ for all $x$. Preservation means
+$\{\psi(x),\psi(1-x)\}=0$ in $\KM_2(K)$ whenever $x\ne0,1$.
+
+\begin{proposition}[Twisted automorphisms]\label{prop:twistedautomorphisms}
+Suppose $2\ne0$ in $K$, $K$ contains an element transcendental over the prime field,
+$O$ is a valuation ring with $1+\mathfrak m_O\subset (K^\times)^2$, and
+$\chi\colon K^\times\to\{\pm1\}$ is nontrivial and trivial on $O^\times$. Then
+$x\mapsto\chi(x)x$ induces a graded automorphism of $\KM_*(K)$, which cannot be expressed
+as $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for any field automorphism $\tau$.
+\end{proposition}
+
+The Steinberg calculation is in \texttt{notes/integral.md}, Section 3.3. The verified
+abstract statement is in \texttt{Milnor/Integral/Twist.lean}.
+
+\begin{theorem}[Vanishing of twists]\label{thm:notwist}
+If $v$ is a discrete valuation of $K$ whose principal unit group contains no nontrivial root
+of unity, every twist fixes its principal units. If $K$ has two such discrete valuations with
+different valuation rings, every twist of $K$ is the identity. In this last situation, if
+$K,L$ each contain two elements algebraically independent over the prime field, every graded
+isomorphism of their integral Milnor rings is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique
+field isomorphism $\tau\colon K\to L$ and a unique sign.
+\end{theorem}
+
+See \texttt{notes/integral.md}, Section 5. A tame symbol at a uniformizer first gives
+vanishing on the principal units whose difference from $1$ has order one, and these generate
+all principal units of the valuation. The product of the two principal unit groups is
+$K^\times$. Indeed, choose $a$ of positive order at the first valuation and negative order
+at the second. For each $x\in K^\times$ and sufficiently large $n$,
+$y=(1+a^nx)/(1+a^n)$ is a principal unit at the first and $x/y$ at the second.
+The nondivisibility needed in Theorem~\ref{thm:integralD} transfers from $K$ to $L$ by the
+degree-one group isomorphism. Conjugating by the reconstructed field map and sign reduces
+the remaining factor to a twist of $K$.
+
+\subsection{Dividing out a subgroup of constants}
+
+\begin{definition}[Relative integral Milnor ring]\label{def:relativeintegral}
+For $H\le F^\times$, let $I_H$ be the ideal generated by the degree-one symbols $\{h\}$
+for $h\in H$. Put $\KM_*(F/H)=\KM_*(F)/I_H$ and $\Kr_*(F/H)=\QQ\otimes_\ZZ\KM_*(F/H)$.
+\end{definition}
+
+Equivalently, use the tensor algebra of $F^\times/H$ and impose the Steinberg relations.
+Its degree one is $F^\times/H$. Its rationalization is the rational Milnor ring constructed
+from $(F^\times/H)\otimes_\ZZ\QQ$. Write $H^{\mathrm{sat}}=\{x:x^n\in H\text{ for some }n>0\}$.
+The kernel of the map $F^\times\to (F^\times/H)\otimes_\ZZ\QQ$ is $H^{\mathrm{sat}}$, and the
+quotient map identifies the two rational rings for $H$ and $H^{\mathrm{sat}}$.
+See \texttt{notes/integral.md}, Section 4.0, and \texttt{Milnor/General/Saturation.lean}.
+
+\begin{theorem}[Integral Theorems B and D without a twist]\label{thm:relativeintegral}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $K,L$ have characteristic zero and $k\subset K,l\subset L$ be relatively
+algebraically closed. Assume $L$ contains two elements algebraically independent over $l$
+and $L^\times/l^\times$ is not $\ell$-divisible for any prime $\ell$. Every graded isomorphism
+$\KM_*(K/k^\times)\to\KM_*(L/l^\times)$ is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a
+unique field isomorphism $\tau\colon K\to L$ with $\tau(k)=l$, with a unique sign.
+In characteristic $p>0$ the reconstruction holds for perfect $k,l$, with two independent
+elements over the constants in each field, and nondivisibility for primes $\ell\ne p$.
+\item Under the hypotheses of the sharp form of Theorem~\ref{thm:integralD}, every graded
+isomorphism $\KM_*(K/\mu(K))\to\KM_*(L/\mu(L))$ is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for
+a unique field isomorphism $\tau\colon K\to L$, with a unique sign.
+\end{enumerate}
+\end{theorem}
+
+See \texttt{notes/integral.md}, Sections 4.1--4.4. For (a) in characteristic zero,
+Theorem~\ref{thm:B} transports an independent pair from the target to the source.
+Apply it to the inverse as well to obtain a field isomorphism. The degree-one lattice forces
+the scale to be a sign. In (b) the lattice argument is that of the sharp integral theorem.
+In both cases the quotient in degree one is torsion-free. The perfect-constants case of (a)
+is also a specialization of Theorem~\ref{thm:relativegeneralintegral} below.
+
+In the next three theorems let $k\subset K,l\subset L$ be relatively algebraically closed and
+let $H\le k^\times$, $H'\le l^\times$. Use $[x]$ for the degree-one rational class modulo the
+indicated subgroup. There is a canonical projection from $(L^\times/H')\otimes_\ZZ\QQ$
+to $V_{L|l}$.
+
+\begin{theorem}[Theorem C modulo a subgroup]\label{thm:generalC}
+Suppose $K\ne k$ and $L$ is perfect. Let $\varphi\colon\Kr_*(K/H)\to\Kr_*(L/H')$ be a graded
+$\QQ$-algebra map injective in degree one. Suppose $x\mapsto\operatorname{proj}(\varphi_1[x])$
+satisfies \ref{A3} and that \ref{A4} holds. Then there are an embedding $\tau\colon K\to L$
+and $r\in\QQ^\times$ such that $\varphi_1[x]=r[\tau(x)]$ modulo $H'$ for every $x\in K^\times$.
+In particular $\tau(H)\subset (H')^{\mathrm{sat}}$ and, after identifying the target with
+$\Kr_*(L/(H')^{\mathrm{sat}})$, the map is $r^{\deg}\circ\tau_*$.
+\end{theorem}
+
+\begin{theorem}[Theorem D modulo subgroups]\label{thm:generalD}
+Suppose $K,L$ each contain two elements algebraically independent over their respective
+constants $k,l$, and $\varphi\colon\Kr_*(K/H)\to\Kr_*(L/H')$ is a graded isomorphism.
+Give $K^i,L^i$ the saturated images $H^i,(H')^i$ of the subgroups. Under the canonical
+identifications with the rational rings of these perfect closures modulo the saturated
+images, $\varphi=r^{\deg}\circ\tau_*$ for a field isomorphism $\tau\colon K^i\to L^i$
+with $\tau(H^i)\subset (H')^i$ and $r\in\QQ^\times$.
+\end{theorem}
+
+\begin{theorem}[Integral reconstruction modulo subgroups]\label{thm:relativegeneralintegral}
+Suppose again that $K,L$ each contain two elements algebraically independent over their
+respective constants. Write $p_K,p_L$ for the exponential characteristics. For each prime
+$\ell\ne p_L$, suppose the $\ell$-power map on $L^\times/(H')^{\mathrm{sat}}$ is not onto.
+Assume every element of $H^{\mathrm{sat}}$ is a $p_K$-th power in $K^\times$ and every element
+of $(H')^{\mathrm{sat}}$ is a $p_L$-th power in $L^\times$. For every graded ring isomorphism
+$\varphi\colon\KM_*(K/H)\to\KM_*(L/H')$ there are a field isomorphism $\tau_0\colon K\to L$
+and a sign $\varepsilon$ with $\tau_0^{-1}((H')^{\mathrm{sat}})=H^{\mathrm{sat}}$ and
+$\varphi\{x\}=\{u_x\tau_0(x)^\varepsilon\}$ for some $u_x\in(H')^{\mathrm{sat}}$ for each unit $x$.
+If $H'$ is saturated, $\tau_0^{-1}(H')=H$ and $\varphi$ is $\tau_{0*}$ or
+$(-1)^{\deg}\circ\tau_{0*}$.
+\end{theorem}
+
+See \href{https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/general-constants.md}%
+{\texttt{notes/general-constants.md}}, G1--G3. In Theorem~\ref{thm:generalC}, the tame symbol
+modulo $H'$ and the exchange property for points give the kernel subfield required by
+Theorem~\ref{thm:A}. A second tame-symbol argument lifts the equality from $V_{L|l}$ to the
+quotient by $H'$. For Theorem~\ref{thm:generalD}, apply this to the map and its inverse on
+perfect closures and use the uniqueness in Theorem~\ref{thm:A}.
+For Theorem~\ref{thm:relativegeneralintegral}, the lattice is the image of the unit group in
+the rational group. Its nondivisibility means that no $\ell$-power map under consideration
+is onto on $L^\times/(H')^{\mathrm{sat}}$. The power hypothesis on the saturated subgroups
+keeps their images in the original fields when restricting the isomorphism from the perfect
+closures. This hypothesis is automatic in characteristic zero and for relatively algebraically
+closed perfect constants. The full-constants integral Theorem B with imperfect constants in
+positive characteristic remains open in this formalization.
+
+\subsection{Integral reconstruction over other bases}
+
+\begin{proposition}[Preserved constants]\label{prop:curvespreserveconstants}
+Let $F/k,F'/k'$ be function fields of one variable in characteristic zero.
+If the degree-one part of a graded integral Milnor isomorphism maps the subgroup of
+units algebraic over $k$ onto the subgroup of units algebraic over $k'$, the isomorphism is
+$\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique field isomorphism $\tau\colon F\to F'$
+and a unique sign.
+\end{proposition}
+
+Apply Theorem~\ref{thm:curvesabstract} after passing to the full constants. The proof is
+in \texttt{notes/integral.md}, Section 4.5.
+
+\begin{theorem}[Function fields over arbitrary constants]\label{thm:curvesarbitraryconstants}
+Let $F/k,F'/k'$ be function fields of one variable. Assume both bases have characteristic
+zero, or that neither base is algebraic over its prime field. Every graded integral Milnor
+isomorphism is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique field isomorphism
+$\tau\colon F\to F'$ and a unique sign. Thus the fields are isomorphic if and only if their
+integral Milnor rings are isomorphic as graded rings.
+\end{theorem}
+
+\begin{proof}
+In characteristic zero with either base algebraic over $\QQ$, apply Theorem~\ref{thm:curves}
+to the isomorphism or its inverse. Otherwise, each function field has two algebraically
+independent elements over its prime field: a transcendental constant and an element
+transcendental over the base. Places are discrete and trivial on the constants. Roots of
+unity lie in the full constants, so a root of unity congruent to $1$ at a place equals $1$.
+A zero and a pole of a nonconstant function give two different places. Apply
+Theorem~\ref{thm:notwist}. The reverse implication follows by functoriality.
+See also \texttt{notes/integral.md}, Section 5, Theorems P and F.
+\end{proof}
+
+\begin{corollary}[Finitely generated fields over the rationals]\label{cor:integralfg}
+Let $K,L$ be finitely generated fields over $\QQ$, each of positive transcendence degree.
+Every graded integral Milnor isomorphism is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique
+field isomorphism $\tau\colon K\to L$ and a unique sign.
+\end{corollary}
+
+\begin{proof}
+For each field choose a finite transcendence basis over $\QQ$ and remove one element.
+Over the rational function field on the remaining elements, the given field is a function
+field of one variable. Theorem~\ref{thm:curvesarbitraryconstants} applies in characteristic
+zero. See \texttt{notes/integral.md}, Section 5, Theorem G.
+\end{proof}
 
 \clearpage
 \appendix
