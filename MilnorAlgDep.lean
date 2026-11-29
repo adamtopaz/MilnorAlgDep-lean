@@ -101,6 +101,12 @@ public import MilnorAlgDep.Milnor.Comparison.Relative
 public import MilnorAlgDep.Milnor.Comparison.TauCeti
 public import MilnorAlgDep.Milnor.Defs
 public import MilnorAlgDep.Milnor.DegOne
+public import MilnorAlgDep.Milnor.General.Integral
+public import MilnorAlgDep.Milnor.General.PerfectClosure
+public import MilnorAlgDep.Milnor.General.Saturation
+public import MilnorAlgDep.Milnor.General.Tame
+public import MilnorAlgDep.Milnor.General.TheoremC
+public import MilnorAlgDep.Milnor.General.TheoremD
 public import MilnorAlgDep.Milnor.Integral.DegOne
 public import MilnorAlgDep.Milnor.Integral.NoTwist
 public import MilnorAlgDep.Milnor.Integral.Relative.Comparison
