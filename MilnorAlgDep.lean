@@ -78,6 +78,7 @@ public import MilnorAlgDep.Kronecker.Rational.Local
 public import MilnorAlgDep.Kronecker.Rational.Milnor
 public import MilnorAlgDep.Kronecker.Rational.Points
 public import MilnorAlgDep.Kronecker.Rational.RatFunc
+public import MilnorAlgDep.Kronecker.Rational.RootsOfUnity
 public import MilnorAlgDep.Kronecker.Rational.Sigma
 public import MilnorAlgDep.Kronecker.Rational.TamePair
 public import MilnorAlgDep.Kronecker.Rigidity
