@@ -578,4 +578,164 @@ theorem integralTheorem_general_of_saturated
 
 end MilnorKRel
 
+/-! ### The special cases `H = μ(K)` and `H = kˣ` -/
+
+section Torsion
+
+variable {F : Type*} [Field F]
+
+/-- Every root of unity of a field of exponential characteristic `p` is a `p`-th power (its order
+is prime to `p`). -/
+theorem exists_pow_eq_of_isOfFinOrder (p : ℕ) [hexp : ExpChar F p] {x : Fˣ}
+    (hx : IsOfFinOrder x) : ∃ z : Fˣ, z ^ p = x := by
+  obtain ⟨n, hn, hxn⟩ := isOfFinOrder_iff_pow_eq_one.1 hx
+  have hexp' := hexp
+  obtain _ | ⟨hp⟩ := hexp'
+  · exact ⟨x, by rw [pow_one]⟩
+  -- `n = p ^ e * m` with `p ∤ m`, and `x ^ m = 1`
+  obtain ⟨e, m, hpm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn.ne' p hp.ne_one
+  have hxm : x ^ m = 1 := by
+    ext
+    have h1 : ((x : F) ^ m) ^ p ^ e = 1 ^ p ^ e := by
+      rw [← pow_mul, mul_comm, ← Units.val_pow_eq_pow_val, hxn, Units.val_one, one_pow]
+    rw [Units.val_pow_eq_pow_val, Units.val_one]
+    exact iterateFrobenius_inj F p e (by simpa only [iterateFrobenius_def] using h1)
+  have hcop : Nat.Coprime m p := Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hp).2 hpm)
+  have hg := Nat.gcd_eq_gcd_ab m p
+  rw [hcop.gcd_eq_one, Nat.cast_one] at hg
+  refine ⟨x ^ Nat.gcdB m p, ?_⟩
+  rw [← zpow_natCast, ← zpow_mul]
+  calc x ^ (Nat.gcdB m p * (p : ℤ))
+      = x ^ ((m : ℤ) * Nat.gcdA m p) * x ^ ((p : ℤ) * Nat.gcdB m p) := by
+        rw [zpow_mul x (m : ℤ), zpow_natCast, hxm, one_zpow, one_mul, mul_comm]
+    _ = x := by rw [← zpow_add, ← hg, zpow_one]
+
+/-- Condition (P) for the groups of roots of unity: every element of `sat(μ(F)) = μ(F)` is a
+`p`-th power, `p` the exponential characteristic. -/
+theorem exists_pow_ringExpChar_eq_of_mem_sat_torsion {x : Fˣ}
+    (hx : x ∈ Subgroup.sat (CommGroup.torsion Fˣ)) : ∃ z : Fˣ, z ^ ringExpChar F = x := by
+  obtain ⟨n, hn, hxn⟩ := hx
+  rw [CommGroup.mem_torsion, isOfFinOrder_pow] at hxn
+  exact exists_pow_eq_of_isOfFinOrder (ringExpChar F) (hxn.resolve_right hn.ne')
+
+/-- Condition (P) is empty in characteristic `0`. -/
+theorem exists_pow_ringExpChar_eq_of_charZero [CharZero F] (x : Fˣ) :
+    ∃ z : Fˣ, z ^ ringExpChar F = x :=
+  ⟨x, by rw [ringExpChar.eq_one, pow_one]⟩
+
+/-- An element with a power in `μ(F)` lies in `μ(F)`: the group of roots of unity is saturated. -/
+theorem mem_torsion_of_pow_mem {y : Fˣ} {n : ℕ} (hn : 0 < n)
+    (hy : y ^ n ∈ CommGroup.torsion Fˣ) : y ∈ CommGroup.torsion Fˣ := by
+  rw [CommGroup.mem_torsion, isOfFinOrder_pow] at hy
+  exact hy.resolve_right hn.ne'
+
+/-- The roots of unity are constants: `μ(F) ≤ k₀ˣ`, `k₀` the algebraic closure of the prime
+field. -/
+theorem torsion_le_constUnits_primeAlgClosure :
+    CommGroup.torsion Fˣ ≤ constUnits (primeAlgClosure F) F := by
+  intro x hx
+  obtain ⟨n, hn, hxn⟩ := isOfFinOrder_iff_pow_eq_one.1 hx
+  rw [mem_constUnits_subfield, mem_primeAlgClosure]
+  exact isAlgebraic_bot_of_pow_eq_one hn (by rw [← Units.val_pow_eq_pow_val, hxn, Units.val_one])
+
+end Torsion
+
+namespace MilnorKRel
+
+variable {K L : Type*} [Field K] [Field L]
+
+/-- **`MilnorKRel.integralTheoremD`, derived from `integralTheorem_general`** (the case
+`H = μ(K)`, `H' = μ(L)`, `k`, `l` the algebraic closures of the prime fields): the conclusion of
+`MilnorKRel.integralTheoremD`, under the same hypotheses. -/
+theorem integralTheoremD_of_general
+    (hK : ∃ x : Fin 2 → K, AlgebraicIndependent (⊥ : Subfield K) x)
+    (hL : ∃ x : Fin 2 → L, AlgebraicIndependent (⊥ : Subfield L) x)
+    (φ : MilnorKRel (CommGroup.torsion Kˣ) ≃+* MilnorKRel (CommGroup.torsion Lˣ))
+    (hφ : IsGraded (φ : MilnorKRel (CommGroup.torsion Kˣ) →+* MilnorKRel (CommGroup.torsion Lˣ)))
+    (hND : ∀ ℓ : ℕ, ℓ.Prime → (ℓ : L) ≠ 0 → ∃ y : Lˣ, ∀ z : Lˣ, ¬IsOfFinOrder (y / z ^ ℓ)) :
+    ∃ τ₀ : K ≃+* L, φ = mapEquiv τ₀ (comap_torsion_units_map (τ₀ : K →+* L)) ∨
+      φ = (mapEquiv τ₀ (comap_torsion_units_map (τ₀ : K →+* L))).trans
+        (negDeg (CommGroup.torsion Lˣ)) := by
+  obtain ⟨xK, hxK⟩ := hK
+  obtain ⟨yL, hyL⟩ := hL
+  have hND' : ∀ ℓ : ℕ, ℓ.Prime → (ℓ : L) ≠ 0 → ∃ y : Lˣ, ∀ z : Lˣ,
+      cls (CommGroup.torsion Lˣ) (.ofMul y) ≠ ℓ • cls (CommGroup.torsion Lˣ) (.ofMul z) := by
+    intro ℓ hℓ hℓL
+    obtain ⟨y, hy⟩ := hND ℓ hℓ hℓL
+    refine ⟨y, fun z hz ↦ hy z ?_⟩
+    rw [← sub_eq_zero, ← cls_pow, ← cls_div, cls_eq_zero_iff_mem_sat] at hz
+    obtain ⟨n, hn, hzn⟩ := hz
+    exact mem_torsion_of_pow_mem hn hzn
+  obtain ⟨τ₀, h, hφτ₀⟩ := integralTheorem_general_of_saturated (primeAlgClosure K)
+    isRelAlgClosed_primeAlgClosure
+    ⟨xK, (algebraicIndependent_bot_iff fun _ ↦ mem_primeAlgClosure).1 hxK⟩
+    (CommGroup.torsion Kˣ) torsion_le_constUnits_primeAlgClosure
+    (primeAlgClosure L) isRelAlgClosed_primeAlgClosure
+    ⟨yL, (algebraicIndependent_bot_iff fun _ ↦ mem_primeAlgClosure).1 hyL⟩
+    (CommGroup.torsion Lˣ) torsion_le_constUnits_primeAlgClosure
+    (fun _ n hn hy ↦ mem_torsion_of_pow_mem hn hy)
+    (fun _ hx ↦ exists_pow_ringExpChar_eq_of_mem_sat_torsion hx)
+    (fun _ hy ↦ exists_pow_ringExpChar_eq_of_mem_sat_torsion hy) hND' φ hφ
+  exact ⟨τ₀, hφτ₀⟩
+
+/-- **`MilnorKRel.integralTheoremB`, derived from `integralTheorem_general`** (the case
+`H = kˣ`, `H' = lˣ`, characteristic `0`): the conclusion of `MilnorKRel.integralTheoremB`, under
+the same hypotheses. The two elements of `K` algebraically independent over `k` required by
+`integralTheorem_general` are obtained from Theorem B as in the proof of
+`MilnorKRel.integralTheoremB`. -/
+theorem integralTheoremB_of_general [CharZero K] [CharZero L] {k : Subfield K} {l : Subfield L}
+    (hk : ∀ x : K, IsAlgebraic k x → x ∈ k) (hl : ∀ x : L, IsAlgebraic l x → x ∈ l)
+    (hL : ∃ y : Fin 2 → L, AlgebraicIndependent l y)
+    (hND : ∀ ℓ : ℕ, ℓ.Prime → ∃ y : Lˣ, ∀ z : Lˣ, ((y / z ^ ℓ : Lˣ) : L) ∉ l)
+    (φ : MilnorKRel (constUnits k K) ≃+* MilnorKRel (constUnits l L))
+    (hφ : IsGraded (φ : MilnorKRel (constUnits k K) →+* MilnorKRel (constUnits l L))) :
+    ∃ (τ₀ : K ≃+* L) (hτ₀ : ∀ x : K, τ₀ x ∈ l ↔ x ∈ k),
+      φ = mapEquiv τ₀ (comap_constUnits_eq hτ₀) ∨
+        φ = (mapEquiv τ₀ (comap_constUnits_eq hτ₀)).trans (negDeg (constUnits l L)) := by
+  have : IsRelAlgClosed l L := IsRelAlgClosed.of_subfield hl
+  -- two elements of `K` algebraically independent over `k`, from Theorem B
+  have hK : ∃ x : Fin 2 → K, AlgebraicIndependent k x := by
+    set Φ := ratAlgEquiv φ
+    have hΦ : MilnorKQ.IsGraded Φ.toAlgHom := isGraded_ratAlgEquiv hφ
+    have hΦ₁ := MilnorKQ.degOne_bijective Φ hΦ
+    obtain ⟨y, hy⟩ := hL
+    have A3 := GeneralD.exists_vAlgIndep_of_surjective (le_refl (constUnits l L)) hΦ₁.2 hy
+    simp only [VOf.proj_self, LinearMap.id_apply] at A3
+    obtain ⟨x, hx⟩ := A3
+    obtain ⟨τ, hτ, r, hr, hΦτ⟩ := theoremB k l hk hl Φ.toAlgHom hΦ hΦ₁.1 ⟨x, hx⟩
+      fun h ↦ absurd ringChar.eq_zero h
+    have hτx : AlgebraicIndependent l (τ ∘ fun i ↦ (x i : K)) := by
+      have h1 := hx
+      rw [funext fun i ↦ show MilnorKQ.degOne Φ.toAlgHom 〚x i〛 =
+          r • cls (constUnits l L) (.ofMul (Units.map (τ : K →* L) (x i))) by
+        rw [hΦτ, degOne_degScale_comp_map, LinearMap.smul_apply, mapRingHom_cls],
+        VAlgIndep.smul_iff fun _ ↦ hr, VAlgIndep.cls_iff] at h1
+      exact h1
+    let τk : k →+* l := (τ.comp k.subtype).codRestrict l fun c ↦ (hτ c).2 c.property
+    exact ⟨_, hτx.of_ringHom_of_comp_eq τk τ (fun a b hab ↦ Subtype.ext (τ.injective
+      (congrArg Subtype.val hab))) (RingHom.ext fun _ ↦ rfl)⟩
+  have hNDcls : ∀ ℓ : ℕ, ℓ.Prime → (ℓ : L) ≠ 0 → ∃ y : Lˣ, ∀ z : Lˣ,
+      cls (constUnits l L) (.ofMul y) ≠ ℓ • cls (constUnits l L) (.ofMul z) := by
+    intro ℓ hℓ _
+    obtain ⟨y, hy⟩ := hND ℓ hℓ
+    refine ⟨y, fun z hz ↦ hy z ?_⟩
+    rw [← sub_eq_zero, ← cls_pow, ← cls_div, V.cls_eq_zero_iff, mem_constUnits_subfield] at hz
+    exact hz
+  obtain ⟨τ₀, h, hφτ₀⟩ := integralTheorem_general_of_saturated k hk hK (constUnits k K) le_rfl
+    l hl hL (constUnits l L) le_rfl
+    (fun y n hn hy ↦ mem_constUnits_subfield.2 (hl _ (V.isAlgebraic_of_pow_mem hn hy)))
+    (fun x _ ↦ exists_pow_ringExpChar_eq_of_charZero x)
+    (fun y _ ↦ exists_pow_ringExpChar_eq_of_charZero y) hNDcls φ hφ
+  have hτ₀ : ∀ x : K, τ₀ x ∈ l ↔ x ∈ k := by
+    intro x
+    rcases eq_or_ne x 0 with rfl | hx
+    · simp only [map_zero, zero_mem]
+    · have := congrArg (Units.mk0 x hx ∈ ·) h
+      simp only [Subgroup.mem_comap, eq_iff_iff, mem_constUnits_subfield, Units.coe_map,
+        MonoidHom.coe_ofClass, Units.val_mk0] at this
+      exact this
+  exact ⟨τ₀, hτ₀, hφτ₀⟩
+
+end MilnorKRel
+
 end MilnorAlgDep
