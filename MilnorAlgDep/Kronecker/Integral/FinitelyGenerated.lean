@@ -5,7 +5,32 @@ public import Mathlib.FieldTheory.FinTrdeg
 public import TauCeti.FieldTheory.IntermediateField.Adjoin.AlgebraicIndependent
 
 /-!
-# Draft
+# The integral theorem for fields finitely generated over `ℚ`
+
+Not in the blueprint: a consequence of the integral theorem for function fields of one variable
+over arbitrary constant fields of characteristic `0`
+(`MilnorK.exists_eq_mapEquiv_functionField_of_charZero`, which extends Blueprint Theorem 9.3). See
+`notes/integral.md`, Section 5.
+
+**Theorem (G).** Let `K`, `L` be fields finitely generated over `ℚ` (`Algebra.EssFiniteType ℚ`),
+neither of them algebraic over `ℚ`. Every isomorphism of graded rings `K^M_*(K) ≃+* K^M_*(L)` of
+integral Milnor rings is `τ_*` or `(-1)^deg ∘ τ_*` for a unique field isomorphism `τ : K ≃+* L`.
+
+*Proof.* `K` is a function field of one variable over the subfield `k = ℚ(s ∖ {x})`, where `s` is
+a finite transcendence basis of `K / ℚ` and `x ∈ s`: `K / k` is finitely generated, and of
+transcendence degree one since `trdeg(k / ℚ) ≥ |s| - 1` (Tau Ceti's
+`TauCeti.natCard_le_trdeg_adjoin_union_iff`), `x` is transcendental over `k`
+(`TauCeti.algebraicIndependent_iff_forall_transcendental_adjoin`) and
+`trdeg(k / ℚ) + trdeg(K / k) = |s|` (`trdeg_add_eq`); Tau Ceti's
+`TauCeti.isFunctionField_iff_trdeg_eq_one` concludes
+(`Kronecker.exists_isFunctionField_of_essFiniteType`). Then Theorem (F) applies.
+
+## Main statements
+
+* `Kronecker.exists_isFunctionField_of_essFiniteType`.
+* `MilnorK.exists_eq_mapEquiv_of_essFiniteType`,
+  `MilnorK.existsUnique_eq_mapEquiv_of_essFiniteType`,
+  `MilnorK.nonempty_ringEquiv_iff_of_essFiniteType`: Theorem (G).
 -/
 
 @[expose] public section

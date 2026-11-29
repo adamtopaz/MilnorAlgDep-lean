@@ -5,7 +5,43 @@ public import MilnorAlgDep.Kronecker.Integral.FunctionField.Main
 public import Mathlib.FieldTheory.PrimeField
 
 /-!
-# Draft
+# The integral theorem for function fields of one variable over arbitrary constant fields
+
+Not in the blueprint: it extends Blueprint Theorem 9.3 (function fields of one variable over
+constant fields algebraic over `ℚ`) to arbitrary constant fields of characteristic `0`, and to
+positive characteristic when the constant fields are not algebraic over `𝔽_p`, two cases left open
+in Blueprint Remark 9.29 ((3) and (4)). See `notes/integral.md`, Section 5.
+
+**Theorem (F).** Let `k`, `k'` be fields of characteristic `0` and `F / k`, `F' / k'` algebraic
+function fields of one variable (Tau Ceti's `TauCeti.IsFunctionField`). Every isomorphism of graded
+rings `φ : K^M_*(F) ≃+* K^M_*(F')` of integral Milnor rings is `τ_*` or `(-1)^deg ∘ τ_*` for a
+unique field isomorphism `τ : F ≃+* F'`.
+
+*Proof.* If `k` is algebraic over `ℚ`, this is Blueprint Theorem 9.3
+(`MilnorK.exists_eq_mapEquiv_functionField'`); if `k'` is, the same theorem for `φ⁻¹`. Otherwise
+`F` and `F'` contain two elements algebraically independent over `ℚ` (an element of `k`
+transcendental over `ℚ` and an element of `F` transcendental over `k`), the zero and the pole of
+an element of `F` transcendental over `k` are two places of `F / k`, at which no root of unity
+`η ≠ 1` is a principal unit, and the no-twist theorem
+(`MilnorAlgDep.Milnor.Integral.NoTwist`) applies.
+
+**Theorem (P).** The last argument works in every characteristic: for function fields of one
+variable `F / k`, `F' / k'` such that neither `k` nor `k'` is algebraic over its prime field, every
+graded ring isomorphism `K^M_*(F) ≃+* K^M_*(F')` is `τ_*` or `(-1)^deg ∘ τ_*` for a unique `τ`.
+
+## Main statements
+
+* `MilnorK.eq_id_functionField`: a function field of one variable has no twist (any
+  characteristic).
+* `MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic`, `existsUnique_…`,
+  `MilnorK.nonempty_ringEquiv_functionField_iff_of_not_isAlgebraic`: Theorem (P) (any
+  characteristic, constant fields not algebraic over the prime field).
+* `MilnorK.exists_eq_mapEquiv_functionField_of_charZero`, `existsUnique_…`, `isGraded_iff_…`,
+  `MilnorK.nonempty_ringEquiv_functionField_iff_of_charZero`: Theorem (F) (characteristic `0`,
+  arbitrary constant fields).
+* `Kronecker.FunctionFieldCurve.eq_one_of_isOfFinOrder`: at a place of `F / k`, no root of unity
+  `η ≠ 1` is a principal unit; `Kronecker.FunctionFieldCurve.exists_algebraicIndependent_bot`: two
+  elements algebraically independent over the prime field.
 -/
 
 @[expose] public section
@@ -62,7 +98,7 @@ section General
 variable {k F : Type*} [Field k] [Field F] [Algebra k F]
 
 /-- **Function fields of one variable have no twist**, in any characteristic (not in the
-blueprint; `notes/integral.md`, "Vanishing of twists"): if `F / k` is a function field of one
+blueprint; `notes/integral.md`, §5): if `F / k` is a function field of one
 variable, every Steinberg-compatible `ψ : Fˣ →* Fˣ` with `ψ x / x` of finite order for all `x` is
 the identity. The zero and the pole of an element transcendental over `k` are two places, and
 `MilnorK.eq_id_of_valuation_lt_one_lt` applies. -/
@@ -93,7 +129,7 @@ theorem exists_transcendental_of_not_isAlgebraic {K : Type*} [Field K]
 /-- **The integral theorem for function fields of one variable whose constant fields are not
 algebraic over the prime field**, in any characteristic (not in the blueprint: it extends Blueprint
 Theorem 9.3 to constant fields that are not algebraic over `ℚ`, and to positive characteristic,
-cases left open in Blueprint Remark 9.29; `notes/integral.md`, "Vanishing of twists"). Let
+cases left open in Blueprint Remark 9.29; `notes/integral.md`, Theorem P). Let
 `F / k` and `F' / k'` be algebraic function fields of one variable (`TauCeti.IsFunctionField`)
 such that neither `k` nor `k'` is algebraic over its prime field (`ℚ` or `𝔽_p`). Then every
 isomorphism of graded rings `φ : K^M_*(F) ≃+* K^M_*(F')` of integral Milnor rings is `τ_*` or
@@ -183,7 +219,7 @@ theorem isAlgebraic_bot_iff_isAlgebraic_rat {K : Type*} [Field K] [CharZero K] :
 /-- **The integral theorem for function fields of one variable in characteristic `0`, over
 arbitrary constant fields** (not in the blueprint: it removes the hypothesis "`k` algebraic over
 `ℚ`" from Blueprint Theorem 9.3, settling the case of constant fields not algebraic over `ℚ` left
-open in Blueprint Remark 9.29; `notes/integral.md`, "Vanishing of twists"). Let `k`, `k'` be fields
+open in Blueprint Remark 9.29; `notes/integral.md`, Theorem F). Let `k`, `k'` be fields
 of characteristic `0` and `F / k`, `F' / k'` algebraic function fields of one variable
 (`TauCeti.IsFunctionField`). Then every isomorphism of graded rings `φ : K^M_*(F) ≃+* K^M_*(F')` of
 integral Milnor rings is `τ_*` or `(-1)^deg ∘ τ_*` (`MilnorK.negDeg`) for a field isomorphism

@@ -84,6 +84,22 @@ hypothesis, the theorem is `MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebr
 `MilnorK.existsUnique_eq_mapEquiv_functionField_of_isAlgebraic_iff`
 (`MilnorAlgDep/Kronecker/Integral/FunctionField/MapConstants.lean`).
 
+**Arbitrary constant fields, no twist** (not in the blueprint; `notes/integral.md`, Section 5).
+The hypothesis on `k` can be removed: for function fields of one variable `F / k`, `F' / k'` over
+*arbitrary* fields of characteristic `0`, every graded ring isomorphism `K^M_*(F) → K^M_*(F')` is
+`τ_*` or `(-1)^deg ∘ τ_*` for a unique `τ : F ≅ F'`
+(`MilnorK.exists_eq_mapEquiv_functionField_of_charZero`, `existsUnique_…`,
+`MilnorK.nonempty_ringEquiv_functionField_iff_of_charZero`). If neither `k` nor `k'` is algebraic
+over `ℚ`, the proof is not the one of Section 9: the sharp integral form of Theorem D gives
+`φ{x} = {ζ(x) τ₀(x)^ε}` with a torsion-valued twist `ζ`, and two places of `F / k` force `ζ = 1`
+(`MilnorK.eq_id_of_valuationSubring_ne`, `MilnorK.exists_eq_mapEquiv_of_valuationSubring_ne`,
+`MilnorAlgDep/Milnor/Integral/NoTwist.lean`). This argument works in every characteristic, so the
+theorem also holds in characteristic `p` when neither `k` nor `k'` is algebraic over `𝔽_p`
+(`MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic`,
+`Kronecker/Integral/FunctionField/General.lean`), and for fields finitely generated and not
+algebraic over `ℚ` (`MilnorK.exists_eq_mapEquiv_of_essFiniteType`,
+`Kronecker/Integral/FinitelyGenerated.lean`).
+
 Also formalized, and **not** used by the theorem above:
 
 - `Kronecker/NoGo.lean`: differentials cannot see the arithmetic direction. Any homomorphism
@@ -116,8 +132,8 @@ Also formalized, and **not** used by the theorem above:
 Tate, Lang, rigidity and Kaplansky are ingredients of an approach to the version with rational
 coefficients, which is unfinished. Open: rational coefficients (isomorphisms
 `ℚ ⊗ K^M_*(F) → ℚ ⊗ K^M_*(F')`); homomorphisms that are not isomorphisms; fields that are not
-finitely generated over their constants; characteristic `p`; constant fields that are not
-algebraic over `ℚ`, without the hypothesis that constants are mapped to constants. The working
+finitely generated over their constants; characteristic `p` with constant fields algebraic over
+`𝔽_p` (for instance finite constant fields). The working
 notes on Kronecker dimension two (`notes/kronecker.tex`) are on the branch `kronecker`, not on
 `main`.
 
@@ -129,7 +145,8 @@ MilnorAlgDep/Kronecker/
   Places.lean          the places theorem (Theorem 9.12)
   Additivity.lean      additivity from zeros, poles and the fibre over one (Lemma 9.22)
   NoGo.lean, Tate.lean, Lang/, Rigidity.lean, Kaplansky.lean    (not used by Section 9)
-MilnorAlgDep/Milnor/Integral/    integral form of Theorem D, twisted automorphisms
+MilnorAlgDep/Milnor/Integral/    integral form of Theorem D, twisted automorphisms, vanishing of
+                                 twists (NoTwist.lean)
   Relative/                      K^M_*(L/H), integral Theorems B and D without twist
 ```
 
@@ -173,6 +190,10 @@ import MilnorAlgDep
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff
 #print axioms MilnorAlgDep.MilnorKRel.integralTheoremB
 #print axioms MilnorAlgDep.MilnorKRel.integralTheoremD
+#print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_of_valuationSubring_ne
+#print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField_of_charZero
+#print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic
+#print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_of_essFiniteType
 ```
 
 with `lake env lean -DmaxSynthPendingDepth=3 Scratch.lean`. Each line should report
