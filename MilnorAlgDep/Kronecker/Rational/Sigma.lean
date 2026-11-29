@@ -80,6 +80,21 @@ theorem C_mem_constants (e : l) : RatFunc.C e ∈ constants l :=
 theorem C_ne_zero {e : l} (he : e ≠ 0) : (RatFunc.C e : RatFunc l) ≠ 0 := fun h ↦
   he (RatFunc.C_injective (by rw [h, map_zero]))
 
+/-- `[u] = [w]` in `l(s)^×_ℚ` for constants `u, w ≠ 0` if and only if `u / w` is a root of unity
+in `l`. -/
+theorem ratCls_C_eq_ratCls_C_iff {u w : l} (hu : u ≠ 0) (hw : w ≠ 0) :
+    ratCls (RatFunc.C u : RatFunc l) = ratCls (RatFunc.C w) ↔
+      ∃ ζ : l, (∃ n : ℕ, n ≠ 0 ∧ ζ ^ n = 1) ∧ u = ζ * w := by
+  rw [ratCls_eq_ratCls_iff (C_ne_zero hu) (C_ne_zero hw)]
+  constructor
+  · rintro ⟨ζ', ⟨n, hn, hζ'⟩, h⟩
+    refine ⟨u / w, ⟨n, hn, RatFunc.C_injective ?_⟩, by field_simp⟩
+    have : ζ' = RatFunc.C u / RatFunc.C w := by
+      rw [h, mul_div_cancel_right₀ _ (C_ne_zero hw)]
+    rw [map_pow, map_div₀, ← this, hζ', map_one]
+  · rintro ⟨ζ, ⟨n, hn, hζ⟩, rfl⟩
+    exact ⟨RatFunc.C ζ, ⟨n, hn, by rw [← map_pow, hζ, map_one]⟩, map_mul _ _ _⟩
+
 end RatFuncCurve
 
 namespace RatLocalCorrespondence
@@ -355,6 +370,82 @@ theorem map_C_sub_eq (a b : k) :
   rw [C.map_C_sub hconst hy0 hyinf hyo hab, C.γ_eq hconst hy0 hyinf hyo, map_div₀,
     ratCls_div (C_ne_zero hσ) (C_ne_zero (C.σ₀_one_ne_zero hconst hy0 hyinf hyo)), smul_sub]
   exact (sub_eq_add_neg _ _).symm
+
+/-- `ψ [b - a] = c [σ' b - σ' a]` with `σ' a = σ₀ a / σ₀ 1`. -/
+theorem map_C_sub_eq' (a b : k) :
+    ψ (ratCls (RatFunc.C (b - a))) =
+      C.weight • ratCls (RatFunc.C (C.σ₀ y b / C.σ₀ y 1 - C.σ₀ y a / C.σ₀ y 1)) := by
+  rw [C.map_C_sub_eq hconst hy0 hyinf hyo, sub_div]
+
+/-- `ψ [a] = c [σ' a]` with `σ' a = σ₀ a / σ₀ 1`. -/
+theorem map_C_eq (a : k) :
+    ψ (ratCls (RatFunc.C a)) = C.weight • ratCls (RatFunc.C (C.σ₀ y a / C.σ₀ y 1)) := by
+  have := C.map_C_sub_eq' hconst hy0 hyinf hyo 0 a
+  rwa [sub_zero, C.σ₀_zero hy0, zero_div, sub_zero] at this
+
+/-- **The field isomorphism of the constants** (step 5 of the notes): `σ a = σ₀ a / σ₀ 1` is a
+field isomorphism `k ≃ l`. It is additive and multiplicative up to roots of unity, because
+`ψ [a] = c [σ a]` and `ψ [b - a] = c [σ b - σ a]`; the rigidity lemma
+(`MilnorAlgDep.exists_ringEquiv_of_rootsOfUnity`) is applied to `σ⁻¹ : l → k`, so that only `k`
+needs to embed into `ℂ`. -/
+theorem exists_ringEquiv_σ [Algebra.IsAlgebraic ℚ k] :
+    ∃ σ : k ≃+* l, ∀ a, σ a = C.σ₀ y a / C.σ₀ y 1 := by
+  set s := C.σ₀ y 1 with hs
+  have hs0 : s ≠ 0 := C.σ₀_one_ne_zero hconst hy0 hyinf hyo
+  set σ' : k → l := fun a ↦ C.σ₀ y a / s with hσ'
+  have hσ'0 : σ' 0 = 0 := by simp [σ', C.σ₀_zero hy0]
+  have hσ'1 : σ' 1 = 1 := div_self hs0
+  have hbij : Bijective σ' := by
+    refine ⟨fun a b h ↦ C.σ₀_injective hconst hy0 hyinf hyo ?_, fun e ↦ ?_⟩
+    · simpa [σ', div_left_inj₀ hs0] using h
+    · obtain ⟨a, ha⟩ := C.σ₀_surjective hconst hy0 hyinf hyo (e * s)
+      exact ⟨a, by simp [σ', ha, mul_div_cancel_right₀ _ hs0]⟩
+  have hR (a b : k) :
+      ψ (ratCls (RatFunc.C (b - a))) = C.weight • ratCls (RatFunc.C (σ' b - σ' a)) :=
+    C.map_C_sub_eq' hconst hy0 hyinf hyo a b
+  have hR1 (a : k) : ψ (ratCls (RatFunc.C a)) = C.weight • ratCls (RatFunc.C (σ' a)) :=
+    C.map_C_eq hconst hy0 hyinf hyo a
+  set e := Equiv.ofBijective σ' hbij
+  have he (a : k) : e a = σ' a := rfl
+  have hesymm0 : e.symm 0 = 0 := by rw [Equiv.symm_apply_eq, he, hσ'0]
+  have hσ'e (x : l) : σ' (e.symm x) = x := e.apply_symm_apply x
+  have hne0 {x : l} (hx : x ≠ 0) : e.symm x ≠ 0 := fun h ↦ hx (by rw [← hσ'e x, h, hσ'0])
+  have hc := C.weight_ne_zero
+  have hinj {v w : VOf (⊥ : Subgroup (RatFunc k)ˣ)} (h : ψ v = ψ w) : v = w := ψ.injective h
+  obtain ⟨ρ, hρ⟩ := exists_ringEquiv_of_rootsOfUnity (F := l) (F' := k) e.symm e.symm.bijective
+    (by rw [Equiv.symm_apply_eq, he, hσ'1])
+    (fun x y ↦ by
+      by_cases hx : x = 0
+      · exact ⟨1, ⟨1, one_ne_zero, one_pow 1⟩, by rw [hx, zero_mul, hesymm0, mul_zero, zero_mul]⟩
+      by_cases hy : y = 0
+      · exact ⟨1, ⟨1, one_ne_zero, one_pow 1⟩, by rw [hy, mul_zero, hesymm0, mul_zero]⟩
+      have ha := hne0 hx
+      have hb := hne0 hy
+      have hw := hne0 (mul_ne_zero hx hy)
+      have h : ratCls (RatFunc.C (e.symm (x * y)) : RatFunc k) =
+          ratCls (RatFunc.C (e.symm x * e.symm y)) := by
+        refine hinj ?_
+        calc ψ (ratCls (RatFunc.C (e.symm (x * y)))) = C.weight • ratCls (RatFunc.C (x * y)) := by
+              rw [hR1, hσ'e]
+          _ = C.weight • ratCls (RatFunc.C x) + C.weight • ratCls (RatFunc.C y) := by
+              rw [map_mul, ratCls_mul (C_ne_zero hx) (C_ne_zero hy), smul_add]
+          _ = ψ (ratCls (RatFunc.C (e.symm x * e.symm y))) := by
+              rw [map_mul, ratCls_mul (C_ne_zero ha) (C_ne_zero hb), map_add, hR1, hR1, hσ'e,
+                hσ'e]
+      obtain ⟨ζ, hζ, h'⟩ := (ratCls_C_eq_ratCls_C_iff hw (mul_ne_zero ha hb)).1 h
+      exact ⟨ζ, hζ, by rw [h', mul_assoc]⟩)
+    (fun x y ↦ by
+      by_cases hxy : x = y
+      · exact ⟨1, ⟨1, one_ne_zero, one_pow 1⟩, by rw [hxy, sub_self, sub_self, hesymm0, mul_zero]⟩
+      have hab : e.symm x - e.symm y ≠ 0 := sub_ne_zero.2 fun h ↦ hxy (e.symm.injective h)
+      have hw := hne0 (sub_ne_zero.2 hxy)
+      have h : ratCls (RatFunc.C (e.symm x - e.symm y) : RatFunc k) =
+          ratCls (RatFunc.C (e.symm (x - y))) := by
+        refine hinj ?_
+        rw [hR, hR1, hσ'e, hσ'e, hσ'e]
+      exact (ratCls_C_eq_ratCls_C_iff hab hw).1 h)
+  refine ⟨ρ.symm, fun a ↦ ?_⟩
+  rw [RingEquiv.symm_apply_eq, hρ, eq_comm, Equiv.symm_apply_eq, he]
 
 end RatLocalCorrespondence
 
