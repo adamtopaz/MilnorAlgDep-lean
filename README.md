@@ -7,8 +7,8 @@ A Lean 4 / Mathlib formalization of
 
 Status: **complete**. The library `MilnorAlgDep/` contains no `sorry`, and the main theorems
 depend only on the standard axioms `propext`, `Classical.choice` and `Quot.sound`. This includes
-the integral theorem for function fields of curves of the blueprint's new Section 9 (see "The
-Kronecker programme" below).
+the integral theorem in blueprint Section 9 and rational reconstruction for function fields
+of curves of every genus over constants algebraic over `ℚ`.
 
 ## What is proved
 
@@ -153,19 +153,35 @@ Also formalized, and **not** used by the Section 9 theorem (Theorem 9.3) above:
   `τ_*` or `(-1)^deg ∘ τ_*` for a field isomorphism `τ` with `τ(k) = l`. The case of imperfect
   constants in characteristic `p` remains open.
 
-Tate, Lang, rigidity and Kaplansky are ingredients of an approach to the version with rational
-coefficients. Open: rational coefficients (isomorphisms `ℚ ⊗ K^M_*(F) → ℚ ⊗ K^M_*(F')`) beyond
-rational function fields `k(t)` with `k` algebraic over `ℚ`, for which the theorem is proved
-(`MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, `MilnorAlgDep/Kronecker/Rational/`);
-homomorphisms that are not isomorphisms; fields that are not finitely generated over their
-constants; characteristic `p` when `k` or `k'` is algebraic over `𝔽_p`. The working notes on
-Kronecker dimension two (`notes/kronecker.tex`) are on the branch `kronecker`, not on
-`main`.
+### Rational coefficients for curves
+
+For function fields of one variable over characteristic-zero fields algebraic over `ℚ`,
+every graded `ℚ`-algebra isomorphism of their absolute rational Milnor rings is
+`r^deg ∘ τ_*` for a unique field isomorphism `τ` and a nonzero `r ∈ ℚ`. The theorem
+holds for curves of every genus as `MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`
+in `MilnorAlgDep/Kronecker/Rational/CurveTheorem.lean`. The genus-zero theorem
+`MilnorKQ.exists_eq_degScale_comp_map_ratFunc` permits an arbitrary characteristic-zero
+target base. [Written proof and Lean declarations](notes/rational-curves.md)
+
+The arithmetic curve programme still has open cases involving homomorphisms that are
+not isomorphisms, fields not finitely generated over their constants, and reconstruction
+in characteristic `p` over constants algebraic over `𝔽_p`.
+
+Relative reconstruction in transcendence degree one, with a subgroup of constants
+divided out, is outside this repository's scope.
+The naive statement with all constants divided out is false over an algebraically closed
+constant field because for `K = ℚ̄(t)` the classes `e_a = [t − a]` form a degree-one basis,
+the Steinberg relation for `(t − a)/(b − a)` gives `e_a e_b = 0` for `a ≠ b`, and squares
+vanish over `ℚ`, so multiplying one `e_a` by `2` gives a graded automorphism that no field
+automorphism induces, even after a common degree scaling.
+
+The working notes `notes/kronecker.tex` are on the branch `kronecker`.
 
 ```
 MilnorAlgDep/Kronecker/
   Integral/            the integral theorem (blueprint Section 9); see its README.md
     FunctionField/     curve data for function fields of one variable, Lemma R; see README.md
+  Rational/            rational coefficients for curves of every genus
   TameValues.lean      tame pairs, rational values (Lemma 9.10)
   Places.lean          the places theorem (Theorem 9.12)
   Additivity.lean      additivity from zeros, poles and the fibre over one (Lemma 9.22)
@@ -221,6 +237,9 @@ import MilnorAlgDep
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField_of_charZero
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_of_essFiniteType
+#print axioms MilnorAlgDep.MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'
+#print axioms MilnorAlgDep.MilnorKQ.exists_eq_degScale_comp_map_functionField'
+#print axioms MilnorAlgDep.MilnorKQ.nonempty_algEquiv_functionField_iff'
 #print axioms MilnorAlgDep.theoremC_general
 #print axioms MilnorAlgDep.theoremD_general
 #print axioms MilnorAlgDep.MilnorKRel.integralTheorem_general

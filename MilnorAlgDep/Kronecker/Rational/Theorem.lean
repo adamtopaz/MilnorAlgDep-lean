@@ -73,11 +73,13 @@ def degOneEquiv {H : Subgroup Kˣ} {H' : Subgroup Lˣ} (φ : MilnorKQ H ≃ₐ[�
       ext v
       simp)
 
+/-- The forward linear map is the degree-one part of the graded isomorphism. -/
 theorem degOneEquiv_toLinearMap {H : Subgroup Kˣ} {H' : Subgroup Lˣ}
     (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H') (hφ : IsGraded φ.toAlgHom) :
     (degOneEquiv φ hφ).toLinearMap = degOne φ.toAlgHom :=
   rfl
 
+/-- The inverse linear map is the degree-one part of the inverse graded isomorphism. -/
 theorem degOneEquiv_symm_toLinearMap {H : Subgroup Kˣ} {H' : Subgroup Lˣ}
     (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H') (hφ : IsGraded φ.toAlgHom) :
     (degOneEquiv φ hφ).symm.toLinearMap = degOne φ.symm.toAlgHom :=
@@ -98,6 +100,7 @@ def mapAlgEquiv (τ : K ≃+* L) :
       ext
       simp)
 
+/-- The Milnor algebra equivalence acts by functoriality of the field map. -/
 theorem mapAlgEquiv_apply (τ : K ≃+* L) (x : MilnorKQ (⊥ : Subgroup Kˣ)) :
     mapAlgEquiv τ x = map (τ : K →+* L) bot_le x :=
   rfl
@@ -143,7 +146,11 @@ variable {k l : Type*} [Field k] [Field l] [CharZero k] [CharZero l]
 notes; the rational analogue of Blueprint Remark 9.28, in the conventions of `theoremD`). Let
 `k`, `l` be fields of characteristic `0`, with `k` algebraic over `ℚ`. Every isomorphism of
 graded `ℚ`-algebras `φ : 𝒦_*(k(t)) ≃ 𝒦_*(l(t))` of rational Milnor rings is `r^deg ∘ τ_*` for a
-field isomorphism `τ : k(t) ≃ l(t)` and some `r ∈ ℚ`, `r ≠ 0`. -/
+field isomorphism `τ : k(t) ≃ l(t)` and some `r ∈ ℚ`, `r ≠ 0`.
+
+See also `MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'` in
+`Kronecker/Rational/CurveTheorem.lean` for curves of every genus when both bases are algebraic
+over `ℚ`. For such bases, the result here is its rational function field case. -/
 theorem exists_eq_degScale_comp_map_ratFunc [Algebra.IsAlgebraic ℚ k]
     (φ : MilnorKQ (⊥ : Subgroup (RatFunc k)ˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup (RatFunc l)ˣ))
     (hφ : IsGraded φ.toAlgHom) :
