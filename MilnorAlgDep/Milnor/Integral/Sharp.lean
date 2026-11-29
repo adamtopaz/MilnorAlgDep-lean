@@ -8,10 +8,10 @@ public import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
 # The sharp form of Theorem D for the integral Milnor ring
 
 The sharp integral corollary of Blueprint Theorem D (Section 1.2, proved in Section 7.4), stated
-in Blueprint Remark 9.30; see `notes/integral.md`, Theorem Z2.
+in Blueprint Theorem 11.7; see `notes/integral.md`, Theorem Z2.
 
 Let `K` and `L` be fields each containing two elements algebraically independent over the prime
-field, `p` the exponential characteristic, and `φ : K^M_*(K) ≃ K^M_*(L)` a graded ring
+field, `p` the exponential characteristic of `L`, and `φ : K^M_*(K) ≃ K^M_*(L)` a graded ring
 isomorphism of integral Milnor rings. Assume
 
 * (ND) for every prime `ℓ ≠ p`, the group `L^×/μ(L)` is not `ℓ`-divisible.
@@ -19,8 +19,10 @@ isomorphism of integral Milnor rings. Assume
 Then `φ {x} = {ζ(x) τ₀(x)^ε}` for a field isomorphism `τ₀ : K ≅ L` (of the fields themselves, not
 of their perfect closures), a sign `ε = ±1` and a homomorphism `ζ : K^× → L^×` with values of
 finite order (`MilnorK.integralTheoremD_sharp`). Rationally, `φ = ε^deg ∘ τ₀_*`
-(`MilnorK.integralTheoremD_sharp_rat`). The twist `ζ` cannot be removed in general
-(`MilnorAlgDep.Milnor.Integral.Twist`).
+(`MilnorK.integralTheoremD_sharp_rat`). Lean constructs a nontrivial twist under the hypotheses
+of Proposition 11.8 (`MilnorK.exists_twisted_ringEquiv`). The written example `ℚ_p` for odd `p`
+in `notes/integral.md` §3.3 satisfies these hypotheses and those of sharp Theorem 11.7, so the
+root-of-unity factor is necessary in general.
 
 ## Proof
 
@@ -492,7 +494,7 @@ open IntegralSharp
 variable {K L : Type*} [Field K] [Field L]
 
 /-- **Theorem D for the integral Milnor ring, sharp form** (integral corollary of Blueprint
-Theorem D, Blueprint Remark 9.30; `notes/integral.md`, Theorem Z2). Let `K` and `L` be fields each
+Theorem D, Blueprint Theorem 11.7; `notes/integral.md`, Theorem Z2). Let `K` and `L` be fields each
 containing two elements algebraically independent over the prime field, and
 `φ : K^M_*(K) ≃ K^M_*(L)` a graded ring isomorphism of integral Milnor rings. Assume (ND): for every
 prime `ℓ` different from the characteristic of `L` (that is, `(ℓ : L) ≠ 0`), the group `L^×/μ(L)` is

@@ -9,7 +9,10 @@ Let `K/k` and `L/l` be function fields of one variable over characteristic-zero 
 algebraic over `ℚ`. For curves of every genus, each graded `ℚ`-algebra isomorphism
 `𝒦_*(K) ≃ 𝒦_*(L)` is `r^deg ∘ τ_*` for a unique field isomorphism `τ : K ≃ L` and
 nonzero rational number `r`. The bases may be smaller than the full constant fields, and
-the curves need no rational points. The proof is outside the blueprint.
+the curves need no rational points. The proof is in blueprint §10.
+After passing to full constants, the proof applies Theorem A from the ultrapower of `k` to
+the ultrapower of `D = ℚ̄`, with target constants the relative algebraic closure of `D(M)`,
+where `M` is the group of germs of sequences of roots of unity.
 [Written proof][curves-notes]
 
 In the namespace `MilnorAlgDep.MilnorKQ`, with `open TauCeti`:
@@ -30,7 +33,7 @@ The existence form is `MilnorKQ.exists_eq_degScale_comp_map_functionField'`.
 The corollary `MilnorKQ.nonempty_algEquiv_functionField_iff'` says the rational Milnor rings
 are isomorphic as graded `ℚ`-algebras exactly when the fields are isomorphic.
 `MilnorKQ.existsUnique_eq_degScale_comp_map_functionField_of_numberField` specializes the
-theorem to number fields.
+theorem to function fields of curves over number fields.
 
 ### Modules for the curve proof
 
@@ -89,8 +92,9 @@ theorem MilnorKQ.exists_eq_degScale_comp_map_ratFunc {k l : Type*} [Field k] [Fi
 ```
 
 Uniqueness of `τ` and `r` (`Theorem.lean`): `MilnorKQ.eq_of_degScale_comp_map_eq`,
-`MilnorKQ.existsUnique_eq_degScale_comp_map_ratFunc`. Corollaries: `MilnorKQ.nonempty_algEquiv_ratFunc_iff` (`𝒦_*(k(t)) ≅ 𝒦_*(l(t))` as
-graded algebras iff `k(t) ≅ l(t)`), `MilnorKQ.isGraded_iff_ratFunc_rat` (the graded automorphisms of
+`MilnorKQ.existsUnique_eq_degScale_comp_map_ratFunc`. The corollaries are
+`MilnorKQ.nonempty_algEquiv_ratFunc_iff` (`𝒦_*(k(t)) ≅ 𝒦_*(l(t))` as graded algebras iff
+`k(t) ≅ l(t)`) and `MilnorKQ.isGraded_iff_ratFunc_rat` (the graded automorphisms of
 `𝒦_*(ℚ(t))` are exactly the `r^deg ∘ τ_*`, `r ≠ 0`).
 
 Only `k` needs to be algebraic over `ℚ`; the hypothesis `A(C_K) = C_L` of the notes is not needed,
@@ -103,7 +107,7 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
 `κ(P)ˣ ⊗ ℚ` and the order, and needs no residue field), `C_L = constSubmodule l` (image of
 `lˣ ⊗ ℚ`), `ratCls x` the class of `x` (with `ratCls 0 = 0`).
 
-### Shared modules and the genus-zero proof
+### Shared modules and the proof for rational function fields
 
 #### Generic modules over `Kronecker.CurveData`
 
@@ -114,11 +118,11 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
 | `Constants.lean` | `InConstQ`, `InConstQ.one_sub`, `InConstQ.of_isAlgebraic`, `constSubfieldQ`, `map_mem_constSubmodule_iff` (Prop. 9.14 (d)); for `ℚ`-linear isomorphisms `map_mem_constSubmodule_iff_of_bijective`, `map_mem_constSubmodule_iff_mem_of_bijective` (`ψ (C_K) = C_L`) | Lemma 9.13, Proposition 9.14 |
 | `Local.lean` | `exists_ordQ_map_eq_mul` (point under a point, `r ∈ ℚ ∖ 0`, `u_P ∘ ψ` kills `1 + 𝔪_Q`), `RatLocalCorrespondence`, `exists_ratLocalCorrespondence` (bijection of points), `RatLocalCorrespondence.finsum_deg_mul_r_mul_ord` (weight identity `∑ deg P · r_P · ord_{π P} x = 0`) | Lemma 9.17, Proposition 9.19 |
 | `Points.lean` | evaluation `CurveData.unitQ_ratCls_eq_of_v_sub_lt_one`, `RatLocalCorrespondence.unitQ_map_ratCls_eq`; `RatLocalCorrespondence.symm` (correspondence of `ψ⁻¹`); `CurveData.HasConstResidues`, `HasConstPowResidues`, `RatLocalCorrespondence.hasConstPowResidues_π` (step 4 of the notes, generic half) | |
-| `FunctionField.lean` | `functionFieldCurveData_allPlaces` (`AllPlaces` for function fields of one variable) | (C2) |
+| `FunctionField.lean` | `functionFieldCurveData_allPlaces` (`AllPlaces` for function fields of one variable) | Strengthens (C2) |
 | `Coordinate.lean` | `CurveData.exists_zero_sub_of_simple_pole` (a function with one simple pole at a point of degree one takes every constant value exactly once, simply, at a point of degree one) | |
 | `Milnor.lean` | `CurveData.ratTameForm`, `CurveData.tameSymbolQ` (rational tame symbol `𝒦_*(L) → VOf (1 + 𝔪_P)`), `MilnorKQ.isRatTameCompatible_degOne` | Lemma 9.6 (b) |
 
-#### Genus-zero modules
+#### Modules for rational function fields
 
 | File | Content | Notes, step |
 |---|---|---|
@@ -128,7 +132,7 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
 | `Higher.lean` | `map_mem_constSubmodule_iff_of_map_C`; `RatLocalCorrespondence.pt_eq`, `pointInfty_eq`, `weight_eq_one`, `map_ratCls_irreducible`; `eq_of_forall_ratCls_eval_eq` (the arithmetic); `eq_self_of_forall_map_C_eq` | 6 |
 | `Theorem.lean` | `MilnorKQ.degOneEquiv`, `MilnorKQ.mapAlgEquiv`; `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, `MilnorKQ.eq_of_degScale_comp_map_eq`, `MilnorKQ.existsUnique_eq_degScale_comp_map_ratFunc`, `MilnorKQ.nonempty_algEquiv_ratFunc_iff`, `MilnorKQ.isGraded_iff_ratFunc_rat` | 7 |
 
-### Details of the genus-zero formalization
+### Details of the proof for rational function fields
 
 * **`CurveData.AllPlaces`** (every valuation ring `O ≠ K` containing the constants is the ring of
   a point) replaces (C2) of Blueprint Definition 9.1 in the local theory. With rational
@@ -148,9 +152,9 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
   constant `γ = -c [σ₀ 1]`. The field isomorphism is `τ = (t ↦ y / σ₀ 1) ∘ (coefficients by σ)`.
 * **Step 6**: the comparison of absolute values with a Zariski density argument is replaced by an
   algebraic one: for `a ∈ ℚ`, `h(a)^{Me} / (γ^e g(a)^{Md})` is a root of unity in the number field
-  generated by the coefficients, which contains only finitely many roots of unity, so one value is
-  taken infinitely often and `h^{Me} = ζ γ^e g^{Md}` as polynomials (`exists_eq_C_mul_of_forall_rat`);
-  hence `h ∣ g` and `g = h`.
+  generated by the coefficients, which contains finitely many roots of unity, so one value is
+  taken infinitely often. The polynomial equality `h^{Me} = ζ γ^e g^{Md}`
+  (`exists_eq_C_mul_of_forall_rat`) gives `h ∣ g` and `g = h`.
 * The degree bookkeeping of step 4 (`deg P = 1 ⟹ deg π P = 1`) goes through the residue field of
   Tau Ceti's places: `Place.degree_eq_one_iff_forall_exists_valuation_sub_lt_one` and Kaplansky's
   theorem (`surjective_algebraMap_of_pow_mem`) for `k → κ(Q)`.

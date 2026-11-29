@@ -9,17 +9,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Logarithmic derivations of valuations and the valuation-or-derivation theorem
 
-This file belongs to the valuation-or-derivation theorem, **not** to the blueprint. The theorem
-generalizes Theorem 3.1 of A. Topaz, *Algebraic dependence and Milnor K-theory*,
-arXiv:2211.14665 (from prime fields to coefficients in an arbitrary field with `2 ≠ 0`) and Step B
-of Blueprint Theorem A; its statement and its proof are new (they are in neither the paper nor the
-blueprint). The written proof is `notes/valuation-derivation.md`; this file formalizes its §1,
-§2, §6 (R7), §7 and §8.
+Blueprint Definition 11.1 and Theorem 11.2. The dichotomy generalizes Topaz's
+rational-coefficient Theorem 3.1 (arXiv:2211.14665) to fields with `2 ≠ 0` and extends
+abstract Step B (Blueprint Proposition 6.9). This file formalizes §1, §2, §6 (R7), §7 and §8 of
+`notes/valuation-derivation.md`.
 
 A *logarithmic derivation of a valuation* (`ValDer K E Ω`, `notes/valuation-derivation.md` §2,
 form (Log)) consists of a valuation ring `R` of `K`, a ring homomorphism `τ : R →+* E` whose
 kernel is the maximal ideal (a place of `K` with values in `E`), a homomorphism `dlog : Kˣ → Ω`,
-and an additive map `δ : R → Ω` with `δ x = τ x • dlog x`. Then `δ` is a derivation along `τ`
+and an additive map `δ : R → Ω` with `δ x = τ x • dlog x`, extending `dlog` by zero at zero.
+Then `δ` is a derivation along `τ`
 (`ValDer.δ_mul`), `dlog` kills the principal units (`ValDer.dlog_eq_zero_of_mem_principalUnitGroup`)
 and `δ` kills the maximal ideal (`ValDer.δ_eq_zero_of_mem_nonunits`), so `δ` is a derivation of the
 residue field along the embedding induced by `τ`; and `dlog (-1) = 0` (`ValDer.dlog_neg_one`).
@@ -35,12 +34,13 @@ first alternative of the theorem, which is stated without `ValDer`.
 
 * `ValDer.isAlternating`: the `dlog` of a `ValDer` is alternating
   (`notes/valuation-derivation.md` §8).
-* `exists_valDer_of_isAlternating`: **the valuation-or-derivation theorem, case (II)**: an
-  alternating `Δ` with two non-rigid elements with independent values is the `dlog` of a
-  `ValDer` of residual rank `≥ 2`.
+* `exists_valDer_of_isAlternating`: **the valuation-or-derivation theorem, case (II)**. If
+  `2 ≠ 0` in `E`, an alternating `Δ` with two non-rigid elements with independent values is
+  the `dlog` of a `ValDer` of residual rank `≥ 2`.
 * `valuation_or_derivation`: **the valuation-or-derivation theorem**: for `2 ≠ 0` in `E`, every
-  alternating `Δ : Kˣ → Ω` either maps the units of a valuation ring whose principal units it
-  kills into a line, or is the `dlog` of a `ValDer` of residual rank `≥ 2`; and
+  alternating `Δ : Kˣ → Ω` either kills the principal units of a valuation ring and the images
+  of its units span a subspace of dimension at most one, or is the `dlog` of a `ValDer` of residual
+  rank `≥ 2`; and
   `not_valuation_and_derivation`: not both. The case distinction is decided by the non-rigid
   elements (`forall_isNonrigid_mem_span_or_transverseNonrigid`).
 * `isAlternating_iff_valuation_or_valDer`: the equivalence form
@@ -261,8 +261,8 @@ theorem isNonrigid_of_mem_unitGroup {u : Kˣ} (hu : u ∈ D.R.unitGroup)
     exact one_ne_zero (by linear_combination -h1)
 
 /-- The two cases of the valuation-or-derivation theorem exclude each other
-(`notes/valuation-derivation.md` §7): if the images of the non-rigid elements lie on a line, the
-residual rank is `≤ 1`. -/
+(`notes/valuation-derivation.md` §7): if the images of the non-rigid elements span a subspace of
+dimension at most one, the residual rank is `≤ 1`. -/
 theorem not_residualRankTwo_of_forall_mem_span (w : Ω)
     (hw : ∀ x : Kˣ, IsNonrigid D.dlog x → D.dlog (.ofMul x) ∈ E ∙ w) : ¬ D.ResidualRankTwo := by
   rintro ⟨x, hx, y, hy, hlin⟩
@@ -274,10 +274,9 @@ end ValDer
 
 /-! ### The main theorem -/
 
-/-- **The valuation-or-derivation theorem, case (II)** (`notes/valuation-derivation.md` §1 and
-§4–§6; generalizes Theorem 3.1 of arXiv:2211.14665 and Step B of Blueprint Theorem A): let `E` be
-a field with `2 ≠ 0` and `Δ : Kˣ → Ω` a homomorphism into an `E`-vector space such that `Δ x`,
-`Δ (1 - x)` are linearly dependent for all `x`. If two non-rigid elements have linearly
+/-- **Blueprint Theorem 11.2, case (II)** (`notes/valuation-derivation.md` §1 and §4–§6): let `E` be
+a field with `2 ≠ 0` and `Δ : Kˣ → Ω` a group homomorphism into an `E`-vector space such that
+`Δ x`, `Δ (1 - x)` are linearly dependent for `x ≠ 0, 1`. If two non-rigid elements have linearly
 independent images, then `Δ` is the logarithmic derivative of a logarithmic derivation of a
 valuation of residual rank `≥ 2`: there are a valuation ring `R` with `Δ (1 + 𝔪_R) = 0`, a place
 `τ : R →+* E` with kernel `𝔪_R`, and `δ x = τ x • Δ x` is additive (a derivation along `τ`). -/
@@ -308,9 +307,9 @@ theorem exists_valDer_of_isAlternating (h2 : (2 : E) ≠ 0) {Δ : Additive Kˣ �
       map_add' := map_add_of_leibniz τ f hmul hsub hneg' }
   exact ⟨⟨R, τ, hker, Δ, δ, fun _ ↦ rfl⟩, rfl, x, hx, y, hy, hlin⟩
 
-/-- The case distinction of the valuation-or-derivation theorem: either the images of all
-non-rigid elements lie on one line (case (I)), or two non-rigid elements have linearly
-independent images (case (II)). -/
+/-- The case distinction of the valuation-or-derivation theorem: either the images of the
+non-rigid elements span a subspace of dimension at most one (case (I)), or two non-rigid
+elements have linearly independent images (case (II)). -/
 theorem forall_isNonrigid_mem_span_or_transverseNonrigid (Δ : Additive Kˣ →+ Ω) :
     (∃ w : Ω, ∀ x : Kˣ, IsNonrigid Δ x → Δ (.ofMul x) ∈ E ∙ w) ∨ TransverseNonrigid E Δ := by
   by_cases h : ∃ x₀ : Kˣ, IsNonrigid Δ x₀
@@ -331,14 +330,14 @@ theorem not_forall_isNonrigid_mem_span_and_transverseNonrigid (Δ : Additive Kˣ
   rintro ⟨⟨w, hw⟩, x, y, hx, hy, hlin⟩
   exact not_linearIndependent_of_mem_span_singleton (hw x hx) (hw y hy) hlin
 
-/-- **The valuation-or-derivation theorem** (`notes/valuation-derivation.md` §1; new; generalizes
-Theorem 3.1 of
-arXiv:2211.14665, which needs the Key Claim, and Step B of Blueprint Theorem A): let `E` be a
-field with `2 ≠ 0` and `Δ : Kˣ → Ω` a homomorphism into an `E`-vector space such that `Δ x`,
-`Δ (1 - x)` are linearly dependent for all `x`. Then
+/-- **The valuation-or-derivation theorem** (Blueprint Theorem 11.2;
+`notes/valuation-derivation.md` §1): let `E` be a
+field with `2 ≠ 0` and `Δ : Kˣ → Ω` a group homomorphism into an `E`-vector space such that
+`Δ x`, `Δ (1 - x)` are linearly dependent for `x ≠ 0, 1`. Then
 
-* (I) either there is a valuation ring `R` of `K` such that `Δ` kills `1 + 𝔪_R` and maps `Rˣ`
-  into a line (this happens iff the images of the non-rigid elements lie on a line,
+* (I) either there is a valuation ring `R` of `K` such that `Δ` kills `1 + 𝔪_R` and the
+  images of the units span a subspace of dimension at most one (this happens iff the images
+  of the non-rigid elements span a subspace of dimension at most one,
   `exists_valuationSubring_of_forall_isNonrigid_mem_span`),
 * (II) or `Δ` is the `dlog` of a logarithmic derivation of a valuation of residual rank `≥ 2`
   (this happens iff two non-rigid elements have independent images,
@@ -368,9 +367,9 @@ theorem not_valuation_and_derivation {Δ : Additive Kˣ →+ Ω} :
 
 /-- **The valuation-or-derivation theorem, equivalence form** (`notes/valuation-derivation.md`
 §1): for a
-field `E` with `2 ≠ 0`, a homomorphism `Δ : Kˣ → Ω` is alternating iff it maps the units of some
-valuation ring whose principal units it kills into a line, or it is the `dlog` of a logarithmic
-derivation of a valuation. -/
+field `E` with `2 ≠ 0`, a homomorphism `Δ : Kˣ → Ω` is alternating iff it kills the principal
+units of some valuation ring and the images of its units span a subspace of dimension at most
+one, or it is the `dlog` of a logarithmic derivation of a valuation. -/
 theorem isAlternating_iff_valuation_or_valDer (h2 : (2 : E) ≠ 0) (Δ : Additive Kˣ →+ Ω) :
     IsAlternating E Δ ↔
       (∃ R : ValuationSubring K, (∀ u ∈ R.principalUnitGroup, Δ (.ofMul u) = 0) ∧

@@ -7,9 +7,8 @@ public import TauCeti.FieldTheory.IntermediateField.Adjoin.AlgebraicIndependent
 /-!
 # The integral theorem for fields finitely generated over `ℚ`
 
-Not in the blueprint: a consequence of the integral theorem for function fields of one variable
-over arbitrary constant fields of characteristic `0`
-(`MilnorK.exists_eq_mapEquiv_functionField_of_charZero`, which extends Blueprint Theorem 9.3). See
+Blueprint Corollary 11.17 follows from the characteristic-zero case of Blueprint Theorem 11.16
+(`MilnorK.exists_eq_mapEquiv_functionField_of_charZero`). See
 `notes/integral.md`, Section 5.
 
 **Theorem (G).** Let `K`, `L` be fields finitely generated over `ℚ` (`Algebra.EssFiniteType ℚ`),
@@ -94,9 +93,8 @@ namespace MilnorK
 variable {K L : Type*} [Field K] [Field L] [CharZero K] [CharZero L] [Algebra.EssFiniteType ℚ K]
   [Algebra.EssFiniteType ℚ L]
 
-/-- **The integral theorem for fields finitely generated over `ℚ`** (not in the blueprint: it
-extends Blueprint Theorem 9.3 and the integral form of Theorem D, Blueprint Remark 9.30). Let `K`,
-`L` be fields finitely generated over `ℚ` (`Algebra.EssFiniteType ℚ`), neither of them algebraic
+/-- **The integral theorem for fields finitely generated over `ℚ`** (Blueprint Corollary 11.17).
+Let `K`, `L` be fields finitely generated over `ℚ` (`Algebra.EssFiniteType ℚ`), neither algebraic
 over `ℚ`. Then every isomorphism of graded rings `φ : K^M_*(K) ≃+* K^M_*(L)` of integral Milnor
 rings is `τ_*` or `(-1)^deg ∘ τ_*` for a field isomorphism `τ : K ≃+* L`. Each of `K`, `L` is a
 function field of one variable over a subfield
@@ -110,7 +108,7 @@ theorem exists_eq_mapEquiv_of_essFiniteType (hK : ¬ Algebra.IsAlgebraic ℚ K)
   obtain ⟨k', hk'⟩ := Kronecker.exists_isFunctionField_of_essFiniteType hL
   exact exists_eq_mapEquiv_functionField_of_charZero hk hk' φ hφ
 
-/-- **Uniqueness** in `MilnorK.exists_eq_mapEquiv_of_essFiniteType` (not in the blueprint): the
+/-- **Uniqueness** in `MilnorK.exists_eq_mapEquiv_of_essFiniteType` (Blueprint Corollary 11.17): the
 field isomorphism `τ` is determined by `φ` (`MilnorK.eq_of_eq_mapEquiv_or`), and only one of the
 two cases occurs (`MilnorK.mapEquiv_ne_trans_negDeg`). -/
 theorem existsUnique_eq_mapEquiv_of_essFiniteType (hK : ¬ Algebra.IsAlgebraic ℚ K)
@@ -120,8 +118,8 @@ theorem existsUnique_eq_mapEquiv_of_essFiniteType (hK : ¬ Algebra.IsAlgebraic �
   obtain ⟨τ, hτ⟩ := exists_eq_mapEquiv_of_essFiniteType hK hL φ hφ
   exact ⟨τ, hτ, fun τ' hτ' ↦ eq_of_eq_mapEquiv_or hτ' hτ⟩
 
-/-- **Fields finitely generated over `ℚ` are determined by their integral Milnor rings** (not in
-the blueprint): for fields `K`, `L` finitely generated and not algebraic over `ℚ`,
+/-- **Fields finitely generated over `ℚ` are determined by their integral Milnor rings**
+(from Blueprint Corollary 11.17): for `K`, `L` finitely generated and not algebraic over `ℚ`,
 `K^M_*(K) ≅ K^M_*(L)` as graded rings if and only if `K ≅ L`. -/
 theorem nonempty_ringEquiv_iff_of_essFiniteType (hK : ¬ Algebra.IsAlgebraic ℚ K)
     (hL : ¬ Algebra.IsAlgebraic ℚ L) :

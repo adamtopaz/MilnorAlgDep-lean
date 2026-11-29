@@ -9,14 +9,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Collinearity and additive coordinates
 
-This file belongs to the port of the alternating pair theorem (A. Topaz, *Algebraic dependence
-and Milnor K-theory*, arXiv:2211.14665, Theorem 3.1), **not** to the blueprint. It formalizes
+Collinearity lemmas for the Key Claim used in Blueprint Theorem 11.4.
+It formalizes
 layer (B) of the proof, valid for every coefficient field `Λ`: the normalization of the proof of
 the Key Claim in A. Topaz, *Commuting-liftable subgroups of Galois groups II*, arXiv:1208.0583,
 §11 (proof of Claim 11.2 for `n = 1`, steps (1)–(5)), in the form of the Lean 3 files
 `src/bridge.lean` and `src/main_induction_step.lean` of `adamtopaz/lean-acl-pairs`.
 
-Let `ψ : K → Λ²` be multiplicative on `Kˣ`, with `ψ 0 = 0`, `ψ (-1) = 0`, and `ψ z`, `ψ (1 - z)`
+Let `ψ : K → Λ²` be a group homomorphism on `Kˣ` into the additive group, with `ψ 0 = 0`,
+`ψ (-1) = 0`, and `ψ z`, `ψ (1 - z)`
 linearly dependent for `z ≠ 0, 1` (`CollinearData`). With `Φ t = (1, ψ t) ∈ Λ³`, the points
 `Φ x`, `Φ y`, `Φ (x + y)` are collinear (`CollinearData.det3_Φ_add`). Suppose `u, v` are
 normalized: `ψ u = (1,0)`, `ψ v = (0,1)`, `ψ (1+u) = (A,0)`, `ψ (1+v) = (0,B)`, `A, B ∉ {0,1}`
@@ -26,7 +27,7 @@ normalized: `ψ u = (1,0)`, `ψ v = (0,1)`, `ψ (1+u) = (A,0)`, `ψ (1+v) = (0,B
 
 `Q(a,b,c)` says that `Φ (t(a,b,c))` is a multiple of `N(a,b,c)`. (In the coordinates of
 1208.0583, `Ψ′(a + b x + c y) = (b - a + c : b : c)`.) The main result is
-`Normalized.Q_of_ne_zero`: `Q(a, b, 0)` holds whenever `b ≠ 0` and `a ≠ 0` in `Λ`.
+`Normalized.Q_of_ne_zero`: `Q(a, b, 0)` holds whenever `b ≠ 0` in `ℤ` and `a ≠ 0` in `Λ`.
 
 The projective geometry of the Lean 3 proof (nine "configurations", each an instance of "two
 distinct lines meet in one point") is replaced by explicit `3 × 3` determinants and one step

@@ -9,18 +9,19 @@ import Mathlib.Tactic.Ring
 /-!
 # The alternating pair theorem over every prime field
 
-This file belongs to the port of the alternating pair theorem, **not** to the blueprint. It treats
+The prime-field map and pair forms discussed after Blueprint Theorem 11.4.
+It treats
 coefficients of characteristic 2 (Lean 3 `main_theorem_mul_setup.mk_rigid_pair_char_two` and
 `main_theorem_mul_char_two` in `src/recover.lean` of `adamtopaz/lean-acl-pairs`) and assembles
-the map form and the pair form of A. Topaz, arXiv:2211.14665, Theorem 3.1 over **every** prime
-field (Lean 3 `main_theorem_mul`, `main_alternating_theorem_of_prime_field`).
+the generalized map and pair forms over every prime field (Lean 3 `main_theorem_mul` and
+`main_alternating_theorem_of_prime_field`). Topaz's published Theorem 3.1 is over `ℚ`.
 
-Over a prime field with `2 = 0` (that is, `𝔽₂`), the coefficients of a linear dependence are `0`
-or `1`, so every `x ∉ T = ker Ψ` is `T`-rigid: `(T, T)` is a rigid pair. `T` need not be
-2-saturated, and the general theorem of Arason–Elman–Jacob
+Let `Ψ` be alternating with `Ψ(-1) = 0` over the prime coefficient field `𝔽₂`. The coefficients
+of a linear dependence are `0` or `1`, so every `x ∉ T = ker Ψ` is `T`-rigid. Thus `(T, T)`
+is a rigid pair. `T` need not be 2-saturated, and the general theorem of Arason–Elman–Jacob
 (`RigidPair.exists_valuationSubring_of_sq`) gives `R` with `Rˣ ⊆ T ∪ t T`, so `Ψ(Rˣ) ⊆ {0, Ψ t}`.
-No Key Claim is needed. In characteristic 2 the hypothesis `Ψ(-1) = 0` is not automatic and is
-assumed (as in the Lean 3 statement).
+No Key Claim is needed. The prime-field map form assumes `Ψ(-1) = 0`. This is automatic if
+`2 ≠ 0` in the coefficient field or if the source field has characteristic two.
 
 ## Main results
 
@@ -52,8 +53,9 @@ theorem eq_zero_or_eq_one_of_two_eq_zero [IsPrimeField Λ] (h2 : (2 : Λ) = 0) (
   exact h01 p
 
 /-- **The alternating pair theorem, map form, in characteristic 2** (Lean 3
-`main_theorem_mul_char_two`): over a prime field with `2 = 0`, an alternating `Ψ` with
-`Ψ(-1) = 0` kills `1 + 𝔪_R` and maps `Rˣ` into a line, for some valuation ring `R`. -/
+`main_theorem_mul_char_two`): over a prime field with `2 = 0`, if `Ψ` is alternating and
+`Ψ(-1) = 0`, there is a valuation ring `R` such that `Ψ` kills `1 + 𝔪_R` and the `Λ`-span of
+`Ψ(Rˣ)` has dimension at most one. -/
 theorem exists_valuationSubring_of_isAlternating_of_two_eq_zero [IsPrimeField Λ]
     (h2 : (2 : Λ) = 0) {Ψ : Additive Kˣ →+ V} (hΨ : IsAlternating Λ Ψ)
     (hneg : Ψ (.ofMul (-1)) = 0) :
@@ -122,8 +124,8 @@ theorem exists_valuationSubring_of_isAlternating_of_two_eq_zero [IsPrimeField Λ
 
 /-- **The alternating pair theorem, map form, over every prime field** (Lean 3
 `main_theorem_mul`): if `Λ` is a prime field (`ℚ` or `ZMod p`, including `p = 2`) and `Ψ` is
-alternating with `Ψ(-1) = 0`, there is a valuation ring `R` such that `Ψ` kills `1 + 𝔪_R` and maps
-`Rˣ` into a line. -/
+alternating with `Ψ(-1) = 0`, there is a valuation ring `R` such that `Ψ` kills `1 + 𝔪_R` and the
+`Λ`-span of `Ψ(Rˣ)` has dimension at most one. -/
 theorem exists_valuationSubring_of_isAlternating_of_isPrimeField [IsPrimeField Λ]
     {Ψ : Additive Kˣ →+ V} (hΨ : IsAlternating Λ Ψ) (hneg : Ψ (.ofMul (-1)) = 0) :
     ∃ R : ValuationSubring K, (∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) ∧
@@ -135,7 +137,8 @@ theorem exists_valuationSubring_of_isAlternating_of_isPrimeField [IsPrimeField �
 /-- **The alternating pair theorem, pair form, over every prime field** (Lean 3
 `main_alternating_theorem_of_prime_field` for `D = ⟨f, g⟩`): if `f, g` are an alternating pair
 with values in a prime field and `f(-1) = g(-1) = 0`, there is a valuation ring `R` such that
-`f, g` kill `1 + 𝔪_R` and a non-trivial linear combination of `f, g` kills `Rˣ`. -/
+`f, g` kill `1 + 𝔪_R` and `a f + b g` kills `Rˣ` for some coefficients
+`(a, b) ≠ (0, 0)`. -/
 theorem IsAlternatingPair.exists_valuationSubring_of_isPrimeField [IsPrimeField Λ]
     {f g : Additive Kˣ →+ Λ} (h : IsAlternatingPair f g) (hf : f (.ofMul (-1)) = 0)
     (hg : g (.ofMul (-1)) = 0) :

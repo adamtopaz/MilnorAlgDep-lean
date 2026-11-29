@@ -27,8 +27,9 @@ tag := "ss:hypotheses"
 (A1) cannot be dropped: if $`v` is a valuation of $`K` and $`\chi \colon \Gamma_v \to V_{L|l}` is
 any homomorphism, then $`\psi = \chi \circ v` satisfies $`\psi(1-x) \in \{0, \psi(x)\}` whenever
 $`\psi(x) \neq 0`, so the dependence condition in (A2) holds trivially.
-More generally one expects that without injectivity $`\psi` is governed by a place of $`K` rather
-than an embedding; this is not treated here.
+Without the kernel hypothesis, classifying the maps in {cref "thm:A"}[] remains open.
+{cref "thm:valder"}[] treats the linear-dependence condition over a coefficient field $`E`
+with $`2\ne0`. It produces a valuation or a logarithmic derivation of a valuation.
 (A3) excludes the homomorphisms whose image lies in a single point.
 In the proof of Theorem A, hypothesis (A4) is used only in {cref "lem:nosmall"}[], to extract
 roots of order a power of the characteristic of $`K` when $`\chr L > 0`; the proof of
@@ -97,7 +98,7 @@ implies $`a \in l`.
 The appendix is not used.
 :::
 
-{ref "sec:formalization"}[Chapter 10] describes the formalization itself.
+{ref "sec:formalization"}[Chapter 12] describes the formalization itself.
 The dependency structure above is confirmed by the formal proof: the declarations that formalize
 Lemmas A.1–A.5 themselves ({name}`not_linearIndependent_modelD_of_not_algebraicIndependent`, the
 trichotomy lemmas such as {name}`IsNormalized.trichotomy_lt`, {name}`quadrangle`,
@@ -119,23 +120,20 @@ $`Q_a`, which gives $`\mu(x) \in Q_x` and the derivation to which the eigenvalue
 tag := "ss:formalAdds"
 %%%
 
-The formalization found no false statement and no gap in the statements and proofs of the
-blueprint.
-Every numbered statement is formalized, except Lemma 3.1, whose uses are replaced by a different
-argument ({cref "ss:sepcrit"}[]), Lemma 4.2 (b), which is formalized for $`j = 0`, the case
-used, and Remarks 5.3 and A.6; every proof was checked, in both characteristics.
-(The proof of {cref "prop:levels"}[] by leading terms was found while the earlier version of the
-blueprint, with three elements, was being formalized; that version's proof, now Remark A.6, was
-formalized first and has since been replaced.)
-It did find hypotheses that are not needed, steps that can be shortened, and standard tools that
-can be avoided.
+Lean checks the reconstruction theorems. {ref "sec:formalization"}[Chapter 12] gives
+declarations for component results and records replacements and partial formalizations.
+Some of the written proofs use alternative arguments.
+Lean replaces Lemma 3.1 with a differential criterion ({cref "ss:sepcrit"}[]) and checks
+Lemma 4.2 (b) for the case $`j = 0` used in the proof. Remarks 5.3 and A.6 are expository.
+The rescaling example in {cref "rem:notcovered"}[] is a written calculation.
+The proof of {cref "prop:levels"}[] by leading terms was found while formalizing the earlier
+version of the blueprint with three independent elements.
 
 _Hypotheses that are not needed._
 
 * {cref "lem:trichotomy"}[] (c): $`i \leq j` implies $`k \geq i`; neither $`i = j` nor
   $`\omega_A(P) = \omega_A(Q)` is needed ({name}`IsNormalized.hgt_le_of_hgt_le`).
-  Apart from a missing "distinct" in the example after {cref "lem:lax"}[] ({cref "ss:lax"}[]),
-  no inaccuracy was found in Chapters 3–5 and the appendix.
+  The example after {cref "lem:lax"}[] requires distinct points ({cref "ss:lax"}[]).
 * {cref "lem:lax"}[]: the lines of the points of any algebraically dependent family of
   transcendental elements are linearly dependent; the points need not be distinct
   ({name}`not_linearIndependent_modelD_of_not_algebraicIndependent`).

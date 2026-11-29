@@ -10,10 +10,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Alternating pairs: definitions
 
-This file belongs to the port of the alternating pair theorem (A. Topaz, *Algebraic dependence
-and Milnor K-theory*, arXiv:2211.14665, Theorem 3.1), **not** to the blueprint. It contains the
-definitions shared by the files of `MilnorAlgDep/AlternatingPairs/`; see `README.md` there for the
-plan.
+Shared definitions for the alternating pair results of Blueprint Section 11.1.
+The module map is in `MilnorAlgDep/AlternatingPairs/README.md`.
 
 * `IsAlternatingPair f g`: 2211.14665 §2.3, `f(x) g(y) = f(y) g(x)` whenever `x + y = 1`.
 * `IsAlternating Λ Ψ`: for `Ψ : Kˣ → V`, `Ψ x` and `Ψ y` are linearly dependent whenever

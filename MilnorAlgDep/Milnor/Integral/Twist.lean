@@ -7,32 +7,37 @@ public import MilnorAlgDep.Milnor.ValuationExt
 # Twisted automorphisms of the integral Milnor ring
 
 A complement to the integral corollaries of Blueprint Theorem D, stated in Blueprint
-Remark 9.30; see `notes/integral.md`, Question Z3 and its answer, Section 3.3.
+Proposition 11.8; see `notes/integral.md`, Question Z3 and its answer, Section 3.3.
 
-The sharp integral Theorem D (`MilnorAlgDep.Milnor.Integral.Sharp`) shows that a graded
-isomorphism `φ : K^M_*(K) ≅ K^M_*(L)` has degree one part `x ↦ ζ(x) τ₀(x)^ε` with `τ₀ : K ≅ L`,
-`ε = ±1` and `ζ` taking values in the roots of unity. The twist `ζ` cannot be removed in general:
-if `K` has a valuation ring `A` such that every element of `1 + 𝔪_A` is a square (for instance
-a Henselian valuation with residue characteristic `≠ 2`, as for `ℚ_p`, `p` odd, or `k((t))`,
-`char k ≠ 2`) and `χ : K^× → {±1}` is a nontrivial character trivial on `A^×` (for instance
-`(-1)^v` for a discrete valuation `v`), then `x ↦ χ(x) x` extends to a graded ring automorphism
-of `K^M_*(K)` which is not of the form `ε^deg ∘ τ_*` for any automorphism `τ` of `K` and any
-`ε = ±1` (`MilnorK.exists_twisted_ringEquiv`). Rationally this automorphism is the identity.
+Under the transcendence-degree and nondivisibility hypotheses of Theorem 11.7, the degree-one
+part of a graded isomorphism `φ : K^M_*(K) ≅ K^M_*(L)` has the form `x ↦ ζ(x) τ₀(x)^ε` with
+`τ₀ : K ≅ L`, `ε = ±1` and `ζ` taking values in the roots of unity.
+
+Lean constructs a nontrivial twist under the hypotheses of Proposition 11.8
+(`MilnorK.exists_twisted_ringEquiv`). Suppose `2 ≠ 0` in `K` and `K` contains an element
+transcendental over its prime field. If `A` is a valuation ring of `K` whose principal units
+are squares in `K` and `χ : Kˣ → {±1}` is a nontrivial group homomorphism trivial on `Aˣ`,
+then `x ↦ χ(x) x` extends to a graded ring automorphism of `K^M_*(K)` that cannot be expressed
+as `ε^deg ∘ τ_*` for any automorphism `τ` of `K` and any `ε = ±1`. Rationally the automorphism
+is the identity. The written example `ℚ_p` for odd `p` in `notes/integral.md` §3.3 satisfies
+these hypotheses and those of sharp Theorem 11.7, so the root-of-unity factor is necessary in
+general.
 
 The positive part of the answer to Z3 (the twist vanishes when `K` has enough discrete
 valuations) is formalized in `MilnorAlgDep.Milnor.Integral.NoTwist`, with the integral tame
 symbol: every twist is trivial when `K` has two discrete valuations with different valuation
 rings at which no root of unity `η ≠ 1` is a principal unit (equivalently, whose residue maps are
-injective on the roots of unity; `MilnorK.eq_id_of_valuationSubring_ne`). This applies to
-function fields of one variable over any field, in any characteristic
-(`MilnorK.eq_id_functionField`), hence to fields finitely generated over `ℚ` and not algebraic
-over it; the resulting reconstruction theorems without twist are
-`MilnorK.exists_eq_mapEquiv_of_valuationSubring_ne`,
-`MilnorK.exists_eq_mapEquiv_functionField_of_charZero`,
-`MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic` and
-`MilnorK.exists_eq_mapEquiv_of_essFiniteType`; see `notes/integral.md`, Section 5. Not
-formalized: the existence of a field satisfying the hypotheses of `MilnorK.exists_twisted_ringEquiv`
-together with those of Theorem D (for instance `ℚ_p`, `p` odd), which is standard.
+injective on the roots of unity, `MilnorK.eq_id_of_valuationSubring_ne`). Vanishing holds for
+function fields of one variable in any characteristic (`MilnorK.eq_id_functionField`). The
+reconstruction theorem without twist for two discrete valuations additionally assumes two
+algebraically independent elements over the prime field in each field
+(`MilnorK.exists_eq_mapEquiv_of_valuationSubring_ne`). For function fields in characteristic
+zero, reconstruction allows arbitrary constant fields
+(`MilnorK.exists_eq_mapEquiv_functionField_of_charZero`). In positive characteristic the
+reconstruction theorem applies when neither constant field is algebraic over its prime field
+(`MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic`). Reconstruction also holds
+for fields finitely generated over `ℚ` and not algebraic over it
+(`MilnorK.exists_eq_mapEquiv_of_essFiniteType`). See `notes/integral.md`, Section 5.
 
 ## Main statements
 
@@ -249,16 +254,16 @@ theorem twistHom_comp_twistHom : (twistHom hsq hχ).comp (twistHom hsq hχ) = Ri
 
 end Twist
 
-/-- **Twisted automorphisms of the integral Milnor ring** (Blueprint Remark 9.30;
+/-- **Twisted automorphisms of the integral Milnor ring** (Blueprint Proposition 11.8;
 `notes/integral.md`, answer to Question Z3, Section 3.3). Let `K` be a field with `2 ≠ 0` containing
 an element transcendental over the prime field, and `A` a valuation ring of `K` such that every
 element `1 - x` with `v(x) > 0` is a square (for instance a Henselian valuation of residue
 characteristic `≠ 2`). Let `χ : K^× → {±1}` be a character, trivial on the units of `A` but not
 trivial (for instance `(-1)^v` for a discrete valuation `v`). Then `x ↦ χ(x) x` extends to a graded
-ring automorphism `φ` of `K^M_*(K)` which is not of the form `ε^deg ∘ τ_*`: there are no field
-automorphism `τ` of `K` and `ε = ±1` with `φ {x} = {τ(x) ^ ε}` for all `x`. So the roots of unity
-`ζ` in the sharp integral Theorem D (`MilnorK.integralTheoremD_sharp`) cannot be dispensed with in
-general. -/
+ring automorphism `φ` of `K^M_*(K)`. No field automorphism `τ` of `K` and sign `ε = ±1` give
+`φ {x} = {τ(x) ^ ε}` for all `x`. The written example `ℚ_p` for odd `p` in `notes/integral.md`
+§3.3 satisfies these hypotheses and those of sharp Theorem 11.7, so the root-of-unity factor
+is necessary in general. -/
 theorem exists_twisted_ringEquiv (A : ValuationSubring K) (h2 : (2 : K) ≠ 0)
     (hsq : ∀ x : K, A.valuation x < 1 → ∃ y : K, y ^ 2 = 1 - x)
     (χ : Kˣ →* ℤˣ) (hχ : ∀ u ∈ A.unitGroup, χ u = 1) (hχ' : ∃ x, χ x = -1)

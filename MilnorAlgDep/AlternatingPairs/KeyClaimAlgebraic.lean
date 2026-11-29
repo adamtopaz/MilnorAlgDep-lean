@@ -8,19 +8,18 @@ import Mathlib.Tactic.Ring
 /-!
 # The Key Claim for coefficient fields algebraic over their prime field
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
-A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes the criterion for the Key Claim in §10 of
+This file supplies the Key Claim criterion discussed before Blueprint Theorem 11.4.
+It formalizes the criterion for the Key Claim in §10 of
 `notes/valuation-derivation.md` (the counterexample is `KeyClaimCounterexample.lean`).
 
 The derivation `δ` of a logarithmic derivation of a valuation `D` kills the maximal ideal, so it
 vanishes at every `x ∈ R` such that `τ x` is a simple root of a polynomial with integer
 coefficients (`ValDer.δ_eq_zero_of_aeval`); since the prime field is perfect, this applies when
-`τ x` is algebraic over the prime field of `E` (`ValDer.δ_eq_zero_of_isAlgebraic`). So if `E` is
-algebraic over its prime field, no `ValDer` with values in an `E`-vector space has residual rank
-`≥ 2`, case (II) of the valuation-or-derivation theorem does not occur, and the Key Claim holds
-(`keyClaim_of_isAlgebraic`). This contains `keyClaim_of_isPrimeField` for `2 ≠ 0` (with a
-different proof) and is new for `ℚ̄`, `𝔽̄_ℓ`, number fields.
+`τ x` is algebraic over the prime field of `E` (`ValDer.δ_eq_zero_of_isAlgebraic`). If `E` is
+algebraic over its prime field, every logarithmic derivation of a valuation with values in an
+`E`-vector space has residual rank less than two. If also `2 ≠ 0` in `E`, the
+valuation-or-derivation theorem gives the Key Claim (`keyClaim_of_isAlgebraic`). This applies to
+number fields, `ℚ̄`, and algebraic closures of finite fields of odd characteristic.
 
 ## Main results
 
@@ -185,16 +184,17 @@ theorem keyClaim_iff_forall_not_residualRankTwo {Λ : Type*} [Field Λ] (h2 : (2
 
 /-- **The Key Claim for coefficient fields algebraic over their prime field**
 (`notes/valuation-derivation.md` §10): if
-`2 ≠ 0` in `Λ` and `Λ` is algebraic over its prime field (for instance `ℚ`, `𝔽_ℓ` with `ℓ` odd,
-a number field, `ℚ̄`, `𝔽̄_ℓ`), then `KeyClaim K Λ` holds. -/
+`2 ≠ 0` in `Λ` and `Λ` is algebraic over its prime field, then `KeyClaim K Λ` holds. Examples
+include number fields, `ℚ̄`, and `𝔽_ℓ` and `𝔽̄_ℓ` for odd primes `ℓ`. -/
 theorem keyClaim_of_isAlgebraic {Λ : Type*} [Field Λ] (h2 : (2 : Λ) ≠ 0)
     (hΛ : ∀ a : Λ, IsAlgebraic (⊥ : Subfield Λ) a) : KeyClaim K Λ :=
   (keyClaim_iff_forall_not_residualRankTwo h2).2 fun D ↦ D.not_residualRankTwo_of_isAlgebraic hΛ
 
 /-- **The alternating pair theorem, map form, for coefficient fields algebraic over their prime
-field** (2211.14665, Theorem 3.1, extended from prime fields): if `2 ≠ 0` in `Λ`, `Λ` is algebraic
-over its prime field, and `Ψ : Kˣ → V` is alternating, there is a valuation ring `R` of `K` such
-that `Ψ` kills `1 + 𝔪_R` and maps `Rˣ` into a line. -/
+field** (the map form used in Blueprint Theorem 11.4): if `2 ≠ 0` in `Λ`, `Λ` is algebraic
+over its prime field, and `Ψ : Kˣ → V` is an alternating group homomorphism into a `Λ`-vector
+space, there is a valuation ring `R` of `K` such that `Ψ` kills `1 + 𝔪_R` and the `Λ`-span of
+`Ψ(Rˣ)` has dimension at most one. -/
 theorem exists_valuationSubring_of_isAlternating_of_isAlgebraic {Λ V : Type*} [Field Λ]
     [AddCommGroup V] [Module Λ V] (h2 : (2 : Λ) ≠ 0)
     (hΛ : ∀ a : Λ, IsAlgebraic (⊥ : Subfield Λ) a) {Ψ : Additive Kˣ →+ V}

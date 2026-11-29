@@ -7,9 +7,8 @@ public import Mathlib.RingTheory.Algebraic.Integral
 /-!
 # Polynomial relations and their specializations
 
-This file is not in the blueprint. It supplies the polynomial algebra for descent in the
-polynomial-pair lemma: a single relation for powered pairs, and a finite set of possible
-scaling factors obtained by evaluating a polynomial identity at zero.
+Polynomial algebra for descent in Blueprint Lemma 10.7 (the polynomial-pair lemma): a single
+relation for powered pairs and a finite set of scaling factors found by evaluation at zero.
 -/
 
 @[expose] public section

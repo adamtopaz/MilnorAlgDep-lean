@@ -8,7 +8,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Rigid elements and valuations: the general case
 
-This file belongs to the port of the alternating pair theorem, **not** to the blueprint. It
+The general case of Blueprint Theorem 11.3.
+It
 completes layer (A) (`RigidElements.lean`) by the general case of the theorem of Arason–Elman–Jacob
 (J. Kr. Arason, R. Elman, B. Jacob, *Rigid elements, valuations, and realization of Witt rings*,
 J. Algebra 110 (1987), Theorem 2.16; A. Topaz, arXiv:1208.0583, Theorem 4(1)), where `H` need not

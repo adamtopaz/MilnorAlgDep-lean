@@ -199,8 +199,8 @@ absolute rational Milnor rings is induced by a unique pair `(τ, r)`, where `τ`
 isomorphism and `r` is a nonzero rational number scaling degree `d` by `r^d`. The bases
 may be smaller than the full constant fields.
 
-This theorem is outside the blueprint. It is Lemma 11 of `notes/rational-curves.md` and
-includes the case of rational function fields over bases algebraic over `ℚ`. -/
+This is Blueprint Theorem 10.1 and Lemma 11 of `notes/rational-curves.md`. It includes
+rational function fields over bases algebraic over `ℚ`. -/
 theorem existsUnique_eq_degScale_comp_map_functionField'
     {k l K L : Type*} [Field k] [Field l] [Field K] [Field L] [Algebra k K] [Algebra l L]
     [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ k] [Algebra.IsAlgebraic ℚ l]

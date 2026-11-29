@@ -5,14 +5,14 @@ public import MilnorAlgDep.Milnor.Integral.Relative.Comparison
 /-!
 # The saturation of a subgroup of units
 
-Not in the blueprint; auxiliary for the reconstruction theorems modulo an arbitrary subgroup of
-constants (`MilnorAlgDep.Milnor.General`).
+Saturation and rationalization for Blueprint Theorems 11.12–11.14
+(`MilnorAlgDep.Milnor.General`).
 
-For a subgroup `H` of a commutative group `G`, `Subgroup.sat H` is the subgroup of the elements
-some positive power of which lies in `H` (the isolator of `H`). Rationally nothing changes:
-`VOf H = VOf (sat H)` and `MilnorKQ H ≅ MilnorKQ (sat H)` (`MilnorKQ.satEquiv`), but the
-saturation is the natural target of the homomorphisms `τ_*` produced by the reconstruction
-theorems: a field embedding `τ` with `φ₁ [x] = r • [τ x]` only maps `H` into `sat H'`.
+For a commutative group `G` and `H ≤ G`, `sat H` consists of the elements with a positive power
+in `H`. Now let `L` be a field and `H ≤ Lˣ`. Projection induces the linear isomorphism
+`VOf H ≅ VOf (sat H)` (`MilnorKQ.projLinearEquiv`) and the graded algebra isomorphism
+`MilnorKQ H ≅ MilnorKQ (sat H)` (`MilnorKQ.satEquiv`). A reconstructed embedding `τ` satisfying
+`φ₁[x] = r[τx]` with `r ≠ 0` sends the source subgroup into the saturation of the target subgroup.
 
 ## Main definitions
 

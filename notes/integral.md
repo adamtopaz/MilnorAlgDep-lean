@@ -10,15 +10,13 @@ the prime field, and `φ : K^M_*(K) → K^M_*(L)` is a *graded* ring isomorphism
 `K^M_n(K)` into `K^M_n(L)` for every `n`. We do not assume that `φ⁻¹` is graded; this follows
 (in degree one, which is all we need) from step 0.2 below.
 
-Status: Theorems Z1 and Z2 are formalized. For Question Z3, the counterexample (3.3) is
-formalized for an abstract field with a suitable valuation (`MilnorK.exists_twisted_ringEquiv`);
-the existence of such a field (for instance `ℚ_p`, `p` odd) is proved by hand below and **not
-formalized**. The positive part is formalized in the sharper form of Section 5 (two discrete
-valuations suffice), with its consequences for function fields of one variable over arbitrary
-constant fields and for fields finitely generated over `ℚ`; the generation statement of 3.2 (by
-all discrete valuations) is not formalized as such. Section 4 (integral Milnor rings relative to a
-subgroup of constants, and Theorems T1, T2 without twist) is formalized, except a version of T1 in
-characteristic `p`.
+Theorems Z1 and Z2 are formalized. Lean constructs the twist conditionally from the valuation
+and character in Proposition 11.8 (`MilnorK.exists_twisted_ringEquiv`). Section 3.3 gives the
+written example `ℚ_p` for odd `p`, which satisfies both the twist and sharp Theorem D hypotheses.
+The two-valuation vanishing theorem and its reconstruction consequences are formalized as
+described in Section 5. The generation statement using all discrete valuations in Section 3.2
+has no separate Lean declaration. Section 4 records the relative rings and the reconstruction
+theorems, including integral Theorem B with perfect constants in positive characteristic.
 
 ## 0. Degree one
 
@@ -137,25 +135,24 @@ homomorphism, and applying `φ` to `{x, 1 - x} = 0` gives, for all `x ≠ 0, 1`,
 Bijectivity of `ψ` forces `x ↦ χ(x) x` to be a bijection of `μ(K)` (for instance `χ(-1) = 1`
 when `μ(K) = {±1}`).
 
-**Answer: `χ = 1` is not forced in general (counterexample 3.3), but it is forced when `K` has
-enough discrete valuations (3.1, 3.2), for instance when `K` is finitely generated over its prime
-field.** The positive part needs the *integral* tame symbol `K^M_2(K) → k(v)^×` (the
-project's `Milnor/Tame.lean` only has the rational one, which kills roots of unity, so it cannot
-see `χ`); it is formalized in the sharper form of Section 5, with the integral tame symbol
-`MilnorK.tameSymbol` of `Kronecker/Integral/Milnor.lean`. The counterexample is formalized in
-the following form (`MilnorK.exists_twisted_ringEquiv`, file `Milnor/Integral/Twist.lean`): if
+**Answer.** Two discrete valuations with distinct valuation rings and no nontrivial roots of
+unity in either principal unit group force `χ = 1`. This applies to function fields of one
+variable in any characteristic. The formal proof in Section 5 uses the integral tame symbol
+`MilnorK.tameSymbol` of `Kronecker/Integral/Milnor.lean`. Section 3.3 gives a written
+counterexample to unconditional vanishing. Lean constructs the twist under the following
+hypotheses (`MilnorK.exists_twisted_ringEquiv`, file `Milnor/Integral/Twist.lean`). If
 `2 ≠ 0` in `K`, `K` has an element transcendental over the prime field, `A` is a valuation ring
 of `K` such that `1 - x` is a square whenever `v(x) > 0`, and `χ : K^× → {±1}` is a nontrivial
 character trivial on `A^×`, then `x ↦ χ(x) x` extends to a graded ring automorphism of
-`K^M_*(K)` whose degree one part is not `x ↦ τ(x)^ε` for any `τ ∈ Aut(K)`, `ε = ±1`. Not
-formalized: that such fields exist together with the hypotheses of Theorem D (for instance
-`ℚ_p`, `p` odd, or `ℚ(s)((t))`; this needs Hensel's lemma and, for `ℚ_p`, a cardinality
-argument).
+`K^M_*(K)` whose degree one part is not `x ↦ τ(x)^ε` for any `τ ∈ Aut(K)`, `ε = ±1`.
+The verification that `ℚ_p` for odd `p` and `ℚ(s)((t))` satisfy both these hypotheses and
+those of sharp Theorem 11.7 is written. It uses Hensel's lemma and, for `ℚ_p`, a cardinality
+argument.
 
-This is slightly more general than 3.3 below: `χ` may be any character of the value group
-`K^×/A^×` with values `±1`; discreteness of the valuation is not needed, only that `χ` is trivial
-on `A^×` (then `χ(1-x) = 1` if `v(x) > 0`, and `χ(1-x) = χ(x)` if `v(x) < 0`, because
-`(1-x)/x = -(1 - 1/x)` is a unit). And the non-existence of `τ` is proved without
+Proposition 11.8 permits a nondiscrete valuation and a nontrivial sign character of its value
+group, under the square, characteristic and transcendence hypotheses above. Section 3.3 instead
+takes a normalized discrete valuation and a character `x ↦ ζ^{v(x)}` of any order dividing `n`
+under its principal-unit power hypothesis. And the non-existence of `τ` is proved without
 transcendence when `ε = 1` (`τ(x₀) = -x₀` and `τ(1 + x₀) = ±(1 + x₀)` contradict `2 ≠ 0`); for
 `ε = -1` a transcendental `t` would be a root of `X² + (1 + s - s')X + s` with `s, s' = ±1`.
 
@@ -189,11 +186,11 @@ trivial on `k`, hence on `k'`; so the residue map is injective on `k' ⊇ μ(K)`
 `v(y - 1) > 0`, i.e. `y ∈ U¹_v`. If `y ∈ k'^×`, pick `z ∈ K \ k'`: `y = (y z^{-1}) z` with both
 factors outside `k'`. ∎
 
-**Consequence (integral Theorem D for finitely generated fields).** If `K` and `L` are finitely
-generated over their prime fields, of transcendence degree `≥ 2`, every graded ring isomorphism
-`K^M_*(K) → K^M_*(L)` is `ε^deg ∘ (τ₀)_*` for a field isomorphism `τ₀ : K → L` and `ε = ±1`
-(both unique, by the uniqueness in Theorem A). Such fields satisfy (ND) (they have discrete
-valuations), so Z2 applies, and 3.2 kills the twist.
+**Written consequence (integral Theorem D for finitely generated fields).** If `K` and `L` are
+finitely generated over their prime fields, of transcendence degree `≥ 2`, every graded ring
+isomorphism `K^M_*(K) → K^M_*(L)` is `ε^deg ∘ (τ₀)_*` for a field isomorphism `τ₀ : K → L`
+and `ε = ±1` (both unique, by the uniqueness in Theorem A). Discrete valuations supply (ND),
+so Z2 applies, and Section 3.2 kills the twist.
 
 ### 3.3. Counterexample
 
@@ -209,31 +206,26 @@ Let `K` be a field with a discrete valuation `v` such that `1 + 𝔪_v ⊆ (K^×
   `v(x) = v(1-x) = 0`, all terms vanish.
 * Hence `ψ` and `ψ^{-1}` respect the Steinberg relations and extend to mutually inverse graded
   ring automorphisms of `K^M_*(K)`; rationally this automorphism is the identity.
-* It is not of the form `ε^deg ∘ τ_*`, `τ ∈ Aut(K)`. Suppose `ψ(x) = τ(x)^ε` for all `x`, and let
-  `x` be transcendental over the prime field `F` with `v(x)` not divisible by the order of `ζ`
-  (for `k((t))`: `x = t`; for `ℚ_p`: `x = p u` with `u ∈ ℤ_p^×` transcendental). If `ε = 1`,
-  then `ζ_y = τ(y)/y ∈ μ(K)` for all `y`, and `τ(1 + x) = 1 + τ(x)` gives
-  `(ζ_x - ζ_{1+x}) x = ζ_{1+x} - 1`; as `x` is transcendental over `F(μ(K))`,
-  `ζ_x = ζ_{1+x} = 1`, i.e. `τ(x) = x`, contradicting `ψ(x) = ζ^{v(x)} x ≠ x`. If `ε = -1`, then
-  `η_y = τ(y) y ∈ μ(K)` and the same computation gives `x² + (1 + η_x - η_{1+x}) x + η_x = 0`,
-  so `x` would be algebraic over `F(μ(K))`.
-* Such `K` satisfies the hypotheses of Z2: it contains two algebraically independent elements
-  (for `ℚ_p` by cardinality; for `k((t))` with `k = ℚ(s)` take `s, t`) and (ND) holds by the
-  discrete valuation.
+* Choose a uniformizer `π`, so `ψ(π) = ζπ` and `ψ(1 + π) = 1 + π`. If `ψ` agrees with a field
+  automorphism `τ` on units, additivity gives `1 + π = 1 + ζπ`, contradicting `ζ ≠ 1`. If
+  `ψ(x) = τ(x)⁻¹` for every unit `x`, then `v(τ(π)) = −1` and `v(τ(1 + π)) = 0`. Additivity gives
+  `τ(1 + π) = 1 + τ(π)`, whose valuation is `−1`. Thus neither degree sign gives `ψ`.
+* The examples `ℚ_p` for odd `p` and `ℚ(s)((t))` satisfy the hypotheses of Z2. They contain
+  two algebraically independent elements, by cardinality for `ℚ_p` and by taking `s, t` for
+  `ℚ(s)((t))`. The discrete valuation supplies (ND).
 
-So for Henselian discretely valued fields whose residue characteristic does not divide `n` (then
-Hensel's lemma gives `1 + 𝔪_v ⊆ (K^×)^n`; for instance `n = 2`, `ζ = -1` and residue
-characteristic `≠ 2`) the integral Milnor ring has strictly more graded automorphisms than
-`Aut(K) × {±1}`, which is invisible in `𝒦_*`. The restriction on the residue characteristic is
-needed: for `ℚ_2` the twist by `(-1)^v` is not Steinberg-compatible, since it sends
+In these two examples the construction gives a graded automorphism outside the image of
+`Aut(K) × {±1}` that becomes the identity in `𝒦_*`. For a Henselian valuation with residue
+characteristic prime to `n`, Hensel's lemma supplies the power condition
+`1 + 𝔪_v ⊆ (K^×)^n`. For `ℚ_2` the twist by `(-1)^v` is not Steinberg-compatible, since it sends
 `{2, -1} = {2, 1 - 2} = 0` to `{-2, -1}`, whose Hilbert symbol `(-2, -1)_2` is `-1`. The
-hypothesis of 3.1 that the valuations be discrete *and numerous* is essential: in 3.3, `χ` is
-trivial on `U¹_v` (as 3.1 says) but `K^×` is not generated by such groups.
+local vanishing in Section 3.1 gives `χ = 1` on `U¹_v` in the examples. The generation
+hypothesis of Section 3.2 is needed to infer global vanishing from this local statement.
 
 ## 4. Relative integral Milnor rings
 
-Files `MilnorAlgDep/Milnor/Integral/Relative/*.lean`, all formalized, no `sorry`. Not in the
-blueprint.
+The relative rings and reconstruction theorems are in `MilnorAlgDep/Milnor/Integral/Relative/`
+and Blueprint §11.3.
 
 **4.0. The ring.** For a subgroup `H ≤ L^×` let `K^M_*(L/H)` (`MilnorKRel H`) be the tensor
 algebra over `ℤ` of `L^×/H` modulo the two-sided ideal generated by `[a] ⊗ [b]`, `a + b = 1`. It
@@ -257,9 +249,10 @@ is the Milnor ring of the quotient hyperfield `L/H`. Lean (`Relative/Defs.lean`,
 its rationalization: the degree one parts agree in `V`, and `L^×/H ↪ V`
 (`MilnorKRel.eq_of_ratHom_eq`).
 
-(b) Let `ψ : K^×/H₀ → L^×/H` be surjective (no homomorphism property needed), `τ : K → L` a
-surjective field homomorphism and `r ∈ ℚ` with `[ψ x] = r [τ x]` in `V` for all `x`. If `A` is not
-`ℓ`-divisible for any prime `ℓ`, then `r = ±1` (`MilnorKRel.eq_one_or_eq_neg_one_of_ofQuot_eq_smul`).
+(b) Let `ψ : K^×/H₀ → L^×/H` be surjective (no homomorphism property needed), let `τ : K → L`
+be a surjective field homomorphism, and let `r ∈ ℚ` satisfy `[ψ x] = r [τ x]` in `V` for all `x`.
+If `A` is not `ℓ`-divisible for any prime `ℓ`, then `r = ±1`
+(`MilnorKRel.eq_one_or_eq_neg_one_of_ofQuot_eq_smul`).
 *Proof.* `r ≠ 0`, since otherwise `A = 0`. `rA ⊆ A` (as `τ` is onto) and `r⁻¹A ⊆ A` (as `ψ` is
 onto); by Step 2 of Z2, `A` is divisible by the denominator and by the numerator of `r`, so both
 are `1` (`AddSubgroup.eq_one_or_eq_neg_one_of_smul_mem`). ∎
@@ -335,10 +328,9 @@ in `F`, `F'`.
 
 Files `MilnorAlgDep/Milnor/Integral/NoTwist.lean` (V1–V3),
 `MilnorAlgDep/Kronecker/Integral/FunctionField/General.lean` (F, P) and
-`MilnorAlgDep/Kronecker/Integral/FinitelyGenerated.lean` (G), all formalized, no `sorry`. Not in
-the blueprint: they extend Blueprint Theorem 9.3 and answer the twist question of Blueprint
-Remark 9.30 for the function fields of one variable among the fields of Remark 9.29 (3), (4):
-constants not algebraic over the prime field (Theorems P, F).
+`MilnorAlgDep/Kronecker/Integral/FinitelyGenerated.lean` (G). Blueprint §§11.2 and 11.4 state
+these results, which extend Theorem 9.3 and answer the twist question of Remark 9.30 for
+the function fields in Theorems P and F.
 
 A homomorphism `ψ : K^× → L^×` is *Steinberg-compatible* if `{ψ x, ψ y} = 0` in `K^M_2(L)` whenever
 `x + y = 1` (`MilnorK.IsSteinberg`); these are exactly the degree one parts of graded ring
