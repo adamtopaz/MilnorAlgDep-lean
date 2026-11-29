@@ -397,3 +397,50 @@ Over the rational function field on the remaining elements, the given field is a
 field of one variable. {cref "thm:curvesarbitraryconstants"}[] applies in characteristic
 zero. See `notes/integral.md`, Section 5, Theorem G.
 :::
+
+# Integral reconstruction of curves modulo torsion
+%%%
+tag := "ss:curvestorsion"
+%%%
+
+:::thm "11.18" (title := "Integral curves modulo torsion") (tag := "thm:curvestorsion")
+Let $`K/k` and $`L/l` be function fields of one variable over algebraic extensions of $`\QQ`.
+Let $`H\le\mu(K)` and $`H'\le\mu(L)`.
+Every graded ring isomorphism $`\varphi\colon\KM_*(K/H)\to\KM_*(L/H')` is $`\tau_*` or
+$`(-1)^{\deg}\circ\tau_*` for a unique field isomorphism $`\tau\colon K\to L` with
+$`\tau(H)=H'` and a unique sign.
+In particular, this holds for the quotients by all roots of unity.
+:::
+
+{docstring MilnorAlgDep.MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion}
+
+The existence statement is {name}`MilnorKRel.exists_eq_mapEquiv_functionField_of_torsion`.
+The case of all roots of unity is
+{name}`MilnorKRel.existsUnique_eq_mapEquiv_functionField_mod_torsion`.
+
+:::proof
+Rationalizing the two relative rings gives the absolute rational rings, so
+{cref "thm:rationalcurves"}[] gives $`r^{\deg}\circ\tau_*` for the rationalized map.
+The order at any place surjects onto $`\ZZ` and kills $`H'`, so the image of $`L^\times/H'`
+in the rational group is indivisible by each prime.
+The lattice lemma {name}`MilnorKRel.eq_one_or_eq_neg_one_of_ofQuot_eq_smul` forces $`r=\pm1`.
+Orient the map by this sign and pull its degree-one part back along $`\tau^{-1}` and the
+quotient projection to get a Steinberg-compatible map $`\psi\colon L^\times\to L^\times/H'`.
+If $`b` represents $`\psi(w)`, the rationalized equality puts a positive power of $`b/w` in
+$`H'`, so $`b/w` is a root of unity.
+
+The relative tame symbol {name}`MilnorKRel.tameSymbol` takes values in the residue units
+modulo the image of $`H'`. Pairing with an element of $`H'` gives a power of its residue.
+Take $`w` with $`\ord_P(w-1)=1`. The images of $`w` and $`1-w` have representatives of
+orders $`0` and $`1` and their relative tame symbol is trivial.
+Thus the residue of $`b` lies in the image of $`H'`.
+Since $`w` has residue $`1` and reduction is injective on roots of unity, $`b/w\in H'`.
+These $`w` generate the principal units by {cref "lem:oneunits"}[].
+A zero and a pole of a transcendental element give two places whose principal units together
+generate $`L^\times` by the argument of {cref "thm:notwist"}[].
+Thus $`\psi` is the quotient map ({name}`MilnorKRel.eq_mk_of_isSteinberg_functionField`).
+Comparing kernels gives $`\tau(H)=H'`, and degree-one generation gives the ring equality.
+Rationalizing again gives uniqueness of $`\tau` and the sign by {cref "thm:rationalcurves"}[].
+:::
+
+Section 6 of `notes/integral.md` gives the proof and the declaration map.

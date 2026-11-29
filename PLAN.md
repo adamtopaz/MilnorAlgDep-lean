@@ -135,6 +135,13 @@ Function field theory comes from Tau Ceti.
 - *Arbitrary subgroups of constants* (Section 11.3, `Milnor/General/`):
   `theoremC_general`, `theoremD_general` and `MilnorKRel.integralTheorem_general`.
   [Proofs and hypotheses](notes/general-constants.md)
+- *Integral curves modulo torsion* (Section 11.5, `Kronecker/Integral/Relative/`):
+  for bases algebraic over `ℚ`, every graded integral Milnor isomorphism modulo subgroups
+  of roots of unity comes from a unique field isomorphism identifying the subgroups and a
+  unique degree sign (`MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion`).
+  The case of all roots of unity is
+  `MilnorKRel.existsUnique_eq_mapEquiv_functionField_mod_torsion`.
+  [Proof](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion)
 - *Alternating maps* (Section 11.1, `AlternatingPairs/`): the alternating pair theorem,
   rigid elements, tame pairs and the valuation-or-derivation extension
   `AlternatingPairs.valuation_or_derivation`, with uniqueness in the `ValDer` case.
@@ -152,8 +159,9 @@ not finitely generated over their constants, and characteristic `p` when a const
 is algebraic over `𝔽_p`. The integral theorem already covers characteristic `p` when
 both constant fields are transcendental over `𝔽_p`.
 
-[Integral reconstruction modulo any torsion subgroup](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion) is formalized as `MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion` in `Kronecker/Integral/Relative/Main.lean`.
-The naive statement with all constants divided out is false over an algebraically closed
+Relative reconstruction with non-torsion constants divided out in transcendence degree one
+remains outside the scope of these results.
+The naive rational statement with all constants divided out is false over an algebraically closed
 constant field because for `K = ℚ̄(t)` the classes `e_a = [t − a]` form a degree-one basis,
 the Steinberg relation for `(t − a)/(b − a)` gives `e_a e_b = 0` for `a ≠ b`, and squares
 vanish over `ℚ`, so multiplying one `e_a` by `2` gives a graded automorphism that no field
@@ -184,6 +192,7 @@ MilnorAlgDep/
     Additivity.lean       additivity from zeros, poles and the fibre over one (Lemma 9.22)
     Integral/             the integral theorem (Section 9.2-9.8); README.md
       FunctionField/      curve data for function fields, Lemma R (Section 9.9); README.md
+      Relative/           integral curve reconstruction modulo torsion (Section 11.5)
     PolynomialPair/       generic ultrapowers and descent for the polynomial-pair lemma
     Rational/             rational reconstruction for curves of every genus
     NoGo.lean             no-go for differentials (motivation of Section 9)

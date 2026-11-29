@@ -5,11 +5,11 @@ ValDerUnique, KeyClaimAlgebraic, KeyClaimCounterexample, ValDerExamples}.lean`.
 
 **What the theorem is.** Let `E` be a field with `2 ≠ 0`, `Ω` an `E`-vector space, and
 `Δ : K^× → Ω` a homomorphism such that `Δ(x)` and `Δ(1 − x)` are linearly dependent for every
-`x ≠ 0, 1`. Then either `Δ` is, on the units of some valuation ring whose principal units it kills,
-of rank at most one (a *valuation*), or `Δ` is the logarithmic derivative of a derivation of the
-residue field of a valuation ring along an embedding of that residue field into `E` (a
-*derivation*); exactly one of the two holds, and which one is decided by the non-rigid elements
-(§1).
+`x ≠ 0, 1`. Then `Δ` either kills the principal units of a valuation ring and has rank at most
+one on its units (the *valuation* case), or is a logarithmic derivative of residual rank at
+least two, arising from a residue-field derivation along an embedding into `E` (the
+*derivation* case), and the non-rigid elements determine which of these mutually exclusive
+alternatives holds (§1).
 
 **What it generalizes.** It generalizes Theorem 3.1 of A. Topaz, *Algebraic dependence and Milnor
 K-theory* (arXiv:2211.14665), from prime coefficient fields to coefficients in an arbitrary field

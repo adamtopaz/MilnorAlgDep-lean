@@ -98,8 +98,9 @@ the pair in `L` using Theorem B.
 **Theorem G3** (`MilnorKRel.integralTheorem_general`, `General/Integral.lean`). Hypotheses of G2,
 `p` the exponential characteristic, and
 
-* (ND) for every prime `ℓ ≠ p`, there is a `y : Lˣ` with `∀ z : Lˣ, [y] ≠ ℓ • [z]` in `VOf H'`
-  (the group `Lˣ/sat H'` is not `ℓ`-divisible);
+* (ND) For every prime `ℓ ≠ p`, the group `Lˣ/sat(H')`, identified with the subgroup of
+  `VOf H'` formed by the classes of units, is not `ℓ`-divisible (there is a unit `y` such that
+  `[y] ≠ ℓ • [z]` for every unit `z`).
 * (P) every element of `sat H` (resp. `sat H'`) is a `p`-th power in `K` (resp. `L`). Empty in
   characteristic `0`; true for `H = μ(K)` (`exists_pow_ringExpChar_eq_of_mem_sat_torsion`) and for
   `H ≤ kˣ` with `k` perfect.

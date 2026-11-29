@@ -1126,13 +1126,16 @@ both bases are algebraic over $`\QQ`. {cref "prop:curvespreserveconstants"}[] an
 the integral ring. The latter also applies in positive characteristic when both bases are
 transcendental over their prime fields. {cref "cor:integralfg"}[] covers the integral
 ring for finitely generated fields of positive transcendence degree over $`\QQ`.
+{cref "thm:curvestorsion"}[] covers the integral curve theorem modulo subgroups of roots
+of unity when both bases are algebraic over $`\QQ`.
 
 Open cases of the arithmetic curve programme include homomorphisms that are not
 isomorphisms, fields not finitely generated over their constants, and positive
 characteristic when a constant field is algebraic over the prime field. The integral
 and rational curve proofs here both use the inverse map. Relative reconstruction in
-transcendence degree one also remains outside the results here. With all constants divided
-out it cannot hold in general: in $`\overline{\QQ}(t)` the classes $`e_a=[t-a]` form a basis of
+transcendence degree one with non-torsion constants divided out remains outside the scope
+of these results. The naive rational statement with all constants divided out fails over
+algebraically closed constants. In $`\overline{\QQ}(t)` the classes $`e_a=[t-a]` form a basis of
 relative degree one. The Steinberg relation for $`(t-a)/(b-a)` gives $`e_ae_b=0` for $`a\ne b`,
 and the squares vanish over $`\QQ`. Scaling just one basis vector by $`2` therefore gives a
 graded automorphism. On

@@ -176,12 +176,31 @@ in `MilnorAlgDep/Kronecker/Rational/CurveTheorem.lean`. The genus-zero theorem
 target base. Section 10 also describes the polynomial-pair lemma and its use of Theorem A
 on ultrapowers. [Proof and Lean declarations](notes/rational-curves.md)
 
+### Integral reconstruction modulo torsion (Theorem 11.18)
+
+For function fields of one variable over algebraic extensions of `ℚ`, let `H ≤ μ(K)` and
+`H' ≤ μ(L)` be subgroups of the roots of unity. Every graded isomorphism
+`K^M_*(K/H) ≅ K^M_*(L/H')` comes from a unique field isomorphism carrying `H` onto `H'` and a
+unique degree sign. The declarations are in `MilnorAlgDep/Kronecker/Integral/Relative/Main.lean`.
+
+| Form | Lean declaration |
+|------|------------------|
+| Existence for torsion subgroups | `MilnorKRel.exists_eq_mapEquiv_functionField_of_torsion` |
+| Uniqueness for torsion subgroups | `MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion` |
+| Quotient by all roots of unity | `MilnorKRel.existsUnique_eq_mapEquiv_functionField_mod_torsion` |
+
+The proof uses the rational curve theorem, the degree-one lattice, and relative tame symbols
+at a zero and a pole. [Proof](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion)
+
+### Open cases
+
 The arithmetic curve programme still has open cases involving homomorphisms that are
 not isomorphisms, fields not finitely generated over their constants, and reconstruction
 in characteristic `p` over constants algebraic over `𝔽_p`.
 
-[Integral reconstruction modulo any torsion subgroup](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion) is formalized as `MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion` in `Kronecker/Integral/Relative/Main.lean`.
-The naive statement with all constants divided out is false over an algebraically closed
+Relative reconstruction with non-torsion constants divided out in transcendence degree one
+remains outside the scope of these results.
+The naive rational statement with all constants divided out is false over an algebraically closed
 constant field because for `K = ℚ̄(t)` the classes `e_a = [t − a]` form a degree-one basis,
 the Steinberg relation for `(t − a)/(b − a)` gives `e_a e_b = 0` for `a ≠ b`, and squares
 vanish over `ℚ`, so multiplying one `e_a` by `2` gives a graded automorphism that no field
@@ -193,6 +212,7 @@ The working notes `notes/kronecker.tex` are on the branch `kronecker`.
 MilnorAlgDep/Kronecker/
   Integral/            the integral theorem (blueprint Section 9); see its README.md
     FunctionField/     curve data for function fields of one variable, Lemma R; see README.md
+    Relative/          integral curve reconstruction modulo torsion (Section 11.5)
   PolynomialPair/      Theorem A on ultrapowers and descent
   Rational/            rational coefficients for curves of every genus
   TameValues.lean      tame pairs, rational values (Lemma 9.10)
@@ -260,6 +280,9 @@ import MilnorAlgDep
 #print axioms MilnorAlgDep.theoremC_general
 #print axioms MilnorAlgDep.theoremD_general
 #print axioms MilnorAlgDep.MilnorKRel.integralTheorem_general
+#print axioms MilnorAlgDep.MilnorKRel.exists_eq_mapEquiv_functionField_of_torsion
+#print axioms MilnorAlgDep.MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion
+#print axioms MilnorAlgDep.MilnorKRel.existsUnique_eq_mapEquiv_functionField_mod_torsion
 ```
 
 with `lake env lean -DmaxSynthPendingDepth=3 Scratch.lean`. Each line should report

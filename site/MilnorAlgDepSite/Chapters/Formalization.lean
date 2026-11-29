@@ -121,6 +121,10 @@ MilnorAlgDep/
         MapConstants.lean constants preserved                 11.4
         General.lean      arbitrary constant fields           11.4
       FinitelyGenerated.lean  finitely generated over ℚ       11.4
+      Relative/
+        Tame.lean         tame symbol modulo the residue of H  11.5
+        NoTwist.lean      vanishing of twists modulo torsion   11.5
+        Main.lean         integral reconstruction modulo torsion  11.5
     PolynomialPair/       generic ultrapowers and descent     10.3
     PolynomialPair.lean   polynomial-pair lemma               10.3
     Rational/             rational local correspondence      10.1
@@ -680,6 +684,12 @@ The statements of {ref "sec:curves"}[Chapter 9]:
 *
   * {cref "cor:integralfg"}[]
   * {name}`MilnorK.existsUnique_eq_mapEquiv_of_essFiniteType`
+*
+  * {cref "thm:curvestorsion"}[]
+  * {name}`MilnorKRel.exists_eq_mapEquiv_functionField_of_torsion`,
+    {name}`MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion`,
+    {name}`MilnorKRel.existsUnique_eq_mapEquiv_functionField_mod_torsion`,
+    {name}`MilnorKRel.tameSymbol`, {name}`MilnorKRel.eq_mk_of_isSteinberg_functionField`
 :::
 
 # Deviations from the blueprint
@@ -937,6 +947,13 @@ open MilnorAlgDep.MilnorK
 #print axioms
   existsUnique_eq_mapEquiv_functionField_of_charZero
 #print axioms existsUnique_eq_mapEquiv_of_essFiniteType
+
+open MilnorAlgDep.MilnorKRel
+#print axioms exists_eq_mapEquiv_functionField_of_torsion
+#print axioms
+  existsUnique_eq_mapEquiv_functionField_of_torsion
+#print axioms
+  existsUnique_eq_mapEquiv_functionField_mod_torsion
 ```
 
 The checks for Theorems A–D and the original integral curve theorem are listed in

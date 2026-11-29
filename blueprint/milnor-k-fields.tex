@@ -116,7 +116,8 @@ when both bases are algebraic over $\QQ$, with a nonzero rational scaling in eac
 (Theorem~\ref{thm:rationalcurves}). Section~\ref{sec:complements} gives the
 valuation-or-derivation theorem for alternating homomorphisms, integral and subgroup
 versions of reconstruction, and the extension of the integral curve theorem to arbitrary
-bases in characteristic zero.
+bases in characteristic zero. It also gives integral reconstruction modulo torsion subgroups
+for curves over algebraic extensions of $\QQ$ (Theorem~\ref{thm:curvestorsion}).
 
 \subsection{The idea}
 In characteristic $0$ the proof of Theorem~\ref{thm:A} takes two pages.
@@ -1303,13 +1304,16 @@ Theorem~\ref{thm:curvesarbitraryconstants} treat arbitrary bases of characterist
 the integral ring. The latter also applies in positive characteristic when both bases are
 transcendental over their prime fields. Corollary~\ref{cor:integralfg} covers the integral
 ring for finitely generated fields of positive transcendence degree over $\QQ$.
+Theorem~\ref{thm:curvestorsion} covers the integral curve theorem modulo subgroups of roots
+of unity when both bases are algebraic over $\QQ$.
 
 Open cases of the arithmetic curve programme include homomorphisms that are not
 isomorphisms, fields not finitely generated over their constants, and positive
 characteristic when a constant field is algebraic over the prime field. The integral
 and rational curve proofs here both use the inverse map. Relative reconstruction in
-transcendence degree one also remains outside the results here. With all constants divided
-out it cannot hold in general: in $\overline{\QQ}(t)$ the classes $e_a=[t-a]$ form a basis of
+transcendence degree one with non-torsion constants divided out remains outside the scope
+of these results. The naive rational statement with all constants divided out fails over
+algebraically closed constants. In $\overline{\QQ}(t)$ the classes $e_a=[t-a]$ form a basis of
 relative degree one. The Steinberg relation for $(t-a)/(b-a)$ gives $e_ae_b=0$ for $a\ne b$,
 and the squares vanish over $\QQ$. Scaling just one basis vector by $2$ therefore gives a
 graded automorphism. On
@@ -2078,6 +2082,41 @@ Over the rational function field on the remaining elements, the given field is a
 field of one variable. Theorem~\ref{thm:curvesarbitraryconstants} applies in characteristic
 zero. See \texttt{notes/integral.md}, Section 5, Theorem G.
 \end{proof}
+
+\subsection{Integral reconstruction of curves modulo torsion}\label{ss:curvestorsion}
+
+\begin{theorem}[Integral curves modulo torsion]\label{thm:curvestorsion}
+Let $K/k$ and $L/l$ be function fields of one variable over algebraic extensions of $\QQ$.
+Let $H\le\mu(K)$ and $H'\le\mu(L)$. Every graded ring isomorphism
+$\varphi\colon\KM_*(K/H)\to\KM_*(L/H')$ is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique
+field isomorphism $\tau\colon K\to L$ with $\tau(H)=H'$ and a unique sign.
+In particular, this holds for the quotients by all roots of unity.
+\end{theorem}
+
+\begin{proof}
+Rationalizing the two relative rings gives the absolute rational rings, so
+Theorem~\ref{thm:rationalcurves} gives $r^{\deg}\circ\tau_*$ for the rationalized map.
+The order at any place surjects onto $\ZZ$ and kills $H'$, so the image of $L^\times/H'$ in the
+rational group is not divisible by any prime. The lattice lemma of \texttt{notes/integral.md},
+Section 4.1, forces $r=\pm1$. Orient the map by this sign and pull its degree-one part back
+along $\tau^{-1}$ and the quotient projection to get a Steinberg-compatible map
+$\psi\colon L^\times\to L^\times/H'$. If $b$ represents $\psi(w)$, the rationalized equality
+puts a positive power of $b/w$ in $H'$, so $b/w$ is a root of unity.
+
+The tame symbol descends to the relative ring because pairing with $h\in H'$ gives a power
+of its residue. Its values are residue units modulo the image of $H'$. Take $w$ with
+$\ord_P(w-1)=1$. The images of $w$ and $1-w$ have representatives of orders $0$ and $1$,
+respectively. Their relative tame symbol is trivial, so the residue of $b$ lies in the
+image of $H'$. Since $w$ has residue $1$ and reduction is injective on roots of unity,
+$b/w\in H'$. These $w$ generate the principal units by Lemma~\ref{lem:oneunits}. A zero
+and a pole of a transcendental element give two places whose principal units together
+generate $L^\times$, by the argument of Theorem~\ref{thm:notwist}. Thus $\psi$ is the quotient
+map. Comparing kernels gives $\tau(H)=H'$, and degree-one generation gives the claimed
+ring equality. Rationalizing again gives uniqueness of $\tau$ and the sign by
+Theorem~\ref{thm:rationalcurves}.
+\end{proof}
+
+See \texttt{notes/integral.md}, Section 6, for the proof and Lean declarations.
 
 \clearpage
 \appendix

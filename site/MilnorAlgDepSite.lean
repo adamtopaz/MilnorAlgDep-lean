@@ -54,6 +54,8 @@ $`\KM_*` comes from a unique isomorphism of fields, up to the sign $`(-1)^n` in 
 algebraic over $`\QQ`, with a unique rational scale and field isomorphism.
 {ref "sec:complements"}[Chapter 11] gives the valuation-or-derivation theorem, integral and
 relative reconstruction, and the integral curve theorem over arbitrary characteristic-zero bases.
+It also treats integral reconstruction modulo torsion subgroups over algebraic extensions
+of $`\QQ` ({cref "thm:curvestorsion"}[]).
 
 The text follows the blueprint `blueprint/milnor-k-fields.tex`, chapter by chapter and with the
 same numbering, and gives the proofs as they were formalized.
