@@ -4,6 +4,7 @@ public import MilnorAlgDep.Kronecker.Rational.CurveInterfaces
 public import MilnorAlgDep.Kronecker.Rational.FunctionField
 public import MilnorAlgDep.Kronecker.Rational.Theorem
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.Main
+public import MilnorAlgDep.Kronecker.Rational.General.Evaluation
 
 /-!
 # Fibre correspondence and specialization along places
@@ -210,3 +211,48 @@ theorem specialize_injective_places (hL : IsFunctionField l L) (U : Ultrafilter 
     exact DFunLike.congr_fun (hj n) c
 
 end MilnorAlgDep.Kronecker.RationalCurve
+
+namespace MilnorAlgDep.Kronecker.RationalGeneral
+
+open Filter RationalCurve
+
+variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
+variable [Algebra k K] [Algebra l L]
+
+variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
+
+/-- The horizontal point underlying a function-field place. Used in §§1 and 6 of
+`notes/rational-general.md`. -/
+def ofPlace (p : TauCeti.Place k K) : Point k K :=
+  ⟨p.integers, p.integers_ne_top,
+    ⟨fun _ ha ↦ ValuationExt.valuation_algebraMap_eq_one p.algebraMap_mem_integers ha⟩⟩
+
+/-- §1 of `notes/rational-general.md` (WP4). The underlying valuation ring of the associated
+point is the place's valuation ring. -/
+theorem ofPlace_val (p : TauCeti.Place k K) : (ofPlace p).val = p.integers := rfl
+
+/-- §1 of `notes/rational-general.md` (WP4). Function-field places are in bijection with
+horizontal points. -/
+theorem ofPlace_bijective (hK : TauCeti.IsFunctionField k K) :
+    Function.Bijective (ofPlace (k := k) (K := K)) := by
+  refine ⟨fun p q h ↦ TauCeti.Place.integers_injective (congrArg Subtype.val h), fun P ↦ ?_⟩
+  obtain ⟨p, hp⟩ := FunctionFieldCurve.exists_integers_eq hK P.val P.property.1
+    P.val.algebraMap_mem_of_isTrivialOn
+  exact ⟨p, Subtype.ext hp⟩
+
+/-- §1 of `notes/rational-general.md` (WP4). The curve fibre identity agrees with the
+valuation-ring fibre rule. -/
+theorem fibre_rule_of_curve {ψ : VQ K ≃ₗ[ℚ] VQ L}
+    (C : RationalCurve.Horizontal (k := k) (l := l) ψ) (P : TauCeti.Place l L) :
+    FibreRule ψ C.α (ofPlace (C.π P)) (ofPlace P) := by sorry
+
+/-- §6 of `notes/rational-general.md` (WP4). A curve correspondence supplies a sample at distinct
+constant values of a nonconstant parameter. -/
+theorem sample_of_curve [CharZero k] (hK : TauCeti.IsFunctionField k K)
+    (hL : TauCeti.IsFunctionField l L) (ek : IsIntegrallyClosedIn k K)
+    (C : RationalCurve.Horizontal (k := k) (l := l) ψ) {f : K}
+    (hf : f ∉ (algebraMap k K).fieldRange) {e : ℕ → k} (he : Function.Injective e)
+    (i : l →+* D) (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ cofinite) :
+    Nonempty (Sample ψ C.α f e i U) := by sorry
+
+end MilnorAlgDep.Kronecker.RationalGeneral

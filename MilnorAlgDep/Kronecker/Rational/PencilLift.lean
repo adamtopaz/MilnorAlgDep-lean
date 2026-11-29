@@ -493,3 +493,45 @@ theorem translate_pairLift [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
   exact congrArg (T + ·) (RingHom.congr_fun hJc (σ c)).symm
 
 end MilnorAlgDep.Kronecker.RationalCurve
+
+namespace MilnorAlgDep.Kronecker.RationalGeneral
+
+open Filter RationalCurve
+
+variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
+variable [Algebra k K] [Algebra l L]
+
+variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
+
+section Pencil
+
+variable [CharZero k] [CharZero l] {α : VQ k ≃ₗ[ℚ] VQ l} (σ : k ≃+* l)
+variable {s : ℚ} (hc : ∀ c : k, α (ratCls c) = s • ratCls (σ c))
+variable {f : K} {i : l →+* D} {U : Ultrafilter ℕ} (hU : (U : Filter ℕ) ≤ cofinite)
+variable (S : Sample ψ α f (fun n ↦ (2 : k) ^ n) i U)
+include hc hU S
+
+/-- §§7 and 8 of `notes/rational-general.md` (WP5). Recover the lift and its root-of-unity power
+factors inside the specified two-generator field. -/
+theorem recover_in_adjoin (hL : Algebra.trdeg l L = 1) (el : IsIntegrallyClosedIn l L)
+    {g h : Lˣ} {N m : ℕ} (hm : 0 < m) (he : (m : ℚ) = N * s)
+    (hg : ratCls (g : L) = N • ψ (ratCls f)) (hh : ratCls (h : L) = N • ψ (ratCls (1 - f))) :
+    ∃ (t : L) (u v : lˣ), t ∈ IntermediateField.adjoin l ({(g : L), (h : L)} : Set L) ∧
+      Transcendental l t ∧ IsOfFinOrder u ∧ IsOfFinOrder v ∧
+      (g : L) = algebraMap l L (u : l) * t ^ m ∧
+      (h : L) = algebraMap l L (v : l) * (1 - t) ^ m := by sorry
+
+/-- §8 of `notes/rational-general.md` (WP5). A sample over powers of two recovers a
+representative with the required complement class. -/
+theorem pairLift_of_sample (hL : Algebra.trdeg l L = 1) (el : IsIntegrallyClosedIn l L)
+    (hs : 0 < s) : ∃ t : L, PairLift ψ s f t := by sorry
+
+/-- §9 of `notes/rational-general.md` (WP5). Lifts of a parameter and its constant translate
+satisfy exact translation under the same sample. -/
+theorem translate_of_sample (hs : 0 < s) {t t' : L} (c : k)
+    (ht : PairLift ψ s f t) (ht' : PairLift ψ s (f + algebraMap k K c) t') :
+    t' = t + algebraMap l L (σ c) := by sorry
+
+end Pencil
+
+end MilnorAlgDep.Kronecker.RationalGeneral

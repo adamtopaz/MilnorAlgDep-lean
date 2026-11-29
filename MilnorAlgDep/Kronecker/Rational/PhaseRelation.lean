@@ -3,6 +3,7 @@ module
 public import Mathlib.RingTheory.Polynomial.ContentIdeal
 public import MilnorAlgDep.Kronecker.PolynomialPair.Descent
 public import MilnorAlgDep.Kronecker.Rational.Fiber
+public import MilnorAlgDep.Kronecker.Rational.General.Interfaces
 
 /-!
 # A polynomial relation on transported constant classes
@@ -225,3 +226,24 @@ theorem phaseRelation_of_horizontal [CharZero k]
   exact evalPair_value_eq_zero P i j rfl hgmem hhmem hJ
 
 end MilnorAlgDep.Kronecker.RationalCurve
+
+namespace MilnorAlgDep.Kronecker.RationalGeneral
+
+open RationalCurve
+
+variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
+variable [Algebra k K] [Algebra l L]
+
+variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
+
+/-- §2 of `notes/rational-general.md` (WP5). Fibre tests for a fixed pair of representatives give
+the polynomial phase relation on constants. -/
+theorem phase_of_tests [CharZero k] {α : VQ k ≃ₗ[ℚ] VQ l} (i : l →+* D)
+    {f : K} {g h : Lˣ} {N : ℕ} (hN : 0 < N) (hg : ratCls (g : L) = N • ψ (ratCls f))
+    (hh : ratCls (h : L) = N • ψ (ratCls (1 - f))) (hgtr : Transcendental l (g : L))
+    (hL : Algebra.trdeg l L = 1)
+    (test : ∀ e : k, ∃ (Q : Point k K) (P : Point l L) (j : κ P →+* D),
+      Over Q f e ∧ FibreRule ψ α Q P ∧ j.comp (algebraMap l (κ P)) = i) :
+    PhaseRelation α i := by sorry
+
+end MilnorAlgDep.Kronecker.RationalGeneral
