@@ -103,9 +103,9 @@ theorem ground_le_H (U : Ultrafilter ℕ) : ground U ≤ H U :=
 
 variable {k l : Type*} [Field k] [Field l]
 
-/-- The polynomial relation of Lemma 2 of `notes/rational-curves.md`. One nonzero
-polynomial, nonzero on each vertical line, vanishes at some representatives of
-the transported classes for every pair of units summing to one. -/
+/-- The polynomial relation of Lemma 2 of `notes/rational-curves.md`. Each vertical
+specialization of the polynomial has a nonzero evaluation. For every pair of units summing
+to one, the polynomial vanishes at some representatives of the transported classes. -/
 def PhaseRelation (α : VQ k ≃ₗ[ℚ] VQ l) (i : l →+* D) : Prop :=
   ∃ F : MvPolynomial (Fin 2) l, F ≠ 0 ∧
     (∀ z : D, ∃ w : D, eval₂ i ![z, w] F ≠ 0) ∧

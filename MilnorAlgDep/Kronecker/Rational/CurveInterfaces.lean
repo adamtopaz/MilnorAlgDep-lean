@@ -85,9 +85,9 @@ structure Horizontal (ψ : VQ K ≃ₗ[ℚ] VQ L) where
     P.valuation g = 1 ∧
     ratCls (value P g) = push (algebraMap l P.ResidueField) (N • α (ratCls (e : k)))
 
-/-- The lifting condition of Lemmas 8 and 9 of `notes/rational-curves.md`: a target
-value `t` with both `t` and `1 - t` nonzero, representing the two source classes
-after accounting for the common scale `s`. -/
+/-- The lifting condition of Lemmas 8 and 9 of `notes/rational-curves.md`. The nonzero
+elements `t` and `1 - t` represent the two transported classes after accounting for the
+common scale `s`. -/
 def PairLift (ψ : VQ K ≃ₗ[ℚ] VQ L) (s : ℚ) (f : K) (t : L) : Prop :=
   t ≠ 0 ∧ t ≠ 1 ∧ ψ (ratCls f) = s • ratCls t ∧
     ψ (ratCls (1 - f)) = s • ratCls (1 - t)
