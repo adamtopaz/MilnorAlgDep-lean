@@ -447,6 +447,50 @@ theorem exists_ringEquiv_σ [Algebra.IsAlgebraic ℚ k] :
   refine ⟨ρ.symm, fun a ↦ ?_⟩
   rw [RingEquiv.symm_apply_eq, hρ, eq_comm, Equiv.symm_apply_eq, he]
 
+/-- Step 5 of the notes, for a given coordinate `y` with divisor `P_0 - P_∞` generating `l(s)`:
+there are a field isomorphism `σ : k ≃ l` and a generator `y'` of `l(s)` over `l` with
+`ψ [t - a] = c [y' - σ a]` and `ψ [a] = c [σ a]` for all `a ∈ k` (`y' = y / σ₀ 1`). -/
+theorem exists_coordinates_of_coord [Algebra.IsAlgebraic ℚ k]
+    (hadj : IntermediateField.adjoin l {y} = ⊤) :
+    ∃ (σ : k ≃+* l) (y' : RatFunc l), IntermediateField.adjoin l {y'} = ⊤ ∧
+      (∀ a : k, ψ (ratCls (RatFunc.X - RatFunc.C a)) =
+        C.weight • ratCls (y' - RatFunc.C (σ a))) ∧
+      ∀ a : k, ψ (ratCls (RatFunc.C a)) = C.weight • ratCls (RatFunc.C (σ a)) := by
+  obtain ⟨σ, hσ⟩ := C.exists_ringEquiv_σ hconst hy0 hyinf hyo
+  have hs0 := C.σ₀_one_ne_zero hconst hy0 hyinf hyo
+  refine ⟨σ, y / RatFunc.C (C.σ₀ y 1), ?_, fun a ↦ ?_, fun a ↦ ?_⟩
+  · refine top_le_iff.mp ?_
+    rw [← hadj]
+    refine IntermediateField.adjoin_simple_le_iff.mpr ?_
+    have := mul_mem (IntermediateField.mem_adjoin_simple_self l (y / RatFunc.C (C.σ₀ y 1)))
+      (C_mem_adjoin (y / RatFunc.C (C.σ₀ y 1)) (C.σ₀ y 1))
+    rwa [div_mul_cancel₀ _ (C_ne_zero hs0)] at this
+  · have hne : y - RatFunc.C (C.σ₀ y a) ≠ 0 := fun h ↦ by
+      have := (C.ord_coord_sub_valueAt hconst hy0 hyinf hyo a).2.1
+      rw [← σ₀, h, Place.ord_zero] at this
+      exact absurd this (by norm_num)
+    have e : y / RatFunc.C (C.σ₀ y 1) - RatFunc.C (σ a) =
+        (y - RatFunc.C (C.σ₀ y a)) / RatFunc.C (C.σ₀ y 1) := by
+      rw [hσ, map_div₀, sub_div]
+    rw [C.map_X_sub_C_eq, C.γ_eq hconst hy0 hyinf hyo, e, ratCls_div hne (C_ne_zero hs0),
+      smul_sub]
+    exact (sub_eq_add_neg _ _).symm
+  · rw [C.map_C_eq hconst hy0 hyinf hyo, hσ]
+
+omit hy0 hyinf hyo
+
+/-- **Step 5 of the notes** (coordinates): there are a field isomorphism `σ : k ≃ l` and a
+generator `y'` of `l(s)` over `l` with `ψ [t - a] = c [y' - σ a]` and `ψ [a] = c [σ a]` for all
+`a ∈ k`, where `c = C.weight`. -/
+theorem exists_coordinates [Algebra.IsAlgebraic ℚ k] :
+    ∃ (σ : k ≃+* l) (y' : RatFunc l), IntermediateField.adjoin l {y'} = ⊤ ∧
+      (∀ a : k, ψ (ratCls (RatFunc.X - RatFunc.C a)) =
+        C.weight • ratCls (y' - RatFunc.C (σ a))) ∧
+      ∀ a : k, ψ (ratCls (RatFunc.C a)) = C.weight • ratCls (RatFunc.C (σ a)) := by
+  obtain ⟨y, -, hy0, hyinf, hyo, hadj⟩ := exists_coordinate (C.degree_pt hconst 0)
+    (C.degree_pointInfty hconst) (C.pt_ne_pointInfty 0)
+  exact C.exists_coordinates_of_coord hconst hy0 hyinf hyo hadj
+
 end RatLocalCorrespondence
 
 end Kronecker
