@@ -62,8 +62,8 @@ with `φ₁` bijective, (A3) holds with `a, b`, (A4) is empty, but there is no e
 5. Lift (`GeneralC.degOne_cls_eq_of_proj`): `χ(x) = φ₁[x] - r[τx] ∈ C`; applying `φ` to
    `{x, 1 - x} = 0` with `τx ∉ l` and the tame symbol of a valuation trivial on `l`, positive on
    `τx`: only `r v(τx) ⊗ 𝔲(χ(1 - x))` survives, so `χ(1 - x) = 0`. Hence `χ = 0` off `k'`, and on
-   `k'` by `y = (yu)/u`. (In the blueprint this step is only needed in characteristic `0`, where
-   `C ≠ 0`; here `C ≠ 0` in every characteristic.) ∎
+   `k'` by `y = (yu)/u`. The kernel `C` is zero when `H' = lˣ` and can be nonzero in any
+   characteristic. ∎
 
 ## G2. Theorem D modulo subgroups (isomorphisms)
 
@@ -89,16 +89,17 @@ uniqueness in Theorem A; so `τ` is bijective. ∎
 
 *Both pairs of independent elements are needed in general*: the specialization example above is
 an isomorphism `MilnorKQ H ≅ MilnorKQ_κ(⊥)` with `k = K`; `L = κ` has two independent elements
-over `ℚ`, but `K^i ≇ κ`. (For `H = kˣ` the elements in `K` follow from those in `L`, as in
-`MilnorKRel.integralTheoremB`.)
+over `ℚ`, but `K^i ≇ κ`. In the characteristic-zero full-constants case `H = kˣ`, `H' = lˣ`,
+the proof of `MilnorKRel.integralTheoremB_of_general` obtains the independent pair in `K` from
+the pair in `L` using Theorem B.
 
 ## G3. Integral Milnor rings modulo subgroups
 
 **Theorem G3** (`MilnorKRel.integralTheorem_general`, `General/Integral.lean`). Hypotheses of G2,
 `p` the exponential characteristic, and
 
-* (ND) for every prime `ℓ ≠ p`, some `[y]`, `y ∈ L^×`, is not `ℓ[z]` in `VOf H'` (`L^×/sat H'` is
-  not `ℓ`-divisible);
+* (ND) for every prime `ℓ ≠ p`, there is a `y : Lˣ` with `∀ z : Lˣ, [y] ≠ ℓ • [z]` in `VOf H'`
+  (the group `Lˣ/sat H'` is not `ℓ`-divisible);
 * (P) every element of `sat H` (resp. `sat H'`) is a `p`-th power in `K` (resp. `L`). Empty in
   characteristic `0`; true for `H = μ(K)` (`exists_pow_ringExpChar_eq_of_mem_sat_torsion`) and for
   `H ≤ kˣ` with `k` perfect.
@@ -112,8 +113,11 @@ If `H'` is saturated: `τ₀⁻¹(H') = H` and `φ = τ₀_*` or `(-1)^deg ∘ �
 `H' = μ(L)`, `k = k₀`, `l = l₀` (`MilnorKRel.integralTheoremD_of_general`).
 `MilnorKRel.integralTheoremB` (characteristic `0`) is the case `H = kˣ`, `H' = lˣ`
 (`MilnorKRel.integralTheoremB_of_general`; the independent elements of `K` come from Theorem B).
-In characteristic `p` the case `H = kˣ` is covered only when `k` and `l` are perfect
-(`MilnorKRel.integralTheoremB_of_perfect`; for `H = kˣ`, (P) holds iff `k` is perfect).
+In characteristic `p`, `MilnorKRel.integralTheoremB_of_perfect` takes `H = kˣ`, `H' = lˣ`
+for perfect relatively algebraically closed subfields `k ⊆ K` and `l ⊆ L`. It assumes two
+elements of `K` algebraically independent over `k`, two of `L` algebraically independent over
+`l`, and that `Lˣ/lˣ` is not `ℓ`-divisible for any prime `ℓ ≠ p`. Perfection of the constant
+fields is equivalent to (P) in this full-constants case.
 
 *Proof.* `Φ = ratAlgEquiv φ`; G2 gives `τ`, `r` with `[ψx] = r[τx]` in `VOf H'^i`, `ψx` a
 representative of `φ₁[x]`. Then Steps 1-4 of Theorem Z2 (`notes/integral.md`) with `VOf ⊥` replaced

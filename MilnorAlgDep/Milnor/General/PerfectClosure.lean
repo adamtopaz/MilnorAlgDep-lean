@@ -16,7 +16,7 @@ use the saturation of the image of `H`, `satImage (algebraMap K M) H` (the eleme
 power of which comes from `H`). Then `VOf H → VOf (satImage _ H)` is bijective and
 `MilnorKQ H → MilnorKQ (satImage _ H)` is an isomorphism of graded `ℚ`-algebras
 (`MilnorKQ.perfectClosureSatEquiv`). For `H = ⊥` the subgroup `satImage _ ⊥` is the group of roots
-of unity of `M` (not `⊥`); `MilnorKQ.perfectClosureEquiv` is the version with `⊥` on both sides.
+of unity of `M`. The theorem `MilnorKQ.perfectClosureEquiv` is the version with `⊥` on both sides.
 
 ## Main definitions
 
@@ -215,6 +215,7 @@ theorem satImage_le_constUnits_perfectClosureIn [PerfectRing M p]
     exact algebraMap_mem_perfectClosureIn k M p (mem_constUnits_subfield.1 (hH hh))
   exact isAlgebraic_algebraMap (⟨_, hmem⟩ : perfectClosureIn k M p)
 
+-- TODO(move): belongs to `Foundations/PerfectClosure.lean`.
 /-- An element of `K` transcendental over `k` is not in `k^i`. -/
 theorem algebraMap_notMem_perfectClosureIn {x : K} (hx : Transcendental k x) :
     algebraMap K M x ∉ perfectClosureIn k M p := by

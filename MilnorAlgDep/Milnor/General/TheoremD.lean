@@ -99,6 +99,7 @@ theorem exists_vAlgIndep_of_surjective {H : Subgroup Kˣ} {l : Subfield L} {H' :
   rw [hv, VAlgIndep.smul_iff fun i ↦ Nat.cast_ne_zero.2 (hN i).ne', VAlgIndep.cls_iff]
   exact hy
 
+-- TODO(move): belongs to `Foundations/PerfectClosure.lean`.
 /-- Two elements of `L` algebraically independent over `l` stay algebraically independent over
 `l^i` in a perfect closure. -/
 theorem algebraicIndependent_perfectClosureIn {l : Subfield L} (M : Type*) [Field M]

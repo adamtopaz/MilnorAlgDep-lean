@@ -294,12 +294,15 @@ Then `r[τ xᵢ] = Nᵢ[yᵢ]`, so `τ x₀, τ x₁` are independent over `l`, 
 `τ = τ₀` is an isomorphism. The lattice lemma (b) gives `r = ±1`; `L^×/l^×` is torsion-free, so
 `φ₁[x] = [τ₀ x]^{±1}`. ∎
 
-The second pair of independent elements (in `K`) is not a hypothesis: it is transported from `L`
-by `τ`. Characteristic `0` is used because Theorem B needs `L` perfect. **Open:** a version in
-characteristic `p` (through perfect closures, as for Z2; the subfields `k`, `l` would have to be
-replaced by their perfect closures inside `K^i`, `L^i`). The general theorem G3 of
-`notes/general-constants.md` gives it when `k` and `l` are perfect, and contains T1 and T2 below
-as special cases.
+In characteristic `0` the proof transports the independent pair from `L` to `K` via `τ`.
+Characteristic `0` is used because Theorem B needs `L` perfect. In characteristic `p`,
+`MilnorKRel.integralTheoremB_of_perfect` assumes perfect relatively algebraically closed
+subfields `k ⊆ K` and `l ⊆ L`, two elements of `K` algebraically independent over `k`, two of
+`L` algebraically independent over `l`, and that `Lˣ/lˣ` is not `ℓ`-divisible for any prime
+`ℓ ≠ p`. It gives a field isomorphism `τ₀ : K ≅ L` with `τ₀(k) = l` such that
+`φ = τ₀_*` or `φ = (-1)^deg ∘ τ₀_*`. The case of imperfect constants in characteristic `p`
+remains open. The general theorem G3 of `notes/general-constants.md` also contains T1 and T2 as
+special cases.
 
 **4.4. Theorem T2 (integral Theorem D modulo roots of unity).** Under the hypotheses of Z2 (`K`,
 `L` with two elements algebraically independent over the prime field, (ND)), every graded ring

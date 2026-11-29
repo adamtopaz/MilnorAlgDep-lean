@@ -13,8 +13,8 @@ the blueprint. See `notes/general-constants.md`, Theorem G3.
 Let `K`, `L`, `k`, `l`, `H ≤ kˣ`, `H' ≤ lˣ` be as in `theoremD_general`, `p` the exponential
 characteristic, and `φ : K^M_*(K/H) ≃ K^M_*(L/H')` a graded ring isomorphism. Assume
 
-* (ND) for every prime `ℓ ≠ p`, `Lˣ/sat(H')` is not `ℓ`-divisible (in the form: some `[y]` is
-  not `ℓ • [z]` in `VOf H'`);
+* (ND) for every prime `ℓ ≠ p`, `Lˣ/sat(H')` is not `ℓ`-divisible, meaning there is a
+  `y : Lˣ` with `∀ z : Lˣ, [y] ≠ ℓ • [z]` in `VOf H'`;
 * (P) every element of `sat(H)` (resp. `sat(H')`) is a `p`-th power in `K` (resp. `L`). This is
   empty in characteristic `0`; it holds for the groups of roots of unity, and for `H' ≤ lˣ` with
   `l` perfect.
@@ -23,9 +23,10 @@ Then there are a field isomorphism `τ₀ : K ≃ L` with `τ₀⁻¹(sat H') = 
 that `φ {x} = {u_x · τ₀(x) ^ ε}` with `u_x ∈ sat(H')` (`integralTheorem_general`); if `H'` is
 saturated, `φ = τ₀_*` or `φ = (-1)^deg ∘ τ₀_*` (`integralTheorem_general_of_saturated`). This
 contains `MilnorKRel.integralTheoremD` (`integralTheoremD_of_general`, every characteristic) and
-`MilnorKRel.integralTheoremB` (`integralTheoremB_of_general`, characteristic `0`); in
-characteristic `p` the integral Theorem B follows for perfect `k`, `l`
-(`integralTheoremB_of_perfect`).
+`MilnorKRel.integralTheoremB` (`integralTheoremB_of_general`, characteristic `0`). In
+characteristic `p`, `integralTheoremB_of_perfect` treats perfect relatively algebraically closed
+subfields `k ⊆ K` and `l ⊆ L`, with two algebraically independent elements over the respective
+subfield in each of `K` and `L` and (ND) for `Lˣ/lˣ` at every prime `ℓ ≠ p`.
 
 ## Proof
 
@@ -439,8 +440,8 @@ Let `K`, `L` be fields, `k ⊆ K` and `l ⊆ L` relatively algebraically closed 
 `K` (resp. `L`) contains two elements algebraically independent over `k` (resp. `l`), and let
 `H ≤ kˣ`, `H' ≤ lˣ` be subgroups. Let `p` be the exponential characteristic. Assume
 
-* (ND) for every prime `ℓ ≠ p`, `Lˣ/sat(H')` is not `ℓ`-divisible: some `[y]` is not `ℓ • [z]`
-  in `VOf H' = (Lˣ/H') ⊗ ℚ`;
+* (ND) for every prime `ℓ ≠ p`, `Lˣ/sat(H')` is not `ℓ`-divisible, meaning there is a
+  `y : Lˣ` with `∀ z : Lˣ, [y] ≠ ℓ • [z]` in `VOf H' = (Lˣ/H') ⊗ ℚ`;
 * (P) every element of `Kˣ` (resp. `Lˣ`) with a positive power in `H` (resp. `H'`) is a `p`-th
   power in `K` (resp. `L`); this is empty in characteristic `0`.
 
@@ -586,6 +587,7 @@ section Torsion
 
 variable {F : Type*} [Field F]
 
+-- TODO(move): belongs to `Mathlib/RingTheory/RootsOfUnity/Basic.lean`.
 /-- Every root of unity of a field of exponential characteristic `p` is a `p`-th power (its order
 is prime to `p`). -/
 theorem exists_pow_eq_of_isOfFinOrder (p : ℕ) [hexp : ExpChar F p] {x : Fˣ}
@@ -685,7 +687,7 @@ theorem integralTheoremD_of_general
 the same hypotheses. The two elements of `K` algebraically independent over `k` required by
 `integralTheorem_general` are obtained from Theorem B as in the proof of
 `MilnorKRel.integralTheoremB`. -/
-theorem integralTheoremB_of_general [CharZero K] [CharZero L] {k : Subfield K} {l : Subfield L}
+theorem integralTheoremB_of_general {k : Subfield K} {l : Subfield L} [CharZero K] [CharZero L]
     (hk : ∀ x : K, IsAlgebraic k x → x ∈ k) (hl : ∀ x : L, IsAlgebraic l x → x ∈ l)
     (hL : ∃ y : Fin 2 → L, AlgebraicIndependent l y)
     (hND : ∀ ℓ : ℕ, ℓ.Prime → ∃ y : Lˣ, ∀ z : Lˣ, ((y / z ^ ℓ : Lˣ) : L) ∉ l)
@@ -760,9 +762,10 @@ theorem exists_pow_ringExpChar_eq_of_mem_sat_constUnits {F : Type*} [Field F] {k
 
 /-- **The integral form of Theorem B relative to the constants, in every characteristic, for
 perfect constant fields** (a special case of `integralTheorem_general`; not in the blueprint). Let
-`k ⊆ K`, `l ⊆ L` be perfect relatively algebraically closed subfields, each field containing two
-elements algebraically independent over its subfield, and assume (ND) for `Lˣ/lˣ` and primes
-`ℓ ≠ p`. Then every graded ring isomorphism `K^M_*(K/kˣ) ≃ K^M_*(L/lˣ)` is `τ₀_*` or
+`k ⊆ K`, `l ⊆ L` be perfect relatively algebraically closed subfields. Suppose `K` contains two
+elements algebraically independent over `k` and `L` contains two over `l`. Assume that for each
+prime `ℓ` with `(ℓ : L) ≠ 0`, there is a `y : Lˣ` with `∀ z : Lˣ, (y / z ^ ℓ : L) ∉ l`.
+Then every graded ring isomorphism `K^M_*(K/kˣ) ≃ K^M_*(L/lˣ)` is `τ₀_*` or
 `(-1)^deg ∘ τ₀_*` for a field isomorphism `τ₀ : K ≃ L` with `τ₀⁻¹(l) = k`. (For imperfect `k`, `l`
 in characteristic `p` this is open; see `notes/general-constants.md`.) -/
 theorem integralTheoremB_of_perfect {k : Subfield K} {l : Subfield L} [PerfectField k]
