@@ -140,6 +140,7 @@ theorem residueIn_cl (J : Subgroup lˣ) (p : Point l L) (x : Lˣ)
   let u : p.val.unitGroup := ⟨x, (p.val.mem_unitGroup_iff x).2 hx⟩
   rw [value_unit p u, cl_units, residueIn_unit, cl_units, VOf.proj_cls]
 
+-- TODO(move): relative form of the injectivity of the absolute push map.
 /-- The rational map on units induced by an embedding is injective when the target
 denominator is the image of the source denominator. -/
 theorem basePush_injective {F : Type*} [Field F] [Algebra l F] (J : Subgroup lˣ) :
@@ -172,6 +173,7 @@ private theorem unitPart_eq (J : Subgroup lˣ) (p : Point l L)
   simp only [map_smul, Tame.unitPartSub_cls_of_mem _ _ hx, LinearMap.comp_apply,
     VOf.proj_cls, residueIn_unit]
 
+-- TODO(move): relative form of the determinant in RationalGeneral.tame_symbol.
 /-- The local determinant factors through Milnor multiplication by contracting the
 relative tame symbol and applying the residue inclusion. -/
 theorem determinant (J : Subgroup lˣ) (p : Point l L) (d : RationalGeneral.Coordinate p) :
