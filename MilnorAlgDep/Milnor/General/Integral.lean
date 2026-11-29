@@ -423,4 +423,159 @@ theorem exists_restrict {ε : ℤˣ} (h : RelSub H' ψ τ (ε : ℚ))
 
 end GeneralIntegral
 
+/-! ### The theorem -/
+
+namespace MilnorKRel
+
+variable {K L : Type*} [Field K] [Field L]
+
+/-- **Integral Milnor rings modulo an arbitrary subgroup of constants** (integral form of the
+generalized Theorem D, `theoremD_general`; generalizes `MilnorKRel.integralTheoremB` and
+`MilnorKRel.integralTheoremD`; not in the blueprint).
+
+Let `K`, `L` be fields, `k ⊆ K` and `l ⊆ L` relatively algebraically closed subfields such that
+`K` (resp. `L`) contains two elements algebraically independent over `k` (resp. `l`), and let
+`H ≤ kˣ`, `H' ≤ lˣ` be subgroups. Let `p` be the exponential characteristic. Assume
+
+* (ND) for every prime `ℓ ≠ p`, `Lˣ/sat(H')` is not `ℓ`-divisible: some `[y]` is not `ℓ • [z]`
+  in `VOf H' = (Lˣ/H') ⊗ ℚ`;
+* (P) every element of `Kˣ` (resp. `Lˣ`) with a positive power in `H` (resp. `H'`) is a `p`-th
+  power in `K` (resp. `L`); this is empty in characteristic `0`.
+
+Then for every graded ring isomorphism `φ : K^M_*(K/H) ≃ K^M_*(L/H')` of integral Milnor rings
+there are a field isomorphism `τ₀ : K ≃ L` with `τ₀⁻¹(sat H') = sat H` and a sign `ε = ±1` such
+that `φ {x} = {u_x · τ₀(x) ^ ε}` for all `x ∈ Kˣ`, with `u_x ∈ sat(H')`: in degree one, `φ` is
+`τ₀^ε` up to `sat(H')/H'`. -/
+theorem integralTheorem_general
+    (k : Subfield K) (hk : ∀ x : K, IsAlgebraic k x → x ∈ k)
+    (hK : ∃ x : Fin 2 → K, AlgebraicIndependent k x) (H : Subgroup Kˣ) (hH : H ≤ constUnits k K)
+    (l : Subfield L) (hl : ∀ x : L, IsAlgebraic l x → x ∈ l)
+    (hL : ∃ y : Fin 2 → L, AlgebraicIndependent l y) (H' : Subgroup Lˣ)
+    (hH' : H' ≤ constUnits l L)
+    (hPK : ∀ x ∈ Subgroup.sat H, ∃ z : Kˣ, z ^ ringExpChar K = x)
+    (hPL : ∀ y ∈ Subgroup.sat H', ∃ z : Lˣ, z ^ ringExpChar L = y)
+    (hND : ∀ ℓ : ℕ, ℓ.Prime → (ℓ : L) ≠ 0 →
+      ∃ y : Lˣ, ∀ z : Lˣ, cls H' (.ofMul y) ≠ ℓ • cls H' (.ofMul z))
+    (φ : MilnorKRel H ≃+* MilnorKRel H') (hφ : IsGraded (φ : MilnorKRel H →+* MilnorKRel H')) :
+    ∃ (τ₀ : K ≃+* L) (ε : ℤˣ),
+      (Subgroup.sat H').comap (Units.map ((τ₀ : K →+* L) : K →* L)) = Subgroup.sat H ∧
+      ∀ x : Kˣ, ∃ u ∈ Subgroup.sat H', φ (ι H (.ofMul (x : Kˣ ⧸ H))) =
+        ι H' (.ofMul ((u * Units.map ((τ₀ : K →+* L) : K →* L) x ^ (ε : ℤ) : Lˣ) : Lˣ ⧸ H')) := by
+  -- Step 1: the rationalization `Φ` and the representatives `ψ x` of `φ₁ [x]`
+  set Φ := ratAlgEquiv φ with hΦdef
+  have hΦ : MilnorKQ.IsGraded Φ.toAlgHom := isGraded_ratAlgEquiv hφ
+  let ψ : Kˣ → Lˣ := fun x ↦ (degOneEquiv φ hφ (x : Kˣ ⧸ H)).out
+  have hψmk (x : Kˣ) : ((ψ x : Lˣ) : Lˣ ⧸ H') = degOneEquiv φ hφ (x : Kˣ ⧸ H) :=
+    QuotientGroup.out_eq' _
+  have hΦx (x : Kˣ) : MilnorKQ.degOne Φ.toAlgHom (cls H (.ofMul x)) = cls H' (.ofMul (ψ x)) := by
+    rw [degOne_ratAlgEquiv_cls hφ, ← hψmk, VOf.ofQuot_mk]
+  have hψ : ∀ y : Lˣ, ∃ x : Kˣ, cls H' (.ofMul (ψ x)) = cls H' (.ofMul y) := by
+    intro y
+    obtain ⟨q, hq⟩ := (degOneEquiv φ hφ).surjective (y : Lˣ ⧸ H')
+    induction q using QuotientGroup.induction_on with
+    | H x => exact ⟨x, by rw [← VOf.ofQuot_mk, ← VOf.ofQuot_mk, hψmk, hq]⟩
+  have hψinj : ∀ x : Kˣ, cls H' (.ofMul (ψ x)) = 0 → cls H (.ofMul x) = 0 := by
+    intro x hx
+    rw [← hΦx, ← map_zero (MilnorKQ.degOne Φ.toAlgHom)] at hx
+    exact (MilnorKQ.degOne_bijective Φ hΦ).1 hx
+  -- Step 2: the generalized Theorem D for perfect closures inside algebraic closures
+  let Ki := perfectClosure K (AlgebraicClosure K)
+  let Li := perfectClosure L (AlgebraicClosure L)
+  obtain ⟨τ, r, -, hr, hdeg, -⟩ :=
+    theoremD_general k hk hK H hH l hl hL H' hH' Φ hΦ (ringExpChar K) Ki (ringExpChar L) Li
+  have hrel : GeneralIntegral.RelSub H' ψ τ r := fun x ↦ by
+    have hx := hdeg x
+    rw [hΦx, mapRingHom_cls] at hx
+    exact hx
+  -- the exponential characteristics agree, since `K^i ≅ L^i`
+  have hp : ringExpChar K = ringExpChar L := by
+    have : ExpChar Li (ringExpChar K) :=
+      expChar_of_injective_ringHom (τ : Ki →+* Li).injective _
+    exact ExpChar.eq this inferInstance
+  have : ExpChar Ki (ringExpChar L) := hp ▸ (inferInstance : ExpChar Ki (ringExpChar K))
+  have : IsPRadical (algebraMap K Ki) (ringExpChar L) :=
+    hp ▸ (inferInstance : IsPRadical (algebraMap K Ki) (ringExpChar K))
+  -- (P) on the perfect closures
+  have hPK' : ∀ u ∈ satImage (algebraMap K Ki) H,
+      ∃ z : Kˣ, Units.map (algebraMap K Ki : K →* Ki) z = u :=
+    fun u hu ↦ exists_units_map_eq_of_mem_satImage K Ki (ringExpChar L) (hp ▸ hPK) hu
+  have hPL' : ∀ u ∈ satImage (algebraMap L Li) H',
+      ∃ z : Lˣ, Units.map (algebraMap L Li : L →* Li) z = u :=
+    fun u hu ↦ exists_units_map_eq_of_mem_satImage L Li (ringExpChar L) hPL hu
+  -- Step 3: the steps of Theorem Z2
+  obtain ⟨ε, m, hεm⟩ :=
+    GeneralIntegral.exists_eq_sign_mul_zpow (p := ringExpChar L) hrel hψ hr hND
+  obtain ⟨τ', hτ'⟩ := GeneralIntegral.exists_relSub_sign (p := ringExpChar L) hrel hεm
+  obtain ⟨τ₀, -, hτ₀⟩ :=
+    GeneralIntegral.exists_restrict (p := ringExpChar L) hτ' hψ hψinj hPK' hPL'
+  have hφx (x : Kˣ) : φ (ι H (.ofMul (x : Kˣ ⧸ H))) = ι H' (.ofMul ((ψ x : Lˣ) : Lˣ ⧸ H')) := by
+    rw [apply_ι_ofMul φ hφ, hψmk]
+  refine ⟨τ₀, ε, ?_, fun x ↦ ⟨_, hτ₀ x, by rw [hφx, div_mul_cancel]⟩⟩
+  -- `τ₀⁻¹(sat H') = sat H`
+  ext x
+  rw [Subgroup.mem_comap]
+  set t := Units.map ((τ₀ : K →+* L) : K →* L) x
+  have hu := hτ₀ x
+  constructor
+  · intro ht
+    have hψx : ψ x ∈ Subgroup.sat H' := by
+      rw [← div_mul_cancel (ψ x) (t ^ (ε : ℤ))]
+      exact (Subgroup.sat H').mul_mem hu ((Subgroup.sat H').zpow_mem ht _)
+    rw [← cls_eq_zero_iff_mem_sat]
+    exact hψinj x ((cls_eq_zero_iff_mem_sat _).2 hψx)
+  · intro hx
+    have h0 : cls H' (.ofMul (ψ x)) = 0 := by
+      rw [← hΦx, (cls_eq_zero_iff_mem_sat x).2 hx, map_zero]
+    have hψx := (cls_eq_zero_iff_mem_sat _).1 h0
+    have htε : t ^ (ε : ℤ) ∈ Subgroup.sat H' := by
+      rw [← div_div_cancel (ψ x) (t ^ (ε : ℤ))]
+      exact (Subgroup.sat H').div_mem hψx hu
+    have htt : t = (t ^ (ε : ℤ)) ^ (ε : ℤ) := by
+      rw [← zpow_mul, ← Units.val_mul, Int.units_mul_self, Units.val_one, zpow_one]
+    rw [htt]
+    exact (Subgroup.sat H').zpow_mem htε _
+
+/-- **Integral Milnor rings modulo a saturated subgroup of constants** (generalizes
+`MilnorKRel.integralTheoremB` and `MilnorKRel.integralTheoremD`; not in the blueprint). Under the
+hypotheses of `integralTheorem_general`, if moreover `H'` is saturated in `Lˣ` (`y ^ n ∈ H'` with
+`n > 0` implies `y ∈ H'`), then `τ₀⁻¹(H') = H` and `φ = τ₀_*` or `φ = (-1)^deg ∘ τ₀_*`. -/
+theorem integralTheorem_general_of_saturated
+    (k : Subfield K) (hk : ∀ x : K, IsAlgebraic k x → x ∈ k)
+    (hK : ∃ x : Fin 2 → K, AlgebraicIndependent k x) (H : Subgroup Kˣ) (hH : H ≤ constUnits k K)
+    (l : Subfield L) (hl : ∀ x : L, IsAlgebraic l x → x ∈ l)
+    (hL : ∃ y : Fin 2 → L, AlgebraicIndependent l y) (H' : Subgroup Lˣ)
+    (hH' : H' ≤ constUnits l L) (hsat : ∀ (y : Lˣ) (n : ℕ), 0 < n → y ^ n ∈ H' → y ∈ H')
+    (hPK : ∀ x ∈ Subgroup.sat H, ∃ z : Kˣ, z ^ ringExpChar K = x)
+    (hPL : ∀ y ∈ Subgroup.sat H', ∃ z : Lˣ, z ^ ringExpChar L = y)
+    (hND : ∀ ℓ : ℕ, ℓ.Prime → (ℓ : L) ≠ 0 →
+      ∃ y : Lˣ, ∀ z : Lˣ, cls H' (.ofMul y) ≠ ℓ • cls H' (.ofMul z))
+    (φ : MilnorKRel H ≃+* MilnorKRel H') (hφ : IsGraded (φ : MilnorKRel H →+* MilnorKRel H')) :
+    ∃ (τ₀ : K ≃+* L) (h : H'.comap (Units.map ((τ₀ : K →+* L) : K →* L)) = H),
+      φ = mapEquiv τ₀ h ∨ φ = (mapEquiv τ₀ h).trans (negDeg H') := by
+  obtain ⟨τ₀, ε, hcomap, hφx⟩ :=
+    integralTheorem_general k hk hK H hH l hl hL H' hH' hPK hPL hND φ hφ
+  have hsatH' : Subgroup.sat H' = H' :=
+    le_antisymm (fun y ⟨n, hn, hy⟩ ↦ hsat y n hn hy) (Subgroup.le_sat H')
+  -- in degree one, `φ [x] = [τ₀ x] ^ ε`
+  have hφx' (x : Kˣ) : φ (ι H (.ofMul (x : Kˣ ⧸ H))) =
+      ι H' (.ofMul ((Units.map ((τ₀ : K →+* L) : K →* L) x ^ (ε : ℤ) : Lˣ) : Lˣ ⧸ H')) := by
+    obtain ⟨u, hu, hx⟩ := hφx x
+    rw [hx, QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff u).2 (hsatH' ▸ hu), one_mul]
+  -- `H` is saturated
+  have hsatH : Subgroup.sat H = H := by
+    refine le_antisymm (fun x hx ↦ ?_) (Subgroup.le_sat H)
+    have ht : Units.map ((τ₀ : K →+* L) : K →* L) x ∈ H' := by
+      rw [← hsatH', ← Subgroup.mem_comap, hcomap]
+      exact hx
+    have h1 : φ (ι H (.ofMul (x : Kˣ ⧸ H))) = φ 0 := by
+      rw [hφx', (QuotientGroup.eq_one_iff _).2 (H'.zpow_mem ht _), ofMul_one, map_zero, map_zero]
+    have h2 := (ι_injective H) ((φ.injective h1).trans (map_zero _).symm)
+    rw [← ofMul_one] at h2
+    exact (QuotientGroup.eq_one_iff x).1 (Additive.ofMul.injective h2)
+  have h : H'.comap (Units.map ((τ₀ : K →+* L) : K →* L)) = H := by
+    rw [← hsatH, ← hcomap, hsatH']
+  exact ⟨τ₀, h, eq_mapEquiv_or_of_apply_ι h (ε := ε) hφx'⟩
+
+end MilnorKRel
+
 end MilnorAlgDep
