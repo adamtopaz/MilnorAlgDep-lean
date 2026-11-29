@@ -7,8 +7,7 @@ public import Mathlib.RingTheory.RamificationInertia.Basic
 /-!
 # Number-field coordinates
 
-Product formula, height normalization and recognition of coordinate images, from Lemmas 1 and 6 of
-`notes/heights.md`.
+Logarithmic coordinates and the height in Blueprint Lemma 13.1 and Theorem 13.6.
 -/
 
 @[expose] public section
@@ -163,7 +162,7 @@ end Extension
 end Coordinates
 
 /-- The absolute logarithmic height equals the ambient logarithmic sum divided by the degree of
-the number field. Part of Lemma 1 of `notes/heights.md` (package W2). -/
+the number field. Part of Blueprint Lemma 13.1. -/
 theorem abs_height_eq (x : K) :
     NumberField.absLogHeight₁ x = Height.logHeight₁ x / Module.finrank ℚ K := by
   classical
@@ -184,7 +183,7 @@ theorem abs_height_eq (x : K) :
   field_simp
 
 /-- The height of a quotient class is the absolute logarithmic height of any representative.
-Part of Lemma 1 of `notes/heights.md` (package W2). -/
+Part of Blueprint Lemma 13.1. -/
 theorem height_mk {H : Subgroup Kˣ} (hH : H ≤ Mu K) (x : Kˣ) :
     height K hH (x : Kˣ ⧸ H) = NumberField.absLogHeight₁ (x : K) := by
   let y : Kˣ := (x : Kˣ ⧸ H).out
@@ -233,7 +232,7 @@ private theorem finiteSupport_coord (x : Kˣ) :
 end Coordinates
 
 /-- The logarithmic coordinates have finite support and sum to zero by the product formula. Part
-of Lemma 1 of `notes/heights.md` (package W2). -/
+of Blueprint Lemma 13.1. -/
 theorem coord_support_sum (x : Kˣ) :
     (Function.support (coord K x)).Finite ∧ ∑ᶠ v, coord K x v = 0 := by
   classical
@@ -261,7 +260,7 @@ theorem coord_support_sum (x : Kˣ) :
 variable {K}
 
 /-- The primitive finite order is surjective and its negative times the positive local weight
-gives the normalized logarithm. Part of Lemma 6 of `notes/heights.md` (package W2). -/
+gives the normalized logarithm. Part of Blueprint Theorem 13.6. -/
 theorem finite_coord (v : FinitePlace K) :
     Function.Surjective (ordAt v) ∧ 0 < weight v ∧
     ∀ x, coord K x (.inl v) = -(ordAt v x : ℝ) * weight v := by
@@ -282,8 +281,8 @@ theorem finite_coord (v : FinitePlace K) :
       neg_neg, weight]
     exact mul_div_assoc ..
 
-/-- At each infinite place the logarithmic coordinate has dense image. Part of Lemma 6 of
-`notes/heights.md` (package W2). -/
+/-- At each infinite place the logarithmic coordinate has dense image. Part of Blueprint Theorem
+13.6. -/
 theorem infinite_coord (w : InfinitePlace K) :
     DenseRange (fun x : Kˣ ↦ coord K x (.inr w)) := by
   intro y
@@ -310,7 +309,7 @@ theorem infinite_coord (w : InfinitePlace K) :
     abs_of_pos hq₀, f, a]
   ring
 
-/-- The set of all places of a number field is infinite. Part of Lemma 6 of `notes/heights.md`
+/-- The set of all places of a number field is infinite. Part of Blueprint Theorem 13.6
 (package W2). -/
 theorem places_infinite : Infinite (Places K) := by
   classical

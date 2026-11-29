@@ -11,7 +11,7 @@ public import TauCeti.RingTheory.AlgebraicIndependent.TranscendenceBasis
 /-!
 # Characteristic-zero dimension split and uniqueness
 
-The dimension and uniqueness arguments from §§11 and 12 of `notes/rational-general.md`.
+The dimension and uniqueness arguments for Blueprint Theorems 12.1 and 12.6.
 -/
 
 @[expose] public section
@@ -30,13 +30,13 @@ private theorem dimension_algebraicIndependent_bot_iff {ι : Type*} {x : ι → 
   algebraicIndependent_ringHom_iff_of_comp_eq (Subfield.botEquivRat K).symm (RingHom.id K)
     Function.injective_id (Subsingleton.elim _ _)
 
-/-- §1 of `notes/rational-general.md` (WP6). Passing to the full constants preserves
+/-- Setup for Blueprint Theorem 12.1. Passing to the full constants preserves
 transcendence degree one. -/
 theorem full_constants_trdeg (hK : Algebra.trdeg ℚ K = 1) :
     Algebra.trdeg (algebraicClosure ℚ K) K = 1 := by
   rwa [TauCeti.trdeg_eq_of_isAlgebraic_base (R := ℚ)]
 
-/-- §11 of `notes/rational-general.md` (WP6). In positive transcendence degree, the scaled Milnor
+/-- Blueprint Theorems 12.1 and 12.6. In positive transcendence degree, the scaled Milnor
 map determines both its scale and its field isomorphism. -/
 theorem eq_of_degScale_comp_map_eq_charZero (hL : ¬ Algebra.IsAlgebraic ℚ L)
     {τ τ' : K ≃+* L} {r r' : ℚ} (hr : r ≠ 0)
@@ -87,7 +87,7 @@ theorem eq_of_degScale_comp_map_eq_charZero (hL : ¬ Algebra.IsAlgebraic ℚ L)
   refine ⟨RingEquiv.ext fun x ↦ ?_, rfl⟩
   simpa [ρ] using (hρid (τ x)).symm
 
-/-- §12 of `notes/rational-general.md` (WP6). A nonalgebraic characteristic-zero field has
+/-- Blueprint Theorem 12.6. A nonalgebraic characteristic-zero field has
 transcendence degree one or admits an independent pair. -/
 theorem one_or_independent (hK : ¬ Algebra.IsAlgebraic ℚ K) :
     Algebra.trdeg ℚ K = 1 ∨ ∃ x : Fin 2 → K, AlgebraicIndependent (⊥ : Subfield K) x := by
@@ -103,7 +103,7 @@ theorem one_or_independent (hK : ¬ Algebra.IsAlgebraic ℚ K) :
   obtain ⟨e⟩ : Nonempty (Fin 2 ↪ s) := Cardinal.lift_mk_le'.mp (by simpa using htwo)
   exact ⟨Subtype.val ∘ e, dimension_algebraicIndependent_bot_iff.mpr (hs.1.comp e e.injective)⟩
 
-/-- §12 of `notes/rational-general.md` (WP6). There is no graded equivalence from the
+/-- Blueprint Theorem 12.6. There is no graded equivalence from the
 one-variable case to a field with an independent pair. -/
 theorem no_gradedEquiv_one_high (hK : Algebra.trdeg ℚ K = 1)
     (hL : ∃ x : Fin 2 → L, AlgebraicIndependent (⊥ : Subfield L) x) :
@@ -145,7 +145,7 @@ theorem no_gradedEquiv_one_high (hK : Algebra.trdeg ℚ K = 1)
   simp only [hK, Cardinal.mk_fin, Cardinal.lift_natCast, Cardinal.lift_one] at htwo
   norm_cast at htwo
 
-/-- §12 of `notes/rational-general.md` (WP6). With independent pairs on both sides, Theorem D
+/-- Blueprint Theorem 12.6. With independent pairs on both sides, Theorem D
 gives the field isomorphism and scale on the fields themselves. -/
 theorem exists_eq_degScale_comp_map_high
     (hK : ∃ x : Fin 2 → K, AlgebraicIndependent (⊥ : Subfield K) x)

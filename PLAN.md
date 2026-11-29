@@ -85,7 +85,7 @@ Once WP0 is merged, the following may only change with the supervisor's approval
   a perfect closure of `L`.
 - Characteristic p code uses `(p : ℕ) [Fact p.Prime] [CharP L p]` and `Γ = ℤ`.
 
-### Number fields: Milnor rings with a height
+### Number fields: Milnor rings with a height (Section 13)
 
 For number fields `K` and `L`, an isomorphism of their multiplicative groups modulo all
 roots of unity that scales the normalized absolute logarithmic height by a given positive
@@ -114,7 +114,7 @@ Rational degree-two vanishing is formalized for `ℚ` and for `ℚ(i)`
 
 [Module guide and proof map](MilnorAlgDep/Heights/README.md)
 
-## The Kronecker programme (blueprint Sections 9–11)
+## The Kronecker programme (blueprint Sections 9–12)
 
 Theorem D does not cover fields of transcendence degree one over `ℚ` (Kronecker dimension two).
 Section 9 treats integral reconstruction for curves independently of Theorems A–D.
@@ -168,10 +168,11 @@ Function field theory comes from Tau Ceti.
   relative algebraic closure of `D(M)`, where `M` consists of germs of sequences of roots of unity.
   The polynomial-pair lemma uses Theorem A on ultrapowers (`Kronecker/PolynomialPair.lean`).
   [Proof and Lean declarations](notes/rational-curves.md)
-- *Rational coefficients in characteristic zero* (`Kronecker/Rational/General/`): for any two
-  characteristic-zero fields not algebraic over `ℚ`, every graded `ℚ`-algebra isomorphism of
-  their absolute rational Milnor rings is `r^deg ∘ τ_*` for a unique pair consisting of a
-  field isomorphism `τ` and a nonzero rational scale `r`. No finite generation is required.
+- *Rational coefficients in characteristic zero* (Section 12, `Kronecker/Rational/General/`):
+  For any two characteristic-zero fields not algebraic over `ℚ`, every graded `ℚ`-algebra
+  isomorphism of their absolute rational Milnor rings is `r^deg ∘ τ_*` for a unique pair
+  consisting of a field isomorphism `τ` and a nonzero rational scale `r`. No finite generation
+  is required.
   `MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne` treats transcendence degree one, and
   `MilnorKQ.existsUnique_eq_degScale_comp_map_charZero` combines it with Blueprint Theorem D
   and the exclusion of mixed transcendence degrees.
@@ -217,7 +218,9 @@ are written arguments outside the Lean formalization.
   Their constant fields differ. Nonisomorphic perfect fields of transcendence degree one over
   `𝔽_p` can have isomorphic absolute integral Milnor rings. Which restrictions on the fields,
   or which additional data, suffice for reconstruction?
-  [Theorem 2.3](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/milnorktheoryforms.pdf#page=8)
+  For the rational-function-field computation, see Milnor, *Algebraic K-theory and quadratic
+  forms*, [Theorem 2.3][milnor-rational-function-field].
+  [Written counterexamples](notes/reconstruction-counterexamples.md)
 - **Homomorphisms.** Theorems B and C treat graded homomorphisms that are injective in
   degree one and have two algebraically independent degree-one values, under their stated
   hypotheses. In transcendence degree one, injectivity in degree one is insufficient.
@@ -238,6 +241,8 @@ are written arguments outside the Lean formalization.
 The rescaling example for `ℚ̄(t)` in Remark 9.29 has no Lean counterpart. The written
 calculation rules out naive rational reconstruction with all constants divided out over an
 algebraically closed constant field. [Calculation](notes/relative-curves.md)
+
+[milnor-rational-function-field]: https://doi.org/10.1007/BF01425486
 
 The working notes `notes/kronecker.tex` are on the branch `kronecker`.
 

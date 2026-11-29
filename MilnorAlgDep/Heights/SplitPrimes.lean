@@ -9,7 +9,7 @@ public import MilnorAlgDep.Heights.PrimePlaces
 /-!
 # Completely split primes
 
-The common Galois field and the supply of split primes (Lemma 7 of `notes/heights.md`).
+The common normal field and its split primes (Blueprint Lemma 13.9).
 -/
 
 @[expose] public section
@@ -22,7 +22,7 @@ open NumberField Polynomial
 open scoped IntermediateField NumberField nonZeroDivisors
 
 /-- Infinitely many rational primes divide nonzero values of a nonconstant integer polynomial.
-Part of Lemma 7 of `notes/heights.md` (package W4). -/
+Part of Blueprint Lemma 13.9. -/
 theorem prime_values (P : Polynomial ℤ) (hd : 0 < P.natDegree) :
     {p : ℕ | p.Prime ∧ ∃ n : ℤ, P.eval n ≠ 0 ∧ (p : ℤ) ∣ P.eval n}.Infinite := by
   classical
@@ -164,7 +164,7 @@ private theorem norm_eq_prime_of_dvd_value [IsGalois ℚ N] (θ : 𝓞 N) {p : �
 end SplitPrimes
 
 /-- A finite Galois extension of the rationals has infinitely many completely split primes. Part
-of Lemma 7 of `notes/heights.md` (package W4). -/
+of Blueprint Lemma 13.9. -/
 theorem infinite_split (N : Type*) [Field N] [NumberField N] [IsGalois ℚ N] :
     {p : ℕ | Split N p}.Infinite := by
   obtain ⟨θ, hθ⟩ := SplitPrimes.exists_integral_primitive (N := N)
@@ -195,7 +195,7 @@ private theorem nonempty_algHom_of_splits {K E : Type*} [Field K] [NumberField K
 end SplitPrimes
 
 /-- Two number fields embed into a common finite Galois extension of the rationals, with a
-carrier in `Type`. Part of Lemma 7 of `notes/heights.md` (package W4). -/
+carrier in `Type`. Part of Blueprint Lemma 13.9. -/
 theorem common_normal (K L : Type*) [Field K] [NumberField K] [Field L] [NumberField L] :
     ∃ (N : Type) (_ : Field N) (_ : NumberField N), IsGalois ℚ N ∧
       Nonempty (K →ₐ[ℚ] N) ∧ Nonempty (L →ₐ[ℚ] N) := by

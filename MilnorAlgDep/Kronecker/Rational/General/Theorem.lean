@@ -11,7 +11,7 @@ public import MilnorAlgDep.Kronecker.Rational.PhaseConstants
 /-!
 # Rational reconstruction in transcendence degree one
 
-Gluing and the conclusion of §§10 and 11 of `notes/rational-general.md`.
+Gluing and the conclusion of Blueprint Theorem 12.1.
 -/
 
 @[expose] public section
@@ -27,8 +27,11 @@ variable [Algebra k K] [Algebra l L]
 
 variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
-/-- §10 of `notes/rational-general.md` (WP7). A positive scale on constants gives a field
-isomorphism inducing the entire degree-one map. -/
+/-- Part of the proof of Blueprint Theorem 12.1. For extensions of transcendence degree
+one with relatively algebraically closed bases, suppose a horizontal correspondence has
+constant action given by a field isomorphism of the bases times a positive scale. If the
+target base is algebraic over `ℚ` in characteristic zero, the degree-one map is induced by
+a field isomorphism times the same scale. -/
 theorem positive_lift [CharZero l] [Algebra.IsAlgebraic ℚ l]
     (hK : Algebra.trdeg k K = 1) (hL : Algebra.trdeg l L = 1)
     (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
@@ -117,7 +120,7 @@ variable {K L : Type*} [Field K] [Field L] [CharZero K] [CharZero L]
 degree `d` by multiplication by `r^d`. The fields need not be finitely generated, even over
 their full constant fields.
 
-This theorem is outside the blueprint. It is Target A of `notes/rational-general.md`. -/
+Blueprint Theorem 12.1. -/
 theorem existsUnique_eq_degScale_comp_map_trdegOne
     (hK : Algebra.trdeg ℚ K = 1) (hL : Algebra.trdeg ℚ L = 1)
     (φ : MilnorKQ (⊥ : Subgroup Kˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ))

@@ -5,7 +5,7 @@ public import MilnorAlgDep.Kronecker.Rational.General.Interfaces
 /-!
 # Specialization by eventual regularity
 
-Evaluation into an ultrapower in §6 of `notes/rational-general.md`.
+Evaluation into an ultrapower in Blueprint Lemma 12.4.
 -/
 
 @[expose] public section
@@ -18,7 +18,7 @@ open Filter RationalCurve
 
 variable {l L : Type*} [Field l] [Field L] [Algebra l L]
 
-/-- §6 of `notes/rational-general.md` (WP4). Eventual regularity for each input makes evaluation
+/-- Blueprint Lemma 12.4. Eventual regularity for each input makes evaluation
 a field embedding over the diagonal constants. -/
 theorem specialize_of_eventually_mem (U : Ultrafilter ℕ) (P : ℕ → Point l L)
     (reg : ∀ z : L, ∀ᶠ n in (U : Filter ℕ), z ∈ (P n).val)

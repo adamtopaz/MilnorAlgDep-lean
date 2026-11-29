@@ -6,7 +6,7 @@ public import MilnorAlgDep.Kronecker.Integral.Relative.Tame
 /-!
 # The relative tame test for principal units
 
-The integral principal-unit test for relative Milnor rings (Lemma 9 of `notes/heights.md`).
+The integral principal-unit test for relative Milnor rings (Blueprint Lemma 13.11).
 -/
 
 @[expose] public section
@@ -104,7 +104,7 @@ end TameUnits
 
 /-- For surjective discrete valuations and subgroups of their valuation units, a graded integral
 isomorphism matching primitive orders up to sign transports the quotient image of the
-principal units onto its counterpart. Part of Lemma 9 of `notes/heights.md` (package W6). -/
+principal units onto its counterpart. Part of Blueprint Lemma 13.11. -/
 theorem tame_first_units (v : Valuation F ℤᵐ⁰) (w : Valuation E ℤᵐ⁰)
     (hv : Function.Surjective v) (hw : Function.Surjective w)
     (hB : B ≤ v.valuationSubring.unitGroup) (hC : C ≤ w.valuationSubring.unitGroup)

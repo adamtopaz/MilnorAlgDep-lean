@@ -497,8 +497,8 @@ None.
      (this needs the extension of homomorphisms from `Rˣ / (1 + 𝔪)` to `Kˣ`);
    * `KeyClaim K Λ` for every `Λ` when `char K = 0` and `trdeg_ℚ K ≤ 1` (expected from the previous
      item and Abhyankar's inequality);
-   * case (I) uniqueness (a coarsest compatible ring with `Δ(Rˣ)` on a line, via
-     `exists_mul_of_not_le`);
+   * determine whether case (I) has a coarsest compatible valuation ring `R` for which the
+     span of `Δ(Rˣ)` has dimension at most one, using `exists_mul_of_not_le`;
    * coefficients of characteristic `2` (case (II) is expected to go through with `Δ(-1) = 0`;
      case (I) would use `RigidElementsGeneral.lean`);
    * `theorem_3_1`, `proposition_3_7`, `exists_valuationSubring_of_tame` restated for `Λ`
