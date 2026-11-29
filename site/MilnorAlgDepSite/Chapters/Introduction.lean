@@ -111,7 +111,7 @@ perfect).
 
 For function fields of transcendence degree at least $`2` over algebraically closed fields, a
 statement of this kind is due to {citet Bib.BT}[].
-Theorem A has no assumption on the fields, and its proof is different.
+Theorem A does not require finite generation over an algebraically closed base.
 
 # Statements for Milnor K-theory
 %%%
@@ -127,10 +127,9 @@ $`\Kr_1(K|k) = V_{K|k}`.
 A field embedding $`\tau \colon K \to L` with $`\tau(k) \subset l` induces
 $`\tau_* \colon \Kr_*(K|k) \to \Kr_*(L|l)`, and for $`r \in \QQ^\times` we write $`r^{\deg}` for
 the automorphism of a graded $`\QQ`-algebra which is multiplication by $`r^n` in degree $`n`.
-To keep the statements simple, the fields in Theorems B–D are perfect; this is harmless, because
-$`\Kr_*` does not change under purely inseparable extensions.
-(The formal statements of Theorems B and C only assume $`L` perfect, and Theorem D is stated for
-arbitrary fields.)
+The written versions of Theorems B and C take both fields perfect.
+The Lean statements require perfection of $`L` alone. Theorem D compares the perfect closures
+of arbitrary $`K` and $`L`.
 
 In Lean, $`\Kr_*(L|l)` is {name}`MilnorKQ` `(constUnits l L)`, the tensor algebra
 over $`\QQ` of $`V_{L|l}` modulo the Steinberg relations, and $`\Kr_*(L)` is
@@ -285,11 +284,11 @@ ramification. In the formalization it comes from the Tau Ceti library ({cref "ss
 {ref "sec:rationalcurves"}[Chapter 10] also uses ultrapowers, finite separable extensions and
 the norm of algebraic integers.
 
-Gauss' lemma, unique factorization and the norm are needed only in positive characteristic
-({cref "lem:sepcrit"}[] and {cref "prop:rational"}[]).
-The formal proofs use the norm, but neither Gauss' lemma nor unique factorization: Lemma 3.1 is
-replaced by a criterion with differentials ({cref "ss:sepcrit"}[]), and in
-{cref "prop:rational"}[] the order at $`s` of a rational function is replaced by its degree
+{cref "prop:rational"}[] uses a norm in the positive-characteristic argument.
+{cref "lem:phasescales"}[] also uses the norm of a nonzero algebraic integer in
+characteristic zero.
+The formal proof of Theorem A replaces Lemma 3.1 by a criterion with differentials
+({cref "ss:sepcrit"}[]) and uses the degree of a rational function in {cref "prop:rational"}[]
 ({ref "ss:stepCP"}[Section 6.6.2]).
 The blueprint also uses Gauss' lemma in the proof of the eigenvalue lemma ({cref "lem:R"}[]) and a
 discrete valuation in the proof of (S3) ({cref "lem:standard"}[]); the formal proofs avoid both.
@@ -307,11 +306,12 @@ tag := "ss:status"
 The blueprint is an unrefereed working draft.
 The statements go beyond the literature cited (in the transcendence degree, and in allowing
 non-surjective homomorphisms), so it should be read as a detailed proposal for a proof.
-Theorems A–D, as stated there, are machine-checked, and the formal proofs follow the blueprint,
-with some simplifications which are recorded where they occur.
-Lemma 3.1 is not formalized (a criterion in terms of differentials is used instead), and
-Lemmas A.1–A.5 of {ref "sec:app"}[Appendix A] are formalized but not used in the proofs of the
-theorems.
+Lean checks the reconstruction theorems and the component results identified in
+{ref "sec:formalization"}[Chapter 12]. Some of the written proofs use alternative arguments.
+Lean replaces Lemma 3.1 by a differential criterion. Lemmas A.1–A.5 of
+{ref "sec:app"}[Appendix A] are formalized as auxiliary results.
+The rescaling example in {cref "rem:notcovered"}[] is a written calculation.
+[Calculation](https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/relative-curves.md)
 An earlier version of the blueprint required three independent elements in (A3) when
 $`\chr L > 0`, and proved {cref "prop:levels"}[] with the lemmas that are now in the appendix;
 the formalization first followed that version, and then the present proof, which is shorter and
@@ -385,16 +385,12 @@ Lemmas {cref "lem:small"}[6.2]–{cref "lem:nosmall"}[6.4] and {cref "prop:ratio
 An earlier version of the blueprint singled out {cref "lem:trichotomy"}[],
 {cref "lem:quadrangle"}[], {cref "lem:gauge"}[] and {cref "lem:cocycle"}[], which are now in the
 appendix and not used.
-All of them are formalized, and none needed a correction.
-The formalization found no error in the statements and proofs of the blueprint (the only
-inaccuracy is a missing "distinct" in an example, {cref "ss:lax"}[]); it found hypotheses that are
-not needed and arguments that can be simplified, which are recorded where they occur and
-collected in {cref "ss:formalAdds"}[] and {ref "ss:deviations"}[Section 12.4].
+Their Lean declarations and the proof differences are described in {cref "ss:formalAdds"}[]
+and {ref "ss:deviations"}[Section 12.4].
 
-{ref "sec:curves"}[Chapter 9] is new and independent of Theorems A–D; its numbered results are
-machine-checked as well, with the theory of algebraic function fields taken from the Tau Ceti
-library ({cref "ss:taucetidep"}[]).
-Its main statements depend on the same three axioms:
+The integral curve theorem in {ref "sec:curves"}[Chapter 9] is independent of Theorems A–D.
+Its Lean proof uses the theory of algebraic function fields from Tau Ceti
+({cref "ss:taucetidep"}[]). The main declarations depend on the same three axioms.
 
 ```
 'MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField'' depends on axioms:
@@ -409,7 +405,7 @@ Its main statements depend on the same three axioms:
   [propext, Classical.choice, Quot.sound]
 ```
 
-{ref "sec:rationalcurves"}[Chapter 10] and {ref "sec:complements"}[Chapter 11] formalize the
+{ref "sec:rationalcurves"}[Chapter 10] and {ref "sec:complements"}[Chapter 11] describe the
 rational curve theorem, the valuation-or-derivation theorem, the results for subgroups of
-constants, and the extensions of the integral theorem.
-See {cref "ss:formalStatus"}[] for their axiom checks.
+constants, and the extensions of the integral theorem. Their main declarations are included
+in the axiom checks of {cref "ss:formalStatus"}[].

@@ -17,8 +17,8 @@ tag := "sec:formalization"
 
 The Lean development lives in the library `MilnorAlgDep` of the
 [repository](https://github.com/adamtopaz/MilnorAlgDep-lean), on top of Mathlib.
-The library proves Theorems A–D, the integral and rational curve theorems, and the complements in
-{ref "sec:curves"}[Chapters 9]–{ref "sec:complements"}[11].
+The library proves Theorems A–D, the integral and rational curve theorems, and the results
+identified in the tables below.
 The curve results use the theory of function fields from Tau Ceti ({cref "ss:taucetidep"}[]).
 This chapter describes how the library is organized, how to read its statements, which Lean
 declaration formalizes which statement of the blueprint, and where the formal proofs deviate
@@ -134,7 +134,7 @@ MilnorAlgDep/
       PencilLift.lean     class lifts and translation         10.4
       CurveGlue.lean      gluing and surjectivity              10.5
       CurveTheorem.lean   rational reconstruction             10
-      Theorem.lean        separate rational genus-zero proof  10.5
+      Theorem.lean        proof for k(t) and l(t)              10.5
     Kaplansky.lean        characteristic-zero power descent   10.3, 10.5
     Tate.lean, Lang/, Rigidity.lean   related results
 ```
@@ -146,7 +146,7 @@ The rational curve proof uses Kaplansky's theorem {name}`subfield_eq_top_of_fora
 The files under `CharP/` are listed in dependency order.
 No file contains a `sorry`.
 Each library file is a Lean module with a docstring describing its role.
-The tables below link the blueprint statements to their Lean counterparts.
+The tables below identify the blueprint results with Lean counterparts.
 The root module `MilnorAlgDep` imports all files.
 Hovering over a name in this text shows its type and documentation; clicking it jumps to its
 documentation.
@@ -697,10 +697,9 @@ The statements of {ref "sec:curves"}[Chapter 9]:
 tag := "ss:deviations"
 %%%
 
-The formal proofs follow the blueprint, with the following differences.
-None of them is a correction of a mathematical error: the formalization found no error and no gap
-in the statements and proofs of the blueprint (see also {cref "ss:formalAdds"}[]).
-The differences are simplifications, reorganizations, and choices of encoding.
+The Lean proofs use the following alternative arguments and encodings.
+The reconstruction theorems and the component results in the tables have Lean counterparts.
+The rescaling example in {cref "rem:notcovered"}[] is a written calculation.
 
 _Organization._
 
@@ -804,10 +803,12 @@ _Theorem A_ ({ref "sec:main"}[Chapter 6]).
 
 _Function fields of curves_ ({ref "sec:curves"}[Chapter 9]).
 
-* Chapter 9 was written after its formalization, and follows the formal proofs; there are no
-  deviations to record. {cref "cor:T1"}[] and {cref "prop:fieldiso"}[] have no separate Lean
-  declaration: they are proved inside {name}`Kronecker.exists_ringEquiv_of_isAlgebraic` and
-  {name}`Kronecker.exists_ringEquiv_of_map_mem_iff`.
+* The Lean proof of the integral curve theorem follows the outline in Chapter 9.
+  {cref "cor:T1"}[] and {cref "prop:fieldiso"}[] are proved inside
+  {name}`Kronecker.exists_ringEquiv_of_isAlgebraic` and
+  {name}`Kronecker.exists_ringEquiv_of_map_mem_iff`, respectively.
+* {ref "sec:rationalcurves"}[Chapter 10] identifies alternative arguments in the rational
+  local correspondence, descent on constants, and the polynomial-pair lemma.
 
 _The appendix_ ({ref "sec:app"}[Appendix A]; not used for Theorems A–D).
 

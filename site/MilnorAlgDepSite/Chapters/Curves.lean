@@ -19,11 +19,9 @@ This chapter corresponds to Section 9 of the blueprint, which was added after th
 proofs of Theorems A–D had been formalized.
 It is independent of Theorems A–D and of {ref "sec:conv"}[Chapters 2–8]: apart from the
 motivation it uses only the definition of $`\KM_*`.
-Every numbered result in it is machine-checked, and so are the facts about function fields
-quoted in {cref "ss:curvesff"}[], which come from the Tau Ceti library ({cref "ss:taucetidep"}[]).
-The formal development lives in `MilnorAlgDep/Kronecker/` (directories `Integral/` and
-`Integral/FunctionField/`, files `TameValues.lean`, `Places.lean`, `Additivity.lean`), and the
-formal proofs follow the order of this chapter.
+Lean checks the integral curve theorem and the component results identified in
+{ref "sec:formalization"}[Chapter 12]. The function-field theory comes from Tau Ceti
+({cref "ss:taucetidep"}[]). The formal development lives in `MilnorAlgDep/Kronecker/`.
 
 # Motivation
 %%%
@@ -1134,31 +1132,33 @@ isomorphisms, fields not finitely generated over their constants, and positive
 characteristic when a constant field is algebraic over the prime field. The integral
 and rational curve proofs here both use the inverse map. Relative reconstruction in
 transcendence degree one with non-torsion constants divided out remains outside the scope
-of these results. The naive rational statement with all constants divided out fails over
-algebraically closed constants. In $`\overline{\QQ}(t)` the classes $`e_a=[t-a]` form a basis of
+of these results. The following written calculation has no Lean counterpart and gives a
+counterexample to the naive rational statement with all constants divided out. In
+$`\overline{\QQ}(t)` the classes $`e_a=[t-a]` form a basis of
 relative degree one. The Steinberg relation for $`(t-a)/(b-a)` gives $`e_ae_b=0` for $`a\ne b`,
 and the squares vanish over $`\QQ`. Scaling just one basis vector by $`2` therefore gives a
-graded automorphism. On
-the degree-one lattice $`\overline{\QQ}(t)^\times/\overline{\QQ}^\times` a field automorphism
+graded automorphism. On the degree-one lattice $`\overline{\QQ}(t)^\times/\overline{\QQ}^\times`
+a field automorphism
 takes primitive vectors to primitive vectors. A common scaling cannot produce both a
 primitive vector and twice a primitive vector from primitive vectors.
+[Calculation](https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/relative-curves.md)
 :::
 
 :::rmk "9.30" (title := "The integral form of Theorem D, and twists") (tag := "rem:twist")
-{cref "thm:integralD"}[] gives the comparison on perfect closures and its sharp form:
-under nondivisibility, a degree-one isomorphism is a signed field isomorphism times a
-character with values in roots of unity. {cref "prop:twistedautomorphisms"}[] gives
-nontrivial examples under a valuation hypothesis. {cref "thm:notwist"}[] shows that
+{cref "thm:integralD"}[] gives the comparison on perfect closures.
+Under its transcendence-degree and nondivisibility hypotheses, the degree-one part of a
+graded integral Milnor-ring isomorphism is a signed field isomorphism times a root-of-unity
+character. {cref "prop:twistedautomorphisms"}[] constructs a nontrivial twist from a valuation
+and a character satisfying its hypotheses. {cref "thm:notwist"}[] shows that
 two discrete valuations whose principal units contain no nontrivial roots of unity force
 the character to vanish after removing the signed field isomorphism. In particular, places
 supply such valuations in every function field of one variable.
 :::
 
 :::rmk "9.31" (title := "On the formalization") (tag := "rem:curvesformal")
-The numbered results of this chapter are formalized in the directory `MilnorAlgDep/Kronecker` of
-the repository, with no `sorry`; {cref "thm:curves"}[] and {cref "thm:curvesabstract"}[] depend only
-on the standard axioms.
-The formal proofs follow the order of this chapter.
+Lean checks {cref "thm:curves"}[], {cref "thm:curvesabstract"}[] and the component results
+identified in {ref "sec:formalization"}[Chapter 12]. The two theorems depend only on the
+standard axioms. The rescaling example in {cref "rem:notcovered"}[] is a written calculation.
 {cref "cor:T1"}[] and {cref "prop:fieldiso"}[] have no separate Lean declaration: they are proved
 inside {name}`Kronecker.exists_ringEquiv_of_isAlgebraic` and
 {name}`Kronecker.exists_ringEquiv_of_map_mem_iff` respectively (the case $`r_P = 1` of the latter

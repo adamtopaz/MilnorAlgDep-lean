@@ -26,7 +26,7 @@ algebraically closed in `F`; Tau Ceti's "exact constant field"). Points: `TauCet
 | `CurveData.lean` | `functionFieldCurveData k F hF hex : CurveData F (constants k F) (Place k F)` | Proposition 9.26 |
 | `LemmaR.lean` | `exists_ord_c5` and its steps, `functionFieldCurveData_c5`, `functionFieldCurveData_c4` | Lemma 9.27 |
 | `Main.lean` | `Kronecker.exists_ringEquiv_functionField` (tame-compatible group isomorphisms); `MilnorK.exists_eq_mapEquiv_functionField`, `existsUnique_…`, `isGraded_iff_…`, `nonempty_ringEquiv_functionField_iff`; primed versions without `hex` | Theorem 9.3 |
-| `General.lean` | `MilnorK.exists_eq_mapEquiv_functionField_of_charZero` (characteristic `0`, arbitrary constant fields), `MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic` (any characteristic, constant fields not algebraic over the prime field), `MilnorK.eq_id_functionField` (no twist), `existsUnique_…`, `nonempty_…` | not in the blueprint; `notes/integral.md`, Section 5 |
+| `General.lean` | `MilnorK.exists_eq_mapEquiv_functionField_of_charZero` (characteristic `0`, arbitrary constant fields), `MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic` (any characteristic, constant fields not algebraic over the prime field), `MilnorK.eq_id_functionField` (no twist), `existsUnique_…`, `nonempty_…` | Blueprint §11.4 and `notes/integral.md`, Section 5 |
 | `MapConstants.lean` | `MilnorK.exists_eq_mapEquiv_functionField_of_map_mem_iff`, `MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff`, `existsUnique_…`: arbitrary constant fields of characteristic `0`, with the hypothesis (T1) that the degree-one part maps constants onto constants | Theorem 9.4 with (T1), for Proposition 9.26 |
 
 ## Main theorem
@@ -86,7 +86,7 @@ characteristic `0` (a posteriori `F' ≅ F`).
 * Lemma 9.27, step 1 (`L(D - R) ⊊ L(D)` for every place `R`): one could bound `ℓ(D - R) ≤ g`
   when `deg (D - R) < 2g - 1` with the full Riemann–Roch theorem and a canonical divisor `W`
   (`ℓ(E) = deg E + 1 - g + ℓ(W - E)` and `ℓ(W - E) ≤ deg (W - E) + 1` give `ℓ(E) ≤ g` whenever
-  `deg E ≤ 2g - 2`). The proof here avoids canonical divisors and uses only Riemann's theorem for divisors of large degree, in the form
+  `deg E ≤ 2g - 2`). The proof here uses Riemann's theorem for divisors of large degree, in the form
   "there is `c` with `ℓ(D) = deg D + 1 - g` for `deg D ≥ c`"
   (`TauCeti.exists_forall_dim_eq_degree_add_one_sub_genus`), and `ℓ(E) ≤ deg E + 1` for
   `L(E) ≠ 0`: if `deg D ≥ c⁺ + g + 1`, then `ℓ(D - R) < ℓ(D)` for every place `R`.

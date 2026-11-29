@@ -128,8 +128,11 @@ Function field theory comes from Tau Ceti.
   for function fields of one variable over characteristic-zero constants algebraic over `ℚ`,
   every graded `ℚ`-algebra isomorphism of their absolute rational Milnor rings is
   `r^deg ∘ τ_*` for a unique field isomorphism `τ` and nonzero rational scale `r`
-  (`MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`). The genus-zero theorem
-  `MilnorKQ.exists_eq_degScale_comp_map_ratFunc` permits any characteristic-zero target base.
+  (`MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`). The theorem for `K = k(t)` and
+  `L = l(t)`, `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, permits any characteristic-zero
+  target base. After passing to full constants, the proof applies Theorem A from the
+  ultrapower of `k` to that of `D = ℚ̄`. The target constants are the relative algebraic
+  closure of `D(M)`, where `M` consists of germs of sequences of roots of unity.
   The polynomial-pair lemma uses Theorem A on ultrapowers (`Kronecker/PolynomialPair.lean`).
   [Proof and Lean declarations](notes/rational-curves.md)
 - *Arbitrary subgroups of constants* (Section 11.3, `Milnor/General/`):
@@ -161,11 +164,9 @@ both constant fields are transcendental over `𝔽_p`.
 
 Relative reconstruction with non-torsion constants divided out in transcendence degree one
 remains outside the scope of these results.
-The naive rational statement with all constants divided out is false over an algebraically closed
-constant field because for `K = ℚ̄(t)` the classes `e_a = [t − a]` form a degree-one basis,
-the Steinberg relation for `(t − a)/(b − a)` gives `e_a e_b = 0` for `a ≠ b`, and squares
-vanish over `ℚ`, so multiplying one `e_a` by `2` gives a graded automorphism that no field
-automorphism induces, even after a common degree scaling.
+The rescaling example for `ℚ̄(t)` in Remark 9.29 has no Lean counterpart. The written
+calculation rules out naive rational reconstruction with all constants divided out over an
+algebraically closed constant field. [Calculation](notes/relative-curves.md)
 
 The working notes `notes/kronecker.tex` are on the branch `kronecker`.
 
@@ -175,10 +176,10 @@ The working notes `notes/kronecker.tex` are on the branch `kronecker`.
   `1 + 𝔪` of the valuation ring of a tame pair, in every transcendence degree (proved on `1 + S`,
   `TamePair.u_one_add_of_mem_S`, and on `1 + 𝔪` when no two elements are algebraically
   independent, `TamePair.u_one_add_of_valuation_lt_one`).
-- A concrete `TamePair` example (non-vacuity of the hypotheses), for instance from a discrete
-  valuation of `k(t)`.
+- Document the specialization of the existing tame-pair construction to the place at infinity
+  of `ℚ(t)`.
 - A `ℚ_p` instance (`p` odd) for the hypotheses of `MilnorK.exists_twisted_ringEquiv`.
-- Homomorphisms of Milnor rings that are not isomorphisms.
+- Homomorphisms of Milnor rings that are not isomorphisms in the arithmetic curve programme.
 
 ```
 MilnorAlgDep/

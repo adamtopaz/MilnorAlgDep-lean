@@ -5,8 +5,8 @@ A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, Theorem 
 gives no proof and refers to the Lean 3 formalization `adamtopaz/lean-acl-pairs`); the written
 proof is in A. Topaz, *Commuting-liftable subgroups of Galois groups II*, arXiv:1208.0583,
 §3.1 (Theorem 4, a summary of Arason–Elman–Jacob) and §11 (Claims 11.1, 11.2, and the proof of
-the Key Claim for `n = 1`). This directory is **not** part of the blueprint
-`blueprint/milnor-k-fields.tex`.
+the Key Claim for `n = 1`). Blueprint §11.1 presents these results and the
+valuation-or-derivation theorem.
 
 ## Status
 
@@ -30,12 +30,12 @@ only on `propext`, `Classical.choice`, `Quot.sound`.
 
 The **valuation-or-derivation theorem** (work package `valuation-derivation`; written proof:
 `notes/valuation-derivation.md`) removes the hypothesis `KeyClaim` and replaces the conclusion of
-the map form by a dichotomy: a valuation (rank one on units), or a logarithmic derivation of a
-valuation (a derivation of a residue field along an embedding into the coefficients). It
+the map form by a dichotomy between a valuation with rank at most one on units and a
+logarithmic derivation of a valuation with residual rank at least two. It
 generalizes Theorem 3.1 of 2211.14665 (from prime fields to coefficients in an arbitrary field with
-`2 ≠ 0`) and the abstract Step B of Blueprint Theorem A (Proposition 6.9). Its statement and proof
-are new: they are in neither the paper nor the blueprint. Also done with **no `sorry`** and only
-`propext`, `Classical.choice`, `Quot.sound`:
+`2 ≠ 0`) and the abstract Step B of Blueprint Theorem A (Proposition 6.9). The dichotomy is
+the new result of the notes and appears as Theorem 11.2 in the blueprint. The declarations use
+only `propext`, `Classical.choice` and `Quot.sound`.
 
 | Step | Content | File |
 |---|---|---|

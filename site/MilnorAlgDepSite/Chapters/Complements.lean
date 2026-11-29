@@ -55,6 +55,7 @@ The alternatives are bundled in {name}`valuation_or_derivation`.
 See {name}`not_valuation_and_derivation`, {name}`isAlternating_iff_valuation_or_valDer`,
 {name}`existsUnique_valDer_of_isAlternating` and {name}`ValDer.le_of_forall_principalUnitGroup`.
 
+The valuation-or-derivation dichotomy is the new result of the valuation–derivation notes.
 Sections 3–9 give the proof.
 [Proof](https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/valuation-derivation.md)
 
@@ -64,6 +65,8 @@ $`\Delta(1-x)=\mu(x)\Delta(x)` when $`\Delta(x)\ne0`, gives the projective value
 $`[\mu(x):\mu(x)-1]`. Transverse non-rigid elements allow one to extend it to $`K`.
 The finite values form $`O`, on which the multiplier relation implies additivity of $`\delta`.
 The least compatible ring and the same multiplier recover $`O` and $`\tau` from $`\Delta`.
+Lean constructs the valuation ring and its map to $`E` directly from the two coordinates
+of the multiplier, as described in Section 11 of the notes.
 
 :::thm "11.3" (title := "Rigid elements, Arason–Elman–Jacob") (tag := "thm:rigidelements")
 Let $`T\subset H\subset K^\times` be subgroups with $`-1\in T` and suppose that for every
@@ -89,8 +92,9 @@ $`f(x)g(1-x)=f(1-x)g(x)` for $`x\ne0,1`. The _Key Claim_ for $`(K,E)` says that
 for every alternating map to $`E^2` killing $`-1`, the images of any two non-rigid elements
 are dependent. By {cref "thm:valder"}[], when $`2\ne0` it is equivalent to the absence of
 logarithmic derivations of valuations with values in $`E^2` of residual rank at least two.
-It holds if $`E` is algebraic over its prime field: applying $`\delta` to an integer polynomial
-at an element $`x\in O` gives $`f'(\tau(x))\delta(x)`, which vanishes if $`\tau(x)`
+When $`2\ne0` in $`E` and $`E` is algebraic over its prime field, the Key Claim holds.
+Applying $`\delta` to an integer polynomial at an element $`x\in O` gives
+$`f'(\tau(x))\delta(x)`, which vanishes if $`\tau(x)`
 is a root of $`f`, and $`f` can be chosen with $`f'(\tau(x))\ne0`.
 For $`K=E=\QQ(s,t)` the two partial logarithmic derivatives give a counterexample to the Key
 Claim, with $`O=K`. See the valuation–derivation notes, Section 10.
@@ -98,13 +102,13 @@ The criterion, algebraic case and counterexample are
 {name}`keyClaim_iff_forall_not_residualRankTwo`,
 {name}`keyClaim_of_isAlgebraic` and {name}`not_keyClaim_fractionRing_mvPolynomial`.
 
-:::thm "11.4" (title := "Alternating pairs, Topaz Theorem 3.1") (tag := "thm:alternatingpairs")
+:::thm "11.4" (title := "Alternating pairs, after Topaz") (tag := "thm:alternatingpairs")
 Assume $`2\ne0` in $`E` and the Key Claim for $`(K,E)`.
 A subspace $`D\subset\operatorname{Hom}(K^\times,E)` is pairwise alternating if and only if
 there is a valuation ring $`O` such that every element of $`D` kills $`1+\mathfrak m_O` and
 the restriction of $`D` to $`O^\times` has dimension at most one over $`E`. In the pair form
-for $`f,g`, both kill $`1+\mathfrak m_O` and a nonzero linear combination of
-the pair kills $`O^\times`.
+for $`f,g`, both vanish on $`1+\mathfrak m_O`, and there exist coefficients $`(a,b)\ne(0,0)`
+such that $`af+bg` vanishes on $`O^\times`.
 :::
 
 Compare {name}`theorem_3_1`, {name}`theorem_3_1_closed` and
@@ -112,26 +116,33 @@ Compare {name}`theorem_3_1`, {name}`theorem_3_1_closed` and
 {name}`exists_valuationSubring_of_isAlternating_of_isPrimeField` and
 {name}`IsAlternatingPair.exists_valuationSubring_of_isPrimeField`.
 
-Apply the first case of {cref "thm:valder"}[] to the evaluation map $`x\mapsto(f(x))_{f\in D}`.
+This version of Theorem 3.1 of {citet Bib.T}[] allows coefficient fields satisfying the stated
+hypotheses and arbitrary subspaces $`D`. Topaz's statement assumes weak closedness.
+Apply the first case of {cref "thm:valder"}[] to the evaluation map
+$`\Delta:x\mapsto(f(x))_{f\in D}`.
 The Key Claim applies after projecting any two independent vectors to $`E^2` by a linear map
-preserving their independence and alternation. If their preimages are non-rigid, the vectors
-of those two elements and their respective complements lie on the same lines with scalars
-different from $`0,1`, so non-rigidity persists under this projection. Thus the images of all
-non-rigid elements lie on one line. The converse is the valuation implication in that theorem.
+preserving their independence and alternation. For non-rigid $`x`, $`\Delta(1+x)` is a scalar
+multiple of $`\Delta(x)` with scalar outside $`\{0,1\}`, by alternation at $`-x` and
+$`\Delta(-1)=0`. This persists under a projection that keeps $`\Delta(x)` nonzero.
+Thus the images of all non-rigid elements lie on one line.
+The converse is the valuation implication in that theorem.
 The map and pair forms also hold over $`\FF_2` under the explicit requirement of vanishing on
 $`-1`. An alternating map into an $`\FF_2`-vector space has rigid pair $`(T,T)` for $`T` its kernel,
 since two dependent nonzero vectors are equal. {cref "thm:rigidelements"}[] applies and the
 image of $`O^\times` has at most two elements. See {citet Bib.T}[] and the `AlternatingPairs` notes.
 
-:::prop "11.5" (title := "The centre, Topaz Proposition 3.7") (tag := "prop:altcentre")
-Under the coefficient hypotheses of {cref "thm:alternatingpairs"}[], let $`Z(D)` consist of
+:::prop "11.5" (title := "The centre, after Topaz") (tag := "prop:altcentre")
+Assume the hypotheses on $`E` in {cref "thm:alternatingpairs"}[]. Let $`Z(D)` consist of
 $`f\in D` which form an alternating pair with every element of $`D`. If $`Z(D)\ne D`, there is a
 valuation ring $`O` such that $`D` kills $`1+\mathfrak m_O` and $`Z(D)` kills $`O^\times`.
 :::
 
 The Lean statement is {name}`proposition_3_7`.
 
-The proof in the `AlternatingPairs` notes, under “Subspace form and centre”, shows
+This version of Proposition 3.7 of {citet Bib.T}[] allows the stated coefficient fields and
+gives the vanishing inclusions for some valuation ring. Topaz identifies the minimal
+valuation associated with the centre. The proof in the `AlternatingPairs` notes, under
+“Subspace form and centre”, shows
 that the annihilators of $`D` and $`Z(D)` form a rigid pair. It uses the two valuation rings
 obtained by adjoining each of two non-alternating elements of $`D` to $`Z(D)`.
 

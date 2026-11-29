@@ -2,10 +2,10 @@
 
 This directory holds the source of the companion text published at
 <https://adamtopaz.github.io/MilnorAlgDep-lean/>: an exposition of
-`blueprint/milnor-k-fields.tex` in which each numbered statement is followed by the Lean
-declaration that formalizes it, rendered from the Lean sources (signature, docstring, hovers,
-links). It is written in [Verso](https://github.com/leanprover/verso)'s `Manual` genre and pinned
-to Verso `v4.37.0-rc1`, the tag that matches the project's Lean version.
+`blueprint/milnor-k-fields.tex` with links to the Lean declarations for formalized results
+(signature, docstring, and hovers). The Formalization chapter maps the statements to the
+declarations. The site uses the `Manual` genre of Verso `v4.37.0-rc1`, the tag that matches
+the project's Lean version. [Verso](https://github.com/leanprover/verso)
 
 ## Build and preview
 
@@ -178,8 +178,8 @@ A directive nested inside another needs more colons on the outer one (`::::thm` 
 
 ### The pattern: informal statement, then Lean
 
-Every numbered statement is followed by its formal counterpart. Chapter 2 (Lemma 2.2) and
-Chapter 7 (the standard fact on valuations) show the pattern with real declarations:
+For a formalized statement, link its formal counterpart. Chapter 2 (Lemma 2.2) and Chapter 7
+(the standard fact on valuations) show the pattern with real declarations:
 
 ```
 :::lem "2.2" (title := "Eigenvalue lemma") (tag := "lem:R")

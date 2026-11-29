@@ -37,8 +37,10 @@ The isomorphism identifies the full constants and need not identify the original
 Write $`X,Y` for the sets of places and $`\psi\colon V(K)\to V(L)` for the degree-one isomorphism.
 As in {cref "sec:curves"}[], we first recover places and residues. Residue classes give
 one polynomial equation for constant pairs, with roots of unity allowed in each coordinate.
-An ultrapower makes these factors part of the constants of {cref "thm:A"}[]. A second
-evaluation into the ultrapower then recovers actual functions from their rational classes.
+Apply {cref "thm:A"}[] from the ultrapower of $`k` to the ultrapower of $`D=\overline{\QQ}`.
+The target constants are the relative algebraic closure of $`D(M)`, where $`M` consists of
+germs of sequences of roots of unity.
+A second evaluation into the target ultrapower recovers functions from their rational classes.
 
 # Places, residues and the equation on constants
 
@@ -79,8 +81,9 @@ Denominator clearing now gives the asserted isomorphism on the constant subspace
 
 For each $`P` the same tame pair with $`E=k` has nonzero order component by surjectivity.
 {cref "thm:places"}[] (b) gives a proper valuation ring over $`k` whose unit group is the
-kernel of this component. It is the ring of a place $`Q` by (C2). A uniformizer at $`Q`
-therefore gives the nonzero multiplier $`r_P`. The same construction for $`\psi^{-1}` gives
+kernel of this component. The classification in {cref "ss:curvesff"}[] makes every proper
+valuation ring of $`K` containing $`k` the ring of a place $`Q`. A uniformizer at $`Q` therefore
+gives the nonzero multiplier $`r_P`. The same construction for $`\psi^{-1}` gives
 the inverse on places, because proportional nonzero orders have equal unit groups, which
 determine the place here. Both orders extend linearly to $`V(K)`.
 For a principal unit $`1-z` at $`Q` with $`\ord_Qz=1`, the displayed identity gives
@@ -92,6 +95,11 @@ On the kernel of the order, $`u_P` is the rational residue class, by exactness o
 with $`\QQ`. Apply this to $`f/e` at $`Q`, and use the order formula to see that $`g` is a unit.
 This proves the residue formula.
 :::
+
+Lean uses {name}`Kronecker.functionFieldCurveData_allPlaces` for the classification and
+constructs the rational tame pairing directly as {name}`Kronecker.CurveData.ratTameForm`.
+It compares residue classes by clearing powers of unit representatives, giving equality
+of residues for a common positive power.
 
 Every nonconstant $`f` has a fibre over each $`e\in k`: apply (C1) to $`f-e`.
 These fibres are disjoint since constants inject into every residue field. All residue fields
@@ -230,6 +238,12 @@ Apply this to $`\QQ(z,z')`. A ratio repeats for two distinct integers and cross 
 gives $`z'=z`. Every $`z` is algebraic by the power condition, and separability now gives
 $`z\in l_0`.
 
+The power elimination and conjugate arguments above are characteristic-zero alternatives.
+Lean proves power elimination using integrality over $`l[U^q,V^q]`
+({name}`Kronecker.PolynomialPair.exists_relation_pow`). In the conjugate step, the ratios at
+shifts $`0` and $`1` generate a number field containing both conjugates
+({name}`Kaplansky.false_of_charZero`).
+
 :::prop "10.6" (title := "Descent on constants") (tag := "prop:phaseconstants")
 There are a field isomorphism $`\sigma\colon k\to l` and $`s\in\QQ^\times` such that
 $`\alpha[x]=s[\sigma(x)]` for all $`x\in k^\times`.
@@ -271,6 +285,8 @@ If the cokernel of $`\beta` has bounded exponent, one can take $`\sigma` surject
 The embedding and surjective forms are
 {name}`Kronecker.exists_ringHom_pow_eq_of_polynomial_relation` and
 {name}`Kronecker.exists_surjective_ringHom_pow_eq_of_polynomial_relation`.
+The public statements record pointwise torsion. A private lemma proves finite image,
+which the surjective construction retains.
 
 :::proof
 Take an ultrafilter on $`k^\times\times k^\times` containing the nonvanishing loci of all
@@ -296,6 +312,10 @@ $`\chi`. If the cokernel has bounded exponent $`n`, every $`y^n` is a $`\beta`-v
 $`y^{nq}=\chi(x)\sigma(x)^p` to the order of the finite image of $`\chi` puts a positive power
 of $`y` in $`\sigma(k)`. Kaplansky's theorem gives surjectivity.
 :::
+
+Lean uses a common exponent $`N>0` such that every $`y^N` lies in $`\sigma(k)`.
+It recovers $`Ny` as a coefficient by interpolating $`(X+y)^N` at integers and divides by
+$`N` to obtain surjectivity.
 
 # Evaluation and recovery from two powers
 
@@ -445,16 +465,19 @@ fields themselves.
 
 :::rmk "10.13" (title := "Rational function fields") (tag := "rem:rationalratfunc")
 For $`K=k(t), L=l(t)` a graded rational Milnor isomorphism has the same form assuming only
-that $`k/\QQ` is algebraic and $`l` has characteristic zero. The separate genus-zero proof
-in `Kronecker/Rational/Theorem.lean` uses the rational local correspondence and the
-linear fibres of a rational coordinate to recover the scale and the field isomorphism.
-The general proof above uses algebraicity of both bases for the residue embeddings into $`D`.
+that $`k/\QQ` is algebraic and $`l` has characteristic zero.
+The proof for $`k(t),l(t)` in `Kronecker/Rational/Theorem.lean` uses the rational local
+correspondence and the linear fibres of a rational coordinate to recover the scale and the
+field isomorphism.
+In the general proof, target algebraicity gives the residue embeddings over $`l` into $`D`.
+Source algebraicity enters the recognition of $`k` and the descent of $`\theta` on the
+diagonal constants.
 :::
 
 The separate theorem is {name}`MilnorKQ.exists_eq_degScale_comp_map_ratFunc`.
 
-The proofs of {cref "thm:rationalcurves"}[] and {cref "lem:polynomialpair"}[] are
-formalized in `MilnorAlgDep/Kronecker/Rational` and
+The Lean declarations for {cref "thm:rationalcurves"}[] and {cref "lem:polynomialpair"}[] are
+in `MilnorAlgDep/Kronecker/Rational` and
 `MilnorAlgDep/Kronecker/PolynomialPair.lean`, respectively. The companion text
 links the declarations for each step. The proof map for the curve theorem is in
 [the notes](https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/rational-curves.md).

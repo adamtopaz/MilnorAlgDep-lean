@@ -5,7 +5,7 @@ A Lean 4 / Mathlib formalization of
 > *Steinberg-compatible homomorphisms of multiplicative groups and the reconstruction of
 > fields from Milnor K-theory* (working draft, `blueprint/milnor-k-fields.tex`).
 
-Status: **complete**. The library `MilnorAlgDep/` contains no `sorry`, and the main theorems
+The library `MilnorAlgDep/` contains no `sorry`, and the main theorems
 depend only on the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 The blueprint and companion site cover integral curve reconstruction (Section 9), rational
 reconstruction for curves of every genus over constants algebraic over `ℚ` (Section 10), and
@@ -13,13 +13,23 @@ alternating maps and extensions of integral and relative reconstruction (Section
 
 ## What is proved
 
-Theorem A: a homomorphism `ψ : Kˣ → (Lˣ/lˣ) ⊗ ℚ` which is injective modulo constants, sends `x`
-and `1 - x` to algebraically dependent classes, and has two algebraically independent values, is
-a rational multiple of the map induced by a field embedding of `K` into the perfect closure of
-`L`. Consequently homomorphisms of rational Milnor K-rings that are injective in degree one come
-from field embeddings (Theorems B, C, D). Two independent elements suffice in every
-characteristic; an earlier version of the blueprint asked for three in positive characteristic,
-and proved Proposition 6.1 with the lemmas that are now in its Appendix A.
+- **Theorem A.** Let `l` be relatively algebraically closed in `L` and `k` a subfield of `K`.
+  Suppose `ψ : Kˣ → (Lˣ/lˣ) ⊗ ℚ` has kernel `kˣ`, sends `x` and `1 − x` to algebraically
+  dependent classes for `x ∉ k`, and has two algebraically independent values over `l`.
+  If positive characteristic of `L` implies positive characteristic of `K`, then `ψ` is a
+  nonzero rational multiple of the map induced by an embedding into the perfect closure of `L`.
+- **Theorems B and C.** The graded rational Milnor map into a perfect target must be injective
+  in degree one, have two algebraically independent degree-one values modulo the target
+  constants, and satisfy the same characteristic condition. The relative form B uses
+  relatively algebraically closed subfields as constants. The absolute form C uses the
+  relative algebraic closures of the prime fields and requires positive absolute
+  transcendence degree in the source. The conclusions give degree-scaled field embeddings.
+- **Theorem D.** A graded isomorphism of absolute rational Milnor rings gives a degree-scaled
+  isomorphism of perfect closures when both fields have absolute transcendence degree at
+  least two.
+
+An earlier version of the blueprint asked for three independent values in positive
+characteristic and used the lemmas now in Appendix A to prove Proposition 6.1.
 
 All statements are in the namespace `MilnorAlgDep`:
 
@@ -44,17 +54,17 @@ The encodings (the group `V l L`, algebraic independence `VAlgIndep`, the ration
 companion text. The rational Milnor rings are defined by generators and relations.
 `MilnorK.ratEquiv` and `MilnorKQ.relQuotEquiv` relate them to the blueprint’s definitions.
 
-The blueprint is an unrefereed draft. The formalization found no error in it; the places where
-the formal proofs differ from the blueprint's (mostly simplifications) are listed in the
-Formalization chapter of the companion text. Remark A.6 of the blueprint (the original proof of
-Proposition 6.1, with three elements) is not formalized; Lemma 3.1 is replaced by a criterion
-with differentials.
+The blueprint is an unrefereed draft. Lean checks the reconstruction theorems and the component
+results identified in the Formalization chapter of the companion text. Some written proofs use
+alternative arguments. Lean replaces Lemma 3.1 by a differential criterion. The original
+three-element proof in Remark A.6 is expository. The rescaling example in Remark 9.29 is a
+written calculation. [Calculation](notes/relative-curves.md)
 
 ### Alternating maps, valuations and derivations
 
-Section 11.1 describes the alternating pair theorem (Topaz, Theorem 3.1 and Proposition 3.7),
-rigid elements, and tame pairs in `MilnorAlgDep/AlternatingPairs/`. Its valuation-or-derivation
-extension applies to a field of coefficients with `2 ≠ 0`. An alternating map either has
+Section 11.1 describes versions of Topaz's Theorem 3.1 and Proposition 3.7, rigid elements,
+and tame pairs in `MilnorAlgDep/AlternatingPairs/`. The valuation-or-derivation dichotomy
+is the new result and applies to a coefficient field with `2 ≠ 0`. An alternating map either has
 rank at most one on the units of a compatible valuation ring or comes from a unique `ValDer`
 of residual rank at least two. Compatibility means that the map kills the principal units.
 See `AlternatingPairs.valuation_or_derivation` and
@@ -140,14 +150,17 @@ Also formalized, and **not** used by the Section 9 theorem (Theorem 9.3) above:
 - `Kronecker/Tate.lean`: Tate's theorem `ℚ ⊗ K₂(ℚ) = 0` (`MilnorKQ.symbol_rat_eq_zero`).
 - `Kronecker/Lang/`: Lang's theorem on torsion points of curves in `𝔾_m²`
   (`Lang.lang_torsion_points`).
-- `Kronecker/Rigidity.lean`: a map into a field embeddable in `ℂ` which is additive and
-  multiplicative up to roots of unity is a ring homomorphism (`exists_ringHom_of_rootsOfUnity`).
+- `Kronecker/Rigidity.lean`: for a characteristic-zero field `F` and a field `F'` embeddable
+  in `ℂ`, a map `σ : F → F'` with `σ(1) = 1` is a ring homomorphism if, for all `x,y`,
+  `σ(xy) = ζ σ(x)σ(y)` and `σ(x) − σ(y) = η σ(x − y)` for roots of unity `ζ,η` in `F'`
+  depending on `x,y` (`exists_ringHom_of_rootsOfUnity`).
 - `Kronecker/Kaplansky.lean`: Kaplansky's theorem in characteristic `0`
   (`subfield_eq_top_of_forall_pow_mem`).
-- `Milnor/Integral/`: the integral form of Theorem D (`MilnorK.integralTheoremD`, and
-  `MilnorK.integralTheoremD_sharp` under a non-divisibility hypothesis), and twisted automorphisms
-  `x ↦ χ(x) x` of `K^M_*(K)` for fields with a suitable valuation, which show that the roots of
-  unity in the sharp form cannot be removed in general (`MilnorK.exists_twisted_ringEquiv`).
+- `Milnor/Integral/`: integral Theorem D (`MilnorK.integralTheoremD`) and its sharp form
+  (`MilnorK.integralTheoremD_sharp`). Lean constructs a nontrivial twist from a valuation
+  and a character satisfying Proposition 11.8 (`MilnorK.exists_twisted_ringEquiv`).
+  The written example `ℚ_p` for odd `p` satisfies the hypotheses of both Proposition 11.8
+  and sharp Theorem D. [Example](notes/integral.md#33-counterexample)
 - `Milnor/Integral/Relative/`: integral Milnor rings relative to a subgroup `H ≤ Lˣ`,
   `K^M_*(L/H) = K^M_*(L) / ⟨{h} : h ∈ H⟩` (`MilnorKRel H`, with
   `ℚ ⊗ K^M_*(L/H) ≅ MilnorKQ H`), a lattice lemma, and two reconstruction theorems without twist
@@ -171,10 +184,13 @@ For function fields of one variable over characteristic-zero fields algebraic ov
 every graded `ℚ`-algebra isomorphism of their absolute rational Milnor rings is
 `r^deg ∘ τ_*` for a unique field isomorphism `τ` and a nonzero `r ∈ ℚ`. The theorem
 holds for curves of every genus as `MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`
-in `MilnorAlgDep/Kronecker/Rational/CurveTheorem.lean`. The genus-zero theorem
-`MilnorKQ.exists_eq_degScale_comp_map_ratFunc` permits an arbitrary characteristic-zero
-target base. Section 10 also describes the polynomial-pair lemma and its use of Theorem A
-on ultrapowers. [Proof and Lean declarations](notes/rational-curves.md)
+in `MilnorAlgDep/Kronecker/Rational/CurveTheorem.lean`. The theorem for `K = k(t)` and
+`L = l(t)`, `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, permits an arbitrary
+characteristic-zero target base. After passing to full constants, the general curve proof
+applies Theorem A from the ultrapower of `k` to the ultrapower of `D = ℚ̄`. Its target
+constants are the relative algebraic closure of `D(M)`, where `M` consists of germs of
+sequences of roots of unity. Section 10 also describes the polynomial-pair lemma.
+[Proof and declarations](notes/rational-curves.md)
 
 ### Integral reconstruction modulo torsion (Theorem 11.18)
 
@@ -200,11 +216,9 @@ in characteristic `p` over constants algebraic over `𝔽_p`.
 
 Relative reconstruction with non-torsion constants divided out in transcendence degree one
 remains outside the scope of these results.
-The naive rational statement with all constants divided out is false over an algebraically closed
-constant field because for `K = ℚ̄(t)` the classes `e_a = [t − a]` form a degree-one basis,
-the Steinberg relation for `(t − a)/(b − a)` gives `e_a e_b = 0` for `a ≠ b`, and squares
-vanish over `ℚ`, so multiplying one `e_a` by `2` gives a graded automorphism that no field
-automorphism induces, even after a common degree scaling.
+The rescaling example for `ℚ̄(t)` in Remark 9.29 has no Lean counterpart. The written
+calculation rules out naive rational reconstruction with all constants divided out over an
+algebraically closed constant field. [Calculation](notes/relative-curves.md)
 
 The working notes `notes/kronecker.tex` are on the branch `kronecker`.
 
@@ -290,9 +304,8 @@ with `lake env lean -DmaxSynthPendingDepth=3 Scratch.lean`. Each line should rep
 
 ## More
 
-- Companion text (Verso): https://adamtopaz.github.io/MilnorAlgDep-lean/, an exposition of the
-  blueprint in which each numbered statement is followed by its Lean counterpart. Source in
-  `site/`; build with `site/build.sh` (see `site/README.md`).
+- [Companion text](https://adamtopaz.github.io/MilnorAlgDep-lean/) with links to the Lean
+  declarations for formalized results. Source and build instructions are in `site/`.
 - `PLAN.md`: architecture, work packages, and the log of decisions and deviations from the
   blueprint.
 - `CLAUDE.md`: conventions for the agents that did the formalization.

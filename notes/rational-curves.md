@@ -1,7 +1,8 @@
 # Rational Milnor K-theory of curves over algebraic extensions of the rationals
 
-The proof in Lemmas 1–11 is machine-checked in Lean as
-`MilnorAlgDep.MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`.
+Lemmas 1–11 give a written proof of the theorem checked in Lean as
+`MilnorAlgDep.MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`. Blueprint §10 also
+records alternative arguments used in Lean.
 
 **Theorem.** Let $k,l$ be algebraic extensions of $\mathbb Q$, and $K/k,L/l$ function
 fields of one variable. Every graded $\mathbb Q$-algebra isomorphism of their absolute
@@ -77,7 +78,7 @@ Products, division and statements about torsion of representatives below use non
   $p\in\mathbb Z\setminus\{0\}$. We use both in Lemma 5. The already proved
   `Kronecker.exists_ringHom_pow_eq_of_polynomial_relation` and its surjective variant take
   an honest homomorphism with finite kernel. The number-field application after Lemma 11
-  is a paper proof.
+  is a written alternative for number-field constants.
 - Machine-checked: `NumberField.exists_conjugate_one_le_norm` gives a complex embedding at
   which a nonzero algebraic integer has absolute value at least one. Its proof uses the
   nonzero integral absolute norm. `Kronecker.finite_rootsOfUnity_adjoin` gives finiteness of
@@ -151,9 +152,10 @@ $$
 
 
 **Proof.** Fix one nonconstant $f$. Clear a common denominator and take
-$[g]=N\psi[f]$, $[h]=N\psi[1-f]$. The first function is nonconstant. Membership of its class in the constant subspace would put
-a positive power of the corresponding source function in the constants, up to a root of unity. Full constants are relatively algebraically
-closed. There is a nonzero $J(g,h)=0$ over $l$ by transcendence degree one. Write $J$ as
+$[g]=N\psi[f]$, $[h]=N\psi[1-f]$. The first function is nonconstant. Membership of its class
+in the constant subspace would put a positive power of the corresponding source function in
+the constants, up to a root of unity. Full constants are relatively algebraically closed.
+There is a nonzero $J(g,h)=0$ over $l$ by transcendence degree one. Write $J$ as
 a polynomial in $V$ over $l[U]$, and divide all coefficients by their gcd. The removed
 factor is nonzero at $g$, since $g$ is transcendental over $l$. The remaining coefficients
 generate the unit ideal in $l[U]$, so never vanish simultaneously, even over an extension.
@@ -471,9 +473,9 @@ $(u-v)x=v-1$, hence $u=v=1$. For one fixed nonconstant $x$, every nonzero consta
 is the ratio $(cx)/x$ of two nonconstants and is also fixed. Thus $\tau'=\tau$.
 This proves uniqueness on the fields themselves, including their full constants. ∎
 
-## A paper proof for number fields
+## A written alternative for number-field constants
 
-This alternative paper proof of Lemma 5 over number fields constructs an actual
+This alternative argument for Lemma 5 over number-field constants constructs an actual
 multiplicative character. Lemmas 6–11 can then be used with the resulting $\sigma,s$.
 
 **Additional classical input.** A nonzero Laurent polynomial over $\mathbb C$

@@ -1,9 +1,9 @@
 # Milnor rings modulo an arbitrary subgroup of constants
 
-Notes for the files `MilnorAlgDep/Milnor/General/*.lean`; all formalized, no `sorry`. Not in the
-blueprint. Theorems B, C, D of the blueprint are the two extreme cases: everything constant
-divided out (`MilnorKQ (constUnits k K)`) and nothing divided out (`MilnorKQ ⊥`). Here the
-subgroup divided out is any subgroup of constants.
+Theorems G1–G3 are formalized in `MilnorAlgDep/Milnor/General/` and appear in blueprint
+§11.3. The counterexample in G1 is a written example. The last paragraph of G3 is an
+unformalized sketch. Theorems B, C and D are the two extreme cases of dividing out all
+constants (`MilnorKQ (constUnits k K)`) or the trivial subgroup (`MilnorKQ ⊥`).
 
 Notation. For a field `F` and `H ≤ F^×`: `VOf H = (F^×/H) ⊗ ℚ`, `[x]` the class of `x`,
 `MilnorKQ H` the rational Milnor ring modulo `H`, `K^M_*(F/H)` (`MilnorKRel H`) the integral one.

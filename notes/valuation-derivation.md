@@ -18,15 +18,15 @@ alternative cannot occur, §10), and the
 abstract Step B of Theorem A of the blueprint (`blueprint/milnor-k-fields.tex`, Proposition 6.9),
 whose hypotheses (H1) and (H3) it removes (§2, `exists_ringHom_of_stepB`).
 
-**What is new.** The statement and its proof are new: they are in neither the paper nor the
-blueprint.
+**What is new.** The valuation-or-derivation dichotomy is the new result of these notes, now
+Theorem 11.2 of the blueprint. Theorem 11.4 and Proposition 11.5 give versions of Topaz's
+Theorem 3.1 and Proposition 3.7.
 
-**Status.** Every numbered step below is machine-checked in `MilnorAlgDep/AlternatingPairs/`,
-with no `sorry` and only the axioms `propext`, `Classical.choice`, `Quot.sound`; the file and
-declaration are given at each step and collected in §12. Where the Lean proof takes a different
-route (no projective line; additivity of `δ` proved directly on the valuation ring;
-`τ(−1) = −1` from two pairs), §11 describes it. The equivalent forms (G) and (T) of §2 are not
-formalized.
+**Status.** The declarations for the theorem and its components are collected in §12. The
+theorem depends on `propext`, `Classical.choice` and `Quot.sound`. Section 11 describes the
+construction of the valuation ring, the direct proof of additivity of `δ` on that ring,
+and the proof of `τ(−1) = −1` from two pairs. The equivalent forms (G) and (T) of §2 are
+written formulations with no Lean declarations.
 
 ## 0. Notation and conventions
 
