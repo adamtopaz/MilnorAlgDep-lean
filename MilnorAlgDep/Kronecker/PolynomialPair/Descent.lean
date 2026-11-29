@@ -208,4 +208,33 @@ theorem exists_finite_scalings {L : Type v} [Field L] (c : l →+* L)
   simpa only [Polynomial.eval₂_id] using
     (eval₂_const_uniqueAlgEquiv.trans hz : Polynomial.eval₂ (RingHom.id l) b R = 0)
 
+/-- The finite scaling bound also holds for negative powers, by reversing both variables. -/
+theorem exists_finite_zpow_scalings {L : Type v} [Field L] (c : l →+* L)
+    (F : MvPolynomial (Fin 2) l) (hF : F ≠ 0) (p : ℤ) (hp : p ≠ 0) :
+    ∃ S : Set l, S.Finite ∧
+      ∀ (a b : l) (t : L), ¬ IsAlgebraic c.fieldRange t → a ≠ 0 → b ≠ 0 →
+        eval₂ c ![c a * t ^ p, c b * (1 - t) ^ p] F = 0 → b ∈ S := by
+  cases p with
+  | ofNat n =>
+    obtain ⟨S, hS, H⟩ := exists_finite_scalings c F hF n
+      (Nat.pos_of_ne_zero fun hz ↦ hp (by simp [hz]))
+    exact ⟨S, hS, fun a b t ht ha _ h ↦ H a b t ht ha (by simpa using h)⟩
+  | negSucc n =>
+    obtain ⟨G, hG, hrev⟩ := exists_relation_inv F hF
+    obtain ⟨S, hS, H⟩ := exists_finite_scalings c G hG (n + 1) (Nat.succ_pos n)
+    refine ⟨Inv.inv '' S, hS.image _, fun a b t ht ha hb h ↦ ?_⟩
+    have ht₀ : t ≠ 0 := fun hz ↦ ht (hz ▸ isAlgebraic_zero)
+    have ht₁ : 1 - t ≠ 0 := by
+      intro hz
+      have hz' : t = 1 := (sub_eq_zero.1 hz).symm
+      exact ht (hz' ▸ isAlgebraic_one)
+    have hrev' := hrev c _ _
+      (mul_ne_zero (map_ne_zero c |>.2 ha) (zpow_ne_zero _ ht₀))
+      (mul_ne_zero (map_ne_zero c |>.2 hb) (zpow_ne_zero _ ht₁)) h
+    have hpos : eval₂ c
+        ![c a⁻¹ * t ^ (n + 1), c b⁻¹ * (1 - t) ^ (n + 1)] G = 0 := by
+      simpa only [Int.negSucc_eq, ← Int.natCast_succ, zpow_neg, zpow_natCast,
+        mul_inv, inv_inv, map_inv₀] using hrev'
+    exact ⟨b⁻¹, H a⁻¹ b⁻¹ t ht (inv_ne_zero ha) hpos, inv_inv b⟩
+
 end MilnorAlgDep.Kronecker.PolynomialPair
