@@ -125,6 +125,20 @@ Rational degree-two vanishing is formalized for `ℚ` and for `ℚ(i)`
 
 [Module guide and proof map](MilnorAlgDep/Heights/README.md)
 
+### Global function fields
+
+For one-variable function fields `K/k` and `L/l` over exact finite constant fields, an
+isomorphism of the groups of field units modulo all constants that scales the pole-degree
+height by a positive factor determines a unique place bijection and a common sign matching
+the orders. The factor is one, and the matched place degrees, constant-field sizes and genera
+agree (`Heights.FunctionField.places_of_height`). For subgroups of the constant units on each
+side, a graded isomorphism of the integral Milnor rings modulo those subgroups whose
+degree-one map scales the same height by a positive factor also has factor one. It is
+induced by a unique field isomorphism identifying the subgroups and a unique grading sign
+(`Heights.FunctionField.reconstruction`).
+
+[Module guide and proof map](MilnorAlgDep/Heights/FunctionField/README.md)
+
 ## The Kronecker programme: function fields of curves
 
 Theorem D needs two elements algebraically independent over the prime field, so it does not

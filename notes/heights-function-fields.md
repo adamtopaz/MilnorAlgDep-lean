@@ -1,8 +1,15 @@
 # Places and integral Milnor reconstruction over finite constant fields
 
-**Written proof. F1 and F2 have not yet been formalized.** The proof uses divisor theory,
-Riemann–Roch, and the signed-permutation theorem for the real zero-sum space. The
-[formalization plan](heights-function-fields-plan.md) identifies their Lean interfaces.
+Lean checks F1 (`Heights.FunctionField.places_of_height`), F2
+(`Heights.FunctionField.reconstruction`) and the converse
+(`Heights.FunctionField.inducing_isometry`). The numbered steps give the written argument
+and its Lean counterparts. The geometric derivations of the imported arithmetic facts,
+the marked-base normalization discussion and the examples in **Tests** are written
+arguments outside this formalization, except where a Lean result is named.
+
+Lean names below are in `MilnorAlgDep.Heights.FunctionField` unless otherwise qualified.
+The module guide lists the imports and declarations for each stage.
+[Module guide](../MilnorAlgDep/Heights/FunctionField/README.md)
 
 Let $k=\mathbb F_q$ and let $K/k$ be a finitely generated field extension of transcendence degree
 one. Assume $k$ is algebraically closed **in** $K$. Thus $k$ consists of exactly the elements
@@ -33,7 +40,8 @@ map on degree one, written multiplicatively. If $h_L(\Phi_1 z)=c h_K(z)$ for som
 all $z$, then $c=1$. There is a unique pair $(\sigma,\epsilon)$ with $\sigma:K\simeq L$ a
 field isomorphism, $\sigma H=H'$ and $\epsilon=\pm1$ such that in degree $n$,
 $\Phi_n=\epsilon^n\sigma_*$. Conversely every such signed isomorphism of pairs preserves height
-and induces this graded isomorphism. The restriction $\sigma:k\simeq k'$ is part of the result.
+and induces this graded isomorphism. The restriction $\sigma:k\simeq k'$ follows from
+`field_constants`.
 Taking $c=1$ gives the height-preserving formulation.
 
 ## Stage I. Divisors and sizes of spaces of sections
@@ -42,6 +50,9 @@ Taking $c=1$ gives the height-preserving formulation.
 and negative parts be the effective zero and pole divisors. Both have degree $h_K([x])$.
 For nonconstant $x$ this degree is $[K:k(x)]$, including the inseparable factor.
 The kernel of the divisor map is $k^\times$.
+
+Lean declarations are `poleHeight_mk`, `poleHeight_eq_finrank`, `poleHeight_tower`,
+`lattice` and `TauCeti.Divisor.degree_zeros_eq_degree_poles`.
 
 **Proof.** A nonconstant $x$ is transcendental over the exact constants. It gives a finite
 surjective morphism to $\mathbb P^1_k$ of degree $[K:k(x)]$. Indeed the curve is the
@@ -78,6 +89,9 @@ $\deg D=\sum_P d_P D(P)$, $D_K^0=\ker\deg$ and $B_K=\operatorname{div}(K^\times)
 Then $G_K\simeq B_K\subset D_K^0$, and $D_K^0/B_K$ is finite. There are infinitely many
 places, and finitely many of any bounded degree.
 
+Lean declarations are `divMap_mk`, `lattice`, `lattice_index`, `principalMultiples`,
+`TauCeti.Place.infinite` and `TauCeti.Place.finite_setOf_degree_le`.
+
 **Proof.** The injection and the zero degree follow from Lemma 1. Choose any transcendental
 $t\in K$. Every irreducible in $k[t]$ gives a point below a nonempty fibre of the finite
 map given by $t$. The product of any finite list of monic irreducibles plus one has a fresh
@@ -105,6 +119,8 @@ $\lambda_K([x])_P=-d_Pv_P(x)$ induces an isomorphism
 $\mathbb R\otimes_{\mathbb Z}G_K\simeq X_I$, with the group written additively in the tensor.
 Moreover $p(\lambda_K z)=h_K(z)$.
 
+Lean declarations are `logVector_apply`, `mass_logVector` and `realification`.
+
 **Proof.** Tensor the inclusion $B_K\hookrightarrow D_K^0$ with $\mathbb R$. It stays injective
 because $\mathbb R$ is torsion-free, hence flat over the PID $\mathbb Z$. Every cokernel element
 is killed by some $n>0$, so $r\otimes z=(r/n)\otimes nz=0$. Thus the inclusion becomes an
@@ -116,8 +132,16 @@ inverse). This gives the asserted pure-tensor formula. The positive and negative
 zero-sum vector have equal total absolute mass. Its positive mass here is precisely the pole
 degree. In particular inversion preserves height.
 
+Lean uses flatness for the inclusion into all divisors and spans the real zero-sum space
+by two-place roots. With a reference place $O$, a positive principal multiple of
+$d_O P-d_P O$ gives a nonzero multiple of $e_P-e_O$ for each $P\ne O$. These roots span
+the zero-sum space.
+
 **Lemma 4 (one permutation and one sign).** Under the similarity hypothesis there is a
 unique pair matching the primitive orders up to its sign, and $d'_{\pi P}=c d_P$.
+
+Lean declarations are `Heights.mass_on_span`, `Heights.additive_similarity`,
+`extend_mass` and `scaled_places`.
 
 **Proof.** Tensor the group equivalence and its inverse and conjugate by Lemma 3. The resulting
 real-linear equivalence $A:X_I\to X_J$ sends $\lambda_K z$ to $\lambda_L(uz)$. The mass identity
@@ -145,8 +169,16 @@ For $i\ne j$ a third index $r$ gives a test vector $e_i-e_r$ on which one of the
 vanishes and the other does not. This fixes the permutation. Evaluation on an element of order
 one fixes the sign.
 
+Lean proves uniqueness directly by weak approximation. If two candidates disagree on the
+image of $P$, choose a target function of order one at one candidate and zero at the other
+using `TauCeti.Place.exists_ord_eq_one_and_forall_mem_ord_eq_zero`. Pulling the class back
+along $u$ contradicts the two signed order equalities.
+
 **Lemma 5 (projective Riemann–Roch counts).** The order correspondence determines
 $q=Q$, all the matched degrees, the genus and $c=1$.
+
+Lean declarations are `sections_equiv`, `sections_card`, `count_tail`,
+`count_invariants` and `places_of_height`.
 
 **Proof.** Replace $u$ by $z\mapsto u(z)^\epsilon$ so that orders match positively. Transport any
 divisor coefficient by coefficient along $\pi$. The inequalities defining $\mathcal L(D)$
@@ -171,10 +203,18 @@ Lemma 4 gives $c=1$ and hence equality of degrees for **every** match. The count
 chosen $j$ now gives $g=g'$. This completes F1. Conversely, a common signed match of orders
 and degrees preserves height, by summing the half-absolute coordinates of Lemma 3.
 
+Lean uses the integer recurrence $C_{j+1}=q^d C_j+(1+q+\cdots+q^{d-1})$, and its
+target analogue, at three consecutive large multiples. Subtracting the recurrence at
+successive indices gives the common multiplier, and the integer constant term then gives
+$q=Q$ by the geometric-sum identity. The chosen place can have any positive degree.
+
 ## Stage II. Residues, incidence and the field map
 
 **Lemma 6 (descending to all constants).** A graded isomorphism as in F2 induces a graded
 isomorphism for $H=k^\times,H'=k'^\times$ with the same similarity factor.
+
+Lean declarations are `constUnits_eq_mu`, `Heights.quotient_roots` and the private
+`Main.descend`. The orientation in degree one is part of `signed_lines`.
 
 **Proof.** The presentation of the integral Milnor ring gives $R(K,H)_1=K^\times/H$ because its
 Steinberg relations have degree two and the added degree-one relations are exactly $H$.
@@ -192,6 +232,9 @@ full-constant group isomorphism by $\psi$.
 $U_v^1=1+\mathfrak m_v$. Suppose an integral graded isomorphism modulo subgroups $H,H'$
 of valuation units matches $v$ and $w$ on representatives up to a sign $s$. It carries
 the image of $U_v^1$ onto the image of $U_w^1$ in the respective degree-one quotients.
+
+Lean declarations are `Heights.tame_first_units`, `firstUnits_of_orders` and
+`matching_residues`.
 
 **Proof.** With $m=w(a), n=w(b)$ the integral tame sends $\{a,b\}$ to the reduction of
 $(-1)^{mn}a^n/b^m$, which has order zero. It is multiplicative in each entry. For
@@ -219,6 +262,8 @@ multiplying by a constant. Only residues *within* each field have been compared.
 representatives of $\psi[z],\psi[1+z]$, then $b_1=\lambda b+\eta$ for some
 $\lambda,\eta\in k'^\times$.
 
+The Lean declaration is `simple_pole`.
+
 **Proof.** By Lemma 1, $z$ must have a pole. Its only pole is at $P$, of order one. The same is
 true of $1+z$, since addition of a regular function leaves a pole's order unchanged. Positive
 order matching gives only simple poles at $\pi P$ for the two target functions. The ratio
@@ -232,6 +277,9 @@ $1+z=a z$ with $a\in k^\times$, impossible for a nonconstant $z$.
 $\mathcal L(P)$ has kernel $\mathcal L(P-W)$ and is onto $\kappa(W)$ provided
 $d_P-d_W\ge 2g_K-1$ as **integers**. Such $P$ exist for every $W$.
 
+Lean declarations are `evalAt`, `ker_evalAt`, `evalAt_surjective_of_dim`,
+`evalAt_surjective` and `large_auxiliary`.
+
 **Proof.** The bound at $W$ gives regularity there. For a nonzero section, its residue under this
 $k$-linear map is zero exactly when $v_W\ge1$. This changes precisely the inequality at $W$ and
 gives the stated kernel, also containing the zero section. Both $P$ and $P-W$ have degree at
@@ -243,6 +291,8 @@ source and target.
 
 **Lemma 10 (all translates).** For any nonconstant $x\in K$ choose representatives $y,y_1$
 of $\psi[x],\psi[1+x]$. There are $A,B\in k'^\times$ with $y_1=Ay+B$.
+
+The Lean declaration is `sampled_translates`, using the private `Lines.sample_at`.
 
 **Proof.** Discard the poles of $x$ and the zeros of all $x-a$, $a\in k$. The discarded set
 is finite since $k$ is finite and each difference is nonzero. At every remaining $W$, the
@@ -261,8 +311,17 @@ $(A,B)$ occurs infinitely often. Then $y_1-Ay-B$ has infinitely many zeros unles
 zero, by Lemma 1. This proves the assertion. When $q=2$ the one nonzero constant gives
 exactly $A=B=1$, and the excluded places still form a finite union of finite fibres.
 
+Lean uses a finite-union argument. It also discards the preimages of the target places
+of positive order of $y_1-Ay-B$ for every candidate pair. Each positive-order locus
+is finite, and the order of the zero function is defined as zero. Sampling at a place
+outside the union gives an affine relation in the residue field. Its difference must
+vanish identically, since otherwise that place would have been discarded.
+
 **Lemma 11 (projective lines).** The point bijection $\psi:\mathbb P_k(K)\to\mathbb P_{k'}(L)$
 takes each projective line onto the line through the images of any two of its distinct points.
+
+The Lean declaration is `lines_of_translates`. The predicate `Lines` also permits
+coincident endpoints.
 
 **Proof.** The points are precisely the nonzero vectors up to constant multiples. Let
 $a,b\in K$ be linearly independent over $k$. A point of their line different from $[a],[b]$
@@ -276,6 +335,8 @@ equality. This gives equality of lines.
 **Lemma 12 (lifting incidence and multiplication).** A multiplicative bijection of these
 projective spaces preserving lines in both directions is induced by a unique field
 isomorphism.
+
+Lean declarations are `affine_chart_lift`, `semilinear_lift` and `field_of_lines`.
 
 **Proof.** A set of projective points closed under joining distinct points is the
 projectivization of a vector subspace. Its cone together with zero is closed under scaling.
@@ -330,8 +391,15 @@ A second field isomorphism inducing the same point map is additive and normalize
 The same comparison with $S$ proves equality. This proves the lemma in arbitrary
 characteristic with no separability condition on a chosen function.
 
+Lean takes $[1]$ as the origin of both charts. It chooses a hyperplane complementary to
+the line of $1$ and uses its image as the target hyperplane. The semilinear lift sends
+$1$ to $1$ by construction.
+
 **Lemma 13 (arbitrary subgroups).** The signed field isomorphism found on full-constant
 quotients carries $H$ to $H'$ and induces $\Phi$ on the original relative rings.
+
+Lean declarations are `Heights.subgroups_match_finite`, `two_place_factor`,
+`no_twist` and `reconstruction`.
 
 **Proof.** Apply Lemma 12 to the oriented $\psi$ of Lemma 6. Undoing the orientation
 gives $[x]\mapsto[(\sigma x)^\epsilon]$ on the full quotient. Both full constant groups
@@ -357,8 +425,15 @@ The prescribed $a$ is nonzero and satisfies $a\in U_P^1$, $ax\in U_W^1$. Dividin
 their character values gives $\chi([x])=1$. The ring is generated by degree one over
 $\mathbb Z$, so the remaining ring automorphism is the identity.
 
+Lean gets the two principal-unit factors by weak approximation
+(`TauCeti.Place.exists_forall_valuation_sub_lt_one`), prescribing closeness to $1$ at
+$P$ and to $x^{-1}$ at $W$.
+
 **Lemma 14 (uniqueness and converse).** The sign and field isomorphism in F2 are unique.
 Every signed isomorphism of these pairs gives the asserted graded height isometry.
+
+Lean declarations are `field_constants`, `full_reconstruction`,
+`reconstruction` and `inducing_isometry`.
 
 **Proof.** Any abstract field isomorphism sends the algebraic elements over the prime
 field onto their counterparts. It therefore restricts to an isomorphism of exact
@@ -373,12 +448,17 @@ a graded isomorphism with inverse induced by the inverse field map. The transpor
 and degrees preserve pole degree, and the grading sign acts on degree one by identity or
 inversion, both height isometries by Lemma 3. This proves F2.
 
+In Lean, `full_reconstruction` uses `field_constants` to transport places for
+each candidate inducing map, which lets F1 identify the sign before the field map
+is compared on projective points.
+
 ## Tests
 
 - On $\mathbb F_q(t)$ the places are the monic irreducibles and infinity. The rational
   places number $q+1$. A pure quadratic constant extension preserves heights on the
   embedded group by Lemma 1 but has $q^2+1$ rational places. A surjective similarity
-  would match degrees and constant cardinalities by F1. Explicitly, for
+  would match degrees and constant cardinalities by F1
+  (`ratFunc_no_scales_of_card_ne`). Explicitly, for
   $a\in\mathbb F_{q^2}\setminus\mathbb F_q$ the class of $t-a$ has no representative
   in $\mathbb F_q(t)$, since an old function vanishing at $a$ also vanishes at $a^q$.
 - Absolute Frobenius $x\mapsto x^p$ multiplies every order and pole degree by $p$ in
