@@ -110,10 +110,9 @@ private theorem map_eq_mk_of_valuation_eq {w : Lˣ}
   have hratio : (b / w) / (c : Lˣ) ∈ MilnorK.principalUnits v := by
     rw [div_right_comm]
     exact (MilnorK.principalUnits v).div_mem hpu (MilnorK.mem_principalUnits.2 hlt)
-  have hconst : ((↑((b / w) / (c : Lˣ)) : L) - 1) ∈ l :=
-    l.sub_mem (mem_constUnits_subfield.1 (hH
-      ((Subgroup.sat H').div_mem (herr w b hb) (Subgroup.le_sat H' hc)))) l.one_mem
-  have hsub : (↑((b / w) / (c : Lˣ)) : L) - 1 = 0 := by
+  have hratioConst := hH ((Subgroup.sat H').div_mem (herr w b hb) (Subgroup.le_sat H' hc))
+  have hconst := l.sub_mem (mem_constUnits_subfield.1 hratioConst) l.one_mem
+  have hsub : ((↑((b / w) / (c : Lˣ)) : L) - 1) = 0 := by
     by_contra hne
     have hone := htriv.eq_one ⟨_, hconst⟩ (fun h ↦ hne (congrArg Subtype.val h))
     exact (MilnorK.mem_principalUnits.1 hratio).ne hone
@@ -168,6 +167,52 @@ theorem killTwist (l : Subfield L) (hH : Subgroup.sat H' ≤ constUnits l L)
   rw [← mul_div_cancel y x, map_mul, map_mul, e₁, e₂]
   rfl
 
+namespace TwoPlaces
+
+-- TODO(move): generalizes the scalar-one assembly in `Integral/Relative/Main.lean`.
+private theorem eq_mapEquiv_of_ofQuot_eq (l : Subfield L)
+    (hH : Subgroup.sat H' ≤ constUnits l L) (places : TwoPlaces l L)
+    {φ : MilnorKRel H ≃+* MilnorKRel H'} (hφ : IsGraded φ.toRingHom) (τ : K ≃+* L)
+    (h : ∀ x : Kˣ, ofQuot H' (.ofMul (degOneEquiv φ hφ x)) =
+      cls H' (.ofMul (onUnits τ x))) :
+    ∃ hτ : H'.comap (onUnits τ) = H, φ = mapEquiv τ hτ := by
+  let e : Kˣ ≃* Lˣ := Units.mapEquiv τ.toMulEquiv
+  let f : Lˣ →* Lˣ ⧸ H' :=
+    (degOneEquiv φ hφ).toMonoidHom.comp ((QuotientGroup.mk' H).comp e.symm.toMonoidHom)
+  have hf (x : Kˣ) : f (e x) = degOneEquiv φ hφ x := by
+    change degOneEquiv φ hφ (e.symm (e x) : Kˣ ⧸ H) = _
+    rw [e.symm_apply_apply]
+  have hst : IsSteinberg f := by
+    intro a b hab
+    obtain ⟨x, rfl⟩ := e.surjective a
+    obtain ⟨y, rfl⟩ := e.surjective b
+    change τ (x : K) + τ (y : K) = 1 at hab
+    have hxy : (x : K) + y = 1 := τ.injective (by
+      simpa only [map_add, map_one] using hab)
+    rw [hf, hf, ← apply_ι_ofMul φ hφ, ← apply_ι_ofMul φ hφ, ← map_mul,
+      ι_mul_ι_eq_zero H hxy, map_zero]
+  have herr (a b : Lˣ) (hb : (b : Lˣ ⧸ H') = f a) : b / a ∈ Subgroup.sat H' := by
+    obtain ⟨x, rfl⟩ := e.surjective a
+    rw [hf] at hb
+    have hcls := h x
+    rw [← hb, ofQuot_mk] at hcls
+    rw [← cls_eq_zero_iff_mem_sat, cls_div, sub_eq_zero]
+    exact hcls
+  have heq := killTwist l hH places f hst herr
+  have hdeg (x : Kˣ) : degOneEquiv φ hφ x = (e x : Lˣ ⧸ H') := by
+    rw [← hf, heq]
+    rfl
+  have hcomap : H'.comap (onUnits τ) = H := by
+    ext x
+    change e x ∈ H' ↔ x ∈ H
+    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.eq_one_iff, ← hdeg,
+      map_eq_one_iff _ (degOneEquiv φ hφ).injective]
+  exact ⟨hcomap, eq_mapEquiv_of_apply_ι hcomap fun x ↦ by
+    rw [apply_ι_ofMul φ hφ, hdeg]
+    rfl⟩
+
+end TwoPlaces
+
 /-- Upgrade the rational unit formula to an integral signed field map transporting the
 actual denominators.
 See Part C of `notes/relative-general.md`.
@@ -179,6 +224,33 @@ theorem twoPlaceUpgrade (l : Subfield L) (hH : Subgroup.sat H' ≤ constUnits l 
       (r : ℚ) • VOf.cls H' (.ofMul (onUnits τ x))) :
     ∃ hτ : H'.comap (onUnits τ) = H,
       (r = 1 ∧ φ = MilnorKRel.mapEquiv τ hτ) ∨
-      (r = -1 ∧ φ = (MilnorKRel.mapEquiv τ hτ).trans (MilnorKRel.negDeg H')) := by sorry
+      (r = -1 ∧ φ = (MilnorKRel.mapEquiv τ hτ).trans (MilnorKRel.negDeg H')) := by
+  have hsign : r = 1 ∨ r = -1 := by
+    obtain ⟨v, _, hv, _, htriv, _, _⟩ := places
+    have hvH : H' ≤ v.valuationSubring.unitGroup := fun c hc ↦
+      (Valuation.mem_unitGroup_iff L v c).2
+        (TwoPlaces.valuation_eq_one_of_mem_constUnits htriv (hH (Subgroup.le_sat H' hc)))
+    exact onePlaceSign v hv hvH φ hφ τ r h
+  rcases hsign with rfl | rfl
+  · obtain ⟨hτ, heq⟩ := TwoPlaces.eq_mapEquiv_of_ofQuot_eq l hH places hφ τ
+      (by simpa only [Units.val_one, one_smul] using h)
+    exact ⟨hτ, Or.inl ⟨rfl, heq⟩⟩
+  · let φ' := φ.trans (negDeg H')
+    have hφ' : IsGraded φ'.toRingHom := isGraded_trans_negDeg hφ
+    have hdeg (x : Kˣ) : degOneEquiv φ' hφ' x = (degOneEquiv φ hφ x)⁻¹ := by
+      apply degOneEquiv_eq_of_apply_ι φ' hφ'
+      rw [RingEquiv.trans_apply, apply_ι_ofMul φ hφ, negDeg_ι, ofMul_inv, map_neg]
+    have hcls (x : Kˣ) : ofQuot H' (.ofMul (degOneEquiv φ' hφ' x)) =
+        cls H' (.ofMul (onUnits τ x)) := by
+      rw [hdeg, ofMul_inv, map_neg, h]
+      change -((-1 : ℚ) • cls H' (.ofMul (onUnits τ x))) = _
+      rw [neg_one_smul, neg_neg]
+    obtain ⟨hτ, heq⟩ := TwoPlaces.eq_mapEquiv_of_ofQuot_eq l hH places hφ' τ hcls
+    refine ⟨hτ, Or.inr ⟨rfl, ?_⟩⟩
+    calc
+      φ = φ'.trans (negDeg H') := by
+        ext x
+        exact (RingHom.congr_fun (negDegHom_comp_negDegHom (H := H')) (φ x)).symm
+      _ = (mapEquiv τ hτ).trans (negDeg H') := by rw [heq]
 
 end MilnorAlgDep.MilnorKRel
