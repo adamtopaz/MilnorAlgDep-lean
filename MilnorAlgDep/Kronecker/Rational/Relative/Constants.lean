@@ -652,7 +652,7 @@ private theorem scaled_diagonal_class (U : Ultrafilter ℕ) (a : kˣ → Dˣ)
 
 /-- The two coset classes first give a diagonal embedding into the algebraic closure. -/
 private theorem descend_to_closure [CharZero l] (α : VOf I ≃ₗ[ℚ] VOf J)
-    (h : Relation I J α) (hJ : P J) :
+    (h : Relation I J α) (hJ : UnitEquationFiniteness J) :
     ∃ (δ : k →+* D) (r : ℚˣ), ∀ x : kˣ,
       basePush J D (α (cl I (x : k))) = (r : ℚ) • classD (δ x) := by
   classical
@@ -760,7 +760,7 @@ open ConstantsProof PhaseRelationProof
 embedding of the source constants into the actual target base.
 See Part B5 of `notes/relative-general.md`. Proof package C. -/
 theorem descend [CharZero l] (I : Subgroup kˣ) (J : Subgroup lˣ)
-    (α : VOf I ≃ₗ[ℚ] VOf J) (h : Relation I J α) (hJ : P J) :
+    (α : VOf I ≃ₗ[ℚ] VOf J) (h : Relation I J α) (hJ : UnitEquationFiniteness J) :
     ∃ (σ : k →+* l) (r : ℚˣ), ∀ x : kˣ, α (cl I (x : k)) = (r : ℚ) • cl J (σ x) := by
   let i := algebraMap l (AlgebraicClosure l)
   obtain ⟨δ, r, hδ⟩ := descend_to_closure I J α h hJ

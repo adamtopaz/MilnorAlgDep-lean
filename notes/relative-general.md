@@ -2,15 +2,15 @@
 
 **Status.** Lean checks the split-line counterexample and visibility in Part A
 (`MilnorAlgDep.Kronecker.RelativeLine.valuedLine`, `visible_line`), the rational classification
-under `P` and the torsion specialization in Part B (`MilnorKQ.rationalRelative`,
-`MilnorKQ.rationalTorsion`, `MilnorKQ.saturatedSquare`), and the integral upgrade and applications
-in Part C (`MilnorKRel.twoPlaceUpgrade`, `MilnorK.absoluteIntegral`,
-`MilnorKRel.torsionIntegral`, `MilnorKRel.integral_relative`). The precise hypotheses are in
-the linked module READMEs. Written arguments, not formalized, include the complex comparisons
-in Part A, the finite-rank implication to `Stable` via Evertse–Schlickewei–Schmidt in Part B,
-and all three base regimes with external inputs in Part D. The factorial-root tower
-$\bigcup_n \mathbb Q(t^{1/n!})$ in Part C has a Lean example that assumes its two valuations.
-The construction of those valuations is a written argument, not formalized.
+under `UnitEquationFiniteness` and the torsion specialization in Part B
+(`MilnorKQ.rationalRelative`, `MilnorKQ.rationalTorsion`, `MilnorKQ.saturatedSquare`), and the
+integral upgrade and applications in Part C (`MilnorKRel.twoPlaceUpgrade`,
+`MilnorK.absoluteIntegral`, `MilnorKRel.torsionIntegral`, `MilnorKRel.integral_relative`). The
+precise hypotheses are in the linked module READMEs. The complex comparisons in Part A and the
+finite-rank deduction from Evertse–Schlickewei–Schmidt in Part B are written arguments. Part D
+outlines further applications conditional on the recognition inputs specified there. For the
+factorial-root tower in Part C the Lean example assumes its two valuations. Their construction is a
+written argument.
 
 Let $k\subset K$ and $l\subset L$ be relatively algebraically closed subfields in characteristic
 zero. Every element of $K$ algebraic over $k$ belongs to $k$. Unless specified otherwise,
@@ -205,7 +205,7 @@ For a subgroup $J\le k^\times$ put $D=\bar k$, $B=S_D(J)$. This is divisible and
 contains all roots of unity, and $V(k,J)$ embeds in the rational vector space $D^\times/B$.
 In taking roots in $D$, different choices differ by an element of $B$.
 
-**Hypothesis $P(J)$.** Use the following two finiteness tests in $D$.
+**Hypothesis `UnitEquationFiniteness J`.** Use the following two finiteness tests in $D$.
 
 1. For each $a,b\in D^\times$ the line $a u+b v=1$ has only finitely many solutions in $B^2$.
 2. There is an integer $p>1$ such that the following holds for $q=1-p$. Fix any finite list
@@ -228,18 +228,19 @@ These are proof hypotheses, with no assertion of necessity for reconstruction. I
 we do not need finite solution sets in every group obtained by adjoining arbitrary division
 points of extra generators.
 
-**Theorem (`MilnorKQ.rationalRelative`).** Assume $P(H)$ and $P(H')$. The finite-rank
-sufficient condition uses Evertse–Schlickewei–Schmidt, whose theorem is not formalized here. Every graded $\mathbb Q$-algebra isomorphism
+**Theorem (`MilnorKQ.rationalRelative`).** Assume `UnitEquationFiniteness H` and
+`UnitEquationFiniteness H'`. The finite-rank sufficient condition uses Evertse–Schlickewei–Schmidt,
+whose theorem is not formalized here. Every graded $\mathbb Q$-algebra isomorphism
 $\Phi:A(K,H)\simeq A(L,H')$ is induced by a unique pair $(\tau,r)$ with $\tau:K\simeq L$,
-$r\in\mathbb Q^\times$ and $\tau S_K(H)=S_L(H')$. Its formula on actual units and in each
-degree, using the canonical identifications with the saturated quotients, is
-$\Phi_1[x]=r[\tau x]$ and $\Phi_d=r^d\tau_*$. Conversely every such pair induces this map.
+$r\in\mathbb Q^\times$ and $\tau S_K(H)=S_L(H')$. Its formula on actual units and in each degree,
+using the canonical identifications with the saturated quotients, is $\Phi_1[x]=r[\tau x]$ and
+$\Phi_d=r^d\tau_*$. Conversely every such pair induces this map.
 
-### Arithmetic inputs for $P$
+### Arithmetic inputs for `UnitEquationFiniteness`
 
-Lean proves `P_of_stable` and `P_torsion` in characteristic zero. The following
-finite-rank implication to `Stable` is a written argument. Evertse–Schlickewei–Schmidt,
-Theorem 1.1, is an external input and is not formalized here.
+Lean proves `unitEquationFiniteness_of_stable` and `unitEquationFiniteness_of_torsion` in
+characteristic zero. The following finite-rank implication to `Stable` is a written argument.
+Evertse–Schlickewei–Schmidt, Theorem 1.1, is an external input and is not formalized here.
 
 **Finite rational rank.** A familiar sufficient hypothesis is finiteness of nondegenerate
 normalized unit equations in every saturated finite enlargement of $B$ in $D^\times$.
@@ -265,11 +266,11 @@ a ratio whose class modulo $B$ is a fixed class plus $n$ times a nonzero vector,
 independence of $[p],[q]$. Hence only finitely many $n$ occur for such a block. A partition
 without a crossing makes every collected coefficient zero. This proves test 2.
 
-**Torsion, using the project inputs.** For $J$ torsion, $B=\mu(D)$. Apply
-`Lang.lang_torsion_points` to the irreducible line $aU+bV=1$. An infinite set of torsion
-points would give a nontrivial monomial constant everywhere on its torus locus. Substituting
-$V=(1-aU)/b$ and taking orders at $U=0$ and $1/a$ forces both exponents zero. This proves
-test 1. The repository theorem concerns a plane curve. Its statement supplies no
+**Torsion, using the project inputs.** For torsion `J` the radical is `μ(D)`. In Lean,
+`Lang.exists_rat_multiple` and `Lang.supportCollinear_of_infinite` would force the support of
+`aU+bV−1` to be collinear if it had infinitely many torsion zeros. Its three exponent vectors have
+determinant one. This proves test 1 using the plane-curve Lang machinery.
+The repository theorem concerns a plane curve. Its statement supplies no
 arbitrary-arity theorem for finite-rank enlargements. [Lang in Lean][lang]
 
 For test 2 take $p=3,q=-2$. First let all coefficients be algebraic numbers and multiply
@@ -425,13 +426,13 @@ relative algebraic closure of $D(B_*)$ in $\Omega$, with $D$ diagonal. The field
 is algebraically closed by choosing roots coordinatewise. The group $B_*$ is saturated
 for each fixed exponent by the coordinatewise power test, and $B_*\cap D^\times=B$.
 
-Let $p$ be the witness for $P(H')$, $q=1-p$. For every $b>0$ the germs $p^{bn},q^{bn}$
-are algebraically independent over $C$. A polynomial relation over $D(B_*)$ clears to a
-sum as in test 2, with indices $(b i,b h)$, since each coefficient after clearing is a
-finite sum of constants times elements of $B_*$. At least one collected coefficient is
-nonzero as a germ. The sum vanishes with this coefficient nonzero on an ultrafilter-large
-set, contradicting finiteness of the exceptional indices. Independence passes to the
-algebraic extension $C$. In particular $t_*=(p^n)$ is transcendental over $C$.
+Let $p$ be the witness for `UnitEquationFiniteness H'`, $q=1-p$. For every $b>0$ the germs
+$p^{bn},q^{bn}$ are algebraically independent over $C$. A polynomial relation over $D(B_*)$ clears
+to a sum as in test 2, with indices $(b i,b h)$, since each coefficient after clearing is a finite
+sum of constants times elements of $B_*$. At least one collected coefficient is nonzero as a germ.
+The sum vanishes with this coefficient nonzero on an ultrafilter-large set, contradicting finiteness
+of the exceptional indices. Independence passes to the algebraic extension $C$. In particular
+$t_*=(p^n)$ is transcendental over $C$.
 
 Choose representatives $a(c)\in D^\times$ of $\alpha[c]$ for actual $c\in k^\times$.
 For $x$ a unit of $S=k^\mathbb N/\mathcal U$, take the germ $A_x$ of the coordinate
@@ -496,7 +497,7 @@ $\varphi(N)$ by algebraic independence over algebraic constants. Thus $\varphi(N
 bounded for the orders occurring. Two ratios coincide, giving $z'=z$ by cross multiplication.
 Separability now puts $z$ in $l$. We have a constant **embedding**. In particular the class
 formula holds inside $V(l,H')$ by injectivity into $D^\times/B$. A proof of surjectivity
-at this stage by bounding the rank of $H'$ would lose the generality of $P$.
+at this stage by bounding the rank of $H'$ would lose the generality of `UnitEquationFiniteness`.
 
 Compose $\Phi$ with the grading sign $\operatorname{sgn}(s_0)$ and write $\psi,\alpha$ for
 the resulting degree-one maps. Their constant scale is $s=|s_0|>0$. The same horizontal
@@ -614,9 +615,9 @@ argument. Where the bases correspond, $\pi P$ has ring $\tau^{-1}\mathcal O_P$ b
 unit kernel. Order and residue actions are then the field actions times $r$, so the
 local weights in positive coordinates all have the sign of $r$.
 
-For torsion subgroups, `P_torsion` makes the relative theorem applicable. The more general
-`MilnorKQ.rationalTorsion` uses the two projections from the absolute rational rings are graded
-equivalences by the presentations. Conjugating $\Phi$ by these projections gives the
+For torsion subgroups, `unitEquationFiniteness_of_torsion` makes the relative theorem applicable.
+The more general `MilnorKQ.rationalTorsion` uses the fact that the projections from the two absolute
+rational rings are graded equivalences. Conjugating $\Phi$ by these projections gives the
 result directly from `MilnorKQ.existsUnique_eq_degScale_comp_map_charZero`, even in
 arbitrary positive absolute transcendence degree on both sides. For the valuation-unit
 example of Part A, test 1 fails already on $2(1+z)-(1+2z)=1$, $z\in\mathfrak m_v$.
@@ -702,16 +703,16 @@ everywhere. Undoing the normalization gives precisely the sign of the supplied $
 `MilnorK.absoluteIntegral` and `MilnorKRel.torsionIntegral`.
 `MilnorKRel.twoPlaces_ratFunc_rat` verifies the place hypothesis for $\mathbb Q(t)$.
 
-Let $K,L$ have characteristic zero and both
-be nonalgebraic over $\mathbb Q$. Suppose $L$ admits two distinct normalized discrete
-places trivial on $\mathbb Q$. They are trivial on the relative algebraic closure of
-$\mathbb Q$ by the least-value tie. For torsion $H,H'$ the saturation is all roots of
-unity, contained in these algebraic constants. Rationalizing an integral isomorphism,
-removing the torsion denominators rationally and using the absolute characteristic-zero
-theorem supplies the unique $\tau,r$ in the unit formula. Part C gives the unique field
-map and degree sign integrally and transports the actual torsion subgroups. The bottom
-case gives this assertion for the ordinary integral Milnor rings. This class includes
-fields of absolute transcendence degree one with two such places on just one side.
+Let $K,L$ have characteristic zero and $K$ be nonalgebraic over $\mathbb Q$. Suppose $L$ admits two
+distinct normalized discrete places trivial on $\mathbb Q$. This implies $L$ is nonalgebraic over
+$\mathbb Q$ by `MilnorKRel.nonalgebraic_of_places`. The places are trivial on the relative algebraic
+closure of $\mathbb Q$ by the least-value tie. For torsion $H,H'$ the saturation is all roots of
+unity, contained in these algebraic constants. Rationalizing an integral isomorphism, removing the
+torsion denominators rationally and using the absolute characteristic-zero theorem supplies the
+unique $\tau,r$ in the unit formula. Part C gives the unique field map and degree sign integrally
+and transports the actual torsion subgroups. The bottom case gives this assertion for the ordinary
+integral Milnor rings. This class includes fields of absolute transcendence degree one with two such
+places on just one side.
 
 For example take $K=\bigcup_n\mathbb Q(t^{1/n!})$ with compatible parameters. Its
 relative algebraic constants are $\mathbb Q$ since each element occurs in a rational
@@ -724,22 +725,24 @@ The two valuation rings are distinct. The tower has unbounded finite-stage degre
 $\mathbb Q(t)$, hence is not finitely generated over its constants. It illustrates an application of `MilnorK.absoluteIntegral`. The Lean factorial-root tower
 example uses the theorem with `TwoPlaces ℚ L` as a hypothesis.
 
-Combining `MilnorKQ.rationalRelative` with the upgrade gives `MilnorKRel.integral_relative`.
-It assumes characteristic zero, relative algebraic closedness, relative transcendence degree
-one and `P` on both sides, and `TwoPlaces l L` on the target. Relative algebraic closedness
-supplies the saturation inclusion. The result for graded integral isomorphisms gives the
-unique signed field map with transport of the actual denominators. The finite-rank input
-to `P` uses Evertse–Schlickewei–Schmidt in the written argument above.
+Combining `MilnorKQ.rationalRelative` with the upgrade gives `MilnorKRel.integral_relative`. It
+assumes characteristic zero, relative algebraic closedness, relative transcendence degree one and
+`UnitEquationFiniteness` on both sides, and `TwoPlaces l L` on the target. Relative algebraic
+closedness supplies the saturation inclusion. The result for graded integral isomorphisms gives the
+unique signed field map with transport of the actual denominators. The finite-rank input to
+`UnitEquationFiniteness` uses Evertse–Schlickewei–Schmidt in the written argument above.
 
-## Part D. Finite-type base regimes with external inputs
+## Part D. Curves of finite type over three classes of base fields
 
-These are **written arguments with external inputs, not formalized**. Each row compares two smooth projective
-geometrically integral curves over bases in that same row. The curves may have any genus
-and need no base-rational point. For every choice of the two constant subgroups, a graded
-rational isomorphism gives a unique field isomorphism transporting their saturations and a
-unique rational degree scalar. Integrally it transports the subgroups themselves and has a
-unique degree sign. For full constants the isomorphism identifies the bases. No finite-rank
-hypothesis on the subgroups is part of these statements.
+These written outlines concern pairs of smooth projective geometrically integral curves over bases
+in the same row, of any genus and without an assumption of a base-rational point. They assume
+recognition of nonrational horizontal orders and their unit evaluations, recovery of rational
+pencils in the full-constant quotient, and gluing on the ambient curve. The outlines do not
+establish those recognition steps in the three regimes. The proposed rational conclusion for
+arbitrary constant subgroups is a unique field isomorphism transporting their saturations and a
+unique rational degree scalar. The proposed conclusion for a graded integral isomorphism is exact
+subgroup transport and a unique degree sign. For full constants the field isomorphism should
+identify the bases.
 
 - **Archimedean real closed bases.** This includes the real algebraic numbers and $\mathbb R$.
   Inputs include valuation extension and the fundamental inequality, the real closed field
@@ -771,10 +774,10 @@ hypothesis on the subgroups is part of these statements.
   transfer and the fundamental theorem of projective geometry. Roots of unity in the base
   may have unbounded orders. [Serre, *Topics in Galois Theory*, §§3.3–3.4][hilbert]
 
-Common reconstruction inputs are Topaz's local character theorems (Theorem 3.1 and
-Proposition 3.7), recognition of nonrational horizontal orders and their unit evaluations
-in the full-constant quotient, recovery there of rational pencils and gluing in the
-ambient curve. For arbitrary subgroups one uses the smaller-base reduction, or identifies
+In addition to Topaz's Theorem 3.1 and Proposition 3.7, the following steps are assumed in this
+outline for each row: recognizing nonrational horizontal orders and their unit evaluations in the
+full-constant quotient, recovering rational pencils there, and gluing on the ambient curve.
+For arbitrary subgroups one uses the smaller-base reduction, or identifies
 the constant subspaces, passes to full constants and removes the constant discrepancy at
 a place over $\tau(f)=1$ for nonconstant $f$. There $\tau(1-f)$ has nonzero order and the tame
 determinant forces the discrepancy to reduce to zero. In restricting to a pencil the
@@ -784,7 +787,7 @@ points above distinct parameter values. [Topaz, §3][topaz] · [Milnor transfer,
 
 [frank]: https://doi.org/10.1007/BF00147744
 [torus]: https://arxiv.org/pdf/alg-geom/9607014
-[hensel]: https://wwwf.imperial.ac.uk/~anskor/brauer.pdf
+[hensel]: https://www.imo.universite-paris-saclay.fr/~jean-louis.colliot-thelene/BGgroup_book.pdf
 [hurwitz]: https://stacks.math.columbia.edu/tag/0C1B
 [hilbert]: https://indico.math.cnrs.fr/event/11410/attachments/4760/7351/SerreTopicsGaloisTheory.pdf
 [transfer]: https://sites.ualberta.ca/~karpenko/publ/Kniga.pdf

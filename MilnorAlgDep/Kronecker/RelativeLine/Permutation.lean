@@ -31,7 +31,8 @@ private abbrev constant (c : kˣ) : (RatFunc k)ˣ :=
 /-- The degree-one class of an actual rational-function unit. -/
 private abbrev cl (J : Subgroup kˣ) (a : (RatFunc k)ˣ) : D₁ J := .ofMul (a : _ ⧸ _)
 
-/-- Additive homomorphisms out of degree one are determined by constants and affine factors. -/
+/-- Given the split-line coordinate equivalence with the stated values on constants and linear
+factors, additive homomorphisms out of degree one are determined by those classes. -/
 private theorem hom_ext (J : Subgroup kˣ)
     (d : D₁ J ≃+ Additive (kˣ ⧸ J) × (k →₀ ℤ))
     (hf : ∀ a, d (cl J (factor a)) = (0, Finsupp.single a 1))
@@ -98,8 +99,8 @@ private theorem product_self (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J) (x : 
   simpa only [coe_product, Submodule.coe_zero, map_zero, map_mul, toRel_ι, cl_neg J hsign]
     using congrArg (toRel (lineGroup J)) (MilnorK.ι_mul_ι_neg x)
 
-/-- The product of distinct factors is the sum of two mixed terms involving their secant
-difference. -/
+/-- If `−1 ∈ J`, the product of the factors at distinct `a,b` is the sum of their two mixed products
+with the secant difference `b−a`, in the indicated order. -/
 private theorem product_factors (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J)
     {a b : k} (hab : a ≠ b) :
     let c := Units.mk0 (b - a) (sub_ne_zero.2 hab.symm)
@@ -256,8 +257,9 @@ end
 end Permutation
 
 open Permutation MilnorKRel in
-/-- A permutation preserving each secant difference modulo `J` induces a graded
-integral Milnor automorphism fixing constants and permuting linear factor classes.
+/-- For algebraically closed `k` and `−1 ∈ J`, a permutation preserving each secant difference
+modulo `J` induces a graded integral Milnor automorphism fixing constants and permuting linear
+factor classes.
 See Part A (The product in degree two) of `notes/relative-general.md`. Proof package J. -/
 theorem permute_factors [IsAlgClosed k] (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J) (j : k ≃ k)
     (hj : ∀ a b : k, a ≠ b → ∃ u ∈ J, j a - j b = (u : k) * (a - b)) :

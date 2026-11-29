@@ -210,7 +210,7 @@ with `p` odd, which also satisfies the hypotheses of sharp Theorem 11.7.
   target subfield and the target has two distinct normalized discrete valuations trivial on that
   subfield, it recovers exact subgroup transport and forces the scale to be a degree sign.
   `MilnorK.absoluteIntegral` and `MilnorKRel.torsionIntegral` give unique signed field maps
-  in characteristic zero and positive absolute transcendence degree on both sides, with two
+  in characteristic zero and positive absolute transcendence degree on the source, with two
   such target valuations trivial on ℚ. The latter assumes torsion denominators on both sides
   and transports the actual subgroups. [Integral results](MilnorAlgDep/Kronecker/Integral/Relative/README.md)
 - `MilnorAlgDep.Kronecker.RelativeLine.valuedLine` uses an algebraically closed base of
@@ -220,11 +220,12 @@ with `p` odd, which also satisfies the hypotheses of sharp Theorem 11.7.
   formula. `visible_line` shows every horizontal point has nonzero rational relative residue
   space. [Counterexample](MilnorAlgDep/Kronecker/RelativeLine/README.md)
 - `MilnorKQ.rationalRelative` assumes characteristic zero and transcendence degree one over
-  relatively algebraically closed bases on both sides. Under the unit-equation finiteness
-  hypothesis `P` on each base denominator, every graded relative rational Milnor isomorphism
-  comes from a unique field isomorphism transporting the ambient saturations and a unique
-  nonzero rational degree scale. Lean proves `P_torsion` and `P_of_stable`. Finite rank implies
-  `Stable`, and thus `P`, by Evertse–Schlickewei–Schmidt in a written argument, not formalized.
+  relatively algebraically closed bases on both sides. Under the unit-equation finiteness hypothesis
+  `UnitEquationFiniteness` on each base denominator, every graded relative rational Milnor
+  isomorphism comes from a unique field isomorphism transporting the ambient saturations and a
+  unique nonzero rational degree scale. Lean proves `unitEquationFiniteness_of_torsion` and
+  `unitEquationFiniteness_of_stable`. Finite rank implies `Stable`, and thus
+  `UnitEquationFiniteness`, by Evertse–Schlickewei–Schmidt in a written argument, not formalized.
   [Rational result and finiteness tests](MilnorAlgDep/Kronecker/Rational/Relative/README.md)
 
 **Open in the Kronecker programme.**
@@ -248,21 +249,26 @@ they appear.
 - **Homomorphisms.** Theorems B and C treat graded homomorphisms that are injective in
   degree one and have two algebraically independent degree-one values, under their stated
   hypotheses. In transcendence degree one, injectivity in degree one is insufficient.
-  For `F = ℚ(t)`, choose a ℚ-linear injection of its rational degree-one part into the ℚ-span
-  of the classes of rational constants. All products in that span vanish, so the injection
-  extends to a graded endomorphism of the absolute rational Milnor ring of `F`.
+  In a written example for `F = ℚ(t)`, choose a ℚ-linear injection of its rational degree-one part
+  into the ℚ-span of the classes of rational constants. All products in that span vanish, so the
+  injection extends to a graded endomorphism of the absolute rational Milnor ring of `F`.
   No field embedding induces this endomorphism. The open question is which hypotheses on the
   image suffice.
-- **Integral coefficients without finite generation.** In characteristic zero and positive
-  absolute transcendence degree on both sides, `MilnorK.absoluteIntegral` classifies all graded
-  integral isomorphisms when the target has two distinct normalized discrete valuations trivial
-  on ℚ. Without such places torsion twists can occur, as in the written example of the algebraic
-  closure of `ℚ(t)`. [Vanishing of twists, Remark (4)](notes/integral.md#5-vanishing-of-twists)
-- **Relative reconstruction.** The formal counterexample `valuedLine` rules out reconstruction
-  in general. The unit-equation finiteness hypothesis `P` suffices under the characteristic-zero,
-  relatively algebraically closed base and relative transcendence-degree-one hypotheses above.
-  The exact criterion remains open. The finite-rank implication to `Stable` and `P` is a written
-  consequence of Evertse–Schlickewei–Schmidt, not formalized.
+- **Integral coefficients without finite generation.** In characteristic zero and
+  positive absolute transcendence degree on the source, `MilnorK.absoluteIntegral` classifies all
+  graded integral isomorphisms when the target has two distinct normalized discrete valuations
+  trivial on ℚ. Without such places torsion twists can occur, as in the written example of the
+  algebraic closure of `ℚ(t)`. Which further target hypotheses force the signed classification when
+  two such places are unavailable?
+  [Vanishing of twists, Remark (4)](notes/integral.md#5-vanishing-of-twists)
+- **Relative reconstruction.** Even when every horizontal place is visible, a graded integral
+  automorphism of a relative Milnor ring can escape both signed field formulas and its
+  rationalization can escape every scaled field formula (`valuedLine`). In characteristic zero and
+  relative transcendence degree one over relatively algebraically closed bases,
+  `UnitEquationFiniteness` on both constant subgroups suffices to classify graded rational
+  isomorphisms. The integral classification `integral_relative` also assumes `TwoPlaces l L`. The
+  exact criteria for these map classifications remain open. The finite-rank implication to `Stable`
+  and `UnitEquationFiniteness` is a written consequence of Evertse–Schlickewei–Schmidt.
   [Evertse–Schlickewei–Schmidt, Theorem 1.1](https://annals.math.princeton.edu/2002/155-3/p04)
 
 The rescaling example for `ℚ̄(t)` in Remark 9.29 has no Lean counterpart. The written

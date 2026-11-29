@@ -12,8 +12,9 @@ degree sign.
 
 `MilnorK.absoluteIntegral` and `MilnorKRel.torsionIntegral` supply the
 rational formula from the absolute rational classification. Both fields have
-characteristic zero and positive transcendence degree over ℚ, and the target
-satisfies `TwoPlaces ℚ L`. In the torsion version both denominators are
+characteristic zero, the source has positive transcendence degree over ℚ, and the target
+satisfies `TwoPlaces ℚ L`. That hypothesis gives positive target transcendence degree by
+`MilnorKRel.nonalgebraic_of_places`. In the torsion version both denominators are
 subgroups of the roots of unity. The two theorems classify graded integral
 isomorphisms by a unique field isomorphism and a unique degree sign, with
 actual subgroup transport in the torsion version.
@@ -34,7 +35,8 @@ These results are outside the blueprint.
 
 ## Files and proof map
 
-- `Formula.lean`. `MilnorKQ.Formula` compares rational classes of actual units before any subgroup
+- `Formula.lean`. `MilnorKQ.UnitFormula` compares rational classes of actual units before any
+  subgroup
   transport. `MilnorKQ.Realizes` also records transport of the saturations.
 - `TwoPlaces.lean`. `MilnorKRel.one_place_sign` uses a surjective order on integral classes.
   `MilnorKRel.kill_twist` uses a relative tame symbol at order one and then two-place

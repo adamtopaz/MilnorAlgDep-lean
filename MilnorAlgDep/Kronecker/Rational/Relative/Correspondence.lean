@@ -35,7 +35,8 @@ variable [Algebra k K] [Algebra l L] (I : Subgroup kˣ) (J : Subgroup lˣ)
 variable (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J))
 
 /-- A bijection from target to source horizontal points with the equivalence on constant
-classes and compatible equivalences modulo principal units and on rational values.
+classes and compatible equivalences on relative classes modulo principal units and on rational
+values.
 This packages the place correspondence in Part B1 of `notes/relative-general.md`. -/
 structure HorizontalMatches where
   /-- The horizontal source point matching each horizontal target point. -/
@@ -44,7 +45,8 @@ structure HorizontalMatches where
   α : VOf I ≃ₗ[ℚ] VOf J
   /-- Compatibility of the ambient action with the constant inclusions. -/
   constants (a) : ψ (basePush I K a) = basePush J L (α a)
-  /-- The induced equivalence of the quotients by principal units. -/
+  /-- The induced equivalence after quotienting by both the embedded denominator and the principal
+  units. -/
   quot (p : Point l L) : localW (inField K I) (π p) ≃ₗ[ℚ] localW (inField L J) p
   /-- Compatibility of the quotient equivalence with angular projection. -/
   quot_comm (p w) : quot p (angular (inField K I) (π p) w) = angular (inField L J) p (ψ w)
@@ -55,8 +57,9 @@ structure HorizontalMatches where
     cl (inField L J) (y : L) = N • ψ (cl (inField K I) (x : K)) →
     cl p.val.unitGroup (y : L) = N • values p (cl (π p).val.unitGroup (x : K))
 
-/-- At a pair of matched points, an actual representative of the scaled class has
-value one and its rational residue class is the transported constant of the fibre.
+/-- If `f` reduces to the nonzero base element `e` at the matched source point and `cl(g) = N •
+ψ(cl(f))`, then `g` has target value one and its residue class is `N • basePush J (κ p) (C.α (cl I
+e))`.
 See Part B1 of `notes/relative-general.md`. Proof package L. -/
 theorem fibre (C : HorizontalMatches I J ψ) (p : Point l L) (f : Kˣ) (e : kˣ) (g : Lˣ) (N : ℕ)
     (hg : cl (inField L J) (g : L) = N • ψ (cl (inField K I) (f : K)))
@@ -176,7 +179,8 @@ private theorem sparse_independent {D : Type*} [Field D] {B : Subgroup Dˣ} {p :
 variable [Algebra k K] [Algebra l L]
 
 /-- Horizontal reduction preserves a nonalternating constant pair supplied by the sparse test. -/
-private theorem sparse_pair [CharZero l] (J : Subgroup lˣ) (hJ : P J) (p : Point l L) :
+private theorem sparse_pair [CharZero l] (J : Subgroup lˣ) (hJ : UnitEquationFiniteness J)
+    (p : Point l L) :
     ∃ x y : Lˣ, (x : L) + y = 1 ∧
       LinearIndependent ℚ
         ![angular (inField L J) p (VOf.cls _ (.ofMul x)),
@@ -272,7 +276,7 @@ private theorem alternating_pull {E : Type*} [AddCommGroup E] [Module ℚ E]
 relation. -/
 private theorem characters_nonalt [CharZero l]
     (φ : MilnorKQ (inField K I) ≃ₐ[ℚ] MilnorKQ (inField L J)) (hφ : IsGraded φ.toAlgHom)
-    (hJ : P J) (p : Point l L) :
+    (hJ : UnitEquationFiniteness J) (p : Point l L) :
     let u := angular (inField L J) p
     let D := LinearMap.range (character (u.comp (degOneEquiv φ hφ).toLinearMap))
     centre D ≠ D := by
@@ -316,7 +320,7 @@ private structure Pullback (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)
 projection. -/
 private theorem pullback [CharZero l]
     (φ : MilnorKQ (inField K I) ≃ₐ[ℚ] MilnorKQ (inField L J)) (hφ : IsGraded φ.toAlgHom)
-    (hJ : P J) (p : Point l L) (d : RationalGeneral.Coordinate p) :
+    (hJ : UnitEquationFiniteness J) (p : Point l L) (d : RationalGeneral.Coordinate p) :
     Nonempty (Pullback I J (degOneEquiv φ hφ) p d) := by
   let wv : localW (inField L J) p →ₗ[ℚ] G p :=
     VOf.proj (sup_le (base_le_units J p) p.val.principal_units_le_units)
@@ -561,11 +565,13 @@ private theorem complement_closed
     rwa [hidentity, ofMul_mul, map_add, hfneg, zero_add] at h
   · exact nonconstant x y hxy hxk hx
 
-/-- An actual unit whose class maps into the target constants belongs to the source base. -/
+/-- Under the relative dimension assumptions, source-base algebraicity over the
+denominator-generated field, and target `UnitEquationFiniteness`, a unit whose image under the
+graded equivalence has constant class belongs to the source base. -/
 private theorem source_constant_unit [CharZero l]
     (dK : Algebra.trdeg k₀ K = 1)
     (dL : Algebra.trdeg l L = 1) (ak : Algebra.IsAlgebraic (generated I₀) k₀)
-    (hJ : P J) (φ : MilnorKQ (inField K I₀) ≃ₐ[ℚ] MilnorKQ (inField L J))
+    (hJ : UnitEquationFiniteness J) (φ : MilnorKQ (inField K I₀) ≃ₐ[ℚ] MilnorKQ (inField L J))
     (hφ : IsGraded φ.toAlgHom) (x : Kˣ)
     (hw : degOneEquiv φ hφ (VOf.cls _ (.ofMul x)) ∈ LinearMap.range (basePush J L)) :
     (x : K) ∈ k₀ := by
@@ -612,11 +618,12 @@ private theorem source_constant_unit [CharZero l]
     rw [(value_const_iff J w).1 he p, map_zero]
   exact hb (character_kills_algebraic A R.ring m R.units hkill b (hA b))
 
-/-- The classes mapping into the target constant subspace lie in the source constant subspace. -/
+/-- Under the same hypotheses on the source base and target denominator, the inverse image of the
+target constant subspace lies in the source constant subspace. -/
 private theorem source_constants [CharZero l]
     (dK : Algebra.trdeg k₀ K = 1)
     (dL : Algebra.trdeg l L = 1) (ak : Algebra.IsAlgebraic (generated I₀) k₀)
-    (hJ : P J) (φ : MilnorKQ (inField K I₀) ≃ₐ[ℚ] MilnorKQ (inField L J))
+    (hJ : UnitEquationFiniteness J) (φ : MilnorKQ (inField K I₀) ≃ₐ[ℚ] MilnorKQ (inField L J))
     (hφ : IsGraded φ.toAlgHom) (w : VOf (inField K I₀))
     (hw : degOneEquiv φ hφ w ∈ LinearMap.range (basePush J L)) :
     w ∈ LinearMap.range (basePush I₀ K) := by
@@ -741,7 +748,7 @@ private theorem nonzero_on_line {E : Type*} [AddCommGroup E] [Module ℚ E]
 conditions. -/
 private theorem point_under [CharZero k] [CharZero l]
     (dK : Algebra.trdeg k K = 1) (dL : Algebra.trdeg l L = 1)
-    (hI : P I) (hJ : P J)
+    (hI : UnitEquationFiniteness I) (hJ : UnitEquationFiniteness J)
     (φ : MilnorKQ (inField K I) ≃ₐ[ℚ] MilnorKQ (inField L J)) (hφ : IsGraded φ.toAlgHom)
     (hc : ∀ w, w ∈ LinearMap.range (basePush I K) →
       degOneEquiv φ hφ w ∈ LinearMap.range (basePush J L)) (p : Point l L) :
@@ -844,13 +851,16 @@ end Correspondence
 
 open Correspondence MilnorKQ
 
-/-- Recover a horizontal correspondence and the compatible local maps when each
-base is algebraic over the field generated by its denominator.
+/-- For a graded rational equivalence in characteristic zero and relative transcendence degree one
+over relatively algebraically closed bases, assume `UnitEquationFiniteness` on both denominators.
+When each base is algebraic over its denominator-generated field, recover a horizontal
+correspondence and compatible local maps.
 See Part B1 of `notes/relative-general.md`. Proof package L. -/
 theorem correspondence [CharZero K] [CharZero L] (k : Subfield K) (l : Subfield L)
     (hk : IsIntegrallyClosedIn k K) (hl : IsIntegrallyClosedIn l L)
     (dK : Algebra.trdeg k K = 1) (dL : Algebra.trdeg l L = 1)
-    (I : Subgroup kˣ) (J : Subgroup lˣ) (hI : P I) (hJ : P J)
+    (I : Subgroup kˣ) (J : Subgroup lˣ)
+    (hI : UnitEquationFiniteness I) (hJ : UnitEquationFiniteness J)
     (ak : Algebra.IsAlgebraic (generated I) k) (al : Algebra.IsAlgebraic (generated J) l)
     (φ : MilnorKQ (inField K I) ≃ₐ[ℚ] MilnorKQ (inField L J))
     (hφ : MilnorKQ.IsGraded φ.toAlgHom) :

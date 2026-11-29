@@ -21,7 +21,7 @@ noncomputable section
 
 namespace MilnorAlgDep.MilnorKQ
 
-open Kronecker.RationalRelative (P)
+open Kronecker.RationalRelative (UnitEquationFiniteness)
 
 variable {K L : Type*} [Field K] [Field L]
 variable {H : Subgroup Kˣ} {H' : Subgroup Lˣ}
@@ -39,8 +39,8 @@ private def EmbeddingFormula (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H') (f : K �
 
 /-- The inverse graded equivalence has the inverse field formula and reciprocal scalar. -/
 private theorem formula_symm (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H')
-    (hφ : IsGraded φ.toAlgHom) (τ : K ≃+* L) (r : ℚˣ) (h : Formula φ τ (r : ℚ)) :
-    Formula φ.symm τ.symm (↑(r⁻¹) : ℚ) := by
+    (hφ : IsGraded φ.toAlgHom) (τ : K ≃+* L) (r : ℚˣ) (h : UnitFormula φ τ (r : ℚ)) :
+    UnitFormula φ.symm τ.symm (↑(r⁻¹) : ℚ) := by
   intro y
   let ψ := degOneEquiv φ hφ
   have hx := h (onUnits τ.symm y)
@@ -62,7 +62,7 @@ private theorem exists_parameter {l : Type*} [Field l] [Algebra l L]
 
 /-- The first scale base has nonzero class, since otherwise its powers cancel at every index. -/
 private theorem exists_surviving_nat (l : Subfield L) [CharZero L]
-    (J : Subgroup lˣ) (hJ : P J) :
+    (J : Subgroup lˣ) (hJ : UnitEquationFiniteness J) :
     ∃ (p : ℕ) (hp : (p : L) ≠ 0), VOf.cls (inField L J) (.ofMul (Units.mk0 (p : L) hp)) ≠ 0 := by
   obtain ⟨p, hp, sparse⟩ := hJ.2
   have hp0 : p ≠ 0 := by omega
@@ -98,7 +98,9 @@ private theorem exists_surviving_nat (l : Subfield L) [CharZero L]
       simp [hf, u, coeff]
   exact Set.infinite_univ ((sparse 2 coeff exponents).subset (fun n _ ↦ hall n))
 
-/-- A field endomorphism fixing relative rational classes fixes every element. -/
+/-- Suppose `l` is relatively algebraically closed in `L`, some element of `L` is transcendental
+over `l`, and `J ≤ lˣ`. An endomorphism of `L` fixing all rational unit classes modulo `inField L J`
+is the identity. -/
 private theorem eq_id_of_fixed_classes {l : Type*} [Field l] [Algebra l L]
     (el : IsIntegrallyClosedIn l L) (J : Subgroup lˣ) (w : L) (hw : Transcendental l w)
     (β : L →+* L)
@@ -133,10 +135,11 @@ private theorem eq_id_of_fixed_classes {l : Type*} [Field l] [Algebra l L]
     rw [map_add, hfix w hw] at he
     exact add_left_cancel he
 
-/-- A surviving rational constant determines the scale, and a field endomorphism fixing relative
-classes is the identity. -/
+/-- For the relatively algebraically closed target base of relative transcendence degree one
+satisfying `UnitEquationFiniteness J`, a surviving rational constant determines the scale, and
+fixing every relative unit class determines the field map. -/
 private theorem eq_of_realizes [CharZero L] (l : Subfield L) (hl : IsIntegrallyClosedIn l L)
-    (dL : Algebra.trdeg l L = 1) (J : Subgroup lˣ) (hJ : P J)
+    (dL : Algebra.trdeg l L = 1) (J : Subgroup lˣ) (hJ : UnitEquationFiniteness J)
     (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ (inField L J))
     {τ τ' : K ≃+* L} {r r' : ℚˣ}
     (h : Realizes φ τ r) (h' : Realizes φ τ' r') : τ' = τ ∧ r' = r := by
@@ -166,7 +169,8 @@ embedding and its unit formula. -/
 private theorem exists_embedding [CharZero K] [CharZero L] (k : Subfield K) (l : Subfield L)
     (hk : IsIntegrallyClosedIn k K) (hl : IsIntegrallyClosedIn l L)
     (dK : Algebra.trdeg k K = 1) (dL : Algebra.trdeg l L = 1)
-    (I : Subgroup kˣ) (J : Subgroup lˣ) (hI : P I) (hJ : P J)
+    (I : Subgroup kˣ) (J : Subgroup lˣ)
+    (hI : UnitEquationFiniteness I) (hJ : UnitEquationFiniteness J)
     (ak : Algebra.IsAlgebraic (generated I) k) (al : Algebra.IsAlgebraic (generated J) l)
     (φ : MilnorKQ (inField K I) ≃ₐ[ℚ] MilnorKQ (inField L J)) (hφ : IsGraded φ.toAlgHom) :
     ∃ (f : K →+* L) (r : ℚˣ), EmbeddingFormula φ f r := by
@@ -209,7 +213,7 @@ private theorem exists_embedding [CharZero K] [CharZero L] (k : Subfield K) (l :
 /-- The reverse embedding is a right inverse after testing the product of the scales. -/
 private theorem surjective_of_reverse [CharZero L] (l : Subfield L)
     (hl : IsIntegrallyClosedIn l L) (dL : Algebra.trdeg l L = 1)
-    (J : Subgroup lˣ) (hJ : P J) (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ (inField L J))
+    (J : Subgroup lˣ) (hJ : UnitEquationFiniteness J) (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ (inField L J))
     (hφ : IsGraded φ.toAlgHom) (f : K →+* L) (g : L →+* K) (r s : ℚˣ)
     (hf : EmbeddingFormula φ f r) (hg : EmbeddingFormula φ.symm g s) : Function.Surjective f := by
   let ψ := degOneEquiv φ hφ
@@ -242,15 +246,16 @@ open Theorem
 
 /-- Let two characteristic-zero fields have transcendence degree one over their respective
 relatively algebraically closed bases. If the two base denominators satisfy the unit-equation
-finiteness hypothesis `P` on their saturations in algebraic closures, every graded rational
-isomorphism is realized by a unique field isomorphism transporting the ambient saturations and
-a unique nonzero rational degree scale. For finite-rank denominators the deduction of
-`Stable`, hence `P`, uses Evertse–Schlickewei–Schmidt, whose theorem is not formalized here.
-See Part B of `notes/relative-general.md`. This result is outside the blueprint. -/
+finiteness hypothesis `UnitEquationFiniteness` on their saturations in algebraic closures, every
+graded rational isomorphism is realized by a unique field isomorphism transporting the ambient
+saturations and a unique nonzero rational degree scale. For finite-rank denominators the deduction
+of `Stable`, hence `UnitEquationFiniteness`, uses Evertse–Schlickewei–Schmidt, whose theorem is not
+formalized here. See Part B of `notes/relative-general.md`. This result is outside the blueprint. -/
 theorem rationalRelative [CharZero K] [CharZero L] (k : Subfield K) (l : Subfield L)
     (hk : IsIntegrallyClosedIn k K) (hl : IsIntegrallyClosedIn l L)
     (dK : Algebra.trdeg k K = 1) (dL : Algebra.trdeg l L = 1)
-    (I : Subgroup kˣ) (J : Subgroup lˣ) (hI : P I) (hJ : P J)
+    (I : Subgroup kˣ) (J : Subgroup lˣ)
+    (hI : UnitEquationFiniteness I) (hJ : UnitEquationFiniteness J)
     (φ : MilnorKQ (inField K I) ≃ₐ[ℚ] MilnorKQ (inField L J))
     (hφ : MilnorKQ.IsGraded φ.toAlgHom) :
     ∃! pair : (K ≃+* L) × ℚˣ, Realizes φ pair.1 pair.2 := by
@@ -289,9 +294,10 @@ theorem saturatedSquare (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H') (hφ : MilnorK
 /-- For two characteristic-zero fields of positive absolute transcendence degree and torsion
 denominators, every graded rational isomorphism is realized by a unique field isomorphism
 transporting the saturations and a unique nonzero rational degree scale. The absolute theorem
-`existsUnique_eq_degScale_comp_map_charZero` applies via the rational projection equivalences.
-This also covers the torsion case of Part B of `notes/relative-general.md`, where `P_torsion`
-supplies the finiteness hypothesis for the relative transcendence-degree-one argument. -/
+`existsUnique_eq_degScale_comp_map_charZero` applies via the rational projection equivalences. This
+also covers the torsion case of Part B of `notes/relative-general.md`, where
+`unitEquationFiniteness_of_torsion` supplies the finiteness hypothesis for the relative
+transcendence-degree-one argument. -/
 theorem rationalTorsion [CharZero K] [CharZero L]
     (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L)
     (hI : H ≤ CommGroup.torsion Kˣ) (hJ : H' ≤ CommGroup.torsion Lˣ)
@@ -317,7 +323,7 @@ theorem rationalTorsion [CharZero K] [CharZero L]
     simpa only [pL, pK, projEquiv_toAlgHom, LinearMap.comp_apply, degOne_proj, VOf.proj_cls]
       using he
   have hformula (τ : K ≃+* L) (r : ℚ) :
-      Formula φ τ r ↔ Φ.toAlgHom =
+      UnitFormula φ τ r ↔ Φ.toAlgHom =
         (degScale (⊥ : Subgroup Lˣ) r).comp (map (τ : K →+* L) bot_le) := by
     constructor
     · intro h
@@ -343,21 +349,22 @@ end MilnorAlgDep.MilnorKQ
 
 namespace MilnorAlgDep.MilnorKRel
 
-open Kronecker.RationalRelative (P)
+open Kronecker.RationalRelative (UnitEquationFiniteness)
 
 variable {K L : Type*} [Field K] [Field L]
 
 /-- For two characteristic-zero fields of transcendence degree one over relatively algebraically
-closed bases, assume `P` on both base denominators and two distinct normalized target valuations
-trivial on the target base. Then a graded integral isomorphism comes from a unique field
-isomorphism transporting the actual denominators and a unique degree sign. Relative algebraic
-closedness puts the target saturation in the base units, as needed by `twoPlaceUpgrade`.
-The finite-rank input to `P` uses the theorem of Evertse–Schlickewei–Schmidt, which is not
-formalized here. -/
+closed bases, assume `UnitEquationFiniteness` on both base denominators and two distinct normalized
+target valuations trivial on the target base. Then a graded integral isomorphism comes from a unique
+field isomorphism transporting the actual denominators and a unique degree sign. Relative algebraic
+closedness puts the target saturation in the base units, as needed by `twoPlaceUpgrade`. The
+finite-rank input to `UnitEquationFiniteness` uses the theorem of Evertse–Schlickewei–Schmidt, which
+is not formalized here. -/
 theorem integral_relative [CharZero K] [CharZero L] (k : Subfield K) (l : Subfield L)
     (hk : IsIntegrallyClosedIn k K) (hl : IsIntegrallyClosedIn l L)
     (dK : Algebra.trdeg k K = 1) (dL : Algebra.trdeg l L = 1)
-    (I : Subgroup kˣ) (J : Subgroup lˣ) (hI : P I) (hJ : P J)
+    (I : Subgroup kˣ) (J : Subgroup lˣ)
+    (hI : UnitEquationFiniteness I) (hJ : UnitEquationFiniteness J)
     (places : TwoPlaces l L)
     (φ : MilnorKRel (inField K I) ≃+* MilnorKRel (inField L J))
     (hφ : IsGraded φ.toRingHom) :
@@ -383,7 +390,7 @@ theorem integral_relative [CharZero K] [CharZero L] (k : Subfield K) (l : Subfie
   refine ⟨(⟨τ, hτ⟩, b), hb, ?_⟩
   rintro ⟨⟨σ, hσ⟩, c⟩ hc
   let s : ℚˣ := if c then -1 else 1
-  have hformula : MilnorKQ.Formula (ratAlgEquiv φ) σ s := by
+  have hformula : MilnorKQ.UnitFormula (ratAlgEquiv φ) σ s := by
     intro x
     apply MilnorKQ.ι_inj.mp
     rw [← (isGraded_ratAlgEquiv hφ).apply_ι, AlgEquiv.coe_toAlgHom, ← toMilnorKQ_ι_mk,

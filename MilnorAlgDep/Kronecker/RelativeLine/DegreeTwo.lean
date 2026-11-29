@@ -390,7 +390,8 @@ private theorem diagonal_symbol (hsign : (-1 : kˣ) ∈ J) (f : (RatFunc k)ˣ) :
   change ι _ (cls J f) * ι _ (cls J (-f)) = 0 at h
   rwa [cls_neg J hsign] at h
 
-/-- The product of two distinct linear factors decomposes into two mixed products. -/
+/-- If `−1 ∈ J`, the product of the factors at distinct `a,b` is the sum of their two mixed products
+with the secant difference `b−a`, in the indicated order. -/
 private theorem pair_symbol (hsign : (-1 : kˣ) ∈ J) {a b : k} (hab : a ≠ b) :
     let c := constant (Units.mk0 (b - a) (sub_ne_zero.mpr hab.symm))
     symbol (lineGroup J) (factor a) (factor b) =
@@ -482,8 +483,8 @@ private theorem fromCoordinates_surjective [IsAlgClosed k]
 
 end DegreeTwo
 
-/-- Split degree two into the constant part and one copy of the constant unit
-quotient per affine point, with the mixed symbol giving the inverse coordinate.
+/-- For algebraically closed `k` and `−1 ∈ J`, split degree two into the constant part and one copy
+of `kˣ/J` per affine point, with the mixed symbol giving the inverse coordinate.
 See Part A (The product in degree two) of `notes/relative-general.md`. Proof package F. -/
 theorem line_degree_two [IsAlgClosed k] (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J) :
     ∃ d : M₂ (lineGroup J) ≃+ M₂ J × (copies k (Additive (kˣ ⧸ J))),

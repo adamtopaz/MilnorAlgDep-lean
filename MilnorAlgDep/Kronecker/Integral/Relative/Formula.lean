@@ -29,14 +29,14 @@ variable {H : Subgroup Kˣ} {H' : Subgroup Lˣ}
 
 /-- The rational degree-one formula tested on actual field units. It makes sense even
 before subgroup transport, as in Parts A and B of `notes/relative-general.md`. -/
-def Formula (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H') (τ : K ≃+* L) (r : ℚ) : Prop :=
+def UnitFormula (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H') (τ : K ≃+* L) (r : ℚ) : Prop :=
   ∀ x : Kˣ, MilnorKQ.degOne φ.toAlgHom (VOf.cls H (.ofMul x)) =
     r • VOf.cls H' (.ofMul (onUnits τ x))
 
 /-- The rational unit formula with nonzero scale and exact transport of subgroup
 saturations under the field isomorphism. See Part B of `notes/relative-general.md`. -/
 def Realizes (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H') (τ : K ≃+* L) (r : ℚˣ) : Prop :=
-  (Subgroup.sat H').comap (onUnits τ) = Subgroup.sat H ∧ Formula φ τ (r : ℚ)
+  (Subgroup.sat H').comap (onUnits τ) = Subgroup.sat H ∧ UnitFormula φ τ (r : ℚ)
 
 end MilnorKQ
 

@@ -52,13 +52,13 @@ private theorem trivialOn_algebraicClosure [_root_.CharZero L]
 
 end CharZero
 
-/-- For characteristic-zero fields of positive absolute transcendence degree, with two
-distinct normalized target places trivial on the rationals and torsion denominators on both
-sides, every graded integral isomorphism comes from a unique field isomorphism transporting the
+/-- For characteristic-zero fields with positive absolute transcendence degree on the source,
+two distinct normalized target places trivial on the rationals, and torsion denominators on
+both sides, every graded integral isomorphism comes from a unique field isomorphism transporting the
 actual denominators and a unique degree sign. See Part C of `notes/relative-general.md`.
 This result is outside the blueprint. -/
 theorem torsionIntegral [CharZero K] [CharZero L]
-    (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L)
+    (hK : ¬ Algebra.IsAlgebraic ℚ K)
     (places : TwoPlaces ℚ L) (hH : H ≤ CommGroup.torsion Kˣ)
     (hH' : H' ≤ CommGroup.torsion Lˣ) (φ : MilnorKRel H ≃+* MilnorKRel H')
     (hφ : MilnorKRel.IsGraded φ.toRingHom) :
@@ -95,7 +95,7 @@ theorem torsionIntegral [CharZero K] [CharZero L]
         AlgHom.comp_apply, MilnorKQ.map_ι, VOf.mapRingHom_cls, MilnorKQ.degScale_ι, map_smul,
         source, target, MilnorKQ.projEquiv_apply, MilnorKQ.proj_ι, VOf.proj_cls] using h x
   obtain ⟨⟨τ, r⟩, ⟨hr, hmap⟩, hunique⟩ :=
-    MilnorKQ.existsUnique_eq_degScale_comp_map_charZero hK hL Φ hΦ
+    MilnorKQ.existsUnique_eq_degScale_comp_map_charZero hK (nonalgebraic_of_places places) Φ hΦ
   have hunit (x : Kˣ) : VOf.ofQuot H' (.ofMul (degOneEquiv φ hφ x)) =
       r • VOf.cls H' (.ofMul (onUnits τ x)) := by
     apply MilnorKQ.ι_inj.mp
@@ -152,12 +152,12 @@ namespace MilnorK
 
 open MilnorKRel (TwoPlaces)
 
-/-- For characteristic-zero fields of positive absolute transcendence degree, with two distinct
-normalized target places trivial on the rationals, every graded absolute integral isomorphism
-comes from a unique field isomorphism and a unique degree sign. See Part C of
+/-- For characteristic-zero fields with positive absolute transcendence degree on the source and two
+distinct normalized target places trivial on the rationals, every graded absolute integral
+isomorphism comes from a unique field isomorphism and a unique degree sign. See Part C of
 `notes/relative-general.md`. This result is outside the blueprint. -/
 theorem absoluteIntegral [CharZero K] [CharZero L]
-    (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L)
+    (hK : ¬ Algebra.IsAlgebraic ℚ K)
     (places : TwoPlaces ℚ L) (φ : MilnorK K ≃+* MilnorK L) (hφ : MilnorK.IsGraded φ.toRingHom) :
     ∃! p : (K ≃+* L) × Bool, φ = if p.2 then (MilnorK.mapEquiv p.1).trans (MilnorK.negDeg L)
         else MilnorK.mapEquiv p.1 := by
@@ -190,7 +190,7 @@ theorem absoluteIntegral [CharZero K] [CharZero L]
       simp [relative, mapEquiv_ι, MilnorKRel.mapEquiv_ι, negDeg_ι, MilnorKRel.negDeg_ι] <;>
       rfl
   obtain ⟨⟨⟨τ, hτ⟩, b⟩, hb, hunique⟩ :=
-    MilnorKRel.torsionIntegral hK hL places bot_le bot_le (relative φ) hgraded
+    MilnorKRel.torsionIntegral hK places bot_le bot_le (relative φ) hgraded
   refine ⟨(τ, b), hrelative (hb.trans (hsigned τ hτ b).symm), ?_⟩
   rintro ⟨σ, c⟩ hc
   have hσ : (⊥ : Subgroup Lˣ).comap (onUnits σ) = ⊥ := by
@@ -200,44 +200,40 @@ theorem absoluteIntegral [CharZero K] [CharZero L]
     (hunique (⟨σ, hσ⟩, c) ((congrArg relative hc).trans (hsigned σ hσ c)))
 
 /-- With two normalized target places trivial on the rationals, a graded absolute integral
-isomorphism between characteristic-zero fields of positive absolute transcendence degree is a
-field map followed by a possible degree sign. -/
+isomorphism between characteristic-zero fields with positive absolute transcendence degree on
+the source is a field map followed by a possible degree sign. -/
 theorem exists_eq_mapEquiv_or_of_twoPlaces [CharZero K] [CharZero L]
-    (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L)
+    (hK : ¬ Algebra.IsAlgebraic ℚ K)
     (places : TwoPlaces ℚ L) (φ : MilnorK K ≃+* MilnorK L) (hφ : IsGraded φ.toRingHom) :
     ∃ τ : K ≃+* L, φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg L) := by
-  obtain ⟨⟨τ, b⟩, hb, _⟩ := absoluteIntegral hK hL places φ hφ
+  obtain ⟨⟨τ, b⟩, hb, _⟩ := absoluteIntegral hK places φ hφ
   cases b
   · exact ⟨τ, Or.inl hb⟩
   · exact ⟨τ, Or.inr hb⟩
 
-/-- Under the characteristic-zero, positive absolute transcendence degree and two target place
-hypotheses of `absoluteIntegral`, gradedness is equivalent to being a signed field map. -/
+/-- Under the characteristic-zero, positive source absolute transcendence degree and two target
+place hypotheses of `absoluteIntegral`, gradedness is equivalent to being a signed field map. -/
 theorem isGraded_iff_exists_eq_mapEquiv_or_of_twoPlaces [CharZero K] [CharZero L]
-    (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L)
+    (hK : ¬ Algebra.IsAlgebraic ℚ K)
     (places : TwoPlaces ℚ L) (φ : MilnorK K ≃+* MilnorK L) :
     IsGraded φ.toRingHom ↔
       ∃ τ : K ≃+* L, φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg L) := by
-  refine ⟨exists_eq_mapEquiv_or_of_twoPlaces hK hL places φ, ?_⟩
+  refine ⟨exists_eq_mapEquiv_or_of_twoPlaces hK places φ, ?_⟩
   rintro ⟨τ, rfl | rfl⟩
   · exact isGraded_mapEquiv τ
   · exact isGraded_negDeg_mapEquiv τ
 
 -- Check the transcendence-degree-one specialization without a finite-type assumption.
 example [CharZero K] [CharZero L] (dK : Algebra.trdeg ℚ K = 1)
-    (dL : Algebra.trdeg ℚ L = 1) (places : MilnorKRel.TwoPlaces ℚ L)
+    (places : MilnorKRel.TwoPlaces ℚ L)
     (φ : MilnorK K ≃+* MilnorK L) (hφ : IsGraded φ.toRingHom) :
     ∃! p : (K ≃+* L) × Bool, φ = if p.2 then (mapEquiv p.1).trans (negDeg L)
         else mapEquiv p.1 := by
-  apply absoluteIntegral _ _ places φ hφ
-  · intro hK
-    have h := trdeg_eq_zero_iff.mpr hK
-    rw [dK] at h
-    exact one_ne_zero h
-  · intro hL
-    have h := trdeg_eq_zero_iff.mpr hL
-    rw [dL] at h
-    exact one_ne_zero h
+  apply absoluteIntegral _ places φ hφ
+  intro hK
+  have h := trdeg_eq_zero_iff.mpr hK
+  rw [dK] at h
+  exact one_ne_zero h
 
 namespace CharZero
 
@@ -279,7 +275,7 @@ example (places : TwoPlaces ℚ factorialRootTower)
       (transcendental_ringHom_iff_of_comp_eq (RingEquiv.refl ℚ) inclusion
         inclusion.injective (Subsingleton.elim _ _)).mpr RatFunc.transcendental_X
     exact ht ((halg.isAlgebraic t).algHom factorialRootTower.val)
-  exact absoluteIntegral h h places φ hφ
+  exact absoluteIntegral h places φ hφ
 
 end CharZero
 

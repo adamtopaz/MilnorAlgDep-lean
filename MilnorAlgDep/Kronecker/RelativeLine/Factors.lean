@@ -39,7 +39,8 @@ abbrev constant : kˣ →* (RatFunc k)ˣ :=
 def affinePoint (a : k) : Place k (RatFunc k) :=
   Place.adicOfIrreducible (irreducible_X_sub_C a)
 
-/-- The factor at `a` has order one at `a` and zero at all other affine points. -/
+/-- At the affine point with coordinate `b : k`, the factor `X−a` has order one if `b=a` and zero
+otherwise. -/
 theorem ord_factor (a b : k) [Decidable (a = b)] :
     (affinePoint b).ord (factor a : RatFunc k) = if a = b then 1 else 0 := by
   change (affinePoint b).ord (RatFunc.X - RatFunc.C a) = _

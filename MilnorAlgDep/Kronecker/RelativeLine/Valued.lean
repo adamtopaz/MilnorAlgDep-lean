@@ -15,7 +15,7 @@ The nongeometric automorphism and horizontal visibility in Part A of
 
 namespace MilnorAlgDep.Kronecker.RelativeLine
 
-open MilnorKQ (Formula)
+open MilnorKQ (UnitFormula)
 
 variable {k : Type*} [Field k]
 
@@ -117,7 +117,7 @@ private theorem noFormula [CharZero k] (J : Subgroup kˣ) (j : k ≃ k)
     (hf : ∀ a, φ (MilnorKRel.ι (lineGroup J) (.ofMul (factor a : (RatFunc k)ˣ ⧸ _))) =
       MilnorKRel.ι (lineGroup J) (.ofMul (factor (j a) : (RatFunc k)ˣ ⧸ _)))
     (τ : RatFunc k ≃+* RatFunc k) (r : ℚ) :
-    ¬ Formula (MilnorKRel.ratAlgEquiv φ) τ r := by
+    ¬ UnitFormula (MilnorKRel.ratAlgEquiv φ) τ r := by
   intro h
   have hle : lineGroup J ≤ constUnits k (RatFunc k) := by
     rintro _ ⟨c, -, rfl⟩
@@ -190,7 +190,7 @@ theorem valuedLine [IsAlgClosed k] [CharZero k] (O : ValuationSubring k) (hO : O
       (∀ (τ : RatFunc k ≃+* RatFunc k) (h : J.comap (onUnits τ) = J),
         φ ≠ MilnorKRel.mapEquiv τ h ∧ φ ≠ (MilnorKRel.mapEquiv τ h).trans (MilnorKRel.negDeg J)) ∧
       MilnorKQ.IsGraded (MilnorKRel.ratAlgEquiv φ).toAlgHom ∧
-      ∀ (τ : RatFunc k ≃+* RatFunc k) (r : ℚˣ), ¬ Formula (MilnorKRel.ratAlgEquiv φ) τ r := by
+      ∀ (τ : RatFunc k ≃+* RatFunc k) (r : ℚˣ), ¬ UnitFormula (MilnorKRel.ratAlgEquiv φ) τ r := by
   obtain ⟨j, hzero, hone, htwo, hj⟩ := Valued.ballTranslation O hO
   have hsign : (-1 : kˣ) ∈ O.unitGroup := by
     rw [ValuationSubring.mem_unitGroup_iff, Units.val_neg, Valuation.map_neg, Units.val_one,

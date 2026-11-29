@@ -18,7 +18,7 @@ variable {K L : Type*} [Field K] [Field L] {H : Subgroup Kˣ} {H' : Subgroup Lˣ
 /-- The rational unit formula for a graded equivalence identifies the saturated subgroups. -/
 theorem realizes_of_formula (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H')
     (hφ : IsGraded φ.toAlgHom) (τ : K ≃+* L) (r : ℚˣ)
-    (h : Formula φ τ (r : ℚ)) : Realizes φ τ r := by
+    (h : UnitFormula φ τ (r : ℚ)) : Realizes φ τ r := by
   refine ⟨Subgroup.ext fun x ↦ ?_, h⟩
   rw [Subgroup.mem_comap, ← VOf.cls_eq_zero_iff_mem_sat, ← VOf.cls_eq_zero_iff_mem_sat,
     ← (degOneEquiv φ hφ).map_eq_zero_iff]
@@ -154,7 +154,7 @@ theorem smaller_base [CharZero K] [CharZero L] (k : Subfield K) (l : Subfield L)
   let : IsPerfectClosure (algebraMap L L) 1 := IsPRadical.of_id _ _
   obtain ⟨τ, r, -, hr, hu, -⟩ :=
     theoremD_general c hc ⟨x, hx⟩ _ hI b hb ⟨y, hy⟩ _ hJ φ hφ 1 K 1 L
-  have hformula : MilnorKQ.Formula φ τ r := by
+  have hformula : MilnorKQ.UnitFormula φ τ r := by
     intro z
     apply (VOf.mapRingHom_algebraMap_satImage_bijective L L 1 (inField L J)).1
     rw [map_smul, VOf.mapRingHom_cls]

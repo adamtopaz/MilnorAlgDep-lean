@@ -41,7 +41,8 @@ private theorem cl_pow {F : Type*} [Field F] (H : Subgroup Fˣ) {x : F} (hx : x 
   rw [cl_unit, cl_unit, VOf.cls_pow]
 
 -- TODO(move): The absolute powers-of-two lemma is the case p = 2.
-/-- Natural powers of an integer greater than one give distinct base values. -/
+/-- In a field of characteristic zero the natural powers of the image of an integer `p > 1` are
+distinct. -/
 private theorem nat_pow_injective (A : Type*) [Field A] [CharZero A] {p : ℕ} (hp : 1 < p) :
     Function.Injective fun n : ℕ ↦ (p : A) ^ n := by
   intro m n h
@@ -491,7 +492,7 @@ See Parts B6–B9 of `notes/relative-general.md`. Proof package S. -/
 theorem lift_pencils [Algebra k K] [Algebra l L] [CharZero k] [CharZero l]
     (hL : Algebra.trdeg l L = 1) (hK : Algebra.trdeg k K = 1)
     (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
-    (I : Subgroup kˣ) (J : Subgroup lˣ) (hJ : P J)
+    (I : Subgroup kˣ) (J : Subgroup lˣ) (hJ : UnitEquationFiniteness J)
     (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)) (C : HorizontalMatches I J ψ)
     (σ : k →+* l) (s : ℚ) (hs : 0 < s) (hc : ∀ x : kˣ, C.α (cl I (x : k)) = s • cl J (σ x)) :
     ∃ T : K → L, (∀ c : k, T (algebraMap k K c) = algebraMap l L (σ c)) ∧

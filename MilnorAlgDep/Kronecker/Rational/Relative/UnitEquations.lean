@@ -47,7 +47,7 @@ def Sparse {D : Type*} [Field D] (B : Subgroup Dˣ) (p : ℕ) : Prop :=
 
 /-- The two unit-equation finiteness tests on the radical of the denominator, with some
 integer base `p > 1` for the second test. See Part B of `notes/relative-general.md`. -/
-def P (J : Subgroup kˣ) : Prop :=
+def UnitEquationFiniteness (J : Subgroup kˣ) : Prop :=
   Binary (Rad k J) ∧
   ∃ p : ℕ, 1 < p ∧ Sparse (Rad k J) p
 
@@ -415,8 +415,10 @@ end UnitEquations
 
 /-- Finiteness for nondegenerate normalized unit equations in finite enlargements
 implies the two tests.
-See Part B (Arithmetic inputs for P) of `notes/relative-general.md`. Proof package E. -/
-theorem P_of_stable [CharZero k] (J : Subgroup kˣ) (h : Stable (Rad k J)) : P J := by
+See Part B (Arithmetic inputs for UnitEquationFiniteness) of `notes/relative-general.md`. Proof
+package E. -/
+theorem unitEquationFiniteness_of_stable [CharZero k] (J : Subgroup kˣ) (h : Stable (Rad k J)) :
+    UnitEquationFiniteness J := by
   have hB : Subgroup.sat (Rad k J) = Rad k J :=
     le_antisymm (fun _ ⟨_, hn, hx⟩ ↦ Subgroup.mem_sat_of_pow_mem hn hx) (Subgroup.le_sat _)
   obtain ⟨p, hp, ha, S, hpS, hqS⟩ := UnitEquations.exists_scale_pair h hB
@@ -769,9 +771,11 @@ private theorem rad_eq_torsion (J : Subgroup kˣ) (h : J ≤ CommGroup.torsion k
 end UnitEquations
 
 /-- Torsion denominators satisfy both unit-equation tests in characteristic zero.
-See Part B (Arithmetic inputs for P) of `notes/relative-general.md`. Proof package E. -/
-theorem P_torsion [CharZero k] (J : Subgroup kˣ) (h : J ≤ CommGroup.torsion kˣ) : P J := by
-  unfold P
+See Part B (Arithmetic inputs for UnitEquationFiniteness) of `notes/relative-general.md`. Proof
+package E. -/
+theorem unitEquationFiniteness_of_torsion [CharZero k] (J : Subgroup kˣ)
+    (h : J ≤ CommGroup.torsion kˣ) : UnitEquationFiniteness J := by
+  unfold UnitEquationFiniteness
   rw [UnitEquations.rad_eq_torsion J h]
   exact ⟨UnitEquations.binary_torsion, 3, by decide, UnitEquations.sparse_torsion⟩
 
@@ -782,7 +786,7 @@ example : Rad k (⊥ : Subgroup kˣ) = CommGroup.torsion (AlgebraicClosure k)ˣ 
     CommGroup.mem_torsion, isOfFinOrder_iff_pow_eq_one]
 
 -- In particular, the finiteness hypothesis admits the trivial denominator.
-example [CharZero k] : P (⊥ : Subgroup kˣ) :=
-  P_torsion ⊥ bot_le
+example [CharZero k] : UnitEquationFiniteness (⊥ : Subgroup kˣ) :=
+  unitEquationFiniteness_of_torsion ⊥ bot_le
 
 end MilnorAlgDep.Kronecker.RationalRelative

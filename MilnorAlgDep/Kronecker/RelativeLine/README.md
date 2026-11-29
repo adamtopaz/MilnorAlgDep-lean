@@ -6,17 +6,15 @@ image of its unit group in `(RatFunc k)ˣ`.
 `MilnorAlgDep.Kronecker.RelativeLine.valuedLine` constructs a graded
 automorphism of `MilnorKRel J` that differs from every field automorphism
 transporting `J`, with either degree sign. Its graded rationalization admits
-no `MilnorKQ.Formula` on actual units for any field automorphism and any
+no `MilnorKQ.UnitFormula` on actual units for any field automorphism and any
 nonzero rational scalar. This construction is outside the blueprint.
 
-`MilnorAlgDep.Kronecker.RelativeLine.visible_line` shows that for any
-horizontal point of the line, the rational unit space of its residue field
-modulo the image of `O.unitGroup` is nonzero. The proof embeds the base units
-by reduction and uses an element of strictly positive order in `k`. The
-horizontal point at zero gives a dimension-two valuation flag for the pair.
-Thus even visibility at every horizontal place, and in particular the
-dimension-at-least-two flag test for the pair, is insufficient to recover
-all graded relative isomorphisms from field maps and degree scales.
+`visible_line` gives a nonzero rational unit space of the residue field modulo the image of the
+denominator at every horizontal point. Even visibility at every horizontal place, hence the
+dimension-two flag condition of the notes, is insufficient to classify graded relative isomorphisms
+by signed integral or scaled rational field maps. The proof embeds the base units
+by reduction and uses an element of strictly positive order in `k`. The horizontal
+point at zero gives a dimension-two valuation flag for the pair.
 
 ## Proof map
 

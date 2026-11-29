@@ -21,8 +21,8 @@ namespace Glue
 -- TODO(move): the relative analogue of `ratCls_units` belongs next to `cl`.
 -- TODO(move): the relative analogue of `ratCls_mul` belongs next to `cl`.
 -- TODO(move): generalizes the constant-factor lemma in Rational/CurveGlue.lean.
-/-- Two nonzero elements with the same rational class modulo a subgroup of constants
-differ by a nonzero constant factor. -/
+/-- If `l` is relatively algebraically closed in `L`, two nonzero elements of `L` with the same
+rational class modulo `inField L J`, for `J ≤ lˣ`, differ by a factor in `lˣ`. -/
 theorem exists_const_smul_of_cl_eq [Algebra l L] (el : IsIntegrallyClosedIn l L)
     (J : Subgroup lˣ) {x y : L} (hx : x ≠ 0) (hy : y ≠ 0)
     (h : cl (inField L J) x = cl (inField L J) y) :

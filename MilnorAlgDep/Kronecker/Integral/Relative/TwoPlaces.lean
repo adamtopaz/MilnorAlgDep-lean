@@ -27,9 +27,27 @@ def TwoPlaces (l : Type*) [Field l] (L : Type*) [Field L] [Algebra l L] : Prop :
   ∃ v w : Valuation L ℤᵐ⁰, Function.Surjective v ∧ Function.Surjective w ∧
     v.IsTrivialOn l ∧ w.IsTrivialOn l ∧ v.valuationSubring ≠ w.valuationSubring
 
-/-- A surjective discrete target valuation forces the rational degree scalar to be a sign.
-See Part C (The scale) of `notes/relative-general.md`.
-Proof package U. -/
+/-- Two normalized places trivial on the rationals imply positive absolute transcendence
+degree. A single such place already suffices. -/
+theorem nonalgebraic_of_places [CharZero L] (h : TwoPlaces ℚ L) :
+    ¬ Algebra.IsAlgebraic ℚ L := by
+  intro halg
+  obtain ⟨v, _, hv, _, htriv, _, _⟩ := h
+  obtain ⟨x, hx⟩ := hv (exp (-1))
+  have hx0 : x ≠ 0 := by
+    intro hz
+    rw [hz, map_zero] at hx
+    exact exp_ne_zero hx.symm
+  have hrat (q : ℚ) : algebraMap ℚ L q ∈ v.valuationSubring :=
+    (v.mem_valuationSubring_iff _).2 (Valuation.IsTrivialOn.valuation_algebraMap_le_one v q)
+  have hone := v.isEquiv_valuation_valuationSubring.eq_one_iff_eq_one.mpr
+    (ValuationExt.valuation_eq_one_of_isAlgebraic hrat (halg.isAlgebraic x) hx0)
+  have hlt : v x < 1 := by rw [hx, exp_lt_one_iff]; decide
+  exact hlt.ne hone
+
+/-- For a graded integral equivalence satisfying the rational unit formula for `τ` and `r`, a
+surjective discrete target valuation trivial on `H'` forces `r = 1 ∨ r = -1`.
+See Part C (The scale) of `notes/relative-general.md`. -/
 theorem one_place_sign (v : Valuation L ℤᵐ⁰) (hv : Function.Surjective v)
     (hH : H' ≤ v.valuationSubring.unitGroup) (φ : MilnorKRel H ≃+* MilnorKRel H')
     (hφ : MilnorKRel.IsGraded φ.toRingHom) (τ : K ≃+* L) (r : ℚˣ)
