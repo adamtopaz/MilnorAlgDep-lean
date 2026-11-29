@@ -14,7 +14,7 @@ The local sign and twist-vanishing interfaces for Part C of `notes/relative-gene
 
 namespace MilnorAlgDep.MilnorKRel
 
-open WithZero
+open WithZero TauCeti VOf
 
 variable {K L : Type*} [Field K] [Field L]
 variable {H : Subgroup Kˣ} {H' : Subgroup Lˣ}
@@ -35,7 +35,24 @@ theorem onePlaceSign (v : Valuation L ℤᵐ⁰) (hv : Function.Surjective v)
     (hφ : MilnorKRel.IsGraded φ.toRingHom) (τ : K ≃+* L) (r : ℚˣ)
     (h : ∀ x : Kˣ, VOf.ofQuot H' (.ofMul (MilnorKRel.degOneEquiv φ hφ x)) =
       (r : ℚ) • VOf.cls H' (.ofMul (onUnits τ x))) :
-    r = 1 ∨ r = -1 := by sorry
+    r = 1 ∨ r = -1 := by
+  let order : Additive Lˣ →+ ℤ :=
+    AddMonoidHom.mk' (fun x ↦ v.ord (x.toMul : L)) (fun x y ↦
+      v.ord_units_mul x.toMul y.toMul)
+  have horder : Function.Surjective order := by
+    intro n
+    obtain ⟨x, hx⟩ := hv (exp (-n))
+    have hx0 : x ≠ 0 := by
+      rintro rfl
+      rw [map_zero] at hx
+      exact exp_ne_zero hx.symm
+    exact ⟨.ofMul (Units.mk0 x hx0), by simp [order, Valuation.ord_def, hx]⟩
+  have hzero (c : Lˣ) (hc : c ∈ H') : order (.ofMul c) = 0 := by
+    have hc' := (Valuation.mem_unitGroup_iff L v c).1 (hH hc)
+    simp [order, Valuation.ord_def, hc']
+  have hr := eq_one_or_eq_neg_one_of_ofQuot_eq_smul (degOneEquiv φ hφ).surjective τ.surjective h
+    (fun _ hp ↦ exists_forall_cls_ne_nsmul_of_surjective order horder hzero hp.two_le)
+  exact hr.imp Units.ext Units.ext
 
 /-- A Steinberg map with error in the saturation is the canonical quotient map
 when the saturation is constant at two distinct discrete places.
