@@ -210,6 +210,29 @@ theorem exists_eq_degScale_comp_map_ratFunc [Algebra.IsAlgebraic ℚ k]
   rw [mapRingHom_mapRingHom_symm, map_smul, mapRingHom_cls] at h3
   exact h3
 
+/-- **Rational function fields are determined by their rational Milnor rings**: for fields `k`, `l`
+of characteristic `0` with `k` algebraic over `ℚ`, `𝒦_*(k(t))` and `𝒦_*(l(t))` are isomorphic as
+graded `ℚ`-algebras if and only if `k(t)` and `l(t)` are isomorphic fields. -/
+theorem nonempty_algEquiv_ratFunc_iff [Algebra.IsAlgebraic ℚ k] :
+    (∃ φ : MilnorKQ (⊥ : Subgroup (RatFunc k)ˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup (RatFunc l)ˣ),
+        IsGraded φ.toAlgHom) ↔ Nonempty (RatFunc k ≃+* RatFunc l) := by
+  refine ⟨fun ⟨φ, hφ⟩ ↦ ?_, fun ⟨τ⟩ ↦ ⟨mapAlgEquiv τ, isGraded_map _ _⟩⟩
+  obtain ⟨τ, -⟩ := exists_eq_degScale_comp_map_ratFunc φ hφ
+  exact ⟨τ⟩
+
+/-- **The graded automorphisms of `𝒦_*(ℚ(t))`**: an algebra automorphism `φ` of the rational
+Milnor ring of `ℚ(t)` is graded if and only if `φ = r^deg ∘ τ_*` for a field automorphism `τ` of
+`ℚ(t)` and some `r ∈ ℚ`, `r ≠ 0`. -/
+theorem isGraded_iff_ratFunc_rat
+    (φ : MilnorKQ (⊥ : Subgroup (RatFunc ℚ)ˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup (RatFunc ℚ)ˣ)) :
+    IsGraded φ.toAlgHom ↔ ∃ (τ : RatFunc ℚ ≃+* RatFunc ℚ) (r : ℚ), r ≠ 0 ∧
+      φ.toAlgHom =
+        (degScale (⊥ : Subgroup (RatFunc ℚ)ˣ) r).comp
+          (map (τ : RatFunc ℚ →+* RatFunc ℚ) bot_le) := by
+  refine ⟨exists_eq_degScale_comp_map_ratFunc φ, fun ⟨τ, r, _, h⟩ ↦ ?_⟩
+  rw [h]
+  exact isGraded_degScale_comp_map _ _ _
+
 end MilnorKQ
 
 end MilnorAlgDep
