@@ -60,6 +60,9 @@ public import MilnorAlgDep.Kronecker.Integral.Local
 public import MilnorAlgDep.Kronecker.Integral.Main
 public import MilnorAlgDep.Kronecker.Integral.Milnor
 public import MilnorAlgDep.Kronecker.Integral.RatFunc
+public import MilnorAlgDep.Kronecker.Integral.Relative.Main
+public import MilnorAlgDep.Kronecker.Integral.Relative.NoTwist
+public import MilnorAlgDep.Kronecker.Integral.Relative.Tame
 public import MilnorAlgDep.Kronecker.Integral.Signs
 public import MilnorAlgDep.Kronecker.Integral.TamePair
 public import MilnorAlgDep.Kronecker.Integral.Theorem

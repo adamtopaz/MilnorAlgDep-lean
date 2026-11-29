@@ -180,8 +180,7 @@ The arithmetic curve programme still has open cases involving homomorphisms that
 not isomorphisms, fields not finitely generated over their constants, and reconstruction
 in characteristic `p` over constants algebraic over `𝔽_p`.
 
-Relative reconstruction in transcendence degree one, with a subgroup of constants
-divided out, is outside this repository's scope.
+[Integral reconstruction modulo any torsion subgroup](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion) is formalized as `MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion` in `Kronecker/Integral/Relative/Main.lean`.
 The naive statement with all constants divided out is false over an algebraically closed
 constant field because for `K = ℚ̄(t)` the classes `e_a = [t − a]` form a degree-one basis,
 the Steinberg relation for `(t − a)/(b − a)` gives `e_a e_b = 0` for `a ≠ b`, and squares
