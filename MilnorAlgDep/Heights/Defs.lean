@@ -23,6 +23,8 @@ namespace MilnorAlgDep.Heights
 open NumberField WithZero
 open scoped TensorProduct NumberField
 
+section NumberFieldData
+
 variable (K : Type*) [Field K] [NumberField K]
 
 /-- The subgroup of roots of unity in the field-unit group `Kˣ`. Used in “The logarithmic
@@ -76,6 +78,8 @@ abbrev normAt (v : FinitePlace K) := v.maximalIdeal.asIdeal.absNorm
 : ℚ]`. Used in “The logarithmic embedding” in `notes/heights.md`. -/
 def weight (v : FinitePlace K) : ℝ := Real.log (normAt v) / Module.finrank ℚ K
 
+end NumberFieldData
+
 /-- A bijection of finite places, a bijection of infinite places and one common sign in `ℤˣ` for
 the place correspondence of A1. Used in “Similarities of the zero-sum space” in
 `notes/heights.md`. -/
@@ -87,7 +91,7 @@ structure PlaceAction (K L : Type*) [Field K] [NumberField K] [Field L] [NumberF
   /-- The common sign of the action on logarithmic coordinates. -/
   sign : ℤˣ
 
-variable {L : Type*} [Field L] [NumberField L]
+variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
 
 /-- The place action transports the normalized logarithmic coordinates by its common sign and
 the scalar `c` for every pair of representatives matched by the quotient-group map. Used in
