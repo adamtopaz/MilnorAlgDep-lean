@@ -28,12 +28,14 @@ only on `propext`, `Classical.choice`, `Quot.sound`.
 | + | coefficients `𝔽₂`; map and pair form over every prime field | `CharTwo.lean` | done |
 | VD | the valuation-or-derivation theorem (any coefficient field with `2 ≠ 0`) | see below | done |
 
-The **valuation-or-derivation theorem** (work package `valuation-derivation`; notes R9,
-"Theorem PB⁺") removes the hypothesis `KeyClaim` and replaces the conclusion of the map form by a
-dichotomy: a valuation (rank one on units), or a logarithmic derivation of a valuation (a
-derivation of a residue field along an embedding into the coefficients). It generalizes
-Theorem 3.1 of 2211.14665 and the abstract Step B of Blueprint Theorem A (Proposition 6.9). Also
-done with **no `sorry`** and only `propext`, `Classical.choice`, `Quot.sound`:
+The **valuation-or-derivation theorem** (work package `valuation-derivation`; written proof:
+`notes/valuation-derivation.md`) removes the hypothesis `KeyClaim` and replaces the conclusion of
+the map form by a dichotomy: a valuation (rank one on units), or a logarithmic derivation of a
+valuation (a derivation of a residue field along an embedding into the coefficients). It
+generalizes Theorem 3.1 of 2211.14665 (from prime fields to coefficients in an arbitrary field with
+`2 ≠ 0`) and the abstract Step B of Blueprint Theorem A (Proposition 6.9). Its statement and proof
+are new: they are in neither the paper nor the blueprint. Also done with **no `sorry`** and only
+`propext`, `Classical.choice`, `Quot.sound`:
 
 | Step | Content | File |
 |---|---|---|
@@ -43,6 +45,7 @@ done with **no `sorry`** and only `propext`, `Classical.choice`, `Quot.sound`:
 | S3–S4 | `ValDer`; converse; main theorem; dichotomy; equivalence form | `ValDer.lean` |
 | S5 | uniqueness in case (II) | `ValDerUnique.lean` |
 | S6 | the Key Claim for `Λ` algebraic over its prime field | `KeyClaimAlgebraic.lean` |
+| S6′ | the Key Claim fails for `K = Λ = ℚ(X₀, X₁)` | `KeyClaimCounterexample.lean` |
 | S7 | derivations, valuations, Step B as `ValDer`; Prop. 6.9 re-proved | `ValDerExamples.lean` |
 
 ## Notation and conventions
@@ -315,14 +318,15 @@ gives `m(R^×) = 0`; otherwise Theorem 3.1 gives rank `≤ 1` on units.
 
 ## The valuation-or-derivation theorem
 
-Source: notes R9 (§2 Theorem PB⁺ and its proof, §3 converse and uniqueness, §5 the unified
-object, §8 the formalization plan), which correct and sharpen "Theorem PB" of the earlier notes
-R8. Here `E` is the coefficient field (`Λ` above), `Ω` the vector space (`V` above).
+Written proof: `notes/valuation-derivation.md` (§1 the statement, §2 the definition, §3–§6 the
+proof of case (II) with the labels (L0)–(L4), (P3), (∗), (M1), (M1′), (B), (A), (R1)–(R7), §7 case
+(I), §8 the converse, §9 uniqueness, §10 the Key Claim, §11 the Lean route, §12 an index of
+declarations). Here `E` is the coefficient field (`Λ` above), `Ω` the vector space (`V` above).
 
 ### Statements (proved)
 
 ```lean
-/-- A logarithmic derivation of a valuation (R9 §5.1, form (Log)). -/
+/-- A logarithmic derivation of a valuation (`notes/valuation-derivation.md` §2, form (Log)). -/
 structure ValDer (K E Ω : Type*) [Field K] [Field E] [AddCommGroup Ω] [Module E Ω] where
   R : ValuationSubring K
   τ : R →+* E
@@ -352,8 +356,8 @@ theorem exists_ringHom_of_isAlternating (h2 : (2 : E) ≠ 0) {Δ : Additive Kˣ 
       ∃ x y : Kˣ, x ∈ R.unitGroup ∧ y ∈ R.unitGroup ∧
         LinearIndependent E ![Δ (.ofMul x), Δ (.ofMul y)]
 -- S3–S4 (`ValDer.lean`)
-theorem ValDer.isAlternating (D : ValDer K E Ω) (hneg : D.dlog (.ofMul (-1)) = 0) :
-    IsAlternating E D.dlog
+theorem ValDer.dlog_neg_one (D : ValDer K E Ω) : D.dlog (.ofMul (-1)) = 0
+theorem ValDer.isAlternating (D : ValDer K E Ω) : IsAlternating E D.dlog
 theorem exists_valDer_of_isAlternating (h2 : (2 : E) ≠ 0) {Δ} (hΔ : IsAlternating E Δ)
     (hII : TransverseNonrigid E Δ) : ∃ D : ValDer K E Ω, D.dlog = Δ ∧ D.ResidualRankTwo
 theorem forall_isNonrigid_mem_span_or_transverseNonrigid (Δ : Additive Kˣ →+ Ω) :
@@ -362,14 +366,14 @@ theorem valuation_or_derivation (h2 : (2 : E) ≠ 0) {Δ} (hΔ : IsAlternating E
     (∃ R : ValuationSubring K, (∀ u ∈ R.principalUnitGroup, Δ (.ofMul u) = 0) ∧
         ∃ w : Ω, ∀ u ∈ R.unitGroup, Δ (.ofMul u) ∈ E ∙ w) ∨
       ∃ D : ValDer K E Ω, D.dlog = Δ ∧ D.ResidualRankTwo
-theorem not_valuation_and_derivation (h2 : (2 : E) ≠ 0) {Δ} : ¬ (… ∧ …)   -- same two clauses
+theorem not_valuation_and_derivation {Δ : Additive Kˣ →+ Ω} : ¬ (… ∧ …)   -- same two clauses
 theorem isAlternating_iff_valuation_or_valDer (h2 : (2 : E) ≠ 0) (Δ) : IsAlternating E Δ ↔
     (∃ R, … ∃ w, …) ∨ ∃ D : ValDer K E Ω, D.dlog = Δ
 -- S5 (`ValDerUnique.lean`)
-theorem ValDer.le_of_forall_principalUnitGroup (D) (hneg) (hD : D.ResidualRankTwo)
+theorem ValDer.le_of_forall_principalUnitGroup (D) (hD : D.ResidualRankTwo)
     (R' : ValuationSubring K) (h' : ∀ u ∈ R'.principalUnitGroup, D.dlog (.ofMul u) = 0) :
     D.R ≤ R'
-theorem ValDer.ext_of_dlog_eq {D D'} (hneg) (h : D.dlog = D'.dlog) (hD : D.ResidualRankTwo)
+theorem ValDer.ext_of_dlog_eq {D D'} (h : D.dlog = D'.dlog) (hD : D.ResidualRankTwo)
     (hD' : D'.ResidualRankTwo) : D = D'
 theorem existsUnique_valDer_of_isAlternating (h2) (hΔ) (hII) :
     ∃! D : ValDer K E Ω, D.dlog = Δ ∧ D.ResidualRankTwo
@@ -379,16 +383,26 @@ theorem keyClaim_iff_forall_not_residualRankTwo (h2 : (2 : Λ) ≠ 0) :
 theorem keyClaim_of_isAlgebraic (h2 : (2 : Λ) ≠ 0)
     (hΛ : ∀ a : Λ, IsAlgebraic (⊥ : Subfield Λ) a) : KeyClaim K Λ
 theorem exists_valuationSubring_of_isAlternating_of_isAlgebraic (h2) (hΛ) (hΨ) : …  -- map form
+-- S6′ (`KeyClaimCounterexample.lean`)
+theorem not_keyClaim_of_algebraicIndependent {K : Type*} [Field K] [Algebra ℚ K] {s t : K}
+    (hst : AlgebraicIndependent ℚ ![s, t]) : ¬ KeyClaim K K
+theorem not_keyClaim_fractionRing_mvPolynomial :
+    ¬ KeyClaim (FractionRing (MvPolynomial (Fin 2) ℚ)) (FractionRing (MvPolynomial (Fin 2) ℚ))
 -- S7 (`ValDerExamples.lean`)
 noncomputable def ValDer.ofDerivation (τ : K →+* E) (δ : K →+ Ω)
     (hδ : ∀ x y, δ (x * y) = τ x • δ y + τ y • δ x) : ValDer K E Ω           -- R = ⊤
 noncomputable def ValDer.ofValuation (R) (τ : R →+* E) (hτ) (χ : Additive Kˣ →+ Ω)
-    (hχ : ∀ u ∈ R.unitGroup, χ (.ofMul u) = 0) : ValDer K E Ω                  -- δ = 0
+    (hχ : ∀ u ∈ R.unitGroup, χ (.ofMul u) = 0) : ValDer K E Ω   -- δ = 0; needs a place τ
 noncomputable def ValDer.ofStepBData (D : StepBData K E Ω) : ValDer K E Ω
 theorem ValDer.eq_top_of_forall (D) (hD : D.ResidualRankTwo) (h1 : (H1) for D.dlog) : D.R = ⊤
 theorem exists_ringHom_of_stepB (h2 : (2 : F) ≠ 0) (f) (h1 : (H1)) (h2' : (H2)) (h3 : (H3)) :
     ∃ τ : K →+* F, ∀ x hx, f x ≠ 0 → (τ x - 1) • f (1 - x) = τ x • f x   -- Prop. 6.9
 ```
+
+A valuation is a `ValDer` only together with a place `τ : R →+* E` (an embedding of its residue
+field in `E`, `ValDer.ofValuation`); purely valuative data in general (for instance `𝔽_p(t)` with
+the `t`-adic valuation and `E = ℚ`) are the first alternative of `valuation_or_derivation`, which
+is stated without `ValDer`.
 
 `keyClaim_of_isAlgebraic` contains `keyClaim_of_isPrimeField` for `2 ≠ 0` (second proof, without
 layers (B) and (C)) and is new for `ℚ̄`, `𝔽̄_ℓ`, number fields; so `theorem_3_1`,
@@ -397,8 +411,8 @@ layers (B) and (C)) and is new for `ℚ̄`, `𝔽̄_ℓ`, number fields; so `the
 ### File dependencies
 
 ```
-Basic ─ … ─ Main (S0) ─ Multiplier (S1) ─ Place (S2) ─ ValDer (S3–S4) ─┬─ ValDerUnique (S5) ─ ValDerExamples (S7)
-                                                                      └─ KeyClaimAlgebraic (S6)
+Main ─ Multiplier ─ Place ─ ValDer ─┬─ ValDerUnique ─ ValDerExamples ─┬─ KeyClaimCounterexample
+                                    └─ KeyClaimAlgebraic ─────────────┘
 ```
 
 `KeyClaimAlgebraic.lean` and `ValDerExamples.lean` also import `Kronecker/NoGo.lean`
@@ -408,17 +422,17 @@ used by the new proof; layer (A) is used only through S0.
 ### The proof of case (II) (`Place.lean`)
 
 `PlaceData`: an `AltData` (`Δ : K → Ω` multiplicative, `Δ 0 = 0`, `Δ (-1) = 0`, `Δ (1 - x)` on the
-line of `Δ x`) with `2 ≠ 0` and two transverse `z₁, z₂ ∈ N = {x | Δ x ≠ 0, μ x ∉ {0, 1}}`
-(for a non-rigid `x`, `-x ∈ N`: (L0)). R9 uses a map `τ : Kˣ → ℙ¹(E)`; here a point of `ℙ¹` is a
-pair `(P x, Q x) ≠ 0` and every equality of points is cross-multiplied, so each step of R9 is a
-polynomial identity proved by `linear_combination` (plus the transitivity `cross_trans`):
-`P = μ`, `Q = μ - 1` where `Δ ≠ 0`, and `[P c : Q c] = t (c z₁) / t z₁` where `Δ c = 0`. Then:
-(P3) `exists_N_notMem_span` (pigeonhole on `z₁, z₂, z₁ z₂, z₁ / z₂`), (∗) `μ_cross`, (L3′)
-`P_eq_Q`, (M1) `cross_mul`, (M1′) `cross_inv`, `τ (-1) = -1` `P_neg_one`, (B) `cross_add`,
-(A) `cross_one_sub`, (R1)–(R6), and `R = {x | Q x ≠ 0}`, `τ = P / Q`. The derivation (R7) is not
-taken from `StepBData` on the residue field: additivity of `δ = τ • Δ` on `R` follows directly
-from the multiplier relation (`map_add_of_leibniz` in `ValDer.lean`), so no residue field is
-constructed.
+line of `Δ x`) with `2 ≠ 0` and two transverse `z₁, z₂ ∈ N = {x | Δ x ≠ 0, μ x ∉ {0, 1}}` (for a
+non-rigid `x`, `-x ∈ N`: (L0)). The written proof uses a map `τ : Kˣ → ℙ¹(E)`; here a point of `ℙ¹`
+is a pair `(P x, Q x) ≠ 0` and every equality of points is cross-multiplied, so each step is a
+polynomial identity proved by `linear_combination` (plus the transitivity `cross_trans`): `P = μ`,
+`Q = μ - 1` where `Δ ≠ 0`, and `[P c : Q c] = t (c z₁) / t z₁` where `Δ c = 0`. Then: (P3)
+`exists_N_notMem_span` (pigeonhole on `z₁, z₂, z₁ z₂, z₁ / z₂`), (∗) `μ_cross`, (L3′) `P_eq_Q`, (M1)
+`cross_mul`, (M1′) `cross_inv`, `τ (-1) = -1` `P_neg_one`, (B) `cross_add`, (A) `cross_one_sub`,
+(R1)–(R6), and `R = {x | Q x ≠ 0}`, `τ = P / Q`. The derivation (R7) is not taken from `StepBData`
+on the residue field: additivity of `δ = τ • Δ` on `R` follows directly from the multiplier relation
+(`map_add_of_leibniz` in `ValDer.lean`), so no residue field is constructed. See
+`notes/valuation-derivation.md` §11.
 
 ## Coefficient generality
 
@@ -445,7 +459,8 @@ constructed.
 * Torsion-free abelian groups `A`: a homomorphism `Kˣ → A` with `ℤ`-dependent values at
   `x, 1 - x` is the case `V = ℚ ⊗ A`, `Λ = ℚ` of the map form (not stated separately).
 * A general coefficient field `Λ`: the Key Claim, and the map form, are **false**. Example
-  (checked by hand, not formalized): `K = Λ = ℚ(s, t)`, `ψ x = (∂ₛ x / x, ∂ₜ x / x)`. Then
+  (formalized: `not_keyClaim_fractionRing_mvPolynomial`, `not_keyClaim_of_algebraicIndependent`):
+  `K = Λ = ℚ(s, t)`, `ψ x = (∂ₛ x / x, ∂ₜ x / x)`. Then
   `ψ(-1) = 0`; `ψ` is alternating (`x + y = 1` gives `∂y = -∂x`, so `ψ y = -(x / y) ψ x`); `s`
   and `t` are non-rigid, with `ψ s = (1/s, 0)` and `ψ t = (0, 1/t)` independent; and the
   conclusion of the map form fails for this `ψ`: `R = K` is excluded because `ψ(Kˣ)` is not on a
@@ -468,17 +483,18 @@ None.
    Lemma 3.6, if later applications need them.
 4. An integral version of `exists_valuationSubring_of_tame` (`m` with values in `ℤ`, `u` in an
    arbitrary abelian group, with a torsion statement).
-5. ~~The valuation-or-derivation dichotomy~~ (done). Continuations (R9 §3–§5):
+5. ~~The valuation-or-derivation dichotomy~~ (done, `notes/valuation-derivation.md`).
+   Continuations, not proved here:
    * the residue-field form: `δ` induces a derivation of `IsLocalRing.ResidueField R` along the
-     embedding induced by `τ` (here everything is stated on `R`), and `KeyClaim K Λ` fails iff
-     some residue field embeds into `Λ` and has `dim Ω_{κ/ℤ} ≥ 2` (R9 §4.7; needs the universal
-     property of Kähler differentials);
-   * `KeyClaim K Λ` for every `Λ` when `char K = 0` and `trdeg_ℚ K ≤ 1` (needs Abhyankar's
-     inequality);
-   * case (I) uniqueness (the coarsest ring `O_a`, R9 §3.3, using `exists_mul_of_not_le`) and the
-     value-group part (R9 §3.2: every extension of a `Δ₀ : Rˣ → Ω` killing `1 + 𝔪` is alternating);
-   * coefficients of characteristic `2` (R9 §4.5, a sketch: case (II) should go through with
-     `Δ(-1) = 0`; case (I) uses `RigidElementsGeneral.lean`);
+     embedding induced by `τ` (here everything is stated on `R`); a description of the failure of
+     `KeyClaim K Λ` in terms of residue fields embedding into `Λ` and their Kähler differentials
+     (this needs the extension of homomorphisms from `Rˣ / (1 + 𝔪)` to `Kˣ`);
+   * `KeyClaim K Λ` for every `Λ` when `char K = 0` and `trdeg_ℚ K ≤ 1` (expected from the previous
+     item and Abhyankar's inequality);
+   * case (I) uniqueness (a coarsest compatible ring with `Δ(Rˣ)` on a line, via
+     `exists_mul_of_not_le`);
+   * coefficients of characteristic `2` (case (II) is expected to go through with `Δ(-1) = 0`;
+     case (I) would use `RigidElementsGeneral.lean`);
    * `theorem_3_1`, `proposition_3_7`, `exists_valuationSubring_of_tame` restated for `Λ`
      algebraic over its prime field (one line each from `keyClaim_of_isAlgebraic`).
 6. Refactor `Kronecker/Places.lean` to take its valuation ring from `RigidElements.lean`.
