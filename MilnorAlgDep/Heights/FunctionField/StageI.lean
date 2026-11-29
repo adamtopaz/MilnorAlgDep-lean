@@ -32,7 +32,16 @@ theorem places_of_height [Finite k] [Finite l] (hK : IsFunctionField k K)
     (u : PG k K ≃* PG l L) {c : ℝ} (hc : 0 < c) (h : Scales hK hL le_rfl le_rfl u c) :
     c = 1 ∧ Nat.card k = Nat.card l ∧ genus k K = genus l L ∧
       ∃ a : Action k K l L, (∀ b, Orders u b ↔ b = a) ∧
-        ∀ P, (a.1 P).degree = P.degree := by sorry
+        ∀ P, (a.1 P).degree = P.degree := by
+  obtain ⟨a, ha, hscale⟩ :=
+    scaled_places hK hL exK exL (principalMultiples hK) (principalMultiples hL) u hc h
+  obtain ⟨hq, hg, hd⟩ := count_invariants hK hL
+    (exists_forall_dim_eq_degree_add_one_sub_genus hK exK)
+    (exists_forall_dim_eq_degree_add_one_sub_genus hL exL) u a ((ha a).mpr rfl)
+  obtain ⟨P⟩ := Place.nonempty hK
+  have hP : (0 : ℝ) < P.degree := by exact_mod_cast P.one_le_degree_of_isFunctionField hK
+  refine ⟨mul_right_cancel₀ hP.ne' ?_, hq, hg, a, ha, hd⟩
+  rw [one_mul, ← hscale P, hd P]
 
 example (u : PG (ZMod 2) (RatFunc (ZMod 2)) ≃* PG l L) [Finite l]
     (hL : IsFunctionField l L) (exL : IsIntegrallyClosedIn l L) {c : ℝ} (hc : 0 < c)
