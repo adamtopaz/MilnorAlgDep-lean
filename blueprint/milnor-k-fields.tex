@@ -57,10 +57,17 @@ relatively algebraically closed constant subfields. The absolute theorem uses th
 algebraic closures of the prime fields, and its source must have positive absolute
 transcendence degree. A graded isomorphism between absolute rational Milnor rings of fields
 of absolute transcendence degree at least two comes from an isomorphism of perfect closures
-and a degree scaling.
+and a degree scaling. For characteristic-zero fields of positive transcendence degree
+over $\QQ$, the same classification holds with a unique field isomorphism and a unique
+nonzero rational degree scale, including transcendence degree one without finite generation.
+For number fields, a graded isomorphism of the integral Milnor rings modulo subgroups of
+roots of unity that preserves normalized absolute logarithmic height in degree one
+comes from a unique field isomorphism carrying one subgroup onto the other and a unique
+grading sign.
 \end{abstract}
 
 \maketitle
+\raggedbottom
 \setcounter{tocdepth}{1}
 \tableofcontents
 
@@ -135,6 +142,13 @@ valuation-or-derivation theorem for alternating homomorphisms, integral and subg
 versions of reconstruction, and the extension of the integral curve theorem to arbitrary
 bases in characteristic zero. It also gives integral reconstruction modulo torsion subgroups
 for curves over algebraic extensions of $\QQ$ (Theorem~\ref{thm:curvestorsion}).
+Section~\ref{sec:rationalgeneral} classifies graded isomorphisms of the absolute rational
+Milnor rings of two characteristic-zero fields of positive transcendence degree over $\QQ$.
+It also gives the integral isomorphism criterion for these fields by rationalization.
+Section~\ref{sec:height} recovers places of number fields from the normalized absolute
+logarithmic height on the unit group of the field modulo all roots of unity. It then
+classifies graded isomorphisms of the integral Milnor rings modulo subgroups of roots of unity
+that preserve this height in degree one.
 
 \subsection{The idea}
 In characteristic $0$ the proof of Theorem~\ref{thm:A} takes two pages.
@@ -151,19 +165,27 @@ For this we run the computation above on leading terms: the same identity shows 
 $n(xy)>\max(n(x),n(y))$ whenever $x,y$ are $\psi$-independent and $n(x),n(y)>0$. In a perfect field of positive characteristic $q$ this is impossible, because $n(x^{1/q})=n(x)$; this is the only place in the proof of Theorem~\ref{thm:A} where \ref{A4} is used.
 Once the levels are known to agree, the characteristic $0$ computation runs in the model.
 
-The exposition is uniform in the characteristic. A reader interested only in characteristic $0$ can skip Sections~\ref{sec:levels} and~\ref{sec:models}, the second half of Section~\ref{sec:leading} and Section~\ref{sec:stepA}, read $L_A=L$ everywhere, and ignore all statements about levels, heights and Frobenius.
+A reader interested only in characteristic $0$ can skip Sections~\ref{sec:levels}
+and~\ref{sec:models}, the second half of Section~\ref{sec:leading}, and
+Section~\ref{sec:stepA}. In the proof of Theorem~\ref{thm:A}, read $L_A=L$ and skip
+the model levels, model heights, and Frobenius.
 
 \subsection{What is used}
 Besides linear algebra, the proof uses the following standard material, collected in Section~\ref{sec:conv} and Lemma~\ref{lem:tame}:
 K\"ahler differentials of separably generated field extensions; Gauss' lemma and unique factorization in polynomial rings; the norm of a finite separable extension;
-and, for the $K$-theoretic statements only, the existence of an extension of a valuation to a larger field. No result about Milnor $K$-theory beyond its definition is used.
+and, for the $K$-theoretic statements, extension of valuations to larger fields.
+The proofs of Theorems~\ref{thm:A}--\ref{thm:D} derive the needed Milnor $K$-theory from
+the presentation.
 Section~\ref{sec:curves} uses in addition the theory of algebraic function fields of one variable, as in Stichtenoth's book~\cite{St}: places, divisors, the product formula, Riemann's theorem and the finiteness of ramification.
 Section~\ref{sec:rationalcurves} also uses ultrapowers, finite separable extensions and the
-norm of algebraic integers.
+norm of algebraic integers. Section~\ref{sec:rationalgeneral} replaces the discrete place
+data in that proof with valuation rings and samples along the fibres of a single function.
+Section~\ref{sec:height} uses the product formula, Dirichlet's unit theorem, finiteness of
+the ideal class group, and completely split primes in a finite Galois extension of $\QQ$.
 
 \subsection{Status}
 This is a working draft which has not been refereed. The statements go beyond the literature cited (in the transcendence degree, and in allowing non-surjective homomorphisms).
-Lean~4 with Mathlib checks the reconstruction theorems. Chapter~12 of the companion text
+Lean~4 with Mathlib checks the reconstruction theorems. Chapter~14 of the companion text
 gives the declarations for component results and indicates replacements and partial
 formalizations. See \url{https://github.com/adamtopaz/MilnorAlgDep-lean}.
 The main declarations use the standard axioms of Lean and Mathlib. The companion text records
@@ -893,7 +915,7 @@ with $2\ne0$. It produces a valuation or a logarithmic derivation of a valuation
 
 \begin{remark}[Open points]
 (1) I do not know whether there is a homomorphism $\psi$ satisfying \ref{A1}--\ref{A3} with $\chr K=0<\chr L$. In the proof of Theorem~\ref{thm:A}, hypothesis \ref{A4} enters only through Lemma~\ref{lem:nosmall}; Lemmas~\ref{lem:small} and~\ref{lem:mixed} hold without it.
-(2) Theorem~\ref{thm:C} assumes $K\neq k_0$. For fields algebraic over the prime field, $\Kr_*$ vanishes in positive degrees in positive characteristic, and in characteristic $0$ the question is of a different nature.
+(2) Theorem~\ref{thm:C} assumes $K\neq k_0$. For fields algebraic over the prime field, $\Kr_*$ vanishes in positive degrees in positive characteristic. In characteristic zero, the prime-transposition example in Remark~\ref{rem:generalcounterexamples} excludes the unrestricted description of isomorphisms.
 \end{remark}
 
 \begin{remark}[On formalization]
@@ -908,7 +930,7 @@ Section~\ref{sec:K} needs, in addition, the extension of valuations. The appendi
 \section{Function fields of curves over number fields: the integral Milnor ring}\label{sec:curves}
 
 This section is new. It is independent of Theorems~\ref{thm:A}--\ref{thm:D} and of Sections~\ref{sec:conv}--\ref{sec:remarks}: apart from the motivation it uses only the definition of $\KM_*$ given in the introduction.
-Lean checks the integral curve theorem. Chapter~12 of the companion text gives the
+Lean checks the integral curve theorem. Chapter~14 of the companion text gives the
 declarations for its components and records when a statement is proved within a larger
 result (Remark~\ref{rem:curvesformal}).
 
@@ -925,7 +947,10 @@ Differentials do not see the arithmetic direction of a field of Kronecker dimens
 What replaces them here are the tame symbols at the discrete valuations which are trivial on the constants.
 Unlike in Theorem~\ref{thm:A}, where the constants are divided out in $V_{L|l}=(L^\times/l^\times)\otimes\QQ$, here they are kept: for a constant $c$ and a function $f$ the tame symbol of $\{c,f\}$ at a point $P$ is $c^{\ord_P f}$, and these symbols carry the arithmetic information (Proposition~\ref{prop:constants}).
 The main result, Theorem~\ref{thm:curves}, says that the integral Milnor ring of the function field of a curve over a field algebraic over $\QQ$ determines the field, and determines the isomorphisms as well.
-The rational version over algebraic extensions of $\QQ$ is Theorem~\ref{thm:rationalcurves}.
+For the fields of Theorem~\ref{thm:curves}, a graded isomorphism of their absolute rational
+Milnor rings also comes from a unique field isomorphism and a unique nonzero rational
+degree scale, by Theorem~\ref{thm:rationalcharzero}. The proof for curves when both bases
+are algebraic over $\QQ$ is in Section~\ref{sec:rationalcurves}.
 
 \subsection{Curve data and the statements}\label{ss:curvesstatement}
 In this section a \emph{discrete valuation} of a field $K$ is a surjective homomorphism $\ord\colon K^\times\to\ZZ$ with $\ord(x+y)\ge\min(\ord x,\ord y)$ whenever $x,y,x+y\neq0$.
@@ -1320,21 +1345,27 @@ For $F=k(t)$ the curve data and (C5) can be written down directly: by Ostrowski'
 \subsection{Remarks}
 
 \begin{remark}[Scope and open cases]\label{rem:notcovered}
-Theorem~\ref{thm:rationalcurves} gives the rational analogue of Theorem~\ref{thm:curves} when
-both bases are algebraic over $\QQ$. Proposition~\ref{prop:curvespreserveconstants} and
-Theorem~\ref{thm:curvesarbitraryconstants} treat arbitrary bases of characteristic zero for
-the integral ring. The latter also applies in positive characteristic when both bases are
-transcendental over their prime fields. Corollary~\ref{cor:integralfg} covers the integral
+Theorem~\ref{thm:rationalcharzero} gives the rational analogue of Theorem~\ref{thm:curves}
+and applies to two characteristic-zero fields of positive transcendence degree over $\QQ$.
+Proposition~\ref{prop:curvespreserveconstants} treats arbitrary characteristic-zero bases
+when the degree-one map identifies the full constant groups.
+Theorem~\ref{thm:curvesarbitraryconstants} handles arbitrary characteristic-zero bases and
+also applies in positive characteristic when both bases are transcendental over their prime fields.
+Corollary~\ref{cor:integralfg} covers the integral
 ring for finitely generated fields of positive transcendence degree over $\QQ$.
 Theorem~\ref{thm:curvestorsion} covers the integral curve theorem modulo subgroups of roots
 of unity when both bases are algebraic over $\QQ$.
 
-Open cases of the arithmetic curve programme include homomorphisms that are not
-isomorphisms, fields not finitely generated over their constants, and positive
-characteristic when a constant field is algebraic over the prime field. The integral
-and rational curve proofs here both use the inverse map. Relative reconstruction in
-transcendence degree one with non-torsion constants divided out remains outside the scope
-of these results. The following written calculation has no Lean counterpart and gives a
+For characteristic-zero fields of absolute transcendence degree one, it remains to identify
+image hypotheses that suffice for rational homomorphisms that are injective in degree one.
+For characteristic-zero fields of positive transcendence degree over $\QQ$,
+Corollary~\ref{cor:rationalcharzero} gives the field isomorphism criterion for the absolute
+integral ring without finite generation. Further hypotheses are needed to classify the maps.
+In characteristic $p$ and absolute transcendence degree one, a reconstruction question
+must restrict the fields or add data.
+Remark~\ref{rem:generalcounterexamples} gives the obstructions in each case.
+Relative reconstruction in transcendence degree one with non-torsion constants divided
+out also needs restrictions. The following written calculation has no Lean counterpart and gives a
 counterexample to the naive rational statement with all constants divided out. In
 $\overline{\QQ}(t)$ the classes $e_a=[t-a]$ form a basis of
 relative degree one. The Steinberg relation for $(t-a)/(b-a)$ gives $e_ae_b=0$ for $a\ne b$,
@@ -1362,16 +1393,18 @@ of one variable.
 \end{remark}
 
 \begin{remark}[On the formalization]\label{rem:curvesformal}
-Lean checks Theorems~\ref{thm:curves} and~\ref{thm:curvesabstract}. Chapter~12 of the
+Lean checks Theorems~\ref{thm:curves} and~\ref{thm:curvesabstract}. Chapter~14 of the
 companion text identifies the declarations for their component results. The two theorems depend only on the standard
 axioms. Corollary~\ref{cor:T1} is proved inside the version of Theorem~\ref{thm:curvesabstract}
 for $k$ algebraic over $\QQ$. Proposition~\ref{prop:fieldiso} is proved inside the version with
 $\psi(k^\times)=l^\times$, and its case $r_P=1$ has a separate formal statement.
 The facts about function fields used in Section~\ref{ss:curvesff} come from the Tau Ceti
 library~\cite{TC}. The motivating no-go statement of Section~\ref{ss:curvesmotivation} is
-formalized. The rescaling example in Remark~\ref{rem:notcovered} is a written calculation.
-The rational theorem and the integral results beyond this section are described in
-Sections~\ref{sec:rationalcurves} and~\ref{sec:complements}.
+formalized. The library also checks a rigidity theorem for maps from a characteristic-zero
+field to a field embeddable in $\mathbb C$ that send $1$ to $1$ and preserve differences and
+products up to roots of unity. The rescaling example in Remark~\ref{rem:notcovered} is a
+written calculation. The rational and further integral results are described in
+Sections~\ref{sec:rationalcurves}, \ref{sec:complements}, and~\ref{sec:rationalgeneral}.
 \end{remark}
 
 \section{Rational coefficients for function fields of curves}\label{sec:rationalcurves}
@@ -2185,6 +2218,851 @@ Theorem~\ref{thm:rationalcurves}.
 See \texttt{notes/integral.md}, Section 6, for the proof and Lean declarations.
 
 \clearpage
+\section{Rational reconstruction without finite generation}\label{sec:rationalgeneral}
+
+\begin{theorem}[Absolute transcendence degree one]\label{thm:rationalone}
+Let $K,L$ be characteristic-zero fields, both of transcendence degree one over $\QQ$.
+For every graded $\QQ$-algebra isomorphism $\Phi\colon\Kr_*(K)\to\Kr_*(L)$ there is a unique
+pair $(\tau,r)$, consisting of a field isomorphism $\tau\colon K\to L$ and $r\in\QQ^\times$,
+such that $\Phi=r^{\deg}\circ\tau_*$. Every such pair induces a graded isomorphism.
+\end{theorem}
+
+Write $k,l$ for the relative algebraic closures of $\QQ$ in $K,L$, respectively. Then
+$K/k(f)$ is algebraic for every $f\in K\sm k$, and likewise on $L$. Use the notation
+$V(F)=F^\times\otimes_\ZZ\QQ$ and let $\psi\colon V(K)\to V(L)$ be the degree-one
+equivalence. We view $V(k)$ as a subspace of $V(K)$ by exactness of rationalization.
+Every class is $[a]/N$ for $N>0$, and equality $[a]=[b]$ means $a/b$ is a root of unity.
+In particular $[a]\in V(k)$ implies $a\in k$: a positive power of $a$ is in $k$ by
+denominator clearing and removal of the torsion ratio.
+
+The final proof comparison in \texttt{notes/rational-general.md} describes the Lean
+alternatives. For Lemma~\ref{lem:rationalvalue} Lean compares values in an algebraic
+extension and rules out a transcendental residue by properness. For
+Proposition~\ref{prop:rationalfibre} it tests two quotients to put $[2]$ in the constants
+and then treats rational numbers by induction.
+
+\subsection{Points and rational tame symbols}
+
+\begin{lemma}[Points and value lines]\label{lem:rationalvalue}
+A point of $K/k$ is a proper valuation ring $O_Q$ of $K$ containing $k$. Its additive ordered
+value group $\Gamma_Q=K^\times/O_Q^\times$ embeds in $\QQ$, and its residue field
+$\kappa_Q$ is algebraic over $k$. The rationalization $G_Q=\Gamma_Q\otimes_\ZZ\QQ$ is a line
+with positive coordinates, namely isomorphisms to $\QQ$ preserving order. Every $f\notin k$
+has a point over each $e\in k$, meaning that $f-e$ lies in the maximal ideal.
+The joint kernel of all the value forms on $V(K)$ is $V(k)$.
+\end{lemma}
+
+\begin{proof}
+Nonzero constants are units, so reduction embeds $k$ in $\kappa_Q$. Choose $t$ of positive
+value $d$, by inverting an element outside $O_Q$. Then $t$ is transcendental over $k$.
+The lowest nonzero term of a polynomial in $t$ has strictly least value. Factoring
+the lowest powers in a rational function gives value in $\ZZ d$ and gives residue in $k$
+for its units. In a polynomial equation for $x\in K^\times$ over $k(t)$ two terms must
+have least value. Comparing them gives $n v_Q(x)=m d$ with $n>0$ and $m\in\ZZ$.
+Sending $v_Q(x)$ to $m/n$ defines the desired ordered embedding: common denominators
+give well-definedness and additivity, and the sign is preserved since $d>0$.
+Any other positive coordinate differs by a positive scalar. This normalization uses a
+chosen positive value, which need not be least.
+
+For a unit $x$, divide an equation over $k(t)$ by a coefficient of least value. Its reduction
+now has coefficients in $k$ and at least one coefficient $1$, so the residue of $x$ is
+algebraic. Every nonzero residue lifts to a unit. To find a point over $f=e$, extend
+the valuation ring $k[f]_{(f-e)}$ of $k(f)$ to $K$ by the valuation extension theorem,
+applied to the parameter $f-e$ as in the paragraph following Lemma~\ref{lem:tame}.
+The maximal ideal contracts to $(f-e)$, so the extension
+is proper. Distinct $e$ give disjoint fibres since constants inject into the residue field.
+For the joint kernel, clear a denominator and use a zero of the representative if it
+is nonconstant.
+\end{proof}
+
+\begin{proposition}[The local correspondence and fibre rule]\label{prop:rationalfibre}
+The equivalence $\psi$ restricts to $\alpha\colon V(k)\xrightarrow{\sim}V(l)$ and matches
+target points $P$ bijectively to source points $Q=\pi P$. In positive coordinates the value
+forms satisfy $v_P\psi=r_Pv_Q$ with $r_P\in\QQ^\times$. It transports the rationalized
+unit and principal-unit subspaces and hence induces a linear equivalence
+$V(\kappa_Q)\simeq V(\kappa_P)$.
+If $Q$ is over $f=e\in k^\times$ and $[g]=N\psi[f]$ with $N$ a positive integer,
+then $g$ is a unit at $P$ and $[\bar g]=N\alpha[e]$ in $V(\kappa_P)$, with constants included via reduction.
+\end{proposition}
+
+\begin{proof}
+Write $U_P^1=1+\mathfrak m_P$, $W_P=(L^\times/U_P^1)\otimes_\ZZ\QQ$, and $q_P\colon V(L)\to W_P$.
+There is an exact sequence
+$0\to V(\kappa_P)\to W_P\to G_P\to0$, by reduction on valuation units and exactness
+of rationalization. In particular $q_P$ is injective on $V(l)$. Choose a positive coordinate
+on $G_P$. Contract the value factor of the tame symbol of Lemma~\ref{lem:tame} with this
+coordinate and negate the result. Identifying $V(\kappa_P)$ with its image in $W_P$ gives
+the alternating form
+\[
+ B_P(a,b)=v_P(b)q_P(a)-v_P(a)q_P(b)\ \in V(\kappa_P).
+\]
+It has zero value and annihilates Steinberg pairs. If $x$ or $1-x$ has positive value,
+the other is a principal unit. If $x$ has negative value, $(1-x)/(-x)=1-1/x$ is a
+principal unit and $[-1]=0$. In the remaining case both values are zero.
+Thus the formula factors through degree two. Before choosing a coordinate, this oriented
+symbol is the negative of the symbol of Lemma~\ref{lem:tame} with its tensor factors
+interchanged. It takes values in $V(\kappa_P)\otimes_\QQ G_P$: tensor the displayed
+formula with the vector of coordinate $1$. A positive change of coordinate cancels between
+the factors.
+
+The oriented form vanishes on $\psi[x],\psi[1-x]$ for $x\ne0,1$. Consequently the
+transported forms $m_P(x)=v_P\psi[x]$ and $u_P(x)=q_P\psi[x]$ obey the same identity as
+in Proposition~\ref{prop:ratlocal}, namely
+\[
+ m_P(1-x)u_P(x)=m_P(x)u_P(1-x).
+\] Surjectivity
+and denominator clearing give $m_P\ne0$. To apply Theorem~\ref{thm:places}, first set
+$M=\{0\}\cup\{x\in K^\times:\psi[x]\in V(l)\}$. Its nonzero elements form a group containing every root of unity, whose rational class is zero.
+For a nontorsion $x$ in it, $u_P(x)\ne0$ at every $P$, so the determinant and the joint
+value kernel put $1-x$ in $M$. There is a nontorsion $z\in M^\times$, obtained by
+representing a positive integral multiple of $\psi^{-1}[2]$. For a root of unity
+$\zeta\ne1$ the elements $(1-\zeta z^j)/(1-z^j)$, $j\ge1$, lie in $M^\times$ and are
+distinct by cross multiplication. The finitely generated characteristic-zero field
+$\QQ(z,\zeta)$ has only finitely many roots of unity by the cyclotomic degree bound
+used in Section~\ref{sec:rationalcurves}. Thus one of these elements is nontorsion.
+Taking its complement and dividing by $z^j/(1-z^j)$ puts $\zeta-1$ in $M$.
+Together with $a-b=a(1-b/a)$ for $a\ne0$, this shows that $M$ is a field containing $\QQ$.
+
+For rational units, $m_P=0$ and $u_P$ has torsion kernel, so the two maps form a tame
+pair over $\QQ$. Theorem~\ref{thm:places}(a) gives a proper valuation ring $Q$ of $K$
+whose units are killed by $m_P$. The ring contains $k$ because it is integrally closed
+and contains $\QQ$. Consequently $m_P$ factors through $\Gamma_Q$ and gives a
+nonzero form on the line $G_Q$, proving the value identity.
+In particular $\psi V(k)\subset V(l)$ by the joint kernel on $L$. Apply the argument
+to the inverse for equality. Distinct valuation rings have distinct unit groups:
+for $x\ne0$ outside the units, $1+x$ is a unit exactly when $x$ has positive value.
+Thus the two point assignments are inverse since the value identities identify the
+unit kernels in both directions.
+
+For every $y$ of positive value at $Q$, $m_P(y)\ne0$ and $m_P(1-y)=0$ directly
+give $u_P(1-y)=0$. This transports principal units after rationalization, with
+equality by using the inverse. The value forms do the same for units. The quotient
+of these subspaces identifies their rationalized residues, with action $\alpha$ on
+constant classes by the restriction of $\psi$. At $Q$ the class of $f/e$ is zero modulo
+principal units, so $f$ has the residue class of $e$. The value identity gives that $g$
+is a unit at $P$, and $[g]=N\psi[f]$ gives the residue class $N\alpha[e]$ there.
+\end{proof}
+
+\subsection{Sampling one family of fibres and gluing}
+
+\begin{lemma}[Evaluation along fibres]\label{lem:rationalfibresample}
+Fix $f\in K\sm k$, choose pairwise distinct $e_n\in k$ and choose $Q_n$ in the
+fibre over $f=e_n$. Let $P_n=\pi^{-1}Q_n$, and choose embeddings
+$j_n\colon\kappa_{P_n}\to D=\overline{\QQ}$ over a fixed embedding of $l$.
+For any nonprincipal ultrafilter on the positive integers, evaluation at $P_n$ followed by
+$j_n$ gives an embedding $J\colon L\to D^{\mathbb N}/\mathcal U$ over diagonal $l$,
+assigning zero at points where an input is not regular.
+\end{lemma}
+
+\begin{proof}
+For any $a\in K^\times$, the coefficients of monic equations of both $a$ and $a^{-1}$
+over $k(f)$ have a common nonzero polynomial denominator $b(f)$. If $b(e)\ne0$,
+then $b(f)$ is a unit at every point over $f=e$ and all these coefficients are regular.
+Integrally closed valuation rings then contain $a$ and $a^{-1}$. Thus only finitely
+many values of $e$ are exceptional, simultaneously for every point over each good value.
+For $z\in L^\times$, clear a denominator in $\psi^{-1}[z]$ and apply the value
+identity of Proposition~\ref{prop:rationalfibre}. It follows that $z$ is a unit at a
+cofinite set of the chosen $P_n$. As in Lemma~\ref{lem:ratgerms}, on the cofinite set
+where both inputs are regular, reduction respects their sum and product. Evaluation
+also preserves $1$ and agrees with the chosen embedding on $l$, proving the claim.
+\end{proof}
+
+Distinct points alone would not suffice. In $\overline{\QQ(t)}$ with constants
+$k=\overline{\QQ}$, for every $d>0$ take an $s$ with $s^d=t$. In $k(s)$ the $d$ places
+$s=\zeta$ for $\zeta^d=1$ all lie over $t=1$. They extend to distinct points of the
+algebraic closure because their restrictions are distinct. Thus the fibre is infinite.
+Evaluating along distinct points of this fibre always sends the nonzero $t-1$ to zero.
+At each such point a $d$-th root of $t-1$ has value $v(t-1)/d$. These value groups have
+no least positive element.
+
+\begin{proposition}[Constant scale and simultaneous lifts]\label{prop:rationalgenerallift}
+There are $\sigma\colon k\xrightarrow{\sim}l$ and $s\in\QQ^\times$ with
+$\alpha=s\sigma_*$. After orienting $\Phi$ so that $s>0$, every $f\notin k$ has a unique
+$T_f\in L\sm l$ with $\psi[f]=s[T_f]$ and $\psi[1-f]=s[1-T_f]$.
+Setting $T_c=\sigma(c)$ on constants gives $T_{f+c}=T_f+\sigma(c)$ for all $f\in K$ and $c\in k$.
+\end{proposition}
+
+\begin{proof}
+For Lemma~\ref{lem:phaseequation}, use the fibres of a fixed $f\notin k$ from
+Lemma~\ref{lem:rationalvalue}, with the fibre rule of Proposition~\ref{prop:rationalfibre}.
+The algebraic relation of two representatives over $l$, its primitive part, and
+the extraction of roots in $D$ are exactly as in that lemma. The residue embeddings
+exist because the residues are algebraic over $l$. This proves the polynomial test
+at every constant pair $e,1-e$ with $e\ne0,1$. Lemmas~\ref{lem:phasescales}
+and~\ref{lem:phaseA} and Proposition~\ref{prop:phaseconstants} use only this test
+and the equivalence $\alpha$ between the rationalized groups of algebraic constant
+fields. They give $\sigma$ and $s$. This uses Theorem~\ref{thm:A} on the ultrapowers of
+$k$ and $D$, with the relative algebraic closure of $D(M)$ in the target ultrapower
+as target constants, where $M$ is the group of germs of roots of unity.
+
+If the constant scale is negative, compose on the target by $(-1)^{\deg}$ and apply
+Proposition~\ref{prop:rationalfibre} to the oriented map.
+In Proposition~\ref{prop:pairlift}, sample at
+$f=2^n$ and replace Lemma~\ref{lem:ratgerms} by Lemma~\ref{lem:rationalfibresample}.
+For representatives $g,h$ of a common multiple $N$ of the two classes and $m=Ns>0$
+integral, the fibre rule gives $J(g)=u t^m$, $J(h)=v(1-t)^m$, where $t=(2^n)$ and
+$u,v\in M$. Choose a nonzero relation $R(g,h)=0$ over $l$ for these representatives,
+which exists since $\trdeg_l L=1$. Remove all common monomial factors of $R$. Evaluating
+the resulting identity at $1$ and $0$, using the transcendence of $t$ over the relative
+algebraic closure of $D(M)$, forces $u$ and $v$ to be diagonal roots of unity. Lemma~\ref{lem:twopowers} then
+puts $t$ in $J(l(g,h))$. Set $T_f=J^{-1}(t)$ in $l(g,h)$. The preimages of $u,v$ are
+roots of unity, so taking classes in the two power identities and dividing by $N$ gives
+the asserted class identities. For translation, the same sample works for
+both $f$ and $f+c$, with value germs $t$ and $t+\sigma(c)$. The fibre rule for these
+values gives the two power identities of Lemma~\ref{lem:rattranslate}. Its comparison of
+the ratios, using transcendence of these two germs and injectivity of $J$, proves
+uniqueness and translation.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rationalone}]
+Apply the proof of Proposition~\ref{prop:ratglue} to $T\colon f\mapsto T_f$.
+The class identity has a nonzero scale, translation by constants is exact, and
+the constant map is $\sigma$. A nonzero constant has nonzero image under $\sigma$,
+and every nonconstant lift belongs to $L\sm l$, so is nonzero and transcendental
+over $l$. These give the inputs to gluing. The argument including surjectivity by Kaplansky's theorem
+uses no finiteness of the extensions over $k,l$. Undo the orientation and take
+$\tau=T$ and $r$ the original signed constant scale. Degree one generates the algebra,
+so $\Phi=r^{\deg}\circ\tau_*$. The converse follows by functoriality and by inverting
+the degree scale.
+
+The uniqueness argument of Theorem~\ref{thm:rationalcurves} applies
+in every positive transcendence degree in characteristic zero. The class of $2$ reads off the scale.
+After cancelling the common scale, the automorphism $b=\tau'\circ\tau^{-1}$ of $L$
+fixes every rational multiplicative class. For transcendental $x$, write $b(x)=u x$ and
+$b(x+1)=v(x+1)$ with roots of unity $u,v$. Then $(u-v)x=v-1$. Since $u,v$ are algebraic
+over $\QQ$, transcendence gives $u=v=1$, so $b(x)=x$. The automorphism $b$ fixes zero and
+also fixes every nonzero constant $c$ by writing $c=(cx)/x$ with $x$ transcendental.
+Thus $b$ is the identity and $\tau'=\tau$.
+
+For the original map, $Q=\pi P$ has ring $\tau^{-1}O_P$ since the unit kernels agree.
+The field isomorphism identifies the ordered value groups and the residue fields.
+The transported maps on $\Gamma_Q\otimes_\ZZ\QQ$ and on $\kappa_Q^\times\otimes_\ZZ\QQ$
+are $r$ times the corresponding maps induced by $\tau$, as one sees on value and unit
+representatives. In particular in any positive coordinates
+$r_P/r>0$ at every $P$. This is the common sign. With coordinates matched by $\tau$,
+the factors are all $r$, even where the group has no least positive element.
+\end{proof}
+
+\subsection{Positive transcendence degree}
+
+\begin{theorem}[Characteristic-zero reconstruction]\label{thm:rationalcharzero}
+Let $K,L$ be characteristic-zero fields, neither algebraic over $\QQ$.
+Every graded $\QQ$-algebra isomorphism $\Kr_*(K)\to\Kr_*(L)$ is
+$r^{\deg}\circ\tau_*$ for a unique field isomorphism $\tau\colon K\to L$ and a unique
+$r\in\QQ^\times$.
+\end{theorem}
+
+\begin{proof}
+A transcendence basis gives the dichotomy between degree one and the existence of an
+independent pair over $\QQ$. For two fields of degree one use
+Theorem~\ref{thm:rationalone}. For two fields with independent pairs use
+Theorem~\ref{thm:D}, since in characteristic zero the perfect closures are the fields
+themselves, and use the preceding uniqueness proof.
+
+In the mixed case orient the graded isomorphism toward the field with an independent pair,
+using the graded inverse if necessary. The one-sided Lean result
+\nolinkurl{TheoremD.exists_eq_of_degOne_bijective} applies to a graded $\QQ$-algebra
+homomorphism $\Kr_*(K)\to\Kr_*(L)$ bijective in degree one. The source must have an element
+transcendental over its prime field, the target must be perfect with a pair algebraically
+independent over its prime field, and positive characteristic of the target must imply
+positive characteristic of the source. It gives a field embedding $\tau:K\to L$ and
+$r\in\QQ^\times$ such that the homomorphism is $r^{\deg}\circ\tau_*$. In the stated
+generality this uses the Lean version of Theorem~\ref{thm:C}, which requires only the target
+to be perfect. Lift the classes of an independent target pair through the degree-one surjection
+and clear denominators to obtain \ref{A3} after projection modulo the target constants.
+In our characteristic-zero application both fields are perfect, so the printed
+Theorem~\ref{thm:C} also applies. By surjectivity in degree one, denominator clearing
+and removal of a root of unity put a positive power of every nonzero target element
+in $\tau(K)$. Kaplansky's characteristic-zero theorem now gives $\tau(K)=L$. The target
+independent pair would pull back to an independent pair in the transcendence-degree-one
+source. This excludes both mixed orientations.
+\end{proof}
+
+\begin{corollary}[Rational and integral isomorphism criteria]\label{cor:rationalcharzero}
+Under the hypotheses of Theorem~\ref{thm:rationalcharzero}, a graded $\QQ$-algebra isomorphism
+between the absolute rational Milnor rings exists if and only if $K$ and $L$ are isomorphic.
+The same criterion holds for graded ring isomorphisms of their absolute integral Milnor rings.
+\end{corollary}
+
+\begin{proof}
+For the integral forward implication, tensor the graded isomorphism with $\QQ$ and use
+the comparison with the absolute rational presentation. Theorem~\ref{thm:rationalcharzero}
+then gives the field isomorphism for both criteria. Conversely use functoriality over
+the respective coefficient rings.
+\end{proof}
+
+\begin{remark}[Limits of reconstruction]\label{rem:generalcounterexamples}
+The following are written arguments, not formalized. Full details are also in
+\href{https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/reconstruction-counterexamples.md}%
+{\texttt{notes/reconstruction-counterexamples.md}}.
+\begin{enumerate}[label=(\arabic*)]
+\item In $\Kr_*(\QQ)$ degree two vanishes by Tate's calculation (Milnor,
+\emph{Introduction to Algebraic $K$-Theory}, Theorem 11.6~\cite{TateMilnor}).
+Thus higher degrees vanish
+and the primes form a basis of degree one by unique factorization. Transposing two primes
+extends to a graded automorphism of the square-zero extension of $\QQ$ by $V(\QQ)$. It is neither scalar on degree
+one nor induced by a scaled field map, since the only field automorphism of $\QQ$ is the identity.
+\item The fields $\FF_p(t)$ and $\FF_{p^2}(t)$ have different full constant fields.
+For either field, degree one rationally has countably infinite rank by factorization
+into monic irreducibles. There are infinitely many of these, by the usual product-plus-one
+argument. Milnor's split exact sequence for $K_2$ of a rational function
+field has torsion terms from both the finite base field and the finite residue unit
+groups~\cite[Theorem 2.3]{Milnor}. Thus degree two vanishes rationally and the rings
+are isomorphic square-zero extensions of $\QQ$.
+\item Put $k=\overline{\FF}_p$ and $B=k(t)^{\mathrm{perf}}$. In its algebraic closure $L$
+let $K$ be obtained from $B$ by adjoining all prime-to-$p$ radicals successively and
+taking the union. Both $K,L$ are perfect and countable of transcendence degree one.
+Each finite set in $K$ lies in a finite tower of degree prime to $p$ over $B$: a single
+radical of order $m$ prime to $p$ gives a Galois group contained in $\mu_m(k)$.
+But $X^p-X-t$ is irreducible of degree $p$ over $B$. It has no root in $k(t)$ by the
+pole of order one at infinity, and its splitting field, generated by any root, has
+Galois group contained in the additive group of $\FF_p$. Purely inseparable base change
+preserves this degree. Thus $K$ omits its roots and $L$ is algebraically closed.
+All $X^m-a$ split in both fields by the radical construction and perfection.
+Bass--Tate gives unique divisibility in degree two~\cite[I, Proposition 1.2]{BassTate}.
+Every sum of symbols comes from a finite extension of $\FF_p(t)$, where degree two is
+torsion by the finite tame kernel and the direct sum of finite residue unit
+groups~\cite[II, Theorem 2.1(2)]{BassTate}. Hence degree two is zero in both fields.
+Both multiplicative groups are divisible with common torsion $k^\times$, which splits
+off by injectivity of divisible abelian groups. The torsion-free quotients have countably
+infinite rational dimension, since the $t-a$ for $a\in k$ are independent modulo constants
+by their distinct zeros. Both integral rings are thus square-zero extensions of $\ZZ$
+with the same degree-one group.
+\item In $F=\QQ(t)$ the rational degree-one space and its subspace $V(\QQ)$ both have
+countably infinite dimension by factorization. A linear injection into that subspace
+extends to a graded endomorphism: every product of two values vanishes by (1)
+and functoriality, so all Steinberg relations are preserved. A field embedding,
+even with a nonzero degree scale, cannot give this map because the image of $t$ is
+transcendental and its class cannot lie in $V(\QQ)$.
+\item Extend the $t$-adic valuation to $F=\overline{\QQ(t)}$ and take rational
+values with $v(t)=1$. Via an embedding of the full constants in $\mathbb C$, define
+$\chi(x)=\exp(\pi i v(x))$ as a root of unity of $F$. It is trivial on roots of unity
+and $\chi(t)=-1$. Thus $x\mapsto\chi(x)x$ is invertible, with inverse using $\chi^{-1}$.
+Any degree-two symbol with a root of unity entry vanishes: for a root of order $m$,
+write the other entry as an $m$-th power and use bilinearity. Therefore the map
+and its inverse respect the Steinberg relations, giving a nonidentity graded integral
+automorphism. Its rationalization is the identity, so Theorem~\ref{thm:rationalone}
+excludes an expression as a signed field automorphism.
+\end{enumerate}
+\end{remark}
+
+\section{Number fields with a height}\label{sec:height}
+
+In this section $K,L$ are number fields. Write $\mu(K)$ for the roots of unity in $K^\times$
+and $G_K=K^\times/\mu(K)$. Height will first recover the finite and infinite places from
+the group $G_K$, and then, together with the integral Steinberg relations, recover the field
+isomorphism. The height is the normalized absolute logarithmic height on a single element.
+
+\subsection{Logarithmic coordinates and realification}
+
+Let $d_K=[K:\QQ]$. A finite place $v$ is a nonzero prime ideal of $\mathcal O_K$, with
+normalized additive valuation $v:K^\times\to\ZZ$, positive on the nonzero elements of
+that ideal. Its valuation ring is the localization $\mathcal O_{K,v}$ in $K$. Write
+$Nv=|\kappa(v)|=|\mathcal O_K/v|$ and $|x|_v=(Nv)^{-v(x)}$. An infinite place is a complex
+embedding $j_v$ modulo complex conjugation. Write $|x|_v=|j_v(x)|$ and let $n_v=1$ for a
+real embedding and $n_v=2$ for a conjugate pair. Set $n_v=1$ at finite places. On their
+disjoint union $M_K$ put
+\[
+ \ell_v(x)=\frac{n_v}{d_K}\log|x|_v,\qquad
+ h_K(x)=h(1:x)=\sum_{v\in M_K}\max(0,\ell_v(x))\qquad(x\in K^\times).
+\]
+Thus the local contributions use $\exp(\ell_v(x))$ as the degree-normalized sizes.
+In particular $h_K(q)=\log q$ for every positive rational prime $q$. Under a finite extension
+$E/K$, the sum of the $\ell_w(x)$ above $v$ equals $\ell_v(x)$, and the terms have its sign.
+Indeed at a finite place $w|v$ the order gains $e(w/v)$ and the log norm gains $f(w/v)$,
+with $\sum_{w|v}ef=[E:K]$. At infinity each embedding extends in $[E:K]$ ways before
+grouping conjugates. This proves independence of the ambient number field.
+
+\begin{lemma}[Height and kernel]\label{lem:heightkernel}
+The logarithm is a homomorphism into
+$X_{M_K}=\{a:M_K\to_0\mathbb{R}:\sum_v a_v=0\}$ with kernel $\mu(K)$, and
+$h_K(x)=p(\ell(x))$ for $p(a)=\frac12\sum_v|a_v|$.
+\end{lemma}
+
+\begin{proof}
+The fractional ideal $(x)$ has finite factorization, there are finitely many
+infinite places, and local logs turn products into sums. The product formula
+$\prod_v|x|_v^{n_v}=1$ gives the sum-zero condition. On this hyperplane positive and
+negative mass agree, so either equals $p$. A zero vector gives $(x)=\mathcal O_K$, and
+Dirichlet's unit theorem identifies the kernel of the unit logarithm with the roots of unity.
+Conversely all absolute values of a root of unity are one. This also proves descent to every
+quotient by $H\le\mu(K)$. Inversion sends $\ell$ to $-\ell$ and preserves the unary height.
+Consequently the grading involution preserves the specified enrichment.
+\end{proof}
+
+\begin{lemma}[Image after realification]\label{lem:heightrealification}
+The induced real-linear map
+$\mathbb{R}\otimes_{\ZZ}G_K\to X_{M_K}$ is bijective. We use additive notation
+for the group in a tensor product.
+\end{lemma}
+
+\begin{proof}
+Consider the divisor sequence
+\[
+ 0\longrightarrow \mathcal O_K^\times/\mu(K)\longrightarrow G_K
+ \xrightarrow{(v(x))_v}\bigoplus_{v\ {\rm finite}}\ZZ
+ \longrightarrow {\rm Cl}(\mathcal O_K)\longrightarrow 0 .
+\]
+It is exact because fractional ideals factor uniquely into primes and the class group is their
+quotient by principal ideals. Tensor with $\mathbb{R}$. This preserves exactness by flatness (factor
+through the localization $\QQ$ and then a vector space over $\QQ$). The finite
+class group tensors to zero. Projection of the log map onto the finite coordinates is now
+surjective, since its extra factors $-\log Nv/d_K$ are nonzero. Its kernel in the domain is
+the realified unit group modulo roots. Dirichlet gives a full lattice of weighted unit logs
+in the sum-zero archimedean hyperplane. Deleting one coordinate gives a full lattice
+in $\mathbb{R}^{r_1+r_2-1}$.
+Restore the missing coordinate by the negative sum of the others. Dividing
+by $d_K$ preserves this property. A lattice basis is a real basis there, including the
+rank-zero case. Thus the map on the kernel is a bijection onto that hyperplane. To hit any
+given vector, match its finite coordinates first and correct the difference by this kernel.
+A vector in the domain mapping to zero already belongs to the kernel of the finite projection
+and maps injectively there. All direct sums and tensors here are algebraic.
+\end{proof}
+
+
+\subsection{Similarities and the places}
+
+Write $X_I$ for the real vector space of finitely supported families on $I$ of sum zero,
+with norm $p(x)=\frac12\sum_i |x_i|$.
+
+\begin{lemma}[Extension]\label{lem:heightextension}
+Let $u:G_K\xrightarrow{\sim}G_L$ be a group isomorphism
+and $c>0$ a real number with $h_L(ux)=c h_K(x)$ on $G_K$.
+Then $u$ extends uniquely, in the logarithmic coordinates of Lemma~\ref{lem:heightrealification},
+to a real-linear similarity of ratio $c$.
+\end{lemma}
+
+\begin{proof}
+Tensor $u$ and its inverse with $\mathbb{R}$. On a rational linear combination of
+log vectors, multiplication by a positive common denominator gives the log of a single
+element of $G_K$, and likewise for its image. Homogeneity of $p$ proves the
+norm identity on these combinations. For any fixed finite list of group elements the two
+masses on real combinations are continuous in the coefficients, being finite sums of
+absolute values of linear forms on the union of the supports on each side. Density of the
+rational coefficients gives the result on all combinations. The log vectors span by
+Lemma~\ref{lem:heightrealification}, giving uniqueness.
+\end{proof}
+
+\begin{lemma}[Extreme points]\label{lem:heightextreme}
+For an infinite set $I$, the extreme points of the ball
+$B_I=\{a\in X_I:p(a)\le1\}$ are precisely $r_{ij}=e_i-e_j$ for $i\ne j$.
+\end{lemma}
+
+\begin{proof}
+Write $P,N$ for the finite positive and negative supports of $a$. Their common
+mass is $t=p(a)\le1$. If $t>0$, give $r_{ij}$ coefficient $a_i(-a_j)/t$ for $i\in P,j\in N$.
+The row and column totals are $a_i$ and $-a_j$, respectively. The coefficients sum to $t$,
+so adding weight $1-t$ at zero expresses $a$ as a convex combination. Zero itself is the
+midpoint of opposite roots. An extreme point in a finite convex combination must equal
+every term of positive weight (separate that term from the others). Conversely the coordinates
+of every point of $B_I$ lie in $[-1,1]$. In a strict convex combination equal to $r_{ij}$,
+each endpoint must attain $1$ at $i$ and $-1$ at $j$. This exhausts both masses and forces
+each endpoint to equal $r_{ij}$.
+\end{proof}
+
+\begin{theorem}[Similarities of the zero-sum space]\label{thm:heightsimilarity}
+Let $I,J$ be infinite sets.
+An additive isomorphism $A:X_I\to X_J$ with $p(Ax)=c p(x)$ for a real $c>0$
+satisfies $(Ax)_{\pi i}=\epsilon c x_i$ for a unique bijection $\pi:I\to J$ and
+a unique sign $\epsilon\in\{1,-1\}$.
+\end{theorem}
+
+\begin{proof}
+The identity on differences makes $A$ injective and Lipschitz in the mass norm.
+Additivity gives rational homogeneity. Approximate a real $t$ by rationals $s$ and use
+$p((s-t)x)=|s-t|p(x)$ to obtain $A(tx)=tA(x)$. Divide by $c$. The resulting linear
+bijection and its inverse carry the balls onto each other and therefore permute their roots.
+
+Join two distinct roots when their difference is a root. In
+$e_i-e_j-e_k+e_l$ cancellation of a positive and a negative term requires $i=k$ or $j=l$,
+since $i\ne j$ and $k\ne l$. Either cancellation suffices for distinct roots. Define the
+head and tail stars $H_i=\{r_{ij}:j\ne i\}$ and $T_i=-H_i$. Two roots of a head star have
+different tails. A third root adjacent to both must have the same head, since otherwise its
+tail would equal two different labels. The tail case follows by negation. Hence each star
+is maximal. Every maximal clique contains an adjacent pair, since a singleton extends,
+and such a pair already determines its star. Infinitude supplies the extra labels on both sides.
+
+The isometry bijects maximal cliques and commutes with negation. Different head stars are
+disjoint. If two of them mapped to $H_a,T_b$ with $a\ne b$, their images would meet at
+$r_{ab}$. If $a=b$, injectivity and negation would make one source head star the negative of
+the other, which is impossible since a head star has varying tails. Thus every head star
+maps to the same type. After one common sign change they all map to head stars. The labels
+give a bijection (use surjectivity on stars and the images of the tails). Now
+$H_i\cap T_j=\{r_{ij}\}$ for $i\ne j$, so every root has the asserted image. Fixing $o\in I$
+gives $x=\sum_{i\ne o}x_i r_{io}$, a finite sum. This proves the formula on all vectors.
+The images of the head stars determine both their type and their labels, proving uniqueness.
+\end{proof}
+
+\begin{theorem}[Places from the height]\label{thm:heightplaces}
+Let $u:G_K\xrightarrow{\sim}G_L$
+be a group isomorphism and $c>0$ a real number with $h_L(ux)=c h_K(x)$ for all $x\in G_K$.
+There are unique bijections of the finite and infinite places and a unique common sign
+$\epsilon\in\{1,-1\}$. Writing $\pi$ for their disjoint union, the coordinate identity is
+$\ell_{\pi v}(ux)=\epsilon c\,\ell_v(x)$ for every $v,x$. At finite places
+$\log N(\pi v)/d_L=c\log Nv/d_K$ and $(\pi v)(y)=\epsilon v(x)$ for representatives with
+$[y]=u[x]$.
+\end{theorem}
+
+\begin{proof}
+Each rational prime has a prime above it by
+lying over. The fibers are disjoint, giving infinitely many places. Apply Lemma~\ref{lem:heightextension} and Theorem~\ref{thm:heightsimilarity}.
+Evaluate each coordinate on the original group. At $v$ finite its image is exactly
+$(\log Nv/d_K)\ZZ$ because a uniformizer in the DVR $\mathcal O_{K,v}$ belongs to $K$ and has
+order one. At $v$ infinite the image contains $(n_v/d_K)\log\QQ_{>0}$. This is dense since
+$\log:(0,\infty)\to\mathbb{R}$ is a homeomorphism and $n_v/d_K>0$. Multiplying by $\epsilon c$
+preserves this distinction. At matched finite places
+the least positive generators of the images give the weight equality. Cancelling the weights
+in the log identity gives the order equality. At infinity the identity is precisely that of
+the normalized logarithmic absolute values. Uniqueness on $G_K$ follows by real span.
+A signed, scaled coordinate permutation induces a group isomorphism $G_K\to G_L$ exactly
+when it carries the embedded source group onto the embedded target group.
+\end{proof}
+
+
+\begin{remark}[The scale]\label{rem:heightscale}
+The following argument is not formalized. For $t=c\,d_L/d_K$, matched weights and unique
+factorization of nonzero integral ideals give a bijection taking norm $n$ to norm $n^t$.
+Writing $A_K(X)$ for the number of nonzero integral ideals of norm at most $X$
+and similarly for $L$, we have $A_K(X)=A_L(X^t)$. The ideal-counting asymptotic
+(formalized in Mathlib as \nolinkurl{NumberField.Ideal.tendsto_norm_le_div_atTop}\texttt{\textsubscript{0}})
+gives positive finite limits for $A_K(X)/X$ and $A_L(X^t)/X^t$ as $X\to\infty$, since
+$t>0$. The ratio $(A_L(X^t)/X^t)/(A_K(X)/X)$ is $X^{1-t}$, forcing $t=1$.
+Choose a prime $p$ completely split in a common finite Galois field as in
+Lemma~\ref{lem:heightsplit}. In each field the ideals
+of norm $p$ are the primes over $p$, whose number is the degree. The counts agree, so
+$d_K=d_L$ and $c=1$.
+\end{remark}
+
+\subsection{Integral reconstruction}
+
+Let $R(K,H)=\KM_*(K/H)$ as in Definition~\ref{def:relativeintegral}. For $H\le\mu(K)$
+its degree-one group $K^\times/H$ has the function $[x]\mapsto h_K(x)$, since all local
+logs of roots of unity vanish.
+
+\begin{theorem}[Reconstruction with height]\label{thm:heightreconstruction}
+Let $K,L$ be number fields, $H\le\mu(K)$ and $H'\le\mu(L)$. Every graded ring isomorphism
+$\Phi:R(K,H)\to R(L,H')$ preserving the normalized absolute logarithmic height in
+degree one is $\epsilon^{\deg}\circ\tau_*$ for a unique pair of a field isomorphism
+$\tau:K\to L$ with $\tau H=H'$ and a sign $\epsilon\in\{1,-1\}$.
+Conversely every such pair induces a height-preserving graded isomorphism.
+\end{theorem}
+
+Start with $H=\mu(K)$ and $H'=\mu(L)$. Write $\psi$ for the induced degree-one group map.
+Apply Theorem~\ref{thm:heightplaces} at $c=1$, composing on the target with $(-1)^{\deg}$
+if necessary to make the sign positive.
+
+\begin{lemma}[Norms, degrees and split primes]\label{lem:heightsplit}
+For the place correspondence of a height-preserving group
+isomorphism $G_K\to G_L$, matched finite places lie over the same rational prime, the
+field degrees agree, and matched finite places have equal norms. A common finite Galois
+extension of $\QQ$ containing copies of $K,L$ has infinitely many completely split rational
+primes.
+\end{lemma}
+
+\begin{proof}
+For $w=\pi v$, Theorem~\ref{thm:heightplaces} gives $d_L\log Nv=d_K\log Nw$. Write $Nv=p^f$, $Nw=q^g$ with $f,g>0$, since the residue fields
+are finite extensions of their prime fields. Exponentiation gives $p^{fd_L}=q^{gd_K}$,
+so $p=q$ by unique factorization. This is where the actual normalized height is used.
+In Theorem~\ref{thm:heightplaces} with a real ratio $c$, the second exponent comparison would involve $c$ and
+this prime-factorization argument would require more information.
+
+Embed both fields into a common finite Galois extension $N/\QQ$, for example the
+splitting field of the product of minimal polynomials of primitive generators. Infinitely
+many rational primes split completely in $N$. To see this, take a nonzero integral primitive
+generator $\theta$ of $N$ (clear a rational denominator in a primitive element, choosing
+$1$ for $N=\QQ$). Its monic minimal polynomial $P\in\ZZ[X]$ has $A=P(0)\ne0$.
+Include in any finite set $S$ the primes dividing the discriminant of $N$ or the finite
+index of $\ZZ[\theta]$ in $\mathcal O_N$ (its powers through degree $d_N-1$ form a
+rational basis). Choose $n$ a multiple of $A\prod_{p\in S}p$ of sufficiently large
+absolute value. Then $P(n)/A$ is an integer congruent to $1$ modulo each $p\in S$, because
+$P(n)-A$ is divisible by $n$. Its absolute value exceeds one. Any prime divisor $p$ lies
+outside $S$, and $P$ has the root $n\bmod p$. As $p$ avoids the index,
+$\mathcal O_N/p\mathcal O_N\simeq\FF_p[X]/(\bar P)$ (localize the finite-index
+inclusion at $p$). Evaluation at the root gives a prime of residue degree one.
+Moreover $\bar P$ is squarefree, since $\operatorname{disc}(P)$ is the field discriminant
+times the square of the index. Thus the quotient is reduced. In the factorization of
+$p\mathcal O_N$, an exponent greater than one would give a nonreduced local factor, so
+each ramification index is one.
+
+The Galois group is transitive on the primes above $p$. Indeed, if $W$ is outside the orbit
+of $V$, ideal CRT gives $a\in W$ congruent to $1$ at every conjugate of $V$. The product
+of all Galois conjugates of $a$ is a rational integer in $W$, hence a multiple of $p$,
+yet it is $1$ modulo $V$. This contradiction proves transitivity. Conjugation identifies
+residue fields, so all residue degrees equal the one computed by evaluation. Thus $p$
+splits completely, and enlarging $S$ gives infinitely many such primes.
+
+Every prime of either subfield over such a $p$ lifts to $N$. Multiplicativity of ramification
+indices and residue degrees in towers gives both indices one downstairs. Take any $v|p$ in
+$K$. Its match also lies over $p$, so $Nv=Nw=p$ and the equality of normalized logs gives
+$d_K=d_L$. Now the weight equality gives equality of norms at every matched finite place.
+\end{proof}
+
+\begin{lemma}[Rational inputs and archimedean multiplicities]\label{lem:heightrational}
+For the positively oriented $\psi$, call a rational prime
+good if it is unramified in $K$ and $L$. For each good $q$ and each representative $b_q$
+of $\psi[q]$, the ratio $b_q/q$ is in $\mu(L)$. Moreover the archimedean multiplicities
+satisfy $n_{\pi v}=n_v$.
+\end{lemma}
+
+\begin{proof}
+The bad primes form a finite set, contained in the divisors of the discriminants.
+Choose a good prime $q$.
+For $w=\pi v$, the positive orientation in Theorem~\ref{thm:heightplaces} gives
+$w(b_q)=v(q)$. Lemma~\ref{lem:heightsplit} matches the places over $q$, and $q$ is
+unramified in both fields, so $v(q)=w(q)$. Hence $w(b_q/q)=0$ at every finite $w$,
+and $(b_q/q)=\mathcal O_L$. At each infinite $w=\pi v$, equality of the weighted
+logs and degrees yields
+\[
+ \log|b_q/q|_w=(n_v/n_w-1)\log q .
+\]
+For the integral unit $u=b_q/q$, both $|u|_w^2$ and $|u^{-1}|_w^2$ are algebraic
+integers, since the square is the product of the image of a unit under $j_w$ and its
+complex conjugate. If $(n_v,n_w)=(1,2)$, the displayed formula gives $|u|_w^2=1/q$.
+If $(n_v,n_w)=(2,1)$, it gives $|u^{-1}|_w^2=1/q^2$. Each is a nonintegral rational
+number, which is impossible for an algebraic integer. Thus the multiplicities agree.
+Now for every good $q$, the unit $b_q/q$ has zero logarithmic coordinates, so
+Lemma~\ref{lem:heightkernel} gives $b_q/q\in\mu(L)$. Multiplicativity fixes the
+class of every positive integer supported on good primes.
+\end{proof}
+
+\begin{lemma}[The integral principal-unit test]\label{lem:heighttame}
+Let $v,w$ be surjective discrete valuations
+on fields $F,E$. Let $B,C$ be subgroups of valuation units and let
+$\phi:R(F,B)\simeq R(E,C)$ be graded. Suppose $w(y)=sv(x)$ whenever $\phi_1[x]=[y]$ for a fixed $s\in\{1,-1\}$.
+Put $U_v^1=\{x\in F^\times:x-1\in\mathfrak m_v\}$, and similarly
+at $w$. Then $\phi_1$ takes the quotient image of $U_v^1$ in $F^\times/B$ onto the quotient
+image of $U_w^1$ in $E^\times/C$.
+\end{lemma}
+
+\begin{proof}
+We use the integral tame with convention
+\[
+ \partial_w\{a,b\}
+   =\overline{(-1)^{w(a)w(b)} a^{w(b)} b^{-w(a)}}\ \in\kappa(w)^\times .
+\]
+The expression reduced has order zero. Adding orders and multiplying residues proves
+bimultiplicativity.
+For a Steinberg pair,
+$w(a)>0$ gives $1-a$ of residue one, and $w(1-a)>0$ gives $a$ of residue one.
+When both orders are zero the formula is one. In the remaining case $w(a)=w(1-a)=k<0$,
+$a/(1-a)$ has residue $-1$, and $(-1)^{k^2+k}=1$. It therefore factors through integral
+degree two. With an entry $h\in C$ its value is a power of $\bar h$, so it factors on
+relative degree two with target $\kappa(w)^\times/\bar C$, where $\bar C$ is the image under
+reduction.
+
+For $t$ of order one, take lifts $a,b$ of $\phi_1[t],\phi_1[1-t]$. The relation
+$\{a,b\}=0$ holds in the target relative ring by graded transport. Here $w(a)=s$ and
+$w(b)=0$. Its projected tame is $\bar b^{-s}=1$ modulo $\bar C$. Since $s=\pm1$, one may
+divide $b$ by an element of $C$ with the same residue. The resulting lift is in $U_w^1$.
+This proves the inclusion for principal units $u$ of depth $v(1-u)=1$. The group identity
+is automatic. For $v(1-u)\ge2$ choose $v(t)=1$. Then $1-u(1-t)=(1-u)+ut$ has order one
+by the unequal orders of the summands. Both $u(1-t)$ and $1-t$ have been treated, hence
+so has their quotient $u$. Apply the same argument to $\phi^{-1}$, whose order sign is
+also $s$, for equality. This argument permits residue characteristic two. Any lift has
+residue in $\bar C$, and the corrected lift has residue one.
+\end{proof}
+
+\begin{lemma}[A power lift and one Galois automorphism]\label{lem:heightpower}
+Let $m=|\mu(L)|$. There is a
+homomorphism $T:K^\times\to L^\times$ with $T(x)=b^m$ for each lift $b$ of $\psi[x]$.
+In the common normal field $N$ of Lemma~\ref{lem:heightsplit} there exists
+$\sigma\in{\rm Gal}(N/\QQ)$ such that $T(x)=(\sigma x)^m$ for every $x\in K^\times$.
+\end{lemma}
+
+\begin{proof}
+Roots of unity and their inverses are integral. Dirichlet gives finiteness, and every
+finite subgroup of the multiplicative group of a field is cyclic.
+Changing $b$ multiplies it by an $m$th root of unity, so $b^m$ is independent of the lift.
+Products of lifts prove multiplicativity. Lemma~\ref{lem:heightrational} gives
+$T(n)=n^m$ for positive integers prime to the bad primes. By Lemma~\ref{lem:heighttame}, an element of $U_v^1$
+has an image class with a lift in $U_{\pi v}^1$. Raising that lift to $m$ shows that
+$T(U_v^1)\subseteq U_{\pi v}^1$.
+
+For every good rational prime $p$ totally split in $N$, choose a prime $v$ of $K$ over
+$p$, set $w=\pi v$, and extend $v,w$ to primes $V,W$ of $N$. Both are over $p$.
+Galois transitivity gives $\sigma_p V=W$. By Lemma~\ref{lem:heightsplit} there are infinitely many choices of
+$p$ and only finitely many group elements. Fix $\sigma$ and an infinite set of distinct
+$p$ with $\sigma_p=\sigma$, together with all the chosen primes. These choices precede $x$.
+
+Now fix $x\in K^\times$. Discard the finitely many $p$ for which $x$ is a nonunit at $v$.
+Since $\kappa(v)=\FF_p$ via the canonical prime-field map, the nonzero residue of
+$x$ has an integer representative. Choose a positive integer $n_p$ in that class modulo $p$
+which is $1$ modulo each bad rational prime. CRT applies to distinct primes, and adding a
+multiple of their product ensures positivity. Hence $x/n_p\in U_v^1$ and
+$T(x)/n_p^m\in U_w^1$. Localization at $V$ preserves the first congruence, and transport by
+$\sigma$ gives $\sigma x\equiv n_p\bmod\mathfrak m_W$, as $\sigma$ fixes integers. The
+second congruence holds also at $W$. Thus $T(x)-(\sigma x)^m$ belongs to $\mathfrak m_W$.
+The infinitely many $W$ lie over distinct rational primes. A nonzero element of $N$ has
+positive order at only finitely many primes by fractional ideal factorization. The difference
+is zero. This works for every $x$ with the same $\sigma$, without identifying any two
+residue fields in advance.
+\end{proof}
+
+\begin{lemma}[Interpolation and descent]\label{lem:heightinterpolation}
+The restriction of $\sigma$ induces an isomorphism
+$\tau:K\simeq L$, and $\psi[x]=[\tau x]$ for every $x\in K^\times$.
+\end{lemma}
+
+\begin{proof}
+For $x\in K$ consider $F(Z)=(\sigma x+Z)^m$. At each $j=0,\ldots,m$ the value
+belongs to $L$ by Lemma~\ref{lem:heightpower} when $x+j\ne0$ and by $0^m=0$ otherwise. The
+Vandermonde matrix at these nodes is rational with nonzero determinant
+$\prod_{i<j}(j-i)$ and hence a rational inverse. Thus the coefficients belong to $L$. The
+coefficient of $Z^{m-1}$ is $m\sigma x$, and $m>0$ is invertible in $L$. This proves
+$\sigma K\subseteq L$. Lemma~\ref{lem:heightsplit} gives equality by degree. For any lift $b$ of $\psi[x]$,
+$b^m=(\tau x)^m$ now holds in $L$, so $b/\tau x\in\mu(L)$. Equality on degree one
+determines the ring map. Undoing the possible grading involution proves full-root existence.
+\end{proof}
+
+\begin{lemma}[Smaller root subgroups]\label{lem:heightsubgroups}
+Full-root reconstruction implies existence in Theorem~\ref{thm:heightreconstruction}
+for every $H\le\mu(K)$ and $H'\le\mu(L)$.
+\end{lemma}
+
+\begin{proof}
+In $K^\times/H$ the torsion is exactly $\mu(K)/H$, since if $x^n\in H$ for $n>0$,
+a further positive power is one. Its ideal in $R(K,H)$ is intrinsic to the grading.
+Quotienting by that ideal adds precisely the remaining root generators to the relations,
+giving $R(K,\mu(K))$ by the presentation. Thus $\Phi$ induces a full-root graded isomorphism
+preserving height, since all root translates have equal height. Lemma~\ref{lem:heightinterpolation} and the orientation
+give $(\tau,\epsilon)$ on these quotients. Degree-one torsion groups upstairs are isomorphic,
+so $|\mu(K)|/|H|=|\mu(L)|/|H'|$. The field isomorphism identifies the two full root groups.
+Equal-order subgroups of a finite cyclic group coincide, hence $\tau H=H'$.
+
+Compose with the inverse of the signed field map. The remaining graded automorphism
+of $R(K,H)$ acts identically on degree one modulo all roots. Its degree-one action is
+$[x]\mapsto[x]\chi([x])$ for a homomorphism $\chi:K^\times/H\to\mu(K)/H$ (take the ratio
+in the abelian group). Consequently it preserves the order at each finite
+prime $v$. By Lemma~\ref{lem:heighttame} it preserves the image of $U_v^1$ there.
+
+At a prime of residue characteristic prime to $|\mu(K)|=m_K$, reduction is injective on
+$\mu(K)$. Indeed $Z^{m_K}-1$ factors into the linear factors of these integral units,
+and its reduction is separable since the derivative is $m_K Z^{m_K-1}$. It follows that
+$\mu(K)/H\to\kappa(v)^\times/\bar H$ is injective. For $u\in U_v^1$, both $[u]$ and its
+image have principal-unit representatives. Their ratio $\chi([u])$ thus has trivial residue
+modulo $\bar H$ and is trivial by injectivity.
+
+For any fixed $x\in K^\times$ choose distinct primes $P,Q$ outside the prime divisors of
+$x$ and $m_K$. In $\mathcal O_K$ choose $a\equiv1\bmod P$ and
+$a\equiv\overline{x^{-1}}\bmod Q$. The latter lies in $\mathcal O_K/Q$ because even for
+fractional $x$, reduction of the localization at $Q$ has this same residue field (invert
+denominators outside $Q$). Lift it to $\mathcal O_K$ and use ideal CRT, since $P+Q=(1)$.
+The first congruence ensures $a\ne0$. Then $a\in U_P^1$ and $ax\in U_Q^1$. We have
+$\chi([x])=\chi([ax])/\chi([a])=1$. Generation by degree one proves the assertion on
+the entire ring.
+\end{proof}
+
+\begin{lemma}[Uniqueness and converse]\label{lem:heightunique}
+The inducing signed field isomorphism is unique.
+Conversely every signed field isomorphism of the pairs induces a height-preserving graded
+ring isomorphism.
+\end{lemma}
+
+\begin{proof}
+Both field maps fix $2$ and $[2]\ne[1/2]$ modulo roots since $4$ has infinite
+order. Thus two inducing pairs have the same sign. Passing to full roots, the maps $\tau,\nu$
+then agree up to a root on every nonzero input. Their $m$th powers agree, $m=|\mu(L)|$.
+On translates $x+j$ the equality holds also when $x+j=0$. Interpolating as in Lemma~\ref{lem:heightinterpolation}
+gives $m\tau x=m\nu x$ for each $x$, hence $\tau=\nu$. Conversely a field isomorphism
+takes Steinberg relations and the specified root subgroup to their counterparts, bijects
+prime ideals preserving residue cardinalities, and transports embeddings preserving their
+multiplicities. Hence it preserves each weighted contribution after reindexing. The grading
+sign preserves the height by Lemma~\ref{lem:heightkernel}.
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem~\ref{thm:heightreconstruction}]
+Lemma~\ref{lem:heightinterpolation} gives the signed field map on the quotient by all roots.
+Lemma~\ref{lem:heightsubgroups} recovers the inducing pair for the original
+isomorphism modulo the specified subgroups.
+Lemma~\ref{lem:heightunique} gives uniqueness and the converse.
+\end{proof}
+
+\begin{corollary}[Trivial and full root subgroups]\label{cor:heightreconstruction}
+For number fields, a height-preserving graded isomorphism of the absolute integral Milnor
+rings, or of the integral Milnor rings modulo all roots of unity on both sides, is induced
+by a unique field isomorphism and a unique degree sign. A height-preserving graded
+isomorphism of the full-root quotients exists exactly when the number fields are isomorphic.
+\end{corollary}
+
+\begin{proof}
+Take both subgroups trivial, or both full, respectively, in
+Theorem~\ref{thm:heightreconstruction}. A field isomorphism carries the full root subgroup
+onto its counterpart and induces a height-preserving graded map by the converse.
+\end{proof}
+
+\subsection{The Gaussian example}
+
+\begin{proposition}[Rational degree two of the Gaussian field]\label{prop:gaussiansquarezero}
+For $K=\QQ(i)$, all rational degree-two symbols in the absolute ring $\Kr_*(K)$ vanish.
+\end{proposition}
+
+\begin{proof}
+A written argument uses the finite kernel of the integral tame map for number fields.
+Bass--Tate record this finiteness after Theorem 2.1 and attribute it to Garland and
+Dennis~\cite[II, Section 2]{BassTate}.
+Every symbol has finite tame support and the residue unit groups are finite. Hence
+degree two is torsion and vanishes after rationalizing. Lean verifies the Gaussian
+case by a separate proof. Induction on the maximum of the Gaussian norms reduces the
+symbols to those of bounded residues against a prime. The Euclidean remainder has norm
+at most half the divisor norm. The Steinberg relation for $r/z$ and $\pi q/z$ with
+$z=r+\pi q$ makes the reduced symbols additive on the finite residue unit group,
+using the smaller-norm symbols to cancel the extra terms. A homomorphism from that
+finite group into rational degree two vanishes. Bilinearity then treats quotients of
+Gaussian integers.
+\end{proof}
+
+\begin{example}[The Gaussian exchange]\label{ex:heightexchange}
+In the fourth cyclotomic field $K$ over $\QQ$ there is a primitive fourth root $i$
+with the following property. For $a=2+i$ and $b=2-i$ there are distinct finite places
+$v,w$ with $v(a)=w(b)=1$. The formula
+\[
+ u([x])=[x(b/a)^{v(x)-w(x)}]
+\]
+gives a height-preserving automorphism of the group $G_K$. A graded $\QQ$-algebra
+automorphism of the rational Milnor ring modulo all roots of unity agrees with $u$ on
+the classes of field units. No graded automorphism of the integral ring $R(K,\mu(K))$
+induces $u$ on $G_K$.
+\end{example}
+
+\begin{proof}
+The Euclidean ring $\ZZ[i]$ is factorial, so choosing one generator of each
+prime ideal gives a basis of $\QQ(i)^\times/\mu_4$. Exchange $\pi=2+i$ and
+$\pi'=2-i$ and fix the other basis elements. Both have norm $5$ and are prime. The ratio
+$(3+4i)/5$ is outside $\ZZ[i]$, so they are nonassociate. Their finite log coordinates are exchanged
+with equal weights ($N\pi=N\pi'=5$), and the unique infinite coordinate is fixed because their
+complex moduli agree. The same permutation acts on the log vectors of every input, hence
+preserves the unary height.
+
+Proposition~\ref{prop:gaussiansquarezero} also gives square-zero positive degree in the
+rational quotient by all roots of unity. Its degree-one space is $\QQ\otimes_\ZZ G_K$.
+The linear extension of $u$ therefore gives the required graded rational automorphism.
+
+For an integral test set $\lambda=3+2i$, $P=(\lambda)$ and work modulo all roots. Since $N\lambda=13$, the
+residue field has order $13$, and $i\equiv-3/2=5\bmod P$. Use the explicit Steinberg pair
+\[
+ x=2\pi=4+2i,\qquad 1-x=-\lambda .
+\]
+The exchange takes $[x]$ to $[2\pi']$ and fixes $[-\lambda]$. At $P$ the former has order
+zero and residue $4-2\cdot5=7\bmod13$, and the latter has order one. The tame of the ordered
+image pair is therefore $7$ modulo $\bar\mu_4=\{1,5,8,12\}$. This class is nonidentity,
+whereas the source symbol is zero. The inverse convention for the tame gives $2=7^{-1}$
+and the same obstruction.
+\end{proof}
+
+The Lean proof of Lemma~\ref{lem:heightrealification} constructs the realified logarithm
+using generators for powers of prime ideals and the archimedean unit lattice.
+Lemma~\ref{lem:heightinterpolation} uses Lagrange interpolation, and the uniqueness
+proof in Lemma~\ref{lem:heightunique} compares polynomials on infinitely many integer
+translates. In Example~\ref{ex:heightexchange} Lean applies the principal-unit test at
+$(3+2i)$: $2(2+i)$ is a principal unit there, while the residue of $2(2-i)$ has fourth
+power $9$ modulo $13$. See \texttt{notes/heights.md}.
+
+This example distinguishes the actions on the rational and integral rings modulo all roots.
+For number fields it remains open here whether graded isomorphisms of the integral rings
+with the specified root subgroups automatically preserve the normalized height in degree one.
+
+\clearpage
 \appendix
 \section{Level triples in a model}\label{sec:app}
 
@@ -2344,6 +3222,13 @@ By Lemma~\ref{lem:gauge}, $\nu(s)=0$ excludes $n(s)>0$. Hence $n(s)\le0$ for all
 \bibitem{St} H.~Stichtenoth, \emph{Algebraic Function Fields and Codes}, 2nd edition, Graduate Texts in Mathematics \textbf{254}, Springer, 2009.
 \bibitem{TC} Tau Ceti, a library of formalized mathematics in Lean built on Mathlib.\\ \url{https://github.com/TauCetiProject/TauCeti}, commit \texttt{fba9bfbf453bcf0d77efdde60fbce2376c2e35a8}.
 \bibitem{T} A.~Topaz, \emph{Algebraic dependence and Milnor $K$-theory}, preprint, arXiv:2211.14665.
+\bibitem{Milnor} J.~Milnor, \emph{Algebraic $K$-theory and quadratic forms},
+  Inventiones Mathematicae \textbf{9} (1970), 318--344.
+\bibitem{BassTate} H.~Bass and J.~Tate, \emph{The Milnor ring of a global field},
+  Lecture Notes in Mathematics \textbf{342}, Springer (1973), 349--446.
+  \url{https://doi.org/10.1007/BFb0073733}.
+\bibitem{TateMilnor} J.~Milnor, \emph{Introduction to Algebraic $K$-Theory},
+  Annals of Mathematics Studies \textbf{72}, Princeton University Press, 1971.
 \end{thebibliography}
 
 \end{document}

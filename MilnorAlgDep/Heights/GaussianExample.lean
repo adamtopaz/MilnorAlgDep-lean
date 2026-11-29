@@ -8,8 +8,7 @@ public import MilnorAlgDep.Heights.TameUnits
 /-!
 # The Gaussian exchange
 
-The rational Gaussian prime exchange and its integral obstruction (Lemma 14 of
-`notes/heights.md`).
+The exchange of two Gaussian primes (Blueprint Example 13.18).
 -/
 
 @[expose] public section
@@ -533,7 +532,7 @@ private theorem no_integral_lift :
 end GaussianExchange
 
 open GaussianExchange in
-/-- Lemma 14 of `notes/heights.md`. In `ℚ(i)`, consider the exchange of the primes generated
+/-- Blueprint Example 13.18. In `ℚ(i)`, consider the exchange of the primes generated
 by `2 + i` and `2 - i`, and write `G` for the Gaussian field units modulo all roots of unity.
 The exchange preserves the height on `G`. A graded ℚ-algebra automorphism of the
 rational Milnor ring modulo all roots of unity agrees with it on the classes of field units.

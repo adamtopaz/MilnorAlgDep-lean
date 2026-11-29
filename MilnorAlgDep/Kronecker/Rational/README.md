@@ -9,8 +9,8 @@ graded `ℚ`-algebra isomorphism of their absolute rational Milnor rings is `r^d
 a unique pair consisting of a field isomorphism `τ : K ≃ L` and a nonzero rational `r`.
 The same result holds for any characteristic-zero fields not algebraic over `ℚ` (Kronecker
 dimension at least two). Neither theorem requires finite generation over the full constant fields.
-They are outside the blueprint and depend only
-on `propext`, `Classical.choice`, and `Quot.sound`. The second theorem combines the first with
+See Blueprint Theorems 12.1 and 12.6. They depend only on `propext`, `Classical.choice`, and
+`Quot.sound`. The second theorem combines the first with
 Blueprint Theorem D and the exclusion of graded isomorphisms between transcendence degree one
 and higher transcendence degree. [Proof notes][general-notes]
 
@@ -59,8 +59,8 @@ rings are isomorphic as graded `ℚ`-algebras exactly when the fields are isomor
 
 ### Proof map
 
-The section numbers refer to the general proof notes. Unqualified Lean names belong to
-`MilnorAlgDep.Kronecker.RationalGeneral`. [Numbered steps][general-notes]
+The numbered steps below refer to the proof notes for Blueprint Section 12. Unqualified Lean
+names belong to `MilnorAlgDep.Kronecker.RationalGeneral`. [Numbered steps][general-notes]
 
 - §1 constructs positive value coordinates (`coordinate_nonempty`), identifies the constant
   classes (`constants_iff`) and handles algebraic residue fields (`residue_algebraic`).

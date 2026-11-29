@@ -7,7 +7,7 @@ public import MilnorAlgDep.Kronecker.Rational.General.Residue
 /-!
 # Specialization along transported fibres
 
-Sampling injective parameter values in §6 of `notes/rational-general.md`.
+Sampling injective parameter values in Blueprint Lemma 12.4.
 -/
 
 @[expose] public section
@@ -23,7 +23,7 @@ variable [Algebra k K] [Algebra l L]
 
 variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
-/-- §6 of `notes/rational-general.md` (WP4). Along injective parameter values every nonzero
+/-- Blueprint Lemma 12.4. Along injective parameter values every nonzero
 target element is a unit cofinitely often in the transported rings. -/
 theorem transported_units (hK : Algebra.trdeg k K = 1) (C : Horizontal k l ψ)
     {f : K} (hf : Transcendental k f) {e : ℕ → k} (he : Function.Injective e)
@@ -43,7 +43,7 @@ theorem transported_units (hK : Algebra.trdeg k K = 1) (C : Horizontal k l ψ)
     ← Nat.cast_smul_eq_nsmul ℚ] at hvalue
   exact (vq_eq_zero (P n) z).1 ((smul_eq_zero.mp hvalue.symm).resolve_left hNq)
 
-/-- §6 of `notes/rational-general.md` (WP4). Injective parameter values admit a sample for an
+/-- Blueprint Lemma 12.4. Injective parameter values admit a sample for an
 ultrafilter containing the cofinite sets and the fixed embedding of constants. -/
 theorem sample_exists (hK : Algebra.trdeg k K = 1) (hL : Algebra.trdeg l L = 1)
     (C : Horizontal k l ψ) {f : K} (hf : Transcendental k f)

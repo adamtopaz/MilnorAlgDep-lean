@@ -5,7 +5,7 @@ public import MilnorAlgDep.Kronecker.Rational.General.Residue
 /-!
 # Local action of reconstruction
 
-The signs and local maps of §11 of `notes/rational-general.md`.
+The signs and local maps of Blueprint Theorem 12.1.
 -/
 
 @[expose] public section
@@ -55,7 +55,7 @@ private theorem pullback (C : Horizontal k l ψ) (τ : K ≃+* L) {r : ℚ} (hr 
 
 end LocalAction
 
-/-- §11 of `notes/rational-general.md` (WP7). The field isomorphism pulls back the valuation
+/-- Blueprint Theorem 12.1. The field isomorphism pulls back the valuation
 rings and gives the common sign of all value scales. -/
 theorem common_sign (C : Horizontal k l ψ) (τ : K ≃+* L) {r : ℚ} (hr : r ≠ 0)
     (hτ : ∀ x, ψ (ratCls x) = r • ratCls (τ x)) (P : Point l L)
@@ -84,7 +84,7 @@ theorem common_sign (C : Horizontal k l ψ) (τ : K ≃+* L) {r : ℚ} (hr : r �
   rw [hmul]
   exact (b.positive y).2 hy
 
-/-- §11 of `notes/rational-general.md` (WP7). The value equivalence is the rationalized action of
+/-- Blueprint Theorem 12.1. The value equivalence is the rationalized action of
 the field isomorphism multiplied by the common scale. -/
 theorem value_action (C : Horizontal k l ψ) (τ : K ≃+* L) {r : ℚ} (hr : r ≠ 0)
     (hτ : ∀ x, ψ (ratCls x) = r • ratCls (τ x)) (P : Point l L) :
@@ -102,7 +102,7 @@ theorem value_action (C : Horizontal k l ψ) (τ : K ≃+* L) {r : ℚ} (hr : r 
   · ext w
     exact smul_right_injective _ hr ((hγ'.2 w).symm.trans (hγ w))
 
-/-- §11 of `notes/rational-general.md` (WP7). The residue field isomorphism commutes with
+/-- Blueprint Theorem 12.1. The residue field isomorphism commutes with
 reduction of regular elements. Both evaluations are zero at corresponding poles, and the
 action on rational residue classes includes the common scale. -/
 theorem residue_action (C : Horizontal k l ψ) (τ : K ≃+* L) {r : ℚ} (hr : r ≠ 0)
