@@ -368,4 +368,34 @@ theorem exists_ultrapower_ringHom [CharZero l]
   have A4 : ringChar L ≠ 0 → ringChar K ≠ 0 := fun h' ↦ (h' (ringChar.eq_zero (R := L))).elim
   exact (theoremA_perfect k₀ l₀ hclosed ψ A1 A2 A3 A4).2.2
 
+theorem exists_power_correction {I K : Type*} (U : Ultrafilter I) [Field K]
+    (B : Kˣ →* ((U : Filter I).Germ l)ˣ) (τ : K →+* (U : Filter I).Germ l)
+    (r : ℚ) (hr : r ≠ 0)
+    (h : ∀ x : Kˣ, (〚B x〛 : V (constants U l) ((U : Filter I).Germ l)) =
+      r • 〚Units.map τ.toMonoidHom x〛) :
+    ∃ (p : ℤ) (q : ℕ) (C : Kˣ →* lˣ), p ≠ 0 ∧ 0 < q ∧
+      ∀ x : Kˣ, B x ^ q = Units.map (constHom U l).toMonoidHom (C x) *
+        Units.map τ.toMonoidHom x ^ p := by
+  let L := (U : Filter I).Germ l
+  let : IsRelAlgClosed (constants U l) L :=
+    IsRelAlgClosed.of_subfield (mem_constants_of_isAlgebraic U)
+  let e := Units.map (constHom U l).toMonoidHom
+  let D : Kˣ →* Lˣ := B ^ r.den / (Units.map τ.toMonoidHom) ^ r.num
+  have hD (x : Kˣ) : D x ∈ e.range := by
+    have hzero : (〚D x〛 : V (constants U l) L) = 0 := by
+      rw [show D x = B x ^ r.den / Units.map τ.toMonoidHom x ^ r.num from rfl,
+        cls_div, cls_pow, cls_zpow, h x, ← Nat.cast_smul_eq_nsmul ℚ,
+        ← Int.cast_smul_eq_zsmul ℚ, smul_smul, Rat.den_mul_eq_num, sub_self]
+    obtain ⟨c, hc⟩ : (D x : L) ∈ constants U l :=
+      mem_constUnits_subfield.1 ((V.cls_eq_zero_iff _).1 hzero)
+    have hc' : c ≠ 0 := fun hz ↦ (D x).ne_zero (hc.symm.trans (by rw [hz, map_zero]))
+    exact ⟨Units.mk0 c hc', Units.ext hc⟩
+  let E := MonoidHom.ofInjective (Units.map_injective (constHom U l).injective)
+  let C : Kˣ →* lˣ := E.symm.toMonoidHom.comp (D.codRestrict e.range hD)
+  refine ⟨r.num, r.den, C, Rat.num_ne_zero.2 hr, r.den_pos, fun x ↦ ?_⟩
+  have he : e (C x) = D x :=
+    congrArg Subtype.val (E.apply_symm_apply ⟨D x, hD x⟩)
+  rw [he]
+  exact (div_mul_cancel (B x ^ r.den) (Units.map τ.toMonoidHom x ^ r.num)).symm
+
 end MilnorAlgDep.Kronecker.PolynomialPair

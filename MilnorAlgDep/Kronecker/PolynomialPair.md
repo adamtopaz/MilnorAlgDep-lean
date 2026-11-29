@@ -6,6 +6,8 @@
   closure of its image, and the induced homomorphism on units.
 - Step 3 is checked in the same module: the constant-germ criterion, the lifted
   polynomial relation, the generic independent pair, and the application of Theorem A.
-- Next: clear the rational scalar and descend to the original fields.
+- Step 4 is checked in the same module: clearing the rational scalar gives a
+  multiplicative correction with values in the original target field.
+- Next: prove a uniform polynomial for powered pairs, then use it for descent.
 - The online pin check failed in this offline worktree. Direct Lean checks use the
   prebuilt Mathlib and project modules.
