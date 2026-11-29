@@ -98,6 +98,7 @@ def constHom (k : Type*) [Field k] : k →+* (U : Filter I).Germ k :=
 abbrev constants (k : Type*) [Field k] : Subfield ((U : Filter I).Germ k) :=
   (constHom U k).fieldRange
 
+/-- An ultrapower of a characteristic-zero field has characteristic zero. -/
 instance [CharZero k] : CharZero ((U : Filter I).Germ k) :=
   charZero_of_injective_ringHom (constHom U k).injective
 

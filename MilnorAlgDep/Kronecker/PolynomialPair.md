@@ -1,17 +1,16 @@
 # Polynomial-pair lemma
 
-- Step 1 is checked in `PolynomialPair/Ultrapower.lean`: finite fibres, infinite image,
-  and a generic ultrafilter.
-- Step 2 is checked in the same module: the constant embedding, relative algebraic
-  closure of its image, and the induced homomorphism on units.
-- Step 3 is checked in the same module: the constant-germ criterion, the lifted
-  polynomial relation, the generic independent pair, and the application of Theorem A.
-- Step 4 is checked in the same module: clearing the rational scalar gives a
-  multiplicative correction with values in the original target field.
-- The polynomial algebra for step 5 checks in `PolynomialPair/Descent.lean`: uniform
-  relations for powers and inverses, and finite scaling factors by specialization at zero.
-- The main theorem checks in `PolynomialPair.lean`. Multiplying a fixed nonconstant
-  unit by powers of a constant shows that the correction on constants is torsion.
-- Next: prove the optional surjectivity statement and check the axioms.
-- The online pin check failed in this offline worktree. Direct Lean checks use the
-  prebuilt Mathlib and project modules.
+- `PolynomialPair/Ultrapower.lean` constructs the generic ultrafilter and lifts
+  the homomorphism to units of the ultrapowers. It verifies Theorem A and clears
+  the denominator of the rational scalar to obtain a constant-valued correction.
+- `PolynomialPair/Descent.lean` constructs a uniform relation for powered pairs
+  by integrality. Polynomial reversal handles inverses, and specialization at zero
+  bounds the possible correction factors for nonconstant units.
+- `PolynomialPair.lean` descends the embedding, shows that the correction on
+  constants has finite order, and proves surjectivity under the bounded-cokernel
+  and finite-torsion hypotheses by interpolation.
+
+All three modules pass direct Lean checks with warnings treated as errors. Both
+theorems depend only on `propext`, `Classical.choice`, and `Quot.sound`.
+There are no placeholders. Root imports were regenerated with `scripts/mk-root.sh`.
+The full Lake build remains to be run where the online Tau Ceti pin check can pass.

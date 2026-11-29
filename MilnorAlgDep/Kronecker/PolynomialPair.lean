@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.LinearAlgebra.Lagrange
 public import MilnorAlgDep.Kronecker.PolynomialPair.Descent
 public import MilnorAlgDep.Kronecker.PolynomialPair.Ultrapower
 
@@ -109,5 +110,80 @@ theorem exists_ringHom_pow_eq_of_polynomial_relation [CharZero k] [CharZero l]
     change B (Units.map ck.toMonoidHom x) = Units.map c.toMonoidHom (β x) at hb
     rw [← hb]
     exact hcor _
+
+private theorem mem_of_forall_pow_mem [CharZero l] (s : Subfield l)
+    (N : ℕ) (hN : 0 < N) (h : ∀ y : l, y ^ N ∈ s) (y : l) : y ∈ s := by
+  let I := Finset.range (N + 1)
+  let v (i : ℕ) : s := i
+  let r (i : ℕ) : s := ⟨((i : l) + y) ^ N, h _⟩
+  let Q := Lagrange.interpolate I v r
+  let P : Polynomial l := (Polynomial.X + Polynomial.C y) ^ N
+  have hP : P = Q.map s.subtype := by
+    refine Polynomial.eq_of_degrees_lt_of_eval_index_eq I
+      (v := fun i : ℕ ↦ (i : l)) Nat.cast_injective.injOn ?_ ?_ ?_
+    · have hN' : (N : WithBot ℕ) < ((N + 1 : ℕ) : WithBot ℕ) := by
+        exact_mod_cast Nat.lt_succ_self N
+      simpa [P, Polynomial.degree_pow, I] using hN'
+    · rw [Polynomial.degree_map]
+      exact Lagrange.degree_interpolate_lt _ (Nat.cast_injective (R := s)).injOn
+    · intro i hi
+      have he : (i : l) = s.subtype (v i) := by simp [v]
+      rw [Polynomial.eval_map, he, Polynomial.eval₂_at_apply]
+      have hQ : Q.eval (v i) = r i := Lagrange.eval_interpolate_at_node _
+        (Nat.cast_injective (R := s)).injOn hi
+      rw [hQ, ← he]
+      simp [P, r]
+  have hc : y * (N : l) ∈ s := by
+    have hc := congrArg (fun p : Polynomial l ↦ p.coeff (N - 1)) hP
+    change ((Polynomial.X + Polynomial.C y) ^ N).coeff (N - 1) =
+      (Q.map s.subtype).coeff (N - 1) at hc
+    have hsub : N - (N - 1) = 1 := by omega
+    rw [Polynomial.coeff_X_add_C_pow, hsub, pow_one, Nat.choose_symm hN,
+      Nat.choose_one_right, Polynomial.coeff_map] at hc
+    exact hc.symm ▸ (Q.coeff (N - 1)).property
+  have hdiv := s.div_mem hc (show (N : l) ∈ s from (N : s).property)
+  rwa [mul_div_cancel_right₀ _ (Nat.cast_ne_zero.2 hN.ne')] at hdiv
+
+/-- The polynomial-pair lemma with surjective embedding when the cokernel has bounded
+exponent and the target field has finitely many roots of unity. -/
+theorem exists_surjective_ringHom_pow_eq_of_polynomial_relation [CharZero k] [CharZero l]
+    (β : kˣ →* lˣ) (hβ : (β.ker : Set kˣ).Finite)
+    (F : MvPolynomial (Fin 2) l) (hF : F ≠ 0)
+    (h : ∀ x y : kˣ, (x : k) + y = 1 → MvPolynomial.eval ![(β x : l), (β y : l)] F = 0)
+    (hcoker : ∃ n : ℕ, 0 < n ∧ ∀ y : lˣ, ∃ x : kˣ, β x = y ^ n)
+    (hμ : {y : lˣ | IsOfFinOrder y}.Finite) :
+    ∃ (σ : k →+* l) (p q : ℤ) (χ : kˣ →* lˣ), Function.Surjective σ ∧
+      p ≠ 0 ∧ 0 < q ∧ (∀ x, IsOfFinOrder (χ x)) ∧
+      ∀ x : kˣ, β x ^ q = χ x * Units.map (σ : k →* l) x ^ p := by
+  obtain ⟨σ, p, q, χ, hp, hq, hχ, hEq⟩ :=
+    exists_ringHom_pow_eq_of_polynomial_relation β hβ F hF h
+  refine ⟨σ, p, q, χ, ?_, hp, hq, hχ, hEq⟩
+  obtain ⟨n, hn, hcov⟩ := hcoker
+  let μ := CommGroup.torsion lˣ
+  have : Finite μ := hμ
+  let m := Nat.card μ
+  have hm : 0 < m := Nat.card_pos
+  have hkill (x : kˣ) : χ x ^ m = 1 :=
+    congrArg Subtype.val (pow_card_eq_one' (x := (⟨χ x, hχ x⟩ : μ)))
+  let N := n * q.toNat * m
+  have hN : 0 < N := Nat.mul_pos (Nat.mul_pos hn (by omega)) hm
+  have hpow (y : l) : y ^ N ∈ σ.fieldRange := by
+    by_cases hy : y = 0
+    · rw [hy, zero_pow hN.ne']
+      exact σ.fieldRange.zero_mem
+    let u := Units.mk0 y hy
+    obtain ⟨x, hx⟩ := hcov u
+    have he := hEq x
+    rw [← Int.toNat_of_nonneg hq.le, zpow_natCast] at he
+    have hu : u ^ N = (Units.map (σ : k →* l) x ^ p) ^ m := by
+      dsimp only [N]
+      rw [pow_mul, pow_mul, ← hx, he, mul_pow, hkill, one_mul]
+    have huval := congrArg Units.val hu
+    rw [Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val,
+      Units.val_zpow_eq_zpow_val] at huval
+    change y ^ N = (σ (x : k) ^ p) ^ m at huval
+    rw [huval]
+    exact σ.fieldRange.pow_mem (σ.fieldRange.zpow_mem (σ.mem_fieldRange_self _) _) _
+  exact fun y ↦ RingHom.mem_fieldRange.1 (mem_of_forall_pow_mem σ.fieldRange N hN hpow y)
 
 end MilnorAlgDep.Kronecker
