@@ -5,6 +5,7 @@ public import MilnorAlgDep.Kronecker.Rational.General.Residue
 public import MilnorAlgDep.Kronecker.Rational.Theorem
 public import MilnorAlgDep.Kronecker.Rational.Constants
 public import Mathlib.FieldTheory.PrimeField
+public import TauCeti.RingTheory.AlgebraicIndependent.TranscendenceBasis
 
 /-!
 # Correspondence of horizontal points
@@ -233,6 +234,18 @@ theorem point_under [CharZero K] (hK : Algebra.trdeg ℚ K = 1)
   ext w
   simpa only [LinearMap.mem_ker] using (hQ'.1 w).trans (hvalue w).symm
 
+private theorem correspondence_quotient_equiv {E F G : Type*}
+    [AddCommGroup E] [Module ℚ E] [AddCommGroup F] [Module ℚ F] [AddCommGroup G] [Module ℚ G]
+    (f : E →ₗ[ℚ] F) (g : E →ₗ[ℚ] G) (hf : Function.Surjective f) (hg : Function.Surjective g)
+    (h : ∀ w, f w = 0 ↔ g w = 0) :
+    ∃ e : F ≃ₗ[ℚ] G, ∀ w, e (f w) = g w := by
+  have hk : LinearMap.ker f = LinearMap.ker g := by
+    ext w
+    exact h w
+  refine ⟨(f.quotKerEquivOfSurjective hf).symm.trans
+    ((Submodule.quotEquivOfEq _ _ hk).trans (g.quotKerEquivOfSurjective hg)), fun w ↦ ?_⟩
+  simp
+
 /-- §1 of `notes/rational-general.md` (WP3). A graded equivalence determines the horizontal
 correspondence on points, constants and local quotients. -/
 theorem horizontal_of_graded [CharZero k] [CharZero l]
@@ -241,6 +254,78 @@ theorem horizontal_of_graded [CharZero k] [CharZero l]
     (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
     (φ : MilnorKQ (⊥ : Subgroup Kˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ))
     (hφ : MilnorKQ.IsGraded φ.toAlgHom) :
-    Nonempty (Horizontal k l (MilnorKQ.degOneEquiv φ hφ)) := by sorry
+    Nonempty (Horizontal k l (MilnorKQ.degOneEquiv φ hφ)) := by
+  have : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap l L).injective
+  let ψ := MilnorKQ.degOneEquiv φ hφ
+  have hψ (P : Point l L) (d : Coordinate P) : Tame ψ.toLinearMap P d := tame_degOne _ hφ P d
+  have hψ' (Q : Point k K) (d : Coordinate Q) : Tame ψ.symm.toLinearMap Q d :=
+    tame_degOne _ hφ.symm Q d
+  have hKQ : Algebra.trdeg ℚ K = 1 := (TauCeti.trdeg_eq_of_isAlgebraic_base (S := k)).symm.trans hK
+  have hLQ : Algebra.trdeg ℚ L = 1 := (TauCeti.trdeg_eq_of_isAlgebraic_base (S := l)).symm.trans hL
+  have hk (a : k) : IsAlgebraic ℚ (algebraMap k K a) :=
+    (Algebra.IsAlgebraic.isAlgebraic a).algebraMap
+  have hl (a : l) : IsAlgebraic ℚ (algebraMap l L a) :=
+    (Algebra.IsAlgebraic.isAlgebraic a).algebraMap
+  have under (P : Point l L) : ∃ Q : Point k K,
+      (∀ w, vq Q w = 0 ↔ vq P (ψ w) = 0) ∧
+      (∀ w, uq Q w = 0 → uq P (ψ w) = 0) := by
+    obtain ⟨d⟩ := coordinate_nonempty hL P
+    exact (point_under hKQ hk P d (hψ P d) (prime_constants hL el hψ)).exists
+  have under' (Q : Point k K) : ∃ P : Point l L,
+      (∀ w, vq P w = 0 ↔ vq Q (ψ.symm w) = 0) ∧
+      (∀ w, uq P w = 0 → uq Q (ψ.symm w) = 0) := by
+    obtain ⟨d⟩ := coordinate_nonempty hK Q
+    exact (point_under hLQ hl Q d (hψ' Q d) (prime_constants hK ek hψ')).exists
+  choose π hπ using under
+  choose π' hπ' using under'
+  have left (P : Point l L) : π' (π P) = P := by
+    apply eq_of_vq_kernel
+    ext w
+    rw [LinearMap.mem_ker, LinearMap.mem_ker, (hπ' (π P)).1, (hπ P).1, ψ.apply_symm_apply]
+  have right (Q : Point k K) : π (π' Q) = Q := by
+    apply eq_of_vq_kernel
+    ext w
+    rw [LinearMap.mem_ker, LinearMap.mem_ker, (hπ (π' Q)).1, (hπ' Q).1, ψ.symm_apply_apply]
+  have hprincipal (P : Point l L) (w : VQ K) : uq (π P) w = 0 ↔ uq P (ψ w) = 0 := by
+    refine ⟨(hπ P).2 w, fun hw ↦ ?_⟩
+    have h := (hπ' (π P)).2 (ψ w) (by rwa [left P])
+    simpa only [ψ.symm_apply_apply] using h
+  have localPair (P : Point l L) : Nonempty (AtPair ψ (π P) P) := by
+    have hvQ : Function.Surjective (vq (π P)) := VOf.proj_surjective bot_le
+    have hvP : Function.Surjective (vq P) := VOf.proj_surjective bot_le
+    have huQ : Function.Surjective (uq (π P)) := VOf.proj_surjective bot_le
+    have huP : Function.Surjective (uq P) := VOf.proj_surjective bot_le
+    obtain ⟨eV, heV⟩ := correspondence_quotient_equiv (vq (π P)) (vq P ∘ₗ ψ.toLinearMap)
+      hvQ (hvP.comp ψ.surjective) (hπ P).1
+    obtain ⟨eU, heU⟩ := correspondence_quotient_equiv (uq (π P)) (uq P ∘ₗ ψ.toLinearMap)
+      huQ (huP.comp ψ.surjective) (hprincipal P)
+    exact ⟨⟨eV, eU, heV, heU⟩⟩
+  let A := LinearMap.range (push (algebraMap k K))
+  let B := LinearMap.range (push (algebraMap l L))
+  have hconst (w : VQ K) : w ∈ A ↔ ψ w ∈ B := by
+    change w ∈ LinearMap.range (push (algebraMap k K)) ↔
+      ψ w ∈ LinearMap.range (push (algebraMap l L))
+    rw [constants_iff ek, constants_iff el]
+    refine ⟨fun hw P ↦ (hπ P).1 w |>.mp (hw (π P)), fun hw Q ↦ ?_⟩
+    rw [← right Q]
+    exact (hπ (π' Q)).1 w |>.mpr (hw (π' Q))
+  have hab : A.map ψ.toLinearMap = B := by
+    ext v
+    rw [Submodule.mem_map]
+    refine ⟨?_, fun hv ↦ ⟨ψ.symm v, (hconst _).mpr ?_, ψ.apply_symm_apply v⟩⟩
+    · rintro ⟨w, hw, rfl⟩
+      exact (hconst w).mp hw
+    · rwa [ψ.apply_symm_apply]
+  let eA : VQ k ≃ₗ[ℚ] A := LinearEquiv.ofInjective _ (push_injective (algebraMap k K))
+  let eB : VQ l ≃ₗ[ℚ] B := LinearEquiv.ofInjective _ (push_injective (algebraMap l L))
+  let eAB := (ψ.submoduleMap A).trans (LinearEquiv.ofEq _ _ hab)
+  let α := eA.trans (eAB.trans eB.symm)
+  have hα (w : VQ k) : ψ (push (algebraMap k K) w) = push (algebraMap l L) (α w) :=
+    congrArg Subtype.val (eB.apply_symm_apply (eAB (eA w))).symm
+  exact ⟨{ π := ⟨π, π', left, right⟩
+           α := α
+           commutes := hα
+           atPair := fun P ↦ (localPair P).some }⟩
 
 end MilnorAlgDep.Kronecker.RationalGeneral
