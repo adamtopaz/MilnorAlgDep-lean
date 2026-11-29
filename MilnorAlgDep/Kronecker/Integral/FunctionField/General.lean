@@ -1,0 +1,148 @@
+module
+
+public import MilnorAlgDep.Milnor.Integral.NoTwist
+public import MilnorAlgDep.Kronecker.Integral.FunctionField.Main
+
+/-!
+# Draft
+-/
+
+@[expose] public section
+
+open TauCeti
+
+namespace MilnorAlgDep
+
+namespace Kronecker
+
+namespace FunctionFieldCurve
+
+variable {k F : Type*} [Field k] [Field F] [Algebra k F]
+
+/-- At a place of `F / k`, no root of unity `η ≠ 1` of `F` is a principal unit, in any
+characteristic: an integer that is non-zero in `F` is a non-zero constant, of valuation `1`
+(`MilnorK.eq_one_of_isOfFinOrder_of_valuation_sub_one_lt_one`). -/
+theorem eq_one_of_isOfFinOrder (P : Place k F) {η : Fˣ} (hη : IsOfFinOrder η)
+    (h : P.valuation ((η : F) - 1) < 1) : η = 1 :=
+  MilnorK.eq_one_of_isOfFinOrder_of_valuation_sub_one_lt_one P.valuation (fun n hn ↦ by
+    have hn' : (n : k) ≠ 0 := fun h0 ↦ hn (by rw [← map_natCast (algebraMap k F), h0, map_zero])
+    rw [← map_natCast (algebraMap k F)]
+    exact P.isTrivialOn.eq_one _ hn') hη h
+
+/-- If `k` has an element `c` transcendental over its prime field and `F / k` is a function field
+of one variable, then `F` contains two elements algebraically independent over its prime field:
+the image of `c` and an element of `F` transcendental over `k`. -/
+theorem exists_algebraicIndependent_bot (hF : IsFunctionField k F) {c : k}
+    (hc : Transcendental (⊥ : Subfield k) c) :
+    ∃ x : Fin 2 → F, AlgebraicIndependent (⊥ : Subfield F) x := by
+  obtain ⟨s, hs⟩ := hF.exists_transcendental
+  have h₁ : AlgebraicIndependent (⊥ : Subfield k) (fun _ : Unit ↦ c) :=
+    algebraicIndependent_unique_type_iff.2 hc
+  have h₂ : AlgebraicIndependent k (fun _ : Unit ↦ s) := algebraicIndependent_unique_type_iff.2 hs
+  have h₃ := AlgebraicIndependent.sumElim_comp h₁ h₂
+  have h₄ : AlgebraicIndependent (⊥ : Subfield F)
+      (Sum.elim (fun _ : Unit ↦ s) (algebraMap k F ∘ fun _ : Unit ↦ c)) :=
+    (algebraicIndependent_ringHom_iff_of_comp_eq (botEquiv (algebraMap k F)) (RingHom.id F)
+      Function.injective_id rfl).2 h₃
+  refine ⟨_, h₄.comp ![Sum.inl (), Sum.inr ()] ?_⟩
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> simp_all
+
+end FunctionFieldCurve
+
+end Kronecker
+
+namespace MilnorK
+
+open MilnorAlgDep.Kronecker MilnorAlgDep.Kronecker.FunctionFieldCurve
+
+section General
+
+variable {k F : Type*} [Field k] [Field F] [Algebra k F]
+
+/-- **Function fields of one variable have no twist**, in any characteristic (not in the
+blueprint; `notes/integral.md`, "Vanishing of twists"): if `F / k` is a function field of one
+variable, every Steinberg-compatible `ψ : Fˣ →* Fˣ` with `ψ x / x` of finite order for all `x` is
+the identity. The zero and the pole of an element transcendental over `k` are two places, and
+`MilnorK.eq_id_of_valuation_lt_one_lt` applies. -/
+theorem eq_id_functionField (hF : IsFunctionField k F) {ψ : Fˣ →* Fˣ}
+    (hψ : ∀ x, IsOfFinOrder (ψ x / x)) (hst : IsSteinberg ψ) : ψ = MonoidHom.id Fˣ := by
+  obtain ⟨s, hs⟩ := hF.exists_transcendental
+  have hs0 : s ≠ 0 := hs.ne_zero
+  obtain ⟨P, hP⟩ := Place.exists_ord_pos hF hs
+  obtain ⟨Q, hQ⟩ := Place.exists_ord_neg hF hs
+  have h₁ : P.valuation s < 1 := (P.valuation_lt_one_iff_ord_pos hs0).2 hP
+  have h₂ : 1 < Q.valuation s := by
+    rw [Q.valuation_eq_exp_neg_ord hs0, ← WithZero.exp_zero, WithZero.exp_lt_exp]
+    omega
+  exact eq_id_of_valuation_lt_one_lt P.valuation_surjective Q.valuation_surjective
+    (fun _ hη h ↦ eq_one_of_isOfFinOrder P hη h) (fun _ hη h ↦ eq_one_of_isOfFinOrder Q hη h)
+    h₁ h₂ hψ hst
+
+variable {k' F' : Type*} [Field k'] [Field F'] [Algebra k' F']
+
+/-- An element transcendental over the prime field, from "not algebraic over the prime field". -/
+theorem exists_transcendental_of_not_isAlgebraic {K : Type*} [Field K]
+    (hK : ¬ Algebra.IsAlgebraic (⊥ : Subfield K) K) :
+    ∃ c : K, Transcendental (⊥ : Subfield K) c := by
+  by_contra h
+  simp only [not_exists, Transcendental, not_not] at h
+  exact hK ⟨h⟩
+
+/-- **The integral theorem for function fields of one variable whose constant fields are not
+algebraic over the prime field**, in any characteristic (not in the blueprint: it extends Blueprint
+Theorem 9.3 to constant fields that are not algebraic over `ℚ`, and to positive characteristic,
+cases left open in Blueprint Remark 9.29; `notes/integral.md`, "Vanishing of twists"). Let
+`F / k` and `F' / k'` be algebraic function fields of one variable (`TauCeti.IsFunctionField`)
+such that neither `k` nor `k'` is algebraic over its prime field (`ℚ` or `𝔽_p`). Then every
+isomorphism of graded rings `φ : K^M_*(F) ≃+* K^M_*(F')` of integral Milnor rings is `τ_*` or
+`(-1)^deg ∘ τ_*` for a field isomorphism `τ : F ≃+* F'`.
+
+Proof: `F` and `F'` contain two elements algebraically independent over the prime field, a place
+of `F / k` gives (ND), and `F` has no twist (`MilnorK.eq_id_functionField`); so the sharp integral
+Theorem D (`MilnorK.integralTheoremD_sharp`) gives the result
+(`MilnorK.exists_eq_mapEquiv_of_forall_eq_id`). -/
+theorem exists_eq_mapEquiv_functionField_of_not_isAlgebraic (hF : IsFunctionField k F)
+    (hF' : IsFunctionField k' F') (hk : ¬ Algebra.IsAlgebraic (⊥ : Subfield k) k)
+    (hk' : ¬ Algebra.IsAlgebraic (⊥ : Subfield k') k') (φ : MilnorK F ≃+* MilnorK F')
+    (hφ : IsGraded (φ : MilnorK F →+* MilnorK F')) :
+    ∃ τ : F ≃+* F', φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg F') := by
+  obtain ⟨c, hc⟩ := exists_transcendental_of_not_isAlgebraic hk
+  obtain ⟨c', hc'⟩ := exists_transcendental_of_not_isAlgebraic hk'
+  obtain ⟨P⟩ := Place.nonempty hF
+  exact exists_eq_mapEquiv_of_forall_eq_id (exists_algebraicIndependent_bot hF hc)
+    (exists_algebraicIndependent_bot hF' hc')
+    (fun _ hℓ _ ↦ exists_forall_not_isOfFinOrder_div_pow_of_mulEquiv (degOneEquiv φ hφ)
+      (exists_forall_not_isOfFinOrder_div_pow P.valuation_surjective hℓ.two_le))
+    (fun _ hψ hst ↦ eq_id_functionField hF hψ hst) φ hφ
+
+/-- **Uniqueness** in `MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic` (not in the
+blueprint): the field isomorphism `τ` is unique, and only one of the two cases occurs
+(`MilnorK.mapEquiv_ne_trans_negDeg_of_transcendental`). -/
+theorem existsUnique_eq_mapEquiv_functionField_of_not_isAlgebraic (hF : IsFunctionField k F)
+    (hF' : IsFunctionField k' F') (hk : ¬ Algebra.IsAlgebraic (⊥ : Subfield k) k)
+    (hk' : ¬ Algebra.IsAlgebraic (⊥ : Subfield k') k') (φ : MilnorK F ≃+* MilnorK F')
+    (hφ : IsGraded (φ : MilnorK F →+* MilnorK F')) :
+    ∃! τ : F ≃+* F', φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg F') := by
+  obtain ⟨c, hc⟩ := exists_transcendental_of_not_isAlgebraic hk
+  obtain ⟨x, hx⟩ := exists_algebraicIndependent_bot hF hc
+  obtain ⟨τ, hτ⟩ := exists_eq_mapEquiv_functionField_of_not_isAlgebraic hF hF' hk hk' φ hφ
+  exact ⟨τ, hτ, fun τ' hτ' ↦ eq_of_eq_mapEquiv_or_of_transcendental (hx.transcendental 0) hτ' hτ⟩
+
+/-- **Function fields of one variable are determined by their integral Milnor rings**, when the
+constant fields are not algebraic over the prime field, in any characteristic (not in the
+blueprint): `K^M_*(F) ≅ K^M_*(F')` as graded rings if and only if `F ≅ F'`. -/
+theorem nonempty_ringEquiv_functionField_iff_of_not_isAlgebraic (hF : IsFunctionField k F)
+    (hF' : IsFunctionField k' F') (hk : ¬ Algebra.IsAlgebraic (⊥ : Subfield k) k)
+    (hk' : ¬ Algebra.IsAlgebraic (⊥ : Subfield k') k') :
+    (∃ φ : MilnorK F ≃+* MilnorK F', IsGraded (φ : MilnorK F →+* MilnorK F')) ↔
+      Nonempty (F ≃+* F') := by
+  refine ⟨fun ⟨φ, hφ⟩ ↦ ?_, fun ⟨τ⟩ ↦ ⟨mapEquiv τ, isGraded_mapEquiv τ⟩⟩
+  obtain ⟨τ, -⟩ := exists_eq_mapEquiv_functionField_of_not_isAlgebraic hF hF' hk hk' φ hφ
+  exact ⟨τ⟩
+
+end General
+
+end MilnorK
+
+end MilnorAlgDep

@@ -2,6 +2,7 @@ module
 
 public import MilnorAlgDep.Kronecker.Integral.Main
 public import MilnorAlgDep.Milnor.Integral.Sharp
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 /-!
 # Vanishing of twists
@@ -61,6 +62,36 @@ theorem valuation_eq_one_of_isOfFinOrder {η : Kˣ} (hη : IsOfFinOrder η) : v 
   have h : v (η : K) ^ n = 1 := by
     rw [← map_pow, ← Units.val_pow_eq_pow_val, hηn, Units.val_one, map_one]
   exact (pow_eq_one_iff_of_nonneg zero_le hn.ne').1 h
+
+/-- **Roots of unity are not principal units** when `v n = 1` for every integer `n` that is
+non-zero in `K` (for instance for a valuation trivial on a subfield): if `η ≠ 1` has order `n` and
+`v (η - 1) < 1`, then `0 = ∑_{i < n} η ^ i ≡ n` modulo `𝔪_v`, while `n ≠ 0` in `K` (the order of a
+root of unity is prime to the characteristic). -/
+theorem eq_one_of_isOfFinOrder_of_valuation_sub_one_lt_one
+    (hv : ∀ n : ℕ, (n : K) ≠ 0 → v (n : K) = 1) {η : Kˣ} (hη : IsOfFinOrder η)
+    (h : v ((η : K) - 1) < 1) : η = 1 := by
+  by_contra hne
+  set n := orderOf (η : K)
+  have hn : n = orderOf η := orderOf_units
+  have hpos : 0 < n := hn ▸ hη.orderOf_pos
+  have hprim : IsPrimitiveRoot (η : K) n := IsPrimitiveRoot.orderOf _
+  have h1 : 1 < n := by
+    rcases Nat.lt_or_ge 1 n with h1 | h1
+    · exact h1
+    · have : orderOf η = 1 := by omega
+      exact absurd (orderOf_eq_one_iff.1 this) hne
+  have : NeZero n := ⟨hpos.ne'⟩
+  have hn0 : (n : K) ≠ 0 := hprim.neZero'.out
+  have hdiff : ∑ i ∈ Finset.range n, ((η : K) ^ i - 1) = -(n : K) := by
+    rw [Finset.sum_sub_distrib, hprim.geom_sum_eq_zero h1]
+    simp
+  have hterm : ∀ i ∈ Finset.range n, v ((η : K) ^ i - 1) < 1 := by
+    intro i _
+    have := (principalUnits v).pow_mem (mem_principalUnits.2 h) i
+    rwa [mem_principalUnits, Units.val_pow_eq_pow_val] at this
+  have hlt := Valuation.map_sum_lt v one_ne_zero hterm
+  rw [hdiff, Valuation.map_neg, hv n hn0] at hlt
+  exact lt_irrefl _ hlt
 
 end PrincipalUnits
 
