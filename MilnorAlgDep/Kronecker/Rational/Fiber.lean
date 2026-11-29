@@ -3,6 +3,7 @@ module
 public import MilnorAlgDep.Kronecker.Rational.CurveInterfaces
 public import MilnorAlgDep.Kronecker.Rational.FunctionField
 public import MilnorAlgDep.Kronecker.Rational.Theorem
+public import MilnorAlgDep.Kronecker.Integral.FunctionField.Main
 
 /-!
 # Fibre correspondence and specialization along places
@@ -19,6 +20,64 @@ open Filter TauCeti
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
 
+/-- The rational constant submodule is the image of the base field's rational classes. -/
+theorem push_range_constants :
+    LinearMap.range (push (algebraMap l L)) =
+      constSubmodule (FunctionFieldCurve.constants l L) := by
+  ext v
+  constructor
+  · rintro ⟨w, rfl⟩
+    obtain ⟨n, a, hn, ha⟩ := VOf.exists_nsmul_eq_cls w
+    refine mem_constSubmodule_iff.mpr
+      ⟨n, hn, Units.map (algebraMap l L) a,
+        FunctionFieldCurve.algebraMap_mem_constants (a : l), ?_⟩
+    rw [← map_nsmul, ha, VOf.mapRingHom_cls]
+  · intro hv
+    obtain ⟨n, hn, a, ha, hv⟩ := mem_constSubmodule_iff.mp hv
+    obtain ⟨c, hc⟩ := FunctionFieldCurve.mem_constants.mp ha
+    have hnq : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
+    refine ⟨(n : ℚ)⁻¹ • ratCls c, ?_⟩
+    rw [map_smul, push_ratCls, hc, ratCls_units, ← hv, ← Nat.cast_smul_eq_nsmul ℚ,
+      smul_smul, inv_mul_cancel₀ hnq, one_smul]
+
+private theorem value_pow_of_mem (P : Place l L) {a : L} (ha : a ∈ P.integers) (m : ℕ) :
+    value P (a ^ m) = value P a ^ m := by
+  rw [value_of_mem P (pow_mem ha m), value_of_mem P ha]
+  exact map_pow (IsLocalRing.residue P.integers) ⟨a, ha⟩ m
+
+/-- For units at a place, equality of rational unit parts implies equality of residue classes. -/
+private theorem ratCls_value_eq_of_unitQ_eq [CharZero l] (hL : IsFunctionField l L)
+    (el : IsIntegrallyClosedIn l L) (P : Place l L) (a b : Lˣ)
+    (ha : P.valuation a = 1) (hb : P.valuation b = 1)
+    (h : (functionFieldCurveData l L hL el).unitQ P (ratCls (a : L)) =
+      (functionFieldCurveData l L hL el).unitQ P (ratCls (b : L))) :
+    ratCls (value P a) = ratCls (value P b) := by
+  rw [ratCls_units, ratCls_units, CurveData.unitQ_cls, CurveData.unitQ_cls, ← sub_eq_zero,
+    ← VOf.cls_div, VOf.cls_eq_zero_iff] at h
+  obtain ⟨m, hm, hprincipal⟩ := h
+  have hv : P.valuation (((a : L) / b) ^ m - 1) < 1 := by
+    simpa only [Units.val_pow_eq_pow_val, Units.val_div_eq_div_val, functionFieldCurveData_v] using
+      CurveData.mem_oneUnits.mp hprincipal
+  have hdiff : P.valuation ((a : L) ^ m - (b : L) ^ m) < 1 := by
+    rw [show (a : L) ^ m - (b : L) ^ m =
+        (((a : L) / b) ^ m - 1) * (b : L) ^ m by
+          rw [sub_mul, one_mul, ← mul_pow, div_mul_cancel₀ _ b.ne_zero],
+      map_mul, map_pow, hb, one_pow, mul_one]
+    exact hv
+  have ha' := P.mem_integers_iff.mpr ha.le
+  have hb' := P.mem_integers_iff.mpr hb.le
+  have ham := pow_mem ha' m
+  have hbm := pow_mem hb' m
+  have hzero := (value_eq_zero_iff P (sub_mem ham hbm)).mpr hdiff
+  rw [value_of_mem P (sub_mem ham hbm),
+    show (⟨(a : L) ^ m - (b : L) ^ m, sub_mem ham hbm⟩ : P.integers) =
+      ⟨(a : L) ^ m, ham⟩ - ⟨(b : L) ^ m, hbm⟩ from rfl,
+    map_sub, sub_eq_zero, ← value_of_mem P ham, ← value_of_mem P hbm,
+    value_pow_of_mem P ha', value_pow_of_mem P hb'] at hzero
+  have hcls := congrArg ratCls hzero
+  have hmq : (m : ℚ) ≠ 0 := by exact_mod_cast hm.ne'
+  simpa only [ratCls_pow, ← Nat.cast_smul_eq_nsmul ℚ, smul_right_inj hmq] using hcls
+
 /-- Lemma 1 of `notes/rational-curves.md` (WP1). A graded isomorphism induces
 the place and constant correspondence with its residue identity. -/
 theorem horizontal_of_graded [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ k]
@@ -27,7 +86,79 @@ theorem horizontal_of_graded [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ 
     (φ : MilnorKQ (⊥ : Subgroup Kˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ))
     (hφ : MilnorKQ.IsGraded φ.toAlgHom) :
     Nonempty (Horizontal (k := k) (l := l) (MilnorKQ.degOneEquiv φ hφ)) := by
-  sorry
+  have : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap l L).injective
+  let DK := functionFieldCurveData k K hK ek
+  let DL := functionFieldCurveData l L hL el
+  let ψ := MilnorKQ.degOneEquiv φ hφ
+  have hψ : IsRatTameCompatible DL ψ.toLinearMap :=
+    MilnorKQ.isRatTameCompatible_degOne hφ _
+  have hψ' : IsRatTameCompatible DK ψ.symm.toLinearMap :=
+    MilnorKQ.isRatTameCompatible_degOne hφ.symm _
+  have hc := map_mem_constSubmodule_iff_mem_of_bijective DL ψ DK hψ
+    fun _ ↦ FunctionFieldCurve.isAlgebraic_of_mem_constants
+  obtain ⟨C⟩ := exists_ratLocalCorrespondence DK DL
+    (functionFieldCurveData_allPlaces k K hK ek) (functionFieldCurveData_allPlaces l L hL el)
+    ψ hψ hψ' hc
+  let A := LinearMap.range (push (algebraMap k K))
+  let B := LinearMap.range (push (algebraMap l L))
+  have hA : A = constSubmodule (FunctionFieldCurve.constants k K) := push_range_constants
+  have hB : B = constSubmodule (FunctionFieldCurve.constants l L) := push_range_constants
+  have hab : A.map ψ.toLinearMap = B := by
+    ext v
+    rw [Submodule.mem_map]
+    constructor
+    · rintro ⟨w, hw, rfl⟩
+      exact hB.symm ▸ (hc w).2 (hA ▸ hw)
+    · intro hv
+      refine ⟨ψ.symm v, ?_, ψ.apply_symm_apply v⟩
+      rw [hA, ← hc, ψ.apply_symm_apply]
+      exact hB ▸ hv
+  let eA : VQ k ≃ₗ[ℚ] A := LinearEquiv.ofInjective _ (push_injective (algebraMap k K))
+  let eB : VQ l ≃ₗ[ℚ] B := LinearEquiv.ofInjective _ (push_injective (algebraMap l L))
+  let eAB := (ψ.submoduleMap A).trans (LinearEquiv.ofEq _ _ hab)
+  let α := eA.trans (eAB.trans eB.symm)
+  have hα (v : VQ k) : ψ (push (algebraMap k K) v) = push (algebraMap l L) (α v) := by
+    exact congrArg Subtype.val (eB.apply_symm_apply (eAB (eA v))).symm
+  refine ⟨{ π := C.equiv, α := α, commutes := hα, residue := ?_ }⟩
+  intro P f e g N hg he
+  change ratCls (g : L) = N • ψ.toLinearMap (ratCls f) at hg
+  change (C.π P).valuation (f - algebraMap k K (e : k)) < 1 at he
+  have he1 : (C.π P).valuation (algebraMap k K (e : k)) = 1 :=
+    (C.π P).isTrivialOn.eq_one _ e.ne_zero
+  have hf1 : (C.π P).valuation f = 1 :=
+    ((C.π P).valuation.map_eq_of_sub_lt (by simpa only [he1] using he)).trans he1
+  have hf0 : f ≠ 0 := by
+    intro hf
+    simp [hf] at hf1
+  have hord : DL.ordQ P (ratCls (g : L)) = 0 := by
+    rw [hg, map_nsmul, C.ordQ_map, CurveData.ordQ_ratCls,
+      (CurveData.ord_eq_zero_iff hf0).mpr hf1, Int.cast_zero, mul_zero, nsmul_zero]
+  have hg1 : P.valuation g = 1 := by
+    rw [CurveData.ordQ_ratCls, Int.cast_eq_zero] at hord
+    exact (CurveData.ord_eq_zero_iff g.ne_zero).mp hord
+  refine ⟨hg1, ?_⟩
+  have hunit : DL.unitQ P (ψ.toLinearMap (ratCls f)) =
+      DL.unitQ P (push (algebraMap l L) (α (ratCls (e : k)))) := by
+    rw [← hα, push_ratCls]
+    exact C.unitQ_map_ratCls_eq P he1 he
+  obtain ⟨m, c, hm, hmc⟩ := VOf.exists_nsmul_eq_cls (N • α (ratCls (e : k)))
+  rw [← ratCls_units] at hmc
+  have hcompare : DL.unitQ P (ratCls ((g : L) ^ m)) =
+      DL.unitQ P (ratCls (algebraMap l L (c : l))) := by
+    rw [ratCls_pow, ← push_ratCls, ← hmc, hg]
+    simp only [map_nsmul, hunit]
+  let d : Lˣ := Units.map (algebraMap l L).toMonoidHom c
+  have hd : P.valuation d = 1 := P.isTrivialOn.eq_one _ c.ne_zero
+  have hres := ratCls_value_eq_of_unitQ_eq hL el P (g ^ m) d
+    (by rw [Units.val_pow_eq_pow_val, map_pow, hg1, one_pow]) hd hcompare
+  have hreg : (g : L) ∈ P.integers := P.mem_integers_iff.mpr hg1.le
+  change ratCls (value P ((g : L) ^ m)) =
+    ratCls (value P (algebraMap l L (c : l))) at hres
+  rw [value_pow_of_mem P hreg, ratCls_pow, value_algebraMap, ← push_ratCls, ← hmc,
+    map_nsmul] at hres
+  have hmq : (m : ℚ) ≠ 0 := by exact_mod_cast hm.ne'
+  simpa only [← Nat.cast_smul_eq_nsmul ℚ, smul_right_inj hmq] using hres
 
 /-- Lemma 1 of `notes/rational-curves.md` in the inverse direction (WP0, from WP1's
 `horizontal_of_graded` applied to the graded inverse). -/
@@ -47,6 +178,34 @@ theorem specialize_injective_places (hL : IsFunctionField l L) (U : Ultrafilter 
     (hj : ∀ n, (j n).comp (algebraMap l (P n).ResidueField) = i) :
     ∃ S : L →+* Ω U, (∀ z : L, S z = ((fun n ↦ j n (value (P n) z)) : Ω U)) ∧
       S.comp (algebraMap l L) = (PolynomialPair.constHom U D).comp i := by
-  sorry
+  have regular (z : L) : ∀ᶠ n in (U : Filter ℕ), z ∈ (P n).integers := by
+    rcases eq_or_ne z 0 with rfl | hz
+    · exact Eventually.of_forall fun n ↦ zero_mem (P n).integers
+    have hfinite := FunctionFieldCurve.finite_mulSupport_valuation hL hz
+    refine hU ((eventually_cofinite.mpr (hfinite.preimage hP.injOn)).mono ?_)
+    intro n hn
+    exact (P n).mem_integers_iff.mpr hn.le
+  let S : L →+* Ω U :=
+    { toFun := fun z ↦ ((fun n ↦ j n (value (P n) z)) : Ω U)
+      map_zero' := by
+        rw [← Germ.coe_zero]
+        exact Germ.coe_eq.mpr (Eventually.of_forall fun n ↦ by simp)
+      map_one' := by
+        rw [← Germ.coe_one]
+        exact Germ.coe_eq.mpr (Eventually.of_forall fun n ↦ by simp)
+      map_add' := fun x y ↦ by
+        apply Germ.coe_eq.mpr
+        filter_upwards [regular x, regular y] with n hx hy
+        simp only [value_add _ hx hy, map_add]
+      map_mul' := fun x y ↦ by
+        apply Germ.coe_eq.mpr
+        filter_upwards [regular x, regular y] with n hx hy
+        simp only [value_mul _ hx hy, map_mul] }
+  refine ⟨S, fun _ ↦ rfl, RingHom.ext fun c ↦ ?_⟩
+  apply Germ.coe_eq.mpr
+  exact Eventually.of_forall fun n ↦ by
+    change j n (value (P n) (algebraMap l L c)) = i c
+    rw [value_algebraMap]
+    exact DFunLike.congr_fun (hj n) c
 
 end MilnorAlgDep.Kronecker.RationalCurve
