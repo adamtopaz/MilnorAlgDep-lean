@@ -114,6 +114,18 @@ theorem eq_pt_iff {P : Place l (RatFunc l)} {a : k} : P = C.pt a ↔ C.π P = pl
 theorem eq_pointInfty_iff {P : Place l (RatFunc l)} : P = C.pointInfty ↔ C.π P = Place.infty k :=
   ⟨fun h ↦ h ▸ C.π_pointInfty, fun h ↦ by rw [pointInfty, ← h, equiv_symm_π]⟩
 
+/-- `σ₀ a = y(P_a)`, the value of `y` at the place over `t = a`. -/
+def σ₀ (y : RatFunc l) (a : k) : l := valueAt (C.pt a) y
+
+/-- `γ_a = ψ [t - a] - c [y - σ₀ a]`; it is a rational constant (`γ_mem`). -/
+def γ (y : RatFunc l) (a : k) : VOf (⊥ : Subgroup (RatFunc l)ˣ) :=
+  ψ (ratCls (RatFunc.X - RatFunc.C a)) - C.weight • ratCls (y - RatFunc.C (C.σ₀ y a))
+
+theorem map_X_sub_C_eq (y : RatFunc l) (a : k) :
+    ψ (ratCls (RatFunc.X - RatFunc.C a)) =
+      C.weight • ratCls (y - RatFunc.C (C.σ₀ y a)) + C.γ y a := by
+  rw [γ, add_sub_cancel]
+
 variable (hconst : ∀ v, ψ v ∈ constSubmodule (constants l) ↔ v ∈ constSubmodule (constants k))
 include hconst
 
@@ -252,6 +264,97 @@ theorem valueAt_pt_surjective : Surjective fun a : k ↦ valueAt (C.pt a) y := b
       exact zero_ne_one hP1
     rw [← hP, ← ratFuncCurveData_v, ← ord_pos_iff hne, ratFuncCurveData_ord, hP1]
     exact one_pos
+
+omit hconst hy0 hyinf hyo in
+theorem C_sub_C (a b : l) : (RatFunc.C a - RatFunc.C b : RatFunc l) = RatFunc.C (a - b) :=
+  (map_sub _ a b).symm
+
+/-- `γ_a ∈ C_L`: `ψ [t - a]` and `c [y - σ₀ a]` have the same orders everywhere. -/
+theorem γ_mem (a : k) : C.γ y a ∈ constSubmodule (constants l) := by
+  refine mem_constSubmodule_of_forall_ordQ_eq_zero (D := ratFuncCurveData l) fun P ↦ ?_
+  obtain ⟨h1, h2, h3⟩ := C.ord_coord_sub_valueAt hconst hy0 hyinf hyo a
+  rw [γ, map_sub, map_smul, ordQ_ratCls, ratFuncCurveData_ord, σ₀, smul_eq_mul, sub_eq_zero]
+  by_cases hPa : P = C.pt a
+  · rw [hPa, C.ordQ_map_X_sub_C_pt hconst, h1, Int.cast_one, mul_one]
+  by_cases hPinf : P = C.pointInfty
+  · rw [hPinf, C.ordQ_map_X_sub_C_pointInfty hconst, h2, Int.cast_neg, Int.cast_one, mul_neg_one]
+  · rw [C.ordQ_map_X_sub_C_eq_zero a hPa hPinf, h3 P hPa hPinf, Int.cast_zero, mul_zero]
+
+theorem σ₀_injective : Injective (C.σ₀ y) := C.valueAt_pt_injective hconst hy0 hyinf hyo
+
+theorem σ₀_surjective : Surjective (C.σ₀ y) := C.valueAt_pt_surjective hconst hy0 hyinf hyo
+
+omit hconst hyinf hyo in
+theorem σ₀_zero : C.σ₀ y 0 = 0 := C.valueAt_pt_zero hy0
+
+/-- **Evaluation at `P_b`** (step 5 of the notes): `ψ [b - a] = c [σ₀ b - σ₀ a] + γ_a` for
+`a ≠ b`, since `t - a ≡ b - a` at `t = b` and `y - σ₀ a ≡ σ₀ b - σ₀ a` at `P_b`. -/
+theorem map_C_sub {a b : k} (hab : a ≠ b) :
+    ψ (ratCls (RatFunc.C (b - a))) =
+      C.weight • ratCls (RatFunc.C (C.σ₀ y b - C.σ₀ y a)) + C.γ y a := by
+  have hσ : C.σ₀ y b - C.σ₀ y a ≠ 0 :=
+    sub_ne_zero.2 fun h ↦ hab (C.σ₀_injective hconst hy0 hyinf hyo h).symm
+  -- `t - a ≡ b - a` at `t = b`
+  have h1 : (ratFuncCurveData l).unitQ (C.pt b) (ψ (ratCls (RatFunc.X - RatFunc.C a))) =
+      (ratFuncCurveData l).unitQ (C.pt b) (ψ (ratCls (RatFunc.C (b - a)))) := by
+    have := C.unitQ_map_ratCls_eq (C.pt b) (x := RatFunc.X - RatFunc.C a)
+      (x' := RatFunc.C (b - a)) ?_ ?_
+    · simpa only [LinearEquiv.coe_toLinearMap] using this
+    · rw [π_pt]
+      exact (ratFuncCurveData k).v_eq_one_of_mem _ (C_mem_constants _)
+        (C_ne_zero (sub_ne_zero.2 (Ne.symm hab)))
+    · rw [π_pt, show RatFunc.X - RatFunc.C a - RatFunc.C (b - a) = RatFunc.X - RatFunc.C b by
+        rw [map_sub]; ring, ← ord_pos_iff (RatFunc.X_sub_C_ne_zero b), ratFuncCurveData_ord,
+        Place.ord_adicOfIrreducible_X_sub_C_self]
+      exact one_pos
+  -- `y - σ₀ a ≡ σ₀ b - σ₀ a` at `P_b`
+  have h2 : (ratFuncCurveData l).unitQ (C.pt b) (ratCls (y - RatFunc.C (C.σ₀ y a))) =
+      (ratFuncCurveData l).unitQ (C.pt b) (ratCls (RatFunc.C (C.σ₀ y b - C.σ₀ y a))) := by
+    refine unitQ_ratCls_eq_of_v_sub_lt_one ?_ ?_
+    · exact (ratFuncCurveData l).v_eq_one_of_mem _ (C_mem_constants _) (C_ne_zero hσ)
+    · rw [show y - RatFunc.C (C.σ₀ y a) - RatFunc.C (C.σ₀ y b - C.σ₀ y a) =
+        y - RatFunc.C (C.σ₀ y b) by rw [map_sub]; ring]
+      exact C.valuation_sub_valueAt_pt hconst hy0 hyo b
+  have hmem1 : ψ (ratCls (RatFunc.C (b - a))) ∈ constSubmodule (constants l) :=
+    (hconst _).2 (ratCls_mem_constSubmodule (C_mem_constants _))
+  have hmem2 : C.weight • ratCls (RatFunc.C (C.σ₀ y b - C.σ₀ y a)) + C.γ y a ∈
+      constSubmodule (constants l) :=
+    add_mem (Submodule.smul_mem _ _ (ratCls_mem_constSubmodule (C_mem_constants _)))
+      (C.γ_mem hconst hy0 hyinf hyo a)
+  refine eq_of_unitQ_eq (D := ratFuncCurveData l) (P := C.pt b) hmem1 hmem2 ?_
+  rw [← h1, C.map_X_sub_C_eq y a, map_add, map_add, map_smul, map_smul, h2]
+
+/-- `γ_a` does not depend on `a`. -/
+theorem γ_eq_γ_zero (a : k) : C.γ y a = C.γ y 0 := by
+  rcases eq_or_ne a 0 with rfl | ha
+  · rfl
+  have h1 := C.map_C_sub hconst hy0 hyinf hyo ha
+  have h2 := C.map_C_sub hconst hy0 hyinf hyo (Ne.symm ha)
+  rw [← C_sub_C, ratCls_sub_comm, C_sub_C, h2, ← C_sub_C, ratCls_sub_comm, C_sub_C] at h1
+  exact (add_left_cancel h1).symm
+
+/-- `γ = -c [σ₀ 1]`, from the evaluation of `ψ [1 - 0] = 0`. -/
+theorem γ_eq (a : k) : C.γ y a = -(C.weight • ratCls (RatFunc.C (C.σ₀ y 1))) := by
+  rw [C.γ_eq_γ_zero hconst hy0 hyinf hyo a]
+  have h := C.map_C_sub hconst hy0 hyinf hyo (zero_ne_one (α := k))
+  rw [sub_zero, map_one, ratCls_one, map_zero, C.σ₀_zero hy0, sub_zero] at h
+  exact eq_neg_of_add_eq_zero_right h.symm
+
+theorem σ₀_one_ne_zero : C.σ₀ y 1 ≠ 0 := by
+  rw [← C.σ₀_zero (y := y) hy0]
+  exact fun h ↦ one_ne_zero (C.σ₀_injective hconst hy0 hyinf hyo h)
+
+/-- `ψ [b - a] = c [(σ₀ b - σ₀ a) / σ₀ 1]` for all `a, b`. -/
+theorem map_C_sub_eq (a b : k) :
+    ψ (ratCls (RatFunc.C (b - a))) =
+      C.weight • ratCls (RatFunc.C ((C.σ₀ y b - C.σ₀ y a) / C.σ₀ y 1)) := by
+  rcases eq_or_ne a b with rfl | hab
+  · simp
+  have hσ : C.σ₀ y b - C.σ₀ y a ≠ 0 :=
+    sub_ne_zero.2 fun h ↦ hab (C.σ₀_injective hconst hy0 hyinf hyo h).symm
+  rw [C.map_C_sub hconst hy0 hyinf hyo hab, C.γ_eq hconst hy0 hyinf hyo, map_div₀,
+    ratCls_div (C_ne_zero hσ) (C_ne_zero (C.σ₀_one_ne_zero hconst hy0 hyinf hyo)), smul_sub]
+  exact (sub_eq_add_neg _ _).symm
 
 end RatLocalCorrespondence
 
