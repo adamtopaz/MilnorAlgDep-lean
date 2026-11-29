@@ -286,10 +286,35 @@ unique degree sign. The declarations are in `MilnorAlgDep/Kronecker/Integral/Rel
 The proof uses the rational curve theorem, the degree-one lattice, and relative tame symbols
 at a zero and a pole. [Proof](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion)
 
+### Relative reconstruction in transcendence degree one
+
+- `MilnorKRel.twoPlaceUpgrade` takes a graded integral isomorphism with a rational unit formula
+  for a field isomorphism and a nonzero scale. If the target saturation lies in the units of a
+  target subfield and the target has two distinct normalized discrete valuations trivial on that
+  subfield, it recovers exact subgroup transport and forces the scale to be a degree sign.
+  `MilnorK.absoluteIntegral` and `MilnorKRel.torsionIntegral` give unique signed field maps
+  in characteristic zero and positive absolute transcendence degree on the source, with two
+  such target valuations trivial on ℚ. The latter assumes torsion denominators on both sides
+  and transports the actual subgroups. [Integral results](MilnorAlgDep/Kronecker/Integral/Relative/README.md)
+- `MilnorAlgDep.Kronecker.RelativeLine.valuedLine` uses an algebraically closed base of
+  characteristic zero and a proper valuation subring of the base. Modulo the image of its unit
+  group, the rational-function field has a graded integral Milnor automorphism outside the
+  signed field maps transporting the denominator. Its rationalization admits no scaled field
+  formula. `visible_line` shows every horizontal point has nonzero rational relative residue
+  space. [Counterexample](MilnorAlgDep/Kronecker/RelativeLine/README.md)
+- `MilnorKQ.rationalRelative` assumes characteristic zero and transcendence degree one over
+  relatively algebraically closed bases on both sides. Under the unit-equation finiteness hypothesis
+  `UnitEquationFiniteness` on each base denominator, every graded relative rational Milnor
+  isomorphism comes from a unique field isomorphism transporting the ambient saturations and a
+  unique nonzero rational degree scale. Lean proves `unitEquationFiniteness_of_torsion` and
+  `unitEquationFiniteness_of_stable`. Finite rank implies `Stable`, and thus
+  `UnitEquationFiniteness`, by Evertse–Schlickewei–Schmidt in a written argument, not formalized.
+  [Rational result and finiteness tests](MilnorAlgDep/Kronecker/Rational/Relative/README.md)
+
 ### Open directions
 
-Each item says under which hypotheses the question is open. The examples inside the items
-are written arguments outside the Lean formalization.
+Each item says under which hypotheses the question is open. Written examples are identified where
+they appear.
 
 - **Positive characteristic.** Blueprint Theorem D treats two algebraically independent
   elements over the prime field on each side, with reconstruction on perfect closures.
@@ -309,19 +334,27 @@ are written arguments outside the Lean formalization.
 - **Homomorphisms.** Theorems B and C treat graded homomorphisms that are injective in
   degree one and have two algebraically independent degree-one values, under their stated
   hypotheses. In transcendence degree one, injectivity in degree one is insufficient.
-  For `F = ℚ(t)`, choose a ℚ-linear injection of its rational degree-one part into the ℚ-span
-  of the classes of rational constants. All products in that span vanish, so the injection
-  extends to a graded endomorphism of the absolute rational Milnor ring of `F`.
+  In a written example for `F = ℚ(t)`, choose a ℚ-linear injection of its rational degree-one part
+  into the ℚ-span of the classes of rational constants. All products in that span vanish, so the
+  injection extends to a graded endomorphism of the absolute rational Milnor ring of `F`.
   No field embedding induces this endomorphism. The open question is which hypotheses on the
   image suffice.
-- **Integral coefficients without finite generation.** By rationalization, an integral
-  graded isomorphism determines the field up to isomorphism among characteristic-zero
-  fields not algebraic over `ℚ` (`MilnorK.nonempty_ringEquiv_iff_charZero`). Torsion twists
-  can occur without finite generation over the constants, as in the algebraic closure
-  of `ℚ(t)`. The open question is which hypotheses eliminate twists and force the scale
-  `±1`. [Vanishing of twists, Remark (4)](notes/integral.md#5-vanishing-of-twists)
-- **Relative reconstruction** in transcendence degree one when the subgroup divided out contains
-  non-torsion constants. Unrestricted reconstruction can fail, as in the example below.
+- **Integral coefficients without finite generation.** In characteristic zero and
+  positive absolute transcendence degree on the source, `MilnorK.absoluteIntegral` classifies all
+  graded integral isomorphisms when the target has two distinct normalized discrete valuations
+  trivial on ℚ. Without such places torsion twists can occur, as in the written example of the
+  algebraic closure of `ℚ(t)`. Which further target hypotheses force the signed classification when
+  two such places are unavailable?
+  [Vanishing of twists, Remark (4)](notes/integral.md#5-vanishing-of-twists)
+- **Relative reconstruction.** Even when every horizontal place is visible, a graded integral
+  automorphism of a relative Milnor ring can escape both signed field formulas and its
+  rationalization can escape every scaled field formula (`valuedLine`). In characteristic zero and
+  relative transcendence degree one over relatively algebraically closed bases,
+  `UnitEquationFiniteness` on both constant subgroups suffices to classify graded rational
+  isomorphisms. The integral classification `integral_relative` also assumes `TwoPlaces l L`. The
+  exact criteria for these map classifications remain open. The finite-rank implication to `Stable`
+  and `UnitEquationFiniteness` is a written consequence of Evertse–Schlickewei–Schmidt.
+  [Evertse–Schlickewei–Schmidt, Theorem 1.1](https://annals.math.princeton.edu/2002/155-3/p04)
 
 The rescaling example for `ℚ̄(t)` in Remark 9.29 has no Lean counterpart. The written
 calculation rules out naive rational reconstruction with all constants divided out over an
