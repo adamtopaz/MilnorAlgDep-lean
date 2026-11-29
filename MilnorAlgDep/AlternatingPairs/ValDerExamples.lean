@@ -11,15 +11,18 @@ import Mathlib.Tactic.Module
 
 This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
 A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes notes R9, §5.1 ("the two classical objects are
-the two extremes") and the specialization S7 of R9 §8.
+Theorem A), **not** to the blueprint. It formalizes the examples of §2 of
+`notes/valuation-derivation.md` (derivations, valuations with a place) and the specialization of
+the theorem to the blueprint's Step B.
 
 ## Main results
 
 * `ValDer.ofDerivation`: a derivation `δ : K → Ω` along a field embedding `τ : K → E` is a
   logarithmic derivation of the trivial valuation (`R = ⊤`, `dlog = δ / τ`).
-* `ValDer.ofValuation`: a valuation ring `R` with a place `τ` and a homomorphism `χ : Kˣ → Ω`
-  trivial on `Rˣ` (a homomorphism of the value group) is a logarithmic derivation with `δ = 0`.
+* `ValDer.ofValuation`: a valuation ring `R` whose residue field embeds in `E` (a place
+  `τ : R →+* E`), with a homomorphism `χ : Kˣ → Ω` trivial on `Rˣ` (a homomorphism of the value
+  group), is a logarithmic derivation with `δ = 0`. Without a place there is no `ValDer`; purely
+  valuative data in general are the first alternative of the valuation-or-derivation theorem.
 * `ValDer.ofStepBData`: the data of the blueprint's abstract Step B give a logarithmic
   derivation of the trivial valuation (through `MilnorAlgDep.StepBData.δ`, `Kronecker/NoGo.lean`).
 * `ValDer.eq_top_of_forall`: if `dlog x = 0 ↔ dlog (1 - x) = 0` for all `x` (hypothesis (H1) of
@@ -44,7 +47,8 @@ namespace ValDer
 
 /-! ### Derivations -/
 
-/-- **A derivation is a logarithmic derivation of the trivial valuation** (R9 §5.1): if
+/-- **A derivation is a logarithmic derivation of the trivial valuation**
+(`notes/valuation-derivation.md` §2): if
 `τ : K →+* E` is a field embedding and `δ : K → Ω` is additive with
 `δ (x y) = τ x • δ y + τ y • δ x`, then `R = K`, `τ`, `dlog x = τ x⁻¹ • δ x` and `δ` form a
 `ValDer`. -/
@@ -85,10 +89,12 @@ lemma ofDerivation_dlog (τ : K →+* E) (δ : K →+ Ω)
 
 /-! ### Valuations -/
 
-/-- **A valuation is a logarithmic derivation with `δ = 0`** (R9 §5.1): a valuation ring `R`
-with a place `τ : R →+* E` (kernel the maximal ideal) and a homomorphism `χ : Kˣ → Ω` which is
-trivial on `Rˣ`, i.e. a homomorphism of the value group, form a `ValDer` with `δ = 0` and
-`dlog = χ`. -/
+/-- **A valuation with a place is a logarithmic derivation with `δ = 0`**
+(`notes/valuation-derivation.md` §2): a valuation ring `R` with a place `τ : R →+* E` (a ring
+homomorphism with kernel the maximal ideal, i.e. an embedding of the residue field in `E`) and a
+homomorphism `χ : Kˣ → Ω` which is trivial on `Rˣ`, i.e. a homomorphism of the value group, form a
+`ValDer` with `δ = 0` and `dlog = χ`. (A valuation whose residue field does not embed in `E`, for
+instance `𝔽_p(t)` with the `t`-adic valuation and `E = ℚ`, gives no `ValDer`.) -/
 noncomputable def ofValuation (R : ValuationSubring K) (τ : R →+* E)
     (hτ : ∀ x : R, τ x = 0 ↔ (x : K) ∈ R.nonunits) (χ : Additive Kˣ →+ Ω)
     (hχ : ∀ u ∈ R.unitGroup, χ (.ofMul u) = 0) : ValDer K E Ω where
@@ -127,7 +133,7 @@ lemma ofStepBData_dlog (D : StepBData K E Ω) (x : Kˣ) :
   change (D.τ x)⁻¹ • (D.τ x • D.Δ x) = D.Δ x
   rw [smul_smul, inv_mul_cancel₀ ((map_ne_zero D.τ).2 x.ne_zero), one_smul]
 
-/-- **Trivial valuation ring under (H1)** (R9 §8, S7): if `dlog x = 0 ↔ dlog (1 - x) = 0` for
+/-- **Trivial valuation ring under (H1)**: if `dlog x = 0 ↔ dlog (1 - x) = 0` for
 every `x ≠ 0, 1` (hypothesis (H1) of Step B) and `D` has residual rank `≥ 2`, then `R = K`. -/
 theorem eq_top_of_forall (D : ValDer K E Ω) (hD : D.ResidualRankTwo)
     (h1 : ∀ (x : Kˣ) (hx : (1 : K) - x ≠ 0),
@@ -163,13 +169,13 @@ theorem eq_top_of_forall (D : ValDer K E Ω) (hD : D.ResidualRankTwo)
 
 end ValDer
 
-/-- **Blueprint Proposition 6.9 re-proved from the valuation-or-derivation theorem** (R9 §8, S7;
-compare `MilnorAlgDep.exists_ringHom_of_addMonoidHom`, which needs no `2 ≠ 0`): let `F` be a field
-with `2 ≠ 0` and `f : Kˣ → Ω` a homomorphism satisfying (H1) `f x = 0 ↔ f (1 - x) = 0`,
-(H2) `f (1 - x) ∈ F ∙ f x` if `f x ≠ 0`, and (H3) for any three vectors some `f z` avoids the
-three lines. Then there is a ring homomorphism `τ : K →+* F` with
-`(τ x - 1) • f (1 - x) = τ x • f x` whenever `f x ≠ 0`. Under (H1) every `x` with `f x ≠ 0` is
-non-rigid, (H3) gives case (II), and (H1) forces the valuation ring to be `K`. -/
+/-- **Blueprint Proposition 6.9 re-proved from the valuation-or-derivation theorem** (compare
+`MilnorAlgDep.exists_ringHom_of_addMonoidHom`, which needs no `2 ≠ 0`): let `F` be a field with
+`2 ≠ 0` and `f : Kˣ → Ω` a homomorphism satisfying (H1) `f x = 0 ↔ f (1 - x) = 0`, (H2)
+`f (1 - x) ∈ F ∙ f x` if `f x ≠ 0`, and (H3) for any three vectors some `f z` avoids the three
+lines. Then there is a ring homomorphism `τ : K →+* F` with `(τ x - 1) • f (1 - x) = τ x • f x`
+whenever `f x ≠ 0`. Under (H1) every `x` with `f x ≠ 0` is non-rigid, (H3) gives case (II), and (H1)
+forces the valuation ring to be `K`. -/
 theorem exists_ringHom_of_stepB {F : Type*} [Field F] [Module F Ω] (h2 : (2 : F) ≠ 0)
     (f : Additive Kˣ →+ Ω)
     (h1 : ∀ (x : Kˣ) (hx : (1 : K) - x ≠ 0),

@@ -131,7 +131,8 @@ theorem KeyClaim.exists_mem_span_of_isNonrigid (hkey : KeyClaim K Λ) {Ψ : Addi
 /-! ### The map form -/
 
 /-- **The rank-one case of the valuation-or-derivation theorem** (the second half of the proof of
-the map form, which uses neither the Key Claim nor alternation; R9 §2.6, case (I)): let `Λ` be a
+the map form, which uses neither the Key Claim nor alternation; `notes/valuation-derivation.md`
+§7, case (I)): let `Λ` be a
 field with `2 ≠ 0` and `Ψ : Kˣ → V` a homomorphism such that the images of all non-rigid elements
 lie on one line `Λ ∙ w`. Then there is a valuation ring `R` of `K` such that `Ψ` kills the
 principal units `1 + 𝔪_R` and maps the units `Rˣ` into `Λ ∙ w`. -/
@@ -209,7 +210,8 @@ theorem exists_valuationSubring_of_isAlternating (h2 : (2 : Λ) ≠ 0) (hkey : K
   obtain ⟨R, h1, hU⟩ := exists_valuationSubring_of_forall_isNonrigid_mem_span h2 Ψ w hw
   exact ⟨R, h1, w, hU⟩
 
-/-- (L4) of the valuation-or-derivation theorem (R9 §2.2): a non-rigid element is a unit of every
+/-- (L4) of the valuation-or-derivation theorem (`notes/valuation-derivation.md` §3): a non-rigid
+element is a unit of every
 valuation ring `R` such that `Ψ` kills the principal units `1 + 𝔪_R`. -/
 theorem IsNonrigid.mem_unitGroup {Ψ : Additive Kˣ →+ V} {x : Kˣ} (hx : IsNonrigid Ψ x)
     (R : ValuationSubring K) (h1 : ∀ u ∈ R.principalUnitGroup, Ψ (.ofMul u) = 0) :

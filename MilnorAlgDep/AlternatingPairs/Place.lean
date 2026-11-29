@@ -11,14 +11,13 @@ import Mathlib.Tactic.Ring
 /-!
 # The place of an alternating map with two transverse non-rigid elements
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
-A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes the ring part of case (II) (notes R9,
-§2.3–2.5): if `Δ : Kˣ → Ω` is alternating, `2 ≠ 0` in `E`, and there are two non-rigid elements
-with linearly independent values, then the multiplier of `Δ` is a place: there are a valuation
-ring `R` of `K` and a ring homomorphism `τ : R →+* E` with kernel the maximal ideal, such that
-`Δ` kills `1 + 𝔪_R` and `(τ x - 1) • Δ (1 - x) = τ x • Δ x` for `x ∈ R`
-(`exists_ringHom_of_isAlternating`).
+This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of A. Topaz,
+*Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint Theorem A),
+**not** to the blueprint. It formalizes the ring part of case (II) (`notes/valuation-derivation.md`
+§4–§6): if `Δ : Kˣ → Ω` is alternating, `2 ≠ 0` in `E`, and there are two non-rigid elements with
+linearly independent values, then the multiplier of `Δ` is a place: there are a valuation ring `R`
+of `K` and a ring homomorphism `τ : R →+* E` with kernel the maximal ideal, such that `Δ` kills
+`1 + 𝔪_R` and `(τ x - 1) • Δ (1 - x) = τ x • Δ x` for `x ∈ R` (`exists_ringHom_of_isAlternating`).
 
 ## The proof
 
@@ -30,7 +29,8 @@ equalities of points are cross-multiplied (`a * d = b * c` for `[a : b] = [c : d
 * `P x = μ x`, `Q x = μ x - 1` if `Δ x ≠ 0` (so `[P x : Q x] = t x`);
 * `[P c : Q c] = t (c z₁) / t z₁` if `Δ c = 0`.
 
-The steps of R9 §2.3–2.5, each as a polynomial identity:
+The steps of §4–§6 of the notes, each as a polynomial identity (see §11 there for the Lean
+route):
 
 * (P3) `exists_N_notMem_span`: some `z ∈ N` avoids three given lines (the four lines
   `E Δ z₁, E Δ z₂, E (Δ z₁ ± Δ z₂)` are distinct because `2 ≠ 0`).
@@ -105,8 +105,9 @@ lemma transverse_z₁_z₂ : D.Transverse D.z₁ D.z₂ := D.linearIndependent
 
 /-! ### (P3) -/
 
-/-- (P3) of R9 §2.3: for any three vectors `vᵢ` there is `z ∈ N` with `Δ z ∉ E ∙ vᵢ`. The
-candidates are `z₁, z₂, z₁ z₂, z₁ / z₂`, whose values lie on four distinct lines (`2 ≠ 0`). -/
+/-- (P3) of `notes/valuation-derivation.md`: for any three vectors `vᵢ` there is `z ∈ N` with
+`Δ z ∉ E ∙ vᵢ`. The candidates are `z₁, z₂, z₁ z₂, z₁ / z₂`, whose values lie on four distinct lines
+(`2 ≠ 0`). -/
 theorem exists_N_notMem_span (v₁ v₂ v₃ : Ω) :
     ∃ z, D.N z ∧ D.Δ z ∉ E ∙ v₁ ∧ D.Δ z ∉ E ∙ v₂ ∧ D.Δ z ∉ E ∙ v₃ := by
   have hT := D.transverse_z₁_z₂
@@ -168,13 +169,14 @@ theorem exists_N_transverse (hy : D.Δ y ≠ 0) (hz : D.Δ z ≠ 0) :
 /-! ### The pair `(P, Q)` -/
 
 open Classical in
-/-- First homogeneous coordinate of the place `τ x` (R9 §2.3): `P x = μ x` if `Δ x ≠ 0`, and
-`[P c : Q c] = t (c z₁) / t z₁` if `Δ c = 0`. -/
+/-- First homogeneous coordinate of the place `τ x` (`notes/valuation-derivation.md` §11):
+`P x = μ x` if `Δ x ≠ 0`, and `[P c : Q c] = t (c z₁) / t z₁` if `Δ c = 0`. -/
 noncomputable def P (x : K) : E :=
   if D.Δ x = 0 then D.μ (x * D.z₁) * (D.μ D.z₁ - 1) else D.μ x
 
 open Classical in
-/-- Second homogeneous coordinate of the place `τ x` (R9 §2.3): `Q x = μ x - 1` if `Δ x ≠ 0`,
+/-- Second homogeneous coordinate of the place `τ x` (`notes/valuation-derivation.md` §11):
+`Q x = μ x - 1` if `Δ x ≠ 0`,
 and `[P c : Q c] = t (c z₁) / t z₁` if `Δ c = 0`. -/
 noncomputable def Q (x : K) : E :=
   if D.Δ x = 0 then (D.μ (x * D.z₁) - 1) * D.μ D.z₁ else D.μ x - 1
@@ -250,7 +252,7 @@ lemma cross_of_Δ_eq_zero_aux (hc0 : c ≠ 0) (hc : D.Δ c = 0) {z' : K}
     (by linear_combination -e₁) (by linear_combination e₂) (ne_zero_or_sub_one_ne_zero _)
   linear_combination this
 
-/-- (∗) of R9 §2.3 for `Δ c = 0`: `t (c z) = τ c · t z` for `z ∈ N`, i.e.
+/-- (∗) of `notes/valuation-derivation.md` for `Δ c = 0`: `t (c z) = τ c · t z` for `z ∈ N`, i.e.
 `[μ (c z) : μ (c z) - 1] = [P c μ z : Q c (μ z - 1)]`. The definition of `τ c` does not depend on
 the choice of `z₁`. -/
 theorem μ_cross_of_Δ_eq_zero (hc0 : c ≠ 0) (hc : D.Δ c = 0) (hz : D.N z) :
@@ -279,8 +281,8 @@ lemma Δ_mul_ne_zero_of_notMem_span (hx : x ≠ 0) (hz : D.Δ z ∉ E ∙ D.Δ x
   rw [eq_neg_of_add_eq_zero_right h]
   exact neg_mem (mem_span_singleton_self _)
 
-/-- (∗) of R9 §2.3: for `x ≠ 0` and `z ∈ N` with `Δ z ∉ E Δ x`: `Δ (x z) ≠ 0` and
-`t (x z) = τ x · t z`. -/
+/-- (∗) of `notes/valuation-derivation.md`: for `x ≠ 0` and `z ∈ N` with `Δ z ∉ E Δ x`:
+`Δ (x z) ≠ 0` and `t (x z) = τ x · t z`. -/
 theorem μ_cross (hx0 : x ≠ 0) (hz : D.N z) (hzx : D.Δ z ∉ E ∙ D.Δ x) :
     D.Δ (x * z) ≠ 0 ∧
       D.μ (x * z) * (D.Q x * (D.μ z - 1)) = (D.μ (x * z) - 1) * (D.P x * D.μ z) := by
@@ -298,7 +300,7 @@ theorem μ_cross' (hx0 : x ≠ 0) (hx : D.Δ x = 0) (hz : D.N z) :
 
 /-! ### (L3′) -/
 
-/-- (L3′) of R9 §2.3: `τ c = 1` if `Δ c = 0` and `Δ (1 - c) ≠ 0`. -/
+/-- (L3′) of `notes/valuation-derivation.md`: `τ c = 1` if `Δ c = 0` and `Δ (1 - c) ≠ 0`. -/
 theorem P_eq_Q (hc0 : c ≠ 0) (hc : D.Δ c = 0) (h1c : D.Δ (1 - c) ≠ 0) : D.P c = D.Q c := by
   obtain ⟨z, hz, hz1, -, -⟩ := D.exists_N_notMem_span (D.Δ (1 - c)) 0 0
   have hT : D.Transverse (1 - c) z := (D.transverse_iff).2 ⟨h1c, hz1⟩
@@ -316,7 +318,7 @@ lemma P_ne_zero_of (hc0 : c ≠ 0) (hc : D.Δ c = 0) (h1c : D.Δ (1 - c) ≠ 0) 
 
 /-! ### (M1) and (M1′) -/
 
-/-- (M1) of R9 §2.3: `τ (x y) = τ x τ y` whenever `τ y ∈ Eˣ`. -/
+/-- (M1) of `notes/valuation-derivation.md`: `τ (x y) = τ x τ y` whenever `τ y ∈ Eˣ`. -/
 theorem cross_mul (hx0 : x ≠ 0) (hy : D.P y ≠ 0) (hy' : D.Q y ≠ 0) :
     D.P (x * y) * (D.Q x * D.Q y) = D.Q (x * y) * (D.P x * D.P y) := by
   have hy0 := D.ne_zero_of_P_ne_zero hy
@@ -352,7 +354,7 @@ theorem cross_mul (hx0 : x ≠ 0) (hy : D.P y ≠ 0) (hy' : D.Q y ≠ 0) :
     rw [D.P_of_Δ_ne_zero hxy, D.Q_of_Δ_ne_zero hxy]
     exact e
 
-/-- Elements `y` with `τ y ∈ Eˣ` (R9 §2.3: the subgroup `G`). -/
+/-- Elements `y` with `τ y ∈ Eˣ` (`notes/valuation-derivation.md` §4: the subgroup `G`). -/
 def G (x : K) : Prop := D.P x ≠ 0 ∧ D.Q x ≠ 0
 
 variable {D}
@@ -405,7 +407,7 @@ lemma G.mul (hx : D.G x) (hy : D.G y) : D.G (x * y) :=
 
 variable (D)
 
-/-- (M1′) of R9 §2.3: `τ (1 / y) = 1 / τ y`. -/
+/-- (M1′) of `notes/valuation-derivation.md`: `τ (1 / y) = 1 / τ y`. -/
 theorem cross_inv (hy0 : y ≠ 0) : D.P y⁻¹ * D.P y = D.Q y⁻¹ * D.Q y := by
   by_cases hy : D.Δ y ≠ 0
   · have hinv := D.Δ_inv_ne_zero hy
@@ -498,9 +500,9 @@ lemma neg_one_G : D.G (-1) := by
 
 /-! ### `τ (-1) = -1` and (B) -/
 
-/-- (B) of R9 §2.4, case (iv), before `τ (-1) = -1` is known: for transverse `a, b` with
-`μ a ≠ 0` and `b ∈ N`, `t (a + b) = t b - τ (-1) · t a`. The proof uses `a + b = b (1 - r)`,
-`r = -a / b`, `t r = τ (-1) t a / t b`. -/
+/-- (B) of `notes/valuation-derivation.md`, case (iv), before `τ (-1) = -1` is known: for transverse
+`a, b` with `μ a ≠ 0` and `b ∈ N`, `t (a + b) = t b - τ (-1) · t a`. The proof uses
+`a + b = b (1 - r)`, `r = -a / b`, `t r = τ (-1) t a / t b`. -/
 theorem cross_add_aux (ha0 : D.μ a ≠ 0) (hb : D.N b) (h : D.Transverse a b) :
     D.μ (a + b) * ((D.μ b - 1) * D.Q (-1) * (D.μ a - 1)) =
       (D.μ (a + b) - 1) * (D.μ b * D.Q (-1) * (D.μ a - 1) - D.P (-1) * D.μ a * (D.μ b - 1)) := by
@@ -562,7 +564,7 @@ lemma neg_one_add_mul_sub_eq_zero (hx : D.N x) (hy : D.N y) (h : D.Transverse x 
     mul_ne_zero (mul_ne_zero hy.μ_sub_one_ne_zero D.neg_one_G.2) hx.μ_sub_one_ne_zero
   exact mul_left_cancel₀ hne (by linear_combination this)
 
-/-- R9 §2.4 (B): `τ (-1) = -1`. -/
+/-- (B) of `notes/valuation-derivation.md`: `τ (-1) = -1`. -/
 theorem P_neg_one : D.P (-1) = -D.Q (-1) := by
   by_contra hne
   have he : D.P (-1) + D.Q (-1) ≠ 0 := fun h ↦ hne (by linear_combination h)
@@ -595,7 +597,7 @@ lemma μ_mul_neg_one_eq_one_iff (hy : D.Δ y ≠ 0) : D.μ (y * -1) = 1 ↔ D.μ
 
 variable {D}
 
-/-- R9 §2.4 (B), case (i): if `t a = t b = 0` then `t (a + b) = 0`. -/
+/-- (B) of `notes/valuation-derivation.md`, case (i): if `t a = t b = 0` then `t (a + b) = 0`. -/
 lemma μ_add_eq_zero (h : D.Transverse a b) (ha : D.μ a = 0) (hb : D.μ b = 0) :
     D.μ (a + b) = 0 := by
   have hΔa := h.Δ_ne_zero_left
@@ -652,7 +654,7 @@ lemma μ_add_eq_zero (h : D.Transverse a b) (ha : D.μ a = 0) (hb : D.μ b = 0) 
     · rw [D.Δ_mul _ _ h0 hc0, hΔ1q, hΔc, add_zero]
   exact (D.μ_eq_zero_iff h.Δ_add_ne_zero).2 hΔ1ab
 
-/-- R9 §2.4 (B), case (ii): if `t b = 0 ≠ t a` then `t (a + b) = t a`. -/
+/-- (B) of `notes/valuation-derivation.md`, case (ii): if `t b = 0 ≠ t a` then `t (a + b) = t a`. -/
 lemma μ_add_cross_of_μ_eq_zero (h : D.Transverse a b) (ha : D.μ a ≠ 0) (hb : D.μ b = 0) :
     D.μ (a + b) * (D.μ a - 1) = (D.μ (a + b) - 1) * D.μ a := by
   have hΔa := h.Δ_ne_zero_left
@@ -691,8 +693,9 @@ lemma μ_add_cross_of_μ_eq_zero (h : D.Transverse a b) (ha : D.μ a ≠ 0) (hb 
 
 variable (D)
 
-/-- R9 §2.4 (B): for transverse `a, b`, not both with `t = ∞`, `t (a + b) = t a + t b` in
-`ℙ¹(E)`, i.e. `[μ (a + b) : μ (a + b) - 1] = [μ a (μ b - 1) + μ b (μ a - 1) : (μ a - 1)(μ b - 1)]`.
+/-- (B) of `notes/valuation-derivation.md`: for transverse `a, b`, not both with `t = ∞`,
+`t (a + b) = t a + t b` in `ℙ¹(E)`, i.e.
+`[μ (a + b) : μ (a + b) - 1] = [μ a (μ b - 1) + μ b (μ a - 1) : (μ a - 1)(μ b - 1)]`.
 (`Δ (a + b) ≠ 0` is `AltData.Transverse.Δ_add_ne_zero`.) -/
 theorem cross_add (h : D.Transverse a b) (h1 : D.μ a ≠ 1 ∨ D.μ b ≠ 1) :
     D.μ (a + b) * ((D.μ a - 1) * (D.μ b - 1)) =
@@ -720,8 +723,8 @@ theorem cross_add (h : D.Transverse a b) (h1 : D.μ a ≠ 1 ∨ D.μ b ≠ 1) :
     rw [D.P_neg_one] at e
     exact mul_left_cancel₀ hQ (by linear_combination e)
 
-/-- R9 §2.4 (B) for finite values: if `t a, t b ≠ ∞` for transverse `a, b`, then
-`t (a + b) ≠ ∞` and `t (a + b) = t a + t b`. -/
+/-- (B) of `notes/valuation-derivation.md` for finite values: if `t a, t b ≠ ∞` for transverse
+`a, b`, then `t (a + b) ≠ ∞` and `t (a + b) = t a + t b`. -/
 theorem t_add (h : D.Transverse a b) (ha : D.μ a ≠ 1) (hb : D.μ b ≠ 1) :
     D.μ (a + b) ≠ 1 ∧ D.t (a + b) = D.t a + D.t b := by
   have ha' : D.μ a - 1 ≠ 0 := sub_ne_zero.2 ha
@@ -733,9 +736,10 @@ theorem t_add (h : D.Transverse a b) (ha : D.μ a ≠ 1) (hb : D.μ b ≠ 1) :
 
 /-! ### (A): `τ (1 - x) = 1 - τ x` -/
 
-/-- R9 §2.4 (A), the case `Δ x = Δ (1 - x) = 0`, half of it: if `τ (1 - x) ≠ ∞` then
-`τ x ≠ ∞` and `τ x + τ (1 - x) = 1`. With `z = z₁`, `z' = z₂`, `w = (1 - x) z + z'`, compare
-`t (z + z') = t z + t z'` with `t (x z + w) = τ x t z + τ (1 - x) t z + t z'`. -/
+/-- (A) of `notes/valuation-derivation.md`, the case `Δ x = Δ (1 - x) = 0`, half of it: if
+`τ (1 - x) ≠ ∞` then `τ x ≠ ∞` and `τ x + τ (1 - x) = 1`. With `z = z₁`, `z' = z₂`,
+`w = (1 - x) z + z'`, compare `t (z + z') = t z + t z'` with
+`t (x z + w) = τ x t z + τ (1 - x) t z + t z'`. -/
 theorem one_sub_aux (hx0 : x ≠ 0) (hx1 : x ≠ 1) (hx : D.Δ x = 0) (h1x : D.Δ (1 - x) = 0)
     (hQ : D.Q (1 - x) ≠ 0) :
     D.Q x ≠ 0 ∧ D.P x * D.Q (1 - x) + D.P (1 - x) * D.Q x = D.Q x * D.Q (1 - x) := by
@@ -799,7 +803,7 @@ theorem one_sub_aux (hx0 : x ≠ 0) (hx1 : x ≠ 1) (hx : D.Δ x = 0) (h1x : D.�
   field_simp at key
   linear_combination key
 
-/-- R9 §2.4 (A): `τ (1 - x) = 1 - τ x` in `ℙ¹(E)` for `x ≠ 0, 1`, i.e.
+/-- (A) of `notes/valuation-derivation.md`: `τ (1 - x) = 1 - τ x` in `ℙ¹(E)` for `x ≠ 0, 1`, i.e.
 `[P (1 - x) : Q (1 - x)] = [Q x - P x : Q x]`. -/
 theorem cross_one_sub (hx0 : x ≠ 0) (hx1 : x ≠ 1) :
     D.P (1 - x) * D.Q x = D.Q (1 - x) * (D.Q x - D.P x) := by
@@ -845,7 +849,7 @@ lemma G.neg (h : D.G x) : D.G (-x) := by
   rw [← mul_neg_one]
   exact h.mul D.neg_one_G
 
-/-- (R1) of R9 §2.5: if `τ x = 0` (and `x ≠ 0`) then `τ (1 - x) = 1`. -/
+/-- (R1) of `notes/valuation-derivation.md`: if `τ x = 0` (and `x ≠ 0`) then `τ (1 - x) = 1`. -/
 lemma one_sub_of_P_eq_zero (hx0 : x ≠ 0) (hx : D.P x = 0) :
     D.P (1 - x) = D.Q (1 - x) ∧ D.Q (1 - x) ≠ 0 := by
   have hx1 : x ≠ 1 := by
@@ -881,7 +885,7 @@ variable (D) in
 lemma τFun_neg_one : D.τFun (-1) = -1 := by
   rw [τFun, D.P_neg_one, neg_div, div_self D.neg_one_G.2]
 
-/-- (R2) of R9 §2.5: `𝔪 = {x | τ x = 0}` is closed under addition. -/
+/-- (R2) of `notes/valuation-derivation.md`: `𝔪 = {x | τ x = 0}` is closed under addition. -/
 lemma P_add_eq_zero (hx : D.P x = 0) (hy : D.P y = 0) : D.P (x + y) = 0 := by
   rcases eq_or_ne x 0 with rfl | hx0
   · simpa using hy
@@ -912,7 +916,8 @@ lemma P_add_eq_zero (hx : D.P x = 0) (hy : D.P y = 0) : D.P (x + y) = 0 := by
   have := mul_left_cancel₀ hG₃.2 e₅
   linear_combination this
 
-/-- (R3) of R9 §2.5, first half: `τ (g + m) = τ g` for `τ g ∈ Eˣ`, `τ m = 0`. -/
+/-- (R3) of `notes/valuation-derivation.md`, first half: `τ (g + m) = τ g` for `τ g ∈ Eˣ`,
+`τ m = 0`. -/
 lemma G.add_of_P_eq_zero (hg : D.G x) (hm : D.P y = 0) :
     D.G (x + y) ∧ D.τFun (x + y) = D.τFun x := by
   rcases eq_or_ne y 0 with rfl | hm0
@@ -930,7 +935,8 @@ lemma G.add_of_P_eq_zero (hg : D.G x) (hm : D.P y = 0) :
   refine ⟨key ▸ hG₁.mul hg, ?_⟩
   rw [key, hg.τFun_mul hQ₁, τFun, e₁, div_self hQ₁, one_mul]
 
-/-- (R3) of R9 §2.5, second half: `τ (g + g') = τ g + τ g'` for `τ g, τ g' ∈ Eˣ`. -/
+/-- (R3) of `notes/valuation-derivation.md`, second half: `τ (g + g') = τ g + τ g'` for
+`τ g, τ g' ∈ Eˣ`. -/
 lemma G.add_G (hg : D.G x) (hg' : D.G y) :
     D.Q (x + y) ≠ 0 ∧ D.τFun (x + y) = D.τFun x + D.τFun y := by
   have hg0 := hg.ne_zero
@@ -984,7 +990,7 @@ lemma Q_add_ne_zero (hx : D.Q x ≠ 0) (hy : D.Q y ≠ 0) :
     rw [h₂, show D.τFun y = 0 by simp [τFun, hPy], add_zero]
   · exact G.add_G ⟨hPx, hx⟩ ⟨hPy, hy⟩
 
-/-- (R4) of R9 §2.5 (= (M2) of R8): `𝔪 · 𝔪 ⊆ 𝔪`. -/
+/-- (R4) of `notes/valuation-derivation.md`: `𝔪 · 𝔪 ⊆ 𝔪`. -/
 lemma P_mul_eq_zero (hx : D.P x = 0) (hy : D.P y = 0) : D.P (x * y) = 0 := by
   rcases eq_or_ne x 0 with rfl | hx0
   · simp
@@ -1030,7 +1036,8 @@ lemma Q_inv_ne_zero_of_Q_eq_zero (hx : D.Q x = 0) : D.Q x⁻¹ ≠ 0 := by
 
 variable (D)
 
-/-- (R5) of R9 §2.5: the valuation ring `R = {x | τ x ≠ ∞} = {x | Q x ≠ 0}`. -/
+/-- (R5) of `notes/valuation-derivation.md`: the valuation ring `R = {x | τ x ≠ ∞} = {x | Q x ≠ 0}`.
+-/
 noncomputable def valuationSubring : ValuationSubring K where
   carrier := {x | D.Q x ≠ 0}
   mul_mem' hx hy := (Q_mul_ne_zero hx hy).1
@@ -1045,7 +1052,7 @@ noncomputable def valuationSubring : ValuationSubring K where
 
 lemma mem_valuationSubring : x ∈ D.valuationSubring ↔ D.Q x ≠ 0 := Iff.rfl
 
-/-- (R5) of R9 §2.5: the place `τ : R →+* E`, `τ x = P x / Q x`. -/
+/-- (R5) of `notes/valuation-derivation.md`: the place `τ : R →+* E`, `τ x = P x / Q x`. -/
 noncomputable def τ : D.valuationSubring →+* E where
   toFun x := D.τFun x
   map_one' := by
@@ -1094,7 +1101,7 @@ lemma mem_principalUnitGroup_iff (u : Kˣ) :
   rw [ValuationSubring.mem_principalUnitGroup_iff, ← ValuationSubring.mem_nonunits_iff,
     mem_nonunits_iff]
 
-/-- (R6) of R9 §2.5: `Δ` kills the principal units `1 + 𝔪_R`. -/
+/-- (R6) of `notes/valuation-derivation.md`: `Δ` kills the principal units `1 + 𝔪_R`. -/
 theorem Δ_eq_zero_of_mem_principalUnitGroup {u : Kˣ}
     (hu : u ∈ D.valuationSubring.principalUnitGroup) : D.Δ u = 0 := by
   rw [mem_principalUnitGroup_iff] at hu
@@ -1114,8 +1121,8 @@ theorem Δ_eq_zero_of_mem_principalUnitGroup {u : Kˣ}
     rw [hux]
     exact (D.μ_eq_zero_iff hΔx).1 hx
 
-/-- (R7) of R9 §2.5: the multiplier relation `(τ x - 1) • Δ (1 - x) = τ x • Δ x` on `R`, i.e.
-`μ x = τ x / (τ x - 1)` whenever `Δ x ≠ 0`. -/
+/-- (R7) of `notes/valuation-derivation.md`: the multiplier relation
+`(τ x - 1) • Δ (1 - x) = τ x • Δ x` on `R`, i.e. `μ x = τ x / (τ x - 1)` whenever `Δ x ≠ 0`. -/
 theorem τ_sub_one_smul (x : D.valuationSubring) :
     (D.τ x - 1) • D.Δ (1 - (x : K)) = D.τ x • D.Δ x := by
   have hQ : D.Q x ≠ 0 := x.property
@@ -1144,13 +1151,13 @@ images are linearly independent. -/
 def TransverseNonrigid (E : Type*) [Field E] [Module E Ω] (Δ : Additive Kˣ →+ Ω) : Prop :=
   ∃ x y : Kˣ, IsNonrigid Δ x ∧ IsNonrigid Δ y ∧ LinearIndependent E ![Δ (.ofMul x), Δ (.ofMul y)]
 
-/-- **The valuation-or-derivation theorem, case (II), ring part** (R9 §2.3–2.5; generalizes
-Theorem 3.1 of arXiv:2211.14665, where the Key Claim excludes this case, and the abstract Step B
-of Blueprint Theorem A, Proposition 6.9 (`StepBData.exists_ringHom`), without its hypotheses (H1)
-and (H3)): let `E` be a field with `2 ≠ 0` and `Δ : Kˣ → Ω` a homomorphism into an `E`-vector
-space such that `Δ x`, `Δ (1 - x)` are linearly dependent for all `x`, and suppose two non-rigid
-elements have linearly independent images. Then there are a valuation ring `R` of `K` and a ring
-homomorphism `τ : R →+* E` whose kernel is the maximal ideal of `R`, such that `Δ` kills the
+/-- **The valuation-or-derivation theorem, case (II), ring part** (`notes/valuation-derivation.md`
+§4–§6; generalizes Theorem 3.1 of arXiv:2211.14665, where the Key Claim excludes this case, and the
+abstract Step B of Blueprint Theorem A, Proposition 6.9 (`StepBData.exists_ringHom`), without its
+hypotheses (H1) and (H3)): let `E` be a field with `2 ≠ 0` and `Δ : Kˣ → Ω` a homomorphism into an
+`E`-vector space such that `Δ x`, `Δ (1 - x)` are linearly dependent for all `x`, and suppose two
+non-rigid elements have linearly independent images. Then there are a valuation ring `R` of `K` and
+a ring homomorphism `τ : R →+* E` whose kernel is the maximal ideal of `R`, such that `Δ` kills the
 principal units `1 + 𝔪_R`, the multiplier relation `(τ x - 1) • Δ (1 - x) = τ x • Δ x` holds for
 every `x ∈ R` (with `Δ 0 = 0`), and `Δ (Rˣ)` contains two linearly independent vectors. -/
 theorem exists_ringHom_of_isAlternating (h2 : (2 : E) ≠ 0) {Δ : Additive Kˣ →+ Ω}

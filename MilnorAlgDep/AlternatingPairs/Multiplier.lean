@@ -9,11 +9,11 @@ import Mathlib.Tactic.Ring
 /-!
 # The multiplier of an alternating map
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
-A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes the lemmas (L0)–(L3) of the proof (notes R9,
-§2.2), valid for every alternating homomorphism `Δ : Kˣ → Ω` into a vector space over an
-arbitrary field `E`.
+This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of A. Topaz,
+*Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint Theorem A),
+**not** to the blueprint. It formalizes the lemmas (L0)–(L3) of the proof
+(`notes/valuation-derivation.md` §3), valid for every alternating homomorphism `Δ : Kˣ → Ω` into a
+vector space over an arbitrary field `E`.
 
 Let `Δ : K → Ω` be multiplicative on `Kˣ`, with `Δ 0 = 0`, `Δ (-1) = 0`, and `Δ (1 - x)`
 proportional to `Δ x` whenever `Δ x ≠ 0` (`AltData`; `AltData.ofIsAlternating` builds it from an
@@ -107,8 +107,8 @@ lemma exists_smul_eq_Δ_one_sub (h : D.Δ x ≠ 0) : ∃ c : E, c • D.Δ x = D
   mem_span_singleton.1 (D.Δ_one_sub_mem_span x h)
 
 open Classical in
-/-- The *multiplier* of `Δ` (R9 §2.2): for `Δ x ≠ 0`, `μ x` is the unique scalar with
-`Δ (1 - x) = μ x • Δ x`; `μ x = 0` if `Δ x = 0`. -/
+/-- The *multiplier* of `Δ` (`notes/valuation-derivation.md` §0): for `Δ x ≠ 0`, `μ x` is the unique
+scalar with `Δ (1 - x) = μ x • Δ x`; `μ x = 0` if `Δ x = 0`. -/
 noncomputable def μ (x : K) : E :=
   if h : D.Δ x = 0 then 0 else (D.exists_smul_eq_Δ_one_sub h).choose
 
@@ -134,7 +134,7 @@ lemma μ_eq_one_iff (h : D.Δ x ≠ 0) : D.μ x = 1 ↔ D.Δ (1 - x) = D.Δ x :=
   · intro h1
     exact (smul_left_inj h).1 (h1.trans (one_smul E _).symm)
 
-/-- (L1) of R9 §2.2: `μ (1 - x) = 1 / μ x` if `Δ x ≠ 0` and `μ x ≠ 0`. -/
+/-- (L1) of `notes/valuation-derivation.md`: `μ (1 - x) = 1 / μ x` if `Δ x ≠ 0` and `μ x ≠ 0`. -/
 theorem μ_one_sub (h : D.Δ x ≠ 0) (h0 : D.μ x ≠ 0) : D.μ (1 - x) = (D.μ x)⁻¹ := by
   have h' : D.Δ (1 - x) ≠ 0 := fun h' ↦ h0 ((D.μ_eq_zero_iff h).2 h')
   have key : D.Δ x = (D.μ (1 - x) * D.μ x) • D.Δ x := by
@@ -143,7 +143,7 @@ theorem μ_one_sub (h : D.Δ x ≠ 0) (h0 : D.μ x ≠ 0) : D.μ (1 - x) = (D.μ
   have : D.μ (1 - x) * D.μ x = 1 := (smul_left_inj h).1 (key.symm.trans (one_smul E _).symm)
   exact eq_inv_of_mul_eq_one_left this
 
-/-- (L1) of R9 §2.2: `μ (1 / x) = 1 - μ x` if `Δ x ≠ 0`. -/
+/-- (L1) of `notes/valuation-derivation.md`: `μ (1 / x) = 1 - μ x` if `Δ x ≠ 0`. -/
 theorem μ_inv (h : D.Δ x ≠ 0) : D.μ x⁻¹ = 1 - D.μ x := by
   have hx0 := D.ne_zero_of_Δ_ne_zero h
   have h1x := D.one_sub_ne_zero_of_Δ_ne_zero h
@@ -246,8 +246,9 @@ lemma Transverse.inv_right (h : D.Transverse x y) : D.Transverse x y⁻¹ :=
 
 /-! ### Two variables: (L2) -/
 
-/-- (L2) of R9 §2.2: for transverse `x, y`, `μ (x y) (μ x + μ y - 1) = μ x μ y`. (In terms of
-`t = [μ : μ - 1]` this is `t (x y) = t x t y` whenever the product is defined.)
+/-- (L2) of `notes/valuation-derivation.md`: for transverse `x, y`,
+`μ (x y) (μ x + μ y - 1) = μ x μ y`. (In terms of `t = [μ : μ - 1]` this is `t (x y) = t x t y`
+whenever the product is defined.)
 
 The proof uses `1 - x y = (1 - x) (1 - u)` with `u = x (1 - y) / (x - 1)`. -/
 theorem Transverse.μ_mul (h : D.Transverse x y) :
@@ -286,8 +287,9 @@ theorem Transverse.μ_mul (h : D.Transverse x y) :
   obtain ⟨e₁, e₂⟩ := h.smul_add_smul_inj hΔ
   linear_combination D.μ y * e₁ + (D.μ x - 1) * e₂
 
-/-- (L2) of R9 §2.2, cross-multiplied: `t (x y) = t x t y` for transverse `x, y`, where
-`t = [μ : μ - 1]`, in the form `μ (x y) (μ x - 1) (μ y - 1) = (μ (x y) - 1) μ x μ y`. -/
+/-- (L2) of `notes/valuation-derivation.md`, cross-multiplied: `t (x y) = t x t y` for transverse
+`x, y`, where `t = [μ : μ - 1]`, in the form `μ (x y) (μ x - 1) (μ y - 1) = (μ (x y) - 1) μ x μ y`.
+-/
 theorem Transverse.μ_mul_cross (h : D.Transverse x y) :
     D.μ (x * y) * ((D.μ x - 1) * (D.μ y - 1)) = (D.μ (x * y) - 1) * (D.μ x * D.μ y) := by
   linear_combination -h.μ_mul
@@ -295,8 +297,9 @@ theorem Transverse.μ_mul_cross (h : D.Transverse x y) :
 /-! ### (L3) -/
 
 variable (D) in
-/-- (L3) of R9 §2.2: if `Δ c = 0` and `Δ (1 - c)`, `Δ z` are linearly independent, then
-`μ (c z) = μ z`. The proof uses `1 - c z = (1 - z) (1 + q)` with `q = z (1 - c) / (1 - z)`. -/
+/-- (L3) of `notes/valuation-derivation.md`: if `Δ c = 0` and `Δ (1 - c)`, `Δ z` are linearly
+independent, then `μ (c z) = μ z`. The proof uses `1 - c z = (1 - z) (1 + q)` with
+`q = z (1 - c) / (1 - z)`. -/
 theorem μ_mul_of_Δ_eq_zero (hc0 : c ≠ 0) (hc : D.Δ c = 0) (h : D.Transverse (1 - c) z) :
     D.μ (c * z) = D.μ z := by
   have hz := h.Δ_ne_zero_right
@@ -382,8 +385,8 @@ noncomputable def t (x : K) : E := D.μ x / (D.μ x - 1)
 
 /-! ### The set `N` and (L0) -/
 
-/-- The set `N` of R9 §2.3: `Δ x ≠ 0`, `Δ (1 - x) ≠ 0` and `Δ (1 - x) ≠ Δ x`; equivalently
-`Δ x ≠ 0` and `μ x ∉ {0, 1}` (`N_iff`), i.e. `t x ∈ Eˣ`. -/
+/-- The set `N` of `notes/valuation-derivation.md` §0: `Δ x ≠ 0`, `Δ (1 - x) ≠ 0` and
+`Δ (1 - x) ≠ Δ x`; equivalently `Δ x ≠ 0` and `μ x ∉ {0, 1}` (`N_iff`), i.e. `t x ∈ Eˣ`. -/
 def N (D : AltData K E Ω) (x : K) : Prop :=
   D.Δ x ≠ 0 ∧ D.Δ (1 - x) ≠ 0 ∧ D.Δ (1 - x) ≠ D.Δ x
 
@@ -451,8 +454,8 @@ noncomputable def ofIsAlternating (Ψ : Additive Kˣ →+ Ω) (hneg : Ψ (.ofMul
 lemma ofIsAlternating_Δ (Ψ : Additive Kˣ →+ Ω) (hneg : Ψ (.ofMul (-1)) = 0)
     (hΨ : IsAlternating E Ψ) : (ofIsAlternating Ψ hneg hΨ).Δ = toFun Ψ := rfl
 
-/-- (L0) of R9 §2.2: `x` is non-rigid iff `-x ∈ N`, i.e. `Δ x ≠ 0`, `μ (-x) ≠ 0` and
-`μ (-x) ≠ 1`. -/
+/-- (L0) of `notes/valuation-derivation.md`: `x` is non-rigid iff `-x ∈ N`, i.e. `Δ x ≠ 0`,
+`μ (-x) ≠ 0` and `μ (-x) ≠ 1`. -/
 theorem isNonrigid_iff (Ψ : Additive Kˣ →+ Ω) (hneg : Ψ (.ofMul (-1)) = 0)
     (hΨ : IsAlternating E Ψ) (x : Kˣ) :
     IsNonrigid Ψ x ↔ (ofIsAlternating Ψ hneg hΨ).N (-(x : K)) := by

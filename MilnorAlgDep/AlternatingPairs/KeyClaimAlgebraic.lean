@@ -10,8 +10,8 @@ import Mathlib.Tactic.Ring
 
 This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
 A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes notes R9, §4.2 and the first sentence of
-§4.7.
+Theorem A), **not** to the blueprint. It formalizes the criterion for the Key Claim in §10 of
+`notes/valuation-derivation.md` (the counterexample is `KeyClaimCounterexample.lean`).
 
 The derivation `δ` of a logarithmic derivation of a valuation `D` kills the maximal ideal, so it
 vanishes at every `x ∈ R` such that `τ x` is a simple root of a polynomial with integer
@@ -28,7 +28,7 @@ different proof) and is new for `ℚ̄`, `𝔽̄_ℓ`, number fields.
   polynomial with integer coefficients.
 * `ValDer.not_residualRankTwo_of_isAlgebraic`.
 * `keyClaim_iff_forall_not_residualRankTwo`: for `2 ≠ 0` in `Λ`, the Key Claim holds iff no
-  logarithmic derivation of a valuation with values in `Λ²` has residual rank `≥ 2` (R9 §4.7).
+  logarithmic derivation of a valuation with values in `Λ²` has residual rank `≥ 2`.
 * `keyClaim_of_isAlgebraic`, `exists_valuationSubring_of_isAlternating_of_isAlgebraic`: the Key
   Claim and the alternating pair theorem (map form) for coefficient fields with `2 ≠ 0` which are
   algebraic over their prime field.
@@ -142,7 +142,8 @@ theorem δ_eq_zero_of_aeval (x : D.R) {f : ℤ[X]} (hf : aeval (D.τ x) f = 0)
   have h' := (D.toTw.map_eq_zero_iff).1 h.symm
   exact (smul_eq_zero.1 h').resolve_left hf'
 
-/-- `δ x = 0` if `τ x` is algebraic over the prime field of `E` (R9 §4.2). -/
+/-- `δ x = 0` if `τ x` is algebraic over the prime field of `E`
+(`notes/valuation-derivation.md` §10). -/
 theorem δ_eq_zero_of_isAlgebraic (x : D.R) (h : IsAlgebraic (⊥ : Subfield E) (D.τ x)) :
     D.δ x = 0 := by
   obtain ⟨f, hf, hf'⟩ := exists_intPoly_aeval_eq_zero h
@@ -157,7 +158,7 @@ theorem dlog_eq_zero_of_isAlgebraic {u : Kˣ} (hu : u ∈ D.R.unitGroup)
   exact (smul_eq_zero.1 this).resolve_left (D.τ_ne_zero_of_mem_unitGroup hu)
 
 /-- If `E` is algebraic over its prime field, no logarithmic derivation of a valuation with
-values in an `E`-vector space has residual rank `≥ 2` (R9 §4.2). -/
+values in an `E`-vector space has residual rank `≥ 2` (`notes/valuation-derivation.md` §10). -/
 theorem not_residualRankTwo_of_isAlgebraic (hE : ∀ a : E, IsAlgebraic (⊥ : Subfield E) a) :
     ¬ D.ResidualRankTwo := by
   rintro ⟨x, hx, _, _, hlin⟩
@@ -167,22 +168,23 @@ end ValDer
 
 /-! ### The Key Claim -/
 
-/-- **When does the Key Claim hold?** (R9 §4.7, first part): for `2 ≠ 0` in `Λ`, the Key Claim
+/-- **When does the Key Claim hold?** (`notes/valuation-derivation.md` §10): for `2 ≠ 0` in `Λ`,
+the Key Claim
 `KeyClaim K Λ` holds iff no logarithmic derivation of a valuation of `K` with values in `Λ²` has
 residual rank `≥ 2`. -/
 theorem keyClaim_iff_forall_not_residualRankTwo {Λ : Type*} [Field Λ] (h2 : (2 : Λ) ≠ 0) :
     KeyClaim K Λ ↔ ∀ D : ValDer K Λ (Λ × Λ), ¬ D.ResidualRankTwo := by
   constructor
   · rintro hkey D ⟨x, hx, y, hy, hlin⟩
-    have hneg := map_neg_one_eq_zero h2 D.dlog
-    exact hkey D.dlog (D.isAlternating hneg) hneg x y
-      (D.isNonrigid_of_mem_unitGroup hneg hx (hlin.ne_zero 0))
-      (D.isNonrigid_of_mem_unitGroup hneg hy (by simpa using hlin.ne_zero 1)) hlin
+    exact hkey D.dlog D.isAlternating D.dlog_neg_one x y
+      (D.isNonrigid_of_mem_unitGroup hx (hlin.ne_zero 0))
+      (D.isNonrigid_of_mem_unitGroup hy (by simpa using hlin.ne_zero 1)) hlin
   · intro h ψ hψ _ x y hx hy hlin
     obtain ⟨D, -, hD⟩ := exists_valDer_of_isAlternating h2 hψ ⟨x, y, hx, hy, hlin⟩
     exact h D hD
 
-/-- **The Key Claim for coefficient fields algebraic over their prime field** (R9 §4.2): if
+/-- **The Key Claim for coefficient fields algebraic over their prime field**
+(`notes/valuation-derivation.md` §10): if
 `2 ≠ 0` in `Λ` and `Λ` is algebraic over its prime field (for instance `ℚ`, `𝔽_ℓ` with `ℓ` odd,
 a number field, `ℚ̄`, `𝔽̄_ℓ`), then `KeyClaim K Λ` holds. -/
 theorem keyClaim_of_isAlgebraic {Λ : Type*} [Field Λ] (h2 : (2 : Λ) ≠ 0)

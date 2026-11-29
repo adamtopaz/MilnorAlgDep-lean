@@ -6,6 +6,7 @@ public import MilnorAlgDep.AlternatingPairs.CharTwo
 public import MilnorAlgDep.AlternatingPairs.Collinear
 public import MilnorAlgDep.AlternatingPairs.KeyClaim
 public import MilnorAlgDep.AlternatingPairs.KeyClaimAlgebraic
+public import MilnorAlgDep.AlternatingPairs.KeyClaimCounterexample
 public import MilnorAlgDep.AlternatingPairs.Main
 public import MilnorAlgDep.AlternatingPairs.Multiplier
 public import MilnorAlgDep.AlternatingPairs.Place

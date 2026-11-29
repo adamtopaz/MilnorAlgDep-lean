@@ -11,7 +11,8 @@ import Mathlib.Tactic.Ring
 
 This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
 A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes notes R9, §3.3, case (II).
+Theorem A), **not** to the blueprint. It formalizes §9 (uniqueness in case (II)) of
+`notes/valuation-derivation.md`.
 
 ## Main results
 
@@ -43,7 +44,8 @@ lemma one_sub_τ_smul (x : D.R) :
   rw [D.δ_eq, D.δ_eq, map_sub, map_one, AddSubgroupClass.coe_sub, OneMemClass.coe_one] at h
   exact h
 
-/-- The place is recovered from the multiplier (R9 §3.3 (ii)): if `dlog x ≠ 0` for `x ∈ R`, then
+/-- The place is recovered from the multiplier (`notes/valuation-derivation.md` §9 (ii)): if
+`dlog x ≠ 0` for `x ∈ R`, then
 `τ x ≠ 1` and `dlog (1 - x) = (τ x / (τ x - 1)) • dlog x`. -/
 theorem τ_div_τ_sub_one_smul (x : D.R) (hx : toFun D.dlog (x : K) ≠ 0) :
     D.τ x ≠ 1 ∧ toFun D.dlog (1 - (x : K)) = (D.τ x / (D.τ x - 1)) • toFun D.dlog x := by
@@ -57,11 +59,12 @@ theorem τ_div_τ_sub_one_smul (x : D.R) (hx : toFun D.dlog (x : K) ≠ 0) :
   rw [div_eq_inv_mul, mul_smul, eq_inv_smul_iff₀ h1']
   linear_combination (norm := module) -h
 
-/-- Let `D` have residual rank `≥ 2` and `dlog (-1) = 0`, and let `R'` be a valuation ring whose
-principal units are killed by `dlog`. If `x ∈ 𝔪_{R'}` and `dlog x ≠ 0`, then `x ∈ 𝔪_R`. -/
-lemma mem_nonunits_of_mem_nonunits (hneg : D.dlog (.ofMul (-1)) = 0) (R' : ValuationSubring K)
+/-- Let `R'` be a valuation ring whose principal units are killed by `dlog`. If `x ∈ 𝔪_{R'}` and
+`dlog x ≠ 0`, then `x ∈ 𝔪_R` (`notes/valuation-derivation.md` §9 (i)). -/
+lemma mem_nonunits_of_mem_nonunits (R' : ValuationSubring K)
     (h' : ∀ u ∈ R'.principalUnitGroup, D.dlog (.ofMul u) = 0) {x : Kˣ}
     (hx : (x : K) ∈ R'.nonunits) (hdx : D.dlog (.ofMul x) ≠ 0) : (x : K) ∈ D.R.nonunits := by
+  have hneg := D.dlog_neg_one
   have hx' : R'.valuation (x : K) < 1 := (R'.mem_nonunits_iff).1 hx
   have h1x : (1 : K) - x ≠ 0 := by
     intro h
@@ -108,18 +111,18 @@ lemma mem_nonunits_of_mem_nonunits (hneg : D.dlog (.ofMul (-1)) = 0) (R' : Valua
     rw [hy', smul_zero, eq_comm, neg_eq_zero, toFun_coe] at h
     exact (smul_eq_zero.1 h).elim (D.τ_ne_zero_of_mem_unitGroup hxU) hdx
 
-/-- **Uniqueness in the valuation-or-derivation theorem, the valuation ring** (R9 §3.3 (i)): if
-`D` has residual rank `≥ 2` (and `dlog (-1) = 0`), then every valuation ring `R'` whose principal
-units are killed by `D.dlog` contains `D.R`. So `D.R` is the least such ring. -/
-theorem le_of_forall_principalUnitGroup (hneg : D.dlog (.ofMul (-1)) = 0)
-    (hD : D.ResidualRankTwo) (R' : ValuationSubring K)
+/-- **Uniqueness in the valuation-or-derivation theorem, the valuation ring**
+(`notes/valuation-derivation.md` §9 (i)): if `D` has residual rank `≥ 2`, then every valuation
+ring `R'` whose principal units are killed by `D.dlog` contains `D.R`. So `D.R` is the least such
+ring. -/
+theorem le_of_forall_principalUnitGroup (hD : D.ResidualRankTwo) (R' : ValuationSubring K)
     (h' : ∀ u ∈ R'.principalUnitGroup, D.dlog (.ofMul u) = 0) : D.R ≤ R' := by
   rw [← ValuationSubring.nonunits_le_nonunits]
   intro x hx
   obtain ⟨y, hyU, _, _, hlin⟩ := hD
   have hdy : D.dlog (.ofMul y) ≠ 0 := hlin.ne_zero 0
   have hyR' : y ∈ R'.unitGroup :=
-    (D.isNonrigid_of_mem_unitGroup hneg hyU hdy).mem_unitGroup R' h'
+    (D.isNonrigid_of_mem_unitGroup hyU hdy).mem_unitGroup R' h'
   rcases eq_or_ne x 0 with rfl | hx0
   · exact zero_mem _
   set xu : Kˣ := Units.mk0 x hx0
@@ -130,10 +133,10 @@ theorem le_of_forall_principalUnitGroup (hneg : D.dlog (.ofMul (-1)) = 0)
       exact (R'.mem_nonunits_iff).1 hx
     have hdxy : D.dlog (.ofMul (xu * y)) ≠ 0 := by
       rwa [ofMul_mul, map_add, hdx, zero_add]
-    have := (D.R.mem_nonunits_iff).1 (D.mem_nonunits_of_mem_nonunits hneg R' h' hxy hdxy)
+    have := (D.R.mem_nonunits_iff).1 (D.mem_nonunits_of_mem_nonunits R' h' hxy hdxy)
     rw [Units.val_mul, map_mul, (ValuationSubring.mem_unitGroup_iff _ _).1 hyU, mul_one] at this
     exact (D.R.mem_nonunits_iff).2 this
-  · exact D.mem_nonunits_of_mem_nonunits hneg R' h' hx hdx
+  · exact D.mem_nonunits_of_mem_nonunits R' h' hx hdx
 
 /-- The place is determined by `dlog`: if `D, D'` have the same valuation ring and the same
 `dlog`, and `D` has residual rank `≥ 2`, then `τ = τ'`. -/
@@ -166,17 +169,16 @@ theorem τ_eq_of_dlog_eq {D' : ValDer K E Ω} (hR : D.R = D'.R) (h : D.dlog = D'
     exact mul_right_cancel₀ (ey ▸ D.τ_ne_zero_of_mem_unitGroup hyU) e
   · exact key x hx hdx
 
-/-- **Uniqueness in the valuation-or-derivation theorem** (R9 §3.3 (ii)): a logarithmic
-derivation of a valuation of residual rank `≥ 2` (with `dlog (-1) = 0`) is determined by its
+/-- **Uniqueness in the valuation-or-derivation theorem** (`notes/valuation-derivation.md`
+§9 (ii)): a logarithmic derivation of a valuation of residual rank `≥ 2` is determined by its
 `dlog`: two such with the same `dlog` have the same valuation ring, the same place and the same
 derivation. -/
-theorem ext_of_dlog_eq {D D' : ValDer K E Ω} (hneg : D.dlog (.ofMul (-1)) = 0)
-    (h : D.dlog = D'.dlog) (hD : D.ResidualRankTwo) (hD' : D'.ResidualRankTwo) : D = D' := by
-  have hneg' : D'.dlog (.ofMul (-1)) = 0 := h ▸ hneg
+theorem ext_of_dlog_eq {D D' : ValDer K E Ω} (h : D.dlog = D'.dlog) (hD : D.ResidualRankTwo)
+    (hD' : D'.ResidualRankTwo) : D = D' := by
   have hR : D.R = D'.R := le_antisymm
-    (D.le_of_forall_principalUnitGroup hneg hD D'.R fun u hu ↦
+    (D.le_of_forall_principalUnitGroup hD D'.R fun u hu ↦
       h ▸ D'.dlog_eq_zero_of_mem_principalUnitGroup hu)
-    (D'.le_of_forall_principalUnitGroup hneg' hD' D.R fun u hu ↦
+    (D'.le_of_forall_principalUnitGroup hD' D.R fun u hu ↦
       h.symm ▸ D.dlog_eq_zero_of_mem_principalUnitGroup hu)
   have hτ := D.τ_eq_of_dlog_eq hR h hD
   obtain ⟨R, τ, hker, dlog, δ, hδ⟩ := D
@@ -199,6 +201,6 @@ theorem existsUnique_valDer_of_isAlternating (h2 : (2 : E) ≠ 0) {Δ : Additive
     ∃! D : ValDer K E Ω, D.dlog = Δ ∧ D.ResidualRankTwo := by
   obtain ⟨D, hD, hD2⟩ := exists_valDer_of_isAlternating h2 hΔ hII
   refine ⟨D, ⟨hD, hD2⟩, fun D' ⟨hD', hD'2⟩ ↦ ?_⟩
-  exact (ValDer.ext_of_dlog_eq (hD ▸ map_neg_one_eq_zero h2 Δ) (hD.trans hD'.symm) hD2 hD'2).symm
+  exact (ValDer.ext_of_dlog_eq (hD.trans hD'.symm) hD2 hD'2).symm
 
 end MilnorAlgDep.AlternatingPairs
