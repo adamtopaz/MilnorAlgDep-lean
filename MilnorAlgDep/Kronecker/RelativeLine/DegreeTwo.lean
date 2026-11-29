@@ -37,13 +37,17 @@ open Factors MilnorKRel TauCeti
 
 variable (J : Subgroup kˣ)
 
+/-- The additive quotient of constant units by the base denominator. -/
 private abbrev CQuot := Additive (kˣ ⧸ J)
 
+/-- The additive quotient of rational-function units by the image of the base denominator. -/
 private abbrev LQuot := Additive ((RatFunc k)ˣ ⧸ lineGroup J)
 
+/-- The additive class of a rational-function unit. -/
 private abbrev cls (f : (RatFunc k)ˣ) : LQuot J :=
   .ofMul (f : (RatFunc k)ˣ ⧸ lineGroup J)
 
+/-- The relative Milnor ring map induced by the inclusion of constants. -/
 private abbrev includeConstants : MilnorKRel J →+* MilnorKRel (lineGroup J) :=
   MilnorKRel.map (algebraMap k (RatFunc k)) (Subgroup.le_comap_map _ _)
 
@@ -54,12 +58,16 @@ private def leadingQuot : LQuot J →+ CQuot J :=
     change leading (constant c) ∈ J
     rwa [leading_constant])).toAdditive
 
+/-- The leading-coefficient map sends the class of a function to the class of its leading
+coefficient. -/
 private theorem leadingQuot_cls (f : (RatFunc k)ˣ) :
     leadingQuot J (cls J f) = .ofMul (leading f : kˣ ⧸ J) :=
   rfl
 
 -- TODO(move): Specialization at infinity via the coefficients of a common denominator.
 open Polynomial in
+/-- For a sum-one pair the leading coefficients include one, sum to one, or are negatives of each
+other. -/
 private theorem leading_sum_one (a b : (RatFunc k)ˣ) (hab : (a : RatFunc k) + b = 1) :
     leading a = 1 ∨ leading b = 1 ∨ (leading a : k) + leading b = 1 ∨
       leading b = -(leading a) := by
@@ -99,6 +107,7 @@ private theorem leading_sum_one (a b : (RatFunc k)ˣ) (hab : (a : RatFunc k) + b
     rw [← hp, ← leadingCoeff_add_of_degree_lt' h, he, hd]
     rfl
 
+/-- The leading-coefficient specialization on the relative Milnor ring. -/
 private def specialize : MilnorKRel (lineGroup J) →+* MilnorKRel J :=
   lift ((ι J).comp (leadingQuot J)) fun a b hab ↦ by
     simp only [AddMonoidHom.comp_apply, leadingQuot_cls]
@@ -110,10 +119,12 @@ private def specialize : MilnorKRel (lineGroup J) →+* MilnorKRel J :=
       simpa only [map_mul, toRel_ι, map_zero] using
         congrArg (toRel J) (MilnorK.ι_mul_ι_neg (leading a))
 
+/-- Specialization on a degree-one generator applies the leading-coefficient map. -/
 private theorem specialize_ι (f : (RatFunc k)ˣ) :
     specialize J (ι (lineGroup J) (cls J f)) = ι J (.ofMul (leading f : kˣ ⧸ J)) :=
   lift_ι _ _ _
 
+/-- Specialization retracts the inclusion of the constant Milnor ring. -/
 private theorem specialize_includeConstants (z : MilnorKRel J) :
     specialize J (includeConstants J z) = z := by
   have h : (specialize J).comp (includeConstants J) = RingHom.id _ :=
@@ -122,42 +133,51 @@ private theorem specialize_includeConstants (z : MilnorKRel J) :
         RingHom.id_apply]
   exact RingHom.congr_fun h z
 
-private abbrev constAt (b : k) (c : kˣ) : (Factors.point b).valuation.valuationSubring.unitGroup :=
-  ⟨constant c, ((Factors.point b).valuation.mem_unitGroup_iff_ord_eq_zero _).2 (by
+/-- Regard a constant unit as a unit of the valuation ring at an affine point. -/
+private abbrev constAt (b : k) (c : kˣ) :
+    (Factors.affinePoint b).valuation.valuationSubring.unitGroup :=
+  ⟨constant c, ((Factors.affinePoint b).valuation.mem_unitGroup_iff_ord_eq_zero _).2 (by
     rw [Place.ord_valuation]
-    exact (Factors.point b).ord_algebraMap (c : k))⟩
+    exact (Factors.affinePoint b).ord_algebraMap (c : k))⟩
 
+/-- Affine valuations are trivial on the entire constant denominator. -/
 private theorem lineGroup_le_units (b : k) :
-    lineGroup J ≤ (Factors.point b).valuation.valuationSubring.unitGroup := by
+    lineGroup J ≤ (Factors.affinePoint b).valuation.valuationSubring.unitGroup := by
   rintro _ ⟨c, _, rfl⟩
   exact (constAt b c).property
 
-private theorem point_degree (b : k) : (Factors.point b).degree = 1 :=
+/-- Every affine point with coordinate in the base field has degree one. -/
+private theorem point_degree (b : k) : (Factors.affinePoint b).degree = 1 :=
   Place.degree_adicOfIrreducible_X_sub_C b
 
+/-- The residue field at an affine point with base-field coordinate is the base field. -/
 private def residueEquiv (b : k) :
-    k ≃+* IsLocalRing.ResidueField (Factors.point b).valuation.valuationSubring :=
-  ((Factors.point b).residueFieldEquivOfDegreeEqOne
+    k ≃+* IsLocalRing.ResidueField (Factors.affinePoint b).valuation.valuationSubring :=
+  ((Factors.affinePoint b).residueFieldEquivOfDegreeEqOne
     (point_degree b)).toRingEquiv.trans
-      (Factors.point b).residueFieldEquivValuationSubring
+      (Factors.affinePoint b).residueFieldEquivValuationSubring
 
+/-- The residue-field equivalence sends a constant unit to its reduction. -/
 private theorem residueEquiv_units (b : k) (c : kˣ) :
     Units.mapEquiv (residueEquiv b).toMulEquiv c =
-      (Factors.point b).valuation.valuationSubring.unitGroupToResidueFieldUnits (constAt b c) := by
+      (Factors.affinePoint b).valuation.valuationSubring.unitGroupToResidueFieldUnits
+        (constAt b c) := by
   apply Units.ext
   change residueEquiv b (c : k) =
-    IsLocalRing.residue (Factors.point b).valuation.valuationSubring
+    IsLocalRing.residue (Factors.affinePoint b).valuation.valuationSubring
       ⟨algebraMap k (RatFunc k) c, _⟩
   rw [residueEquiv, RingEquiv.trans_apply]
-  change (Factors.point b).residueFieldEquivValuationSubring
-    ((Factors.point b).residueFieldEquivOfDegreeEqOne
+  change (Factors.affinePoint b).residueFieldEquivValuationSubring
+    ((Factors.affinePoint b).residueFieldEquivOfDegreeEqOne
       (point_degree b) (c : k)) = _
   rw [Place.residueFieldEquivOfDegreeEqOne_apply, Place.algebraMap_residueField,
     Place.residueFieldEquivValuationSubring_residue]
   congr 1
 
+/-- The residue denominator is the image of the base denominator under the residue-field
+equivalence. -/
 private theorem residueSubgroup_eq (b : k) :
-    residueSubgroup (Factors.point b).valuation (lineGroup J) =
+    residueSubgroup (Factors.affinePoint b).valuation (lineGroup J) =
       J.map (Units.mapEquiv (residueEquiv b).toMulEquiv).toMonoidHom := by
   ext x
   constructor
@@ -172,11 +192,13 @@ private theorem residueSubgroup_eq (b : k) :
     refine ⟨constAt b c, Subgroup.mem_map_of_mem _ hc, ?_⟩
     exact (residueEquiv_units b c).symm
 
+/-- Transporting a reduced constant unit back to the base recovers the original unit. -/
 private theorem residueEquiv_units_inverse (b : k) (c : kˣ) :
     Units.mapEquiv (residueEquiv b).symm.toMulEquiv
       (Units.mapEquiv (residueEquiv b).toMulEquiv c) = c :=
   Units.ext ((residueEquiv b).symm_apply_apply (c : k))
 
+/-- The affine coordinate is the negative of the relative tame symbol in additive notation. -/
 private def residueCoordinate (b : k) : MilnorKRel (lineGroup J) →+ CQuot J :=
   -((QuotientGroup.map _ _ (Units.mapEquiv (residueEquiv b).symm.toMulEquiv).toMonoidHom (by
     rw [residueSubgroup_eq J b]
@@ -184,14 +206,16 @@ private def residueCoordinate (b : k) : MilnorKRel (lineGroup J) →+ CQuot J :=
     change Units.mapEquiv (residueEquiv b).symm.toMulEquiv
       (Units.mapEquiv (residueEquiv b).toMulEquiv c) ∈ J
     rwa [residueEquiv_units_inverse])).toAdditive.comp
-      (MilnorKRel.tameSymbol (Factors.point b).valuation _ (lineGroup_le_units J b)))
+      (MilnorKRel.tameSymbol (Factors.affinePoint b).valuation _ (lineGroup_le_units J b)))
 
+/-- The coordinate of a factor-constant symbol is the class of the constant at its own point and
+zero elsewhere. -/
 private theorem residueCoordinate_mixed (a b : k) (c : kˣ) [Decidable (a = b)] :
     residueCoordinate J b (symbol (lineGroup J) (factor a) (constant c)) =
       if a = b then .ofMul (c : kˣ ⧸ J) else 0 := by
-  have h := (Factors.point b).valuation.tameSymbol_coe_right (factor a) (constAt b c)
+  have h := (Factors.affinePoint b).valuation.tameSymbol_coe_right (factor a) (constAt b c)
   rw [Place.ord_valuation, ord_factor a b] at h
-  change (Factors.point b).valuation.tameSymbol (factor a) (constant c) = _ at h
+  change (Factors.affinePoint b).valuation.tameSymbol (factor a) (constant c) = _ at h
   unfold residueCoordinate
   rw [AddMonoidHom.neg_apply, AddMonoidHom.comp_apply, tameSymbol_symbol, h]
   split_ifs with hab
@@ -201,16 +225,19 @@ private theorem residueCoordinate_mixed (a b : k) (c : kˣ) [Decidable (a = b)] 
     rw [map_inv, residueEquiv_units_inverse, QuotientGroup.mk_inv, ofMul_inv, neg_neg]
   · simp
 
+/-- Each affine residue coordinate kills symbols of two constants. -/
 private theorem residueCoordinate_constantSymbol (b : k) (c d : kˣ) :
     residueCoordinate J b (includeConstants J (symbol J c d)) = 0 := by
   unfold residueCoordinate
   rw [map_symbol, AddMonoidHom.neg_apply, AddMonoidHom.comp_apply, tameSymbol_symbol,
-    (Factors.point b).valuation.tameSymbol_of_ord_eq_zero
-      (by rw [Place.ord_valuation]; exact (Factors.point b).ord_algebraMap (c : k))
-      (by rw [Place.ord_valuation]; exact (Factors.point b).ord_algebraMap (d : k))]
+    (Factors.affinePoint b).valuation.tameSymbol_of_ord_eq_zero
+      (by rw [Place.ord_valuation]; exact (Factors.affinePoint b).ord_algebraMap (c : k))
+      (by rw [Place.ord_valuation]; exact (Factors.affinePoint b).ord_algebraMap (d : k))]
   simp
 
 -- TODO(move): A degree-two element is a sum of symbols of two units.
+/-- To prove an additive property throughout degree two it suffices to check it on products of
+unit classes. -/
 private theorem grade_induction {F : Type*} [Field F] {H : Subgroup Fˣ}
     {z : MilnorKRel H} (hz : z ∈ grade H 2) {P : MilnorKRel H → Prop}
     (hs : ∀ a b : Fˣ, P (symbol H a b))
@@ -226,6 +253,7 @@ private theorem grade_induction {F : Type*} [Field F] {H : Subgroup Fˣ}
   rw [hu, hv]
   exact hs a b
 
+/-- Every affine coordinate vanishes on the entire constant summand of degree two. -/
 private theorem residueCoordinate_constants (b : k) (z : M₂ J) :
     residueCoordinate J b (includeConstants J z) = 0 := by
   refine grade_induction z.property
@@ -234,6 +262,7 @@ private theorem residueCoordinate_constants (b : k) (z : M₂ J) :
   intro x y hx hy
   rw [map_add, map_add, hx, hy, add_zero]
 
+/-- The additive map taking a constant class to its product with the chosen factor class. -/
 private def mixed (a : k) : CQuot J →+ M₂ (lineGroup J) :=
   (((AddMonoidHom.mulLeft (ι (lineGroup J) (cls J (factor a)))).comp
     (ι (lineGroup J))).comp (constantQuot J)).codRestrict
@@ -243,22 +272,27 @@ private def mixed (a : k) : CQuot J →+ M₂ (lineGroup J) :=
         rw [hq]
         exact symbol_mem_grade_two _ _
 
+/-- The constant-ring inclusion restricted to degree two. -/
 private def constantGrade : M₂ J →+ M₂ (lineGroup J) :=
   ((includeConstants J).toAddMonoidHom.comp (grade J 2).subtype.toAddMonoidHom).codRestrict
     (grade (lineGroup J) 2).toAddSubmonoid fun z ↦
       isGraded_map _ _ 2 _ z.property
 
+/-- Assemble the constant and finitely supported mixed summands in degree two. -/
 private def fromCoordinates : M₂ J × copies k (CQuot J) →+ M₂ (lineGroup J) :=
   (constantGrade J).coprod (Finsupp.liftAddHom (mixed J))
 
+/-- A constant coordinate is included as a constant class. -/
 private theorem fromCoordinates_constant (z : M₂ J) :
     (fromCoordinates J (z, 0) : MilnorKRel (lineGroup J)) = includeConstants J z := by
   simp [fromCoordinates, AddMonoidHom.coprod_apply, constantGrade]
 
+/-- A singleton mixed coordinate maps to the corresponding factor-constant product. -/
 private theorem fromCoordinates_mixed (a : k) (q : CQuot J) :
     fromCoordinates J (0, singleCopy a q) = mixed J a q := by
   simp [fromCoordinates, AddMonoidHom.coprod_apply, singleCopy]
 
+/-- Leading-coefficient specialization kills mixed products. -/
 private theorem specialize_mixed (a : k) (q : CQuot J) :
     specialize J (mixed J a q) = 0 := by
   obtain ⟨c, hc⟩ := QuotientGroup.mk_surjective q.toMul
@@ -267,6 +301,7 @@ private theorem specialize_mixed (a : k) (q : CQuot J) :
   change specialize J (ι _ (cls J (factor a)) * ι _ (cls J (constant c))) = 0
   simp [specialize_ι, leading_factor]
 
+/-- Specialization extracts the constant coordinate of the assembled class. -/
 private theorem specialize_fromCoordinates (z : M₂ J) (f : copies k (CQuot J)) :
     specialize J (fromCoordinates J (z, f)) = z := by
   let s := (specialize J).toAddMonoidHom.comp
@@ -286,6 +321,7 @@ private theorem specialize_fromCoordinates (z : M₂ J) (f : copies k (CQuot J))
   change s (z, f) = z
   simpa only [Prod.mk_add_mk, add_zero, zero_add, hf, hz] using s.map_add (z, 0) (0, f)
 
+/-- The relative tame residue extracts the mixed coordinate at the given point. -/
 private theorem residueCoordinate_fromCoordinates (b : k) (z : M₂ J) (f : copies k (CQuot J)) :
     residueCoordinate J b (fromCoordinates J (z, f)) = f b := by
   classical
@@ -311,6 +347,7 @@ private theorem residueCoordinate_fromCoordinates (b : k) (z : M₂ J) (f : copi
   change r (z, f) = f b
   simpa only [Prod.mk_add_mk, add_zero, zero_add, hf, hz] using r.map_add (z, 0) (0, f)
 
+/-- Specialization and affine residues jointly determine the input to the assembly map. -/
 private theorem fromCoordinates_injective : Function.Injective (fromCoordinates J) := by
   rintro ⟨x, f⟩ ⟨y, g⟩ h
   apply Prod.ext
@@ -322,11 +359,13 @@ private theorem fromCoordinates_injective : Function.Injective (fromCoordinates 
     simpa only [residueCoordinate_fromCoordinates] using
       congrArg (fun z : M₂ (lineGroup J) ↦ residueCoordinate J b z) h
 
+/-- Swapping the two unit entries of a symbol negates it. -/
 private theorem reverse_symbol (f g : (RatFunc k)ˣ) :
     symbol (lineGroup J) f g = -symbol (lineGroup J) g f := by
   simpa only [map_mul, map_neg, toRel_ι, symbol] using
     congrArg (toRel (lineGroup J)) (MilnorK.ι_mul_ι_comm f g)
 
+/-- The class of minus one vanishes when minus one belongs to the denominator. -/
 private theorem cls_neg_one (hsign : (-1 : kˣ) ∈ J) :
     cls J (-1) = 0 := by
   have h : constant (-1 : kˣ) = -1 := by
@@ -336,12 +375,14 @@ private theorem cls_neg_one (hsign : (-1 : kˣ) ∈ J) :
   exact congrArg Additive.ofMul ((QuotientGroup.eq_one_iff _).2
     (h ▸ Subgroup.mem_map_of_mem constant hsign))
 
+/-- Negating a function preserves its class when minus one belongs to the denominator. -/
 private theorem cls_neg (hsign : (-1 : kˣ) ∈ J) (f : (RatFunc k)ˣ) :
     cls J (-f) = cls J f := by
   have h : cls J (-1 * f) = cls J (-1) + cls J f := rfl
   rw [neg_one_mul, cls_neg_one J hsign, zero_add] at h
   exact h
 
+/-- A symbol of a unit with itself vanishes when the denominator contains minus one. -/
 private theorem diagonal_symbol (hsign : (-1 : kˣ) ∈ J) (f : (RatFunc k)ˣ) :
     symbol (lineGroup J) f f = 0 := by
   have h := congrArg (toRel (lineGroup J)) (MilnorK.ι_mul_ι_neg f)
@@ -349,6 +390,7 @@ private theorem diagonal_symbol (hsign : (-1 : kˣ) ∈ J) (f : (RatFunc k)ˣ) :
   change ι _ (cls J f) * ι _ (cls J (-f)) = 0 at h
   rwa [cls_neg J hsign] at h
 
+/-- The product of two distinct linear factors decomposes into two mixed products. -/
 private theorem pair_symbol (hsign : (-1 : kˣ) ∈ J) {a b : k} (hab : a ≠ b) :
     let c := constant (Units.mk0 (b - a) (sub_ne_zero.mpr hab.symm))
     symbol (lineGroup J) (factor a) (factor b) =
@@ -380,6 +422,8 @@ private theorem pair_symbol (hsign : (-1 : kˣ) ∈ J) {a b : k} (hab : a ≠ b)
   rw [← he]
   abel
 
+/-- Constant and mixed products span degree two for a split line with minus one in the
+denominator. -/
 private theorem fromCoordinates_surjective [IsAlgClosed k]
     (hsign : (-1 : kˣ) ∈ J) : Function.Surjective (fromCoordinates J) := by
   let R := (fromCoordinates J).range.map (grade (lineGroup J) 2).subtype.toAddMonoidHom
@@ -441,7 +485,7 @@ end DegreeTwo
 /-- Split degree two into the constant part and one copy of the constant unit
 quotient per affine point, with the mixed symbol giving the inverse coordinate.
 See Part A (The product in degree two) of `notes/relative-general.md`. Proof package F. -/
-theorem lineDegreeTwo [IsAlgClosed k] (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J) :
+theorem line_degree_two [IsAlgClosed k] (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J) :
     ∃ d : M₂ (lineGroup J) ≃+ M₂ J × (copies k (Additive (kˣ ⧸ J))),
       (∀ z : M₂ J, (d.symm (z, 0) : MilnorKRel (lineGroup J)) =
         MilnorKRel.map (algebraMap k (RatFunc k)) (H₀ := J) (H := lineGroup J)

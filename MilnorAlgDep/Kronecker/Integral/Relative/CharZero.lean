@@ -2,6 +2,7 @@ module
 
 public import MilnorAlgDep.Kronecker.Integral.Relative.TwoPlaces
 public import MilnorAlgDep.Kronecker.Rational.General.CharZero
+public import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Order
 
 /-!
 # Integral applications in characteristic zero
@@ -24,6 +25,7 @@ namespace CharZero
 open WithZero
 
 -- TODO(move): generalizes the torsion containment argument in Relative/Main.lean to saturation.
+/-- The saturation of a torsion denominator consists of units algebraic over the rationals. -/
 private theorem sat_le_algebraicClosure [_root_.CharZero L]
     (hH' : H' ≤ CommGroup.torsion Lˣ) :
     Subgroup.sat H' ≤ constUnits (algebraicClosure ℚ L).toSubfield L := by
@@ -35,6 +37,8 @@ private theorem sat_le_algebraicClosure [_root_.CharZero L]
   rw [← Units.val_pow_eq_pow_val, pow_mul, hxm, Units.val_one]
   exact isAlgebraic_one
 
+/-- A valuation trivial on the rationals is trivial on the relative algebraic closure of the
+rationals. -/
 private theorem trivialOn_algebraicClosure [_root_.CharZero L]
     {v : Valuation L ℤᵐ⁰} (hv : v.IsTrivialOn ℚ) :
     v.IsTrivialOn (algebraicClosure ℚ L).toSubfield := by
@@ -48,10 +52,11 @@ private theorem trivialOn_algebraicClosure [_root_.CharZero L]
 
 end CharZero
 
-/-- A graded integral isomorphism modulo torsion comes from a unique signed field
-isomorphism transporting the actual subgroups, given two target places.
-See Part C (Application without finite generation) of `notes/relative-general.md`.
-Proof package A. -/
+/-- For characteristic-zero fields of positive absolute transcendence degree, with two
+distinct normalized target places trivial on the rationals and torsion denominators on both
+sides, every graded integral isomorphism comes from a unique field isomorphism transporting the
+actual denominators and a unique degree sign. See Part C of `notes/relative-general.md`.
+This result is outside the blueprint. -/
 theorem torsionIntegral [CharZero K] [CharZero L]
     (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L)
     (places : TwoPlaces ℚ L) (hH : H ≤ CommGroup.torsion Kˣ)
@@ -122,16 +127,35 @@ theorem torsionIntegral [CharZero K] [CharZero L]
   rw [hrb] at hsign
   cases b <;> cases c <;> first | rfl | norm_num [s] at hsign
 
+/-- The valuations at zero and infinity give two distinct normalized places of the rational
+function field over any field. -/
+theorem twoPlaces_ratFunc (k : Type*) [Field k] : TwoPlaces k (RatFunc k) := by
+  let P : TauCeti.Place k (RatFunc k) :=
+    TauCeti.Place.adicOfIrreducible (Polynomial.irreducible_X (R := k))
+  let Q := TauCeti.Place.infty k
+  refine ⟨P.valuation, Q.valuation, P.valuation_surjective, Q.valuation_surjective,
+    P.isTrivialOn, Q.isTrivialOn, ?_⟩
+  intro h
+  apply TauCeti.Place.adicOfIrreducible_ne_infty (Polynomial.irreducible_X (R := k))
+  apply TauCeti.Place.integers_injective
+  simpa only [TauCeti.Place.integers_def] using h
+
+/-- The two places of `ℚ(t)` are trivial for its canonical rational algebra structure. -/
+theorem twoPlaces_ratFunc_rat : TwoPlaces ℚ (RatFunc ℚ) := by
+  have h := Subsingleton.elim (RatFunc.instAlgebraOfPolynomial ℚ ℚ)
+    (inferInstance : Algebra ℚ (RatFunc ℚ))
+  exact Eq.mp (congrArg (fun A ↦ @TwoPlaces ℚ _ (RatFunc ℚ) _ A) h) (twoPlaces_ratFunc ℚ)
+
 end MilnorKRel
 
 namespace MilnorK
 
 open MilnorKRel (TwoPlaces)
 
-/-- A graded absolute integral isomorphism comes from a unique signed field
-isomorphism, given two target places.
-See Part C (Application without finite generation) of `notes/relative-general.md`.
-Proof package A. -/
+/-- For characteristic-zero fields of positive absolute transcendence degree, with two distinct
+normalized target places trivial on the rationals, every graded absolute integral isomorphism
+comes from a unique field isomorphism and a unique degree sign. See Part C of
+`notes/relative-general.md`. This result is outside the blueprint. -/
 theorem absoluteIntegral [CharZero K] [CharZero L]
     (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L)
     (places : TwoPlaces ℚ L) (φ : MilnorK K ≃+* MilnorK L) (hφ : MilnorK.IsGraded φ.toRingHom) :
@@ -175,6 +199,30 @@ theorem absoluteIntegral [CharZero K] [CharZero L]
   exact congrArg (fun q ↦ (q.1.val, q.2))
     (hunique (⟨σ, hσ⟩, c) ((congrArg relative hc).trans (hsigned σ hσ c)))
 
+/-- With two normalized target places trivial on the rationals, a graded absolute integral
+isomorphism between characteristic-zero fields of positive absolute transcendence degree is a
+field map followed by a possible degree sign. -/
+theorem exists_eq_mapEquiv_or_of_twoPlaces [CharZero K] [CharZero L]
+    (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L)
+    (places : TwoPlaces ℚ L) (φ : MilnorK K ≃+* MilnorK L) (hφ : IsGraded φ.toRingHom) :
+    ∃ τ : K ≃+* L, φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg L) := by
+  obtain ⟨⟨τ, b⟩, hb, _⟩ := absoluteIntegral hK hL places φ hφ
+  cases b
+  · exact ⟨τ, Or.inl hb⟩
+  · exact ⟨τ, Or.inr hb⟩
+
+/-- Under the characteristic-zero, positive absolute transcendence degree and two target place
+hypotheses of `absoluteIntegral`, gradedness is equivalent to being a signed field map. -/
+theorem isGraded_iff_exists_eq_mapEquiv_or_of_twoPlaces [CharZero K] [CharZero L]
+    (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L)
+    (places : TwoPlaces ℚ L) (φ : MilnorK K ≃+* MilnorK L) :
+    IsGraded φ.toRingHom ↔
+      ∃ τ : K ≃+* L, φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg L) := by
+  refine ⟨exists_eq_mapEquiv_or_of_twoPlaces hK hL places φ, ?_⟩
+  rintro ⟨τ, rfl | rfl⟩
+  · exact isGraded_mapEquiv τ
+  · exact isGraded_negDeg_mapEquiv τ
+
 -- Check the transcendence-degree-one specialization without a finite-type assumption.
 example [CharZero K] [CharZero L] (dK : Algebra.trdeg ℚ K = 1)
     (dL : Algebra.trdeg ℚ L = 1) (places : MilnorKRel.TwoPlaces ℚ L)
@@ -198,6 +246,7 @@ private noncomputable def factorialRoot : ℕ → AlgebraicClosure (RatFunc ℚ)
   | 0 => algebraMap (RatFunc ℚ) _ RatFunc.X
   | n + 1 => (IsAlgClosed.exists_pow_nat_eq (factorialRoot n) (Nat.succ_pos n)).choose
 
+/-- Each factorial-root stage embeds in the next one by the chosen power relation. -/
 private theorem factorialRootStages_mono :
     Monotone (fun n ↦ IntermediateField.adjoin ℚ {factorialRoot n}) := by
   apply monotone_nat_of_le_succ

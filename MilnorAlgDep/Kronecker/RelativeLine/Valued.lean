@@ -22,12 +22,15 @@ variable {k : Type*} [Field k]
 namespace Valued
 
 -- TODO(move): Generalize RationalGeneral.Point.exists_small_unit to proper valuation subrings.
+/-- A proper valuation subring admits a nonzero element with value strictly less than one. -/
 private theorem exists_small_unit (O : ValuationSubring k) (hO : O ≠ ⊤) :
     ∃ u : kˣ, O.valuation u < 1 := by
   rw [Ne, ValuationSubring.eq_top_iff, not_not, Valuation.isNontrivial_iff_exists_lt_one] at hO
   obtain ⟨u, hu₀, hu⟩ := hO
   exact ⟨Units.mk0 u hu₀, hu⟩
 
+/-- Translation on twice the maximal ideal preserves the valuation of all differences, fixes one
+and two, and moves zero. -/
 private theorem ballTranslation [CharZero k] (O : ValuationSubring k) (hO : O ≠ ⊤) :
     ∃ j : k ≃ k, j 0 ≠ 0 ∧ j 1 = 1 ∧ j 2 = 2 ∧
       ∀ a b : k, a ≠ b → ∃ u ∈ O.unitGroup, j a - j b = (u : k) * (a - b) := by
@@ -92,6 +95,8 @@ private theorem ballTranslation [CharZero k] (O : ValuationSubring k) (hO : O �
       rw [v.map_div, hval, div_self ((map_ne_zero v).2 (sub_ne_zero.2 hab))]
     · exact (div_mul_cancel₀ (j a - j b) (sub_ne_zero.2 hab)).symm
 
+/-- An equality on integral generators gives the corresponding equality after rationalizing degree
+one. -/
 private theorem ratAction {F : Type*} [Field F] {H : Subgroup Fˣ}
     {φ : MilnorKRel H ≃+* MilnorKRel H} (hφ : MilnorKRel.IsGraded φ.toRingHom)
     {x y : Fˣ}
@@ -103,6 +108,8 @@ private theorem ratAction {F : Type*} [Field F] {H : Subgroup Fˣ}
     MilnorKRel.degOneEquiv_eq_of_apply_ι φ hφ h, VOf.ofQuot_mk]
 
 open KaehlerDifferential in
+/-- Logarithmic differentials at the two fixed labels and the moved zero rule out the scaled field
+formula. -/
 private theorem noFormula [CharZero k] (J : Subgroup kˣ) (j : k ≃ k)
     (hzero : j 0 ≠ 0) (hone : j 1 = 1) (htwo : j 2 = 2)
     {φ : MilnorKRel (lineGroup J) ≃+* MilnorKRel (lineGroup J)}
@@ -172,10 +179,11 @@ private theorem noFormula [CharZero k] (J : Subgroup kˣ) (j : k ≃ k)
 
 end Valued
 
-/-- A proper valuation subring of an algebraically closed characteristic-zero base
-gives an integral counterexample whose rationalization admits no scaled unit
-formula for any field automorphism and any nonzero rational scale.
-See Part A (The valued-line counterexample) of `notes/relative-general.md`. Proof package J. -/
+/-- Quotient the rational-function field over an algebraically closed characteristic-zero field
+by the image of the units of a proper valuation subring of the base. There is a graded integral
+automorphism differing from every signed field automorphism transporting the denominator. Its
+graded rationalization has no unit formula for any field automorphism and nonzero rational
+degree scale. See Part A of `notes/relative-general.md`. This result is outside the blueprint. -/
 theorem valuedLine [IsAlgClosed k] [CharZero k] (O : ValuationSubring k) (hO : O ≠ ⊤) :
     let J := lineGroup O.unitGroup
     ∃ φ : MilnorKRel J ≃+* MilnorKRel J, MilnorKRel.IsGraded φ.toRingHom ∧
@@ -187,7 +195,7 @@ theorem valuedLine [IsAlgClosed k] [CharZero k] (O : ValuationSubring k) (hO : O
   have hsign : (-1 : kˣ) ∈ O.unitGroup := by
     rw [ValuationSubring.mem_unitGroup_iff, Units.val_neg, Valuation.map_neg, Units.val_one,
       map_one]
-  obtain ⟨φ, hφ, hf, -⟩ := permuteFactors O.unitGroup hsign j hj
+  obtain ⟨φ, hφ, hf, -⟩ := permute_factors O.unitGroup hsign j hj
   have hno := Valued.noFormula O.unitGroup j hzero hone htwo hφ hf
   refine ⟨φ, hφ, ?_, MilnorKRel.isGraded_ratAlgEquiv hφ, fun τ r ↦ hno τ r⟩
   intro τ h
@@ -207,7 +215,7 @@ theorem valuedLine [IsAlgClosed k] [CharZero k] (O : ValuationSubring k) (hO : O
 /-- Every horizontal point on the valued line has a nonzero rational relative
 residue space.
 See Part A (The valued-line counterexample) of `notes/relative-general.md`. Proof package J. -/
-theorem visibleLine [CharZero k] [IsAlgClosed k] (O : ValuationSubring k) (hO : O ≠ ⊤)
+theorem visible_line (O : ValuationSubring k) (hO : O ≠ ⊤)
     (p : Kronecker.RationalGeneral.Point k (RatFunc k)) :
     Nontrivial (VOf (inField (Kronecker.RationalGeneral.κ p) O.unitGroup)) := by
   let F := Kronecker.RationalGeneral.κ p

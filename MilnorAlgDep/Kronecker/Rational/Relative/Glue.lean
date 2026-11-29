@@ -19,18 +19,7 @@ variable {K L : Type*} [Field K] [Field L]
 namespace Glue
 
 -- TODO(move): the relative analogue of `ratCls_units` belongs next to `cl`.
-/-- The relative class of an actual unit agrees with the class of its field value. -/
-theorem cl_unit (H : Subgroup Lˣ) (x : Lˣ) : cl H (x : L) = VOf.cls H (.ofMul x) := by
-  rw [cl, dite_eq_right x.ne_zero, Units.mk0_val]
-
 -- TODO(move): the relative analogue of `ratCls_mul` belongs next to `cl`.
-private theorem cl_mul (H : Subgroup Lˣ) {x y : L} (hx : x ≠ 0) (hy : y ≠ 0) :
-    cl H (x * y) = cl H x + cl H y := by
-  let a := Units.mk0 x hx
-  let b := Units.mk0 y hy
-  change cl H ((a * b : Lˣ) : L) = cl H (a : L) + cl H (b : L)
-  rw [cl_unit, cl_unit, cl_unit, VOf.cls_mul]
-
 -- TODO(move): generalizes the constant-factor lemma in Rational/CurveGlue.lean.
 /-- Two nonzero elements with the same rational class modulo a subgroup of constants
 differ by a nonzero constant factor. -/
@@ -103,6 +92,8 @@ private theorem exists_lift_outside_span {T : K → L} (hOne : T 1 = 1)
   have := hpow.finite_of_le_span_finite _ S (Set.range_subset_iff.mpr hp)
   exact not_finite ℕ
 
+/-- If a third image lies outside the span of the images under comparison, associativity gives
+additivity. -/
 private theorem add_of_outside_span {T : K → L}
     (shift : ∀ a, T (a + 1) = T a + 1)
     (addCoeff : ∀ a b, ∃ u v : l, T (a + b) = u • T a + v • T b)
@@ -133,7 +124,7 @@ open RationalCurve (linearIndependent_transcendental_pair)
 /-- The class formulas and compatibility with translation by constants imply that
 the pencil lifts assemble to a field embedding.
 See Parts B10–B11 of `notes/relative-general.md`. Proof package G. -/
-theorem glueEmbedding [Algebra k K] [Algebra l L] (I : Subgroup kˣ) (J : Subgroup lˣ)
+theorem glue_embedding [Algebra k K] [Algebra l L] (I : Subgroup kˣ) (J : Subgroup lˣ)
     (el : IsIntegrallyClosedIn l L) (w : K) (hw : Transcendental k w)
     (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)) (s : ℚˣ) (σ : k →+* l) (T : K → L)
     (hc : ∀ c : k, T (algebraMap k K c) = algebraMap l L (σ c))

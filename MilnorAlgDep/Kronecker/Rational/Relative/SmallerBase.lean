@@ -11,6 +11,23 @@ The smaller-base case in Part B1 of `notes/relative-general.md`.
 
 @[expose] public section
 
+namespace MilnorAlgDep.MilnorKQ
+
+variable {K L : Type*} [Field K] [Field L] {H : Subgroup Kˣ} {H' : Subgroup Lˣ}
+
+/-- The rational unit formula for a graded equivalence identifies the saturated subgroups. -/
+theorem realizes_of_formula (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H')
+    (hφ : IsGraded φ.toAlgHom) (τ : K ≃+* L) (r : ℚˣ)
+    (h : Formula φ τ (r : ℚ)) : Realizes φ τ r := by
+  refine ⟨Subgroup.ext fun x ↦ ?_, h⟩
+  rw [Subgroup.mem_comap, ← VOf.cls_eq_zero_iff_mem_sat, ← VOf.cls_eq_zero_iff_mem_sat,
+    ← (degOneEquiv φ hφ).map_eq_zero_iff]
+  change _ ↔ degOne φ.toAlgHom (VOf.cls H (.ofMul x)) = 0
+  rw [h x, smul_eq_zero]
+  simp [Units.ne_zero r]
+
+end MilnorAlgDep.MilnorKQ
+
 namespace MilnorAlgDep.Kronecker.RationalRelative
 
 open MilnorKQ (Realizes)
@@ -21,6 +38,7 @@ namespace SmallerBase
 
 open MilnorKQ
 
+/-- Transcendence degree one supplies an element transcendental over the base. -/
 private theorem nonalgebraic_of_trdeg_one (l : Subfield L) (dL : Algebra.trdeg l L = 1) :
     ¬ Algebra.IsAlgebraic l L := by
   intro h
@@ -28,6 +46,8 @@ private theorem nonalgebraic_of_trdeg_one (l : Subfield L) (dL : Algebra.trdeg l
   rw [dL] at hz
   exact one_ne_zero hz
 
+/-- A transcendental direction in the target base over the generated subfield gives two
+independent directions over the smaller base. -/
 private theorem target_pair (l : Subfield L) (hl : IsIntegrallyClosedIn l L)
     (J : Subgroup lˣ) (dL : Algebra.trdeg l L = 1) (high : ¬ Algebra.IsAlgebraic (generated J) l) :
     ∃ b : Subfield L, (∀ x : L, IsAlgebraic b x → x ∈ b) ∧
@@ -74,7 +94,9 @@ private theorem target_pair (l : Subfield L) (hl : IsIntegrallyClosedIn l L)
   have htF : Transcendental F t := (show Transcendental l t from ht).of_tower_top F
   exact ⟨b, hb, hJ, ![(a : L), t], algebraicIndependent_pair_iff.2 ⟨hat.algebraicClosure, htF⟩⟩
 
-private theorem source_pair [CharZero K] [CharZero L]
+/-- The relative embedding theorem pulls two independent target directions back to a suitable
+source base. -/
+private theorem source_pair [CharZero L]
     (k : Subfield K) (hk : ∀ x : K, IsAlgebraic k x → x ∈ k)
     (dK : Algebra.trdeg k K = 1) (I : Subgroup kˣ)
     (H : Subgroup Lˣ) (b : Subfield L) (hb : ∀ x : L, IsAlgebraic b x → x ∈ b)
@@ -110,21 +132,12 @@ private theorem source_pair [CharZero K] [CharZero L]
   refine ⟨c, hc, hIc, (fun i ↦ (x i : K)), ?_⟩
   exact hx.of_ringHom_of_comp_eq e η e.injective rfl
 
-private theorem saturation_of_formula {H : Subgroup Kˣ} {H' : Subgroup Lˣ}
-    (φ : MilnorKQ H ≃ₐ[ℚ] MilnorKQ H') (hφ : IsGraded φ.toAlgHom)
-    (τ : K ≃+* L) (r : ℚˣ) (h : Formula φ τ (r : ℚ)) :
-    (Subgroup.sat H').comap (onUnits τ) = Subgroup.sat H := by
-  ext x
-  rw [Subgroup.mem_comap, ← VOf.cls_eq_zero_iff_mem_sat, ← VOf.cls_eq_zero_iff_mem_sat,
-    ← (degOne φ.toAlgHom).map_eq_zero_iff (degOne_bijective φ hφ).1, h,
-    smul_eq_zero, or_iff_right (Units.ne_zero r)]
-
 end SmallerBase
 
 /-- If the target base has a transcendental direction over the subfield generated
 by its denominator, recover a field isomorphism with the rational unit formula.
 See Part B1 of `notes/relative-general.md`. Proof package L. -/
-theorem smallerBase [CharZero K] [CharZero L] (k : Subfield K) (l : Subfield L)
+theorem smaller_base [CharZero K] [CharZero L] (k : Subfield K) (l : Subfield L)
     (hk : IsIntegrallyClosedIn k K) (hl : IsIntegrallyClosedIn l L)
     (dK : Algebra.trdeg k K = 1) (dL : Algebra.trdeg l L = 1)
     (I : Subgroup kˣ) (J : Subgroup lˣ) (high : ¬ Algebra.IsAlgebraic (generated J) l)
@@ -148,6 +161,6 @@ theorem smallerBase [CharZero K] [CharZero L] (k : Subfield K) (l : Subfield L)
     simpa only [Algebra.algebraMap_self, RingHom.toMonoidHom_id, Units.map_id,
       MonoidHom.id_apply] using hu z
   let s := Units.mk0 r hr
-  exact ⟨τ, s, SmallerBase.saturation_of_formula φ hφ τ s hformula, hformula⟩
+  exact ⟨τ, s, MilnorKQ.realizes_of_formula φ hφ τ s hformula⟩
 
 end MilnorAlgDep.Kronecker.RationalRelative

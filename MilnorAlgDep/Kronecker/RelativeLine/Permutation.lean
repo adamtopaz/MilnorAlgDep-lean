@@ -2,7 +2,6 @@ module
 
 public import MilnorAlgDep.Kronecker.RelativeLine.DegreeTwo
 public import Mathlib.Data.Finsupp.Ext
-public import MilnorAlgDep.Milnor.Integral.Twist
 
 /-!
 # Permuting the factors of the relative line
@@ -22,13 +21,17 @@ open MilnorKRel
 
 noncomputable section
 
+/-- The additive group of rational-function units modulo the denominator. -/
 private abbrev D₁ (J : Subgroup kˣ) := Additive ((RatFunc k)ˣ ⧸ lineGroup J)
 
+/-- The constant unit in the rational function field. -/
 private abbrev constant (c : kˣ) : (RatFunc k)ˣ :=
   Units.map (algebraMap k (RatFunc k) : k →* RatFunc k) c
 
+/-- The degree-one class of an actual rational-function unit. -/
 private abbrev cl (J : Subgroup kˣ) (a : (RatFunc k)ˣ) : D₁ J := .ofMul (a : _ ⧸ _)
 
+/-- Additive homomorphisms out of degree one are determined by constants and affine factors. -/
 private theorem hom_ext (J : Subgroup kˣ)
     (d : D₁ J ≃+ Additive (kˣ ⧸ J) × (k →₀ ℤ))
     (hf : ∀ a, d (cl J (factor a)) = (0, Finsupp.single a 1))
@@ -56,6 +59,7 @@ private theorem hom_ext (J : Subgroup kˣ)
   rw [hadd, map_add, map_add, map_add, hconst']
   exact congrArg (g (d.symm (c, 0)) + ·) (DFunLike.congr_fun hfactor' m)
 
+/-- The product of two degree-one classes as a bilinear map into degree two. -/
 private def product (J : Subgroup kˣ) : D₁ J →+ D₁ J →+ M₂ (lineGroup J) where
   toFun x :=
     { toFun y := ⟨ι (lineGroup J) x * ι (lineGroup J) y, by
@@ -66,15 +70,18 @@ private def product (J : Subgroup kˣ) : D₁ J →+ D₁ J →+ M₂ (lineGroup
   map_zero' := by ext y; simp
   map_add' x x' := by ext y; simp [add_mul]
 
+/-- The degree-two product coerces to multiplication of generators in the ring. -/
 private theorem coe_product (J : Subgroup kˣ) (x y : D₁ J) :
     (product J x y : MilnorKRel (lineGroup J)) = ι (lineGroup J) x * ι (lineGroup J) y := rfl
 
+/-- The product of two unit classes changes sign when their order is reversed. -/
 private theorem product_comm (J : Subgroup kˣ) (a b : (RatFunc k)ˣ) :
     product J (cl J a) (cl J b) = -product J (cl J b) (cl J a) := by
   apply Subtype.ext
   simpa only [coe_product, Submodule.coe_neg, map_neg, map_mul, toRel_ι]
     using congrArg (toRel (lineGroup J)) (MilnorK.ι_mul_ι_comm a b)
 
+/-- Negation preserves a unit class if minus one belongs to the denominator. -/
 private theorem cl_neg (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J) (x : (RatFunc k)ˣ) :
     cl J (-x) = cl J x := by
   have hm : (-1 : (RatFunc k)ˣ) ∈ lineGroup J := by
@@ -84,12 +91,15 @@ private theorem cl_neg (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J) (x : (RatFu
   apply congrArg Additive.ofMul
   rw [← neg_one_mul x, QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 hm, one_mul]
 
+/-- Products of a unit class with itself vanish when minus one belongs to the denominator. -/
 private theorem product_self (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J) (x : (RatFunc k)ˣ) :
     product J (cl J x) (cl J x) = 0 := by
   apply Subtype.ext
   simpa only [coe_product, Submodule.coe_zero, map_zero, map_mul, toRel_ι, cl_neg J hsign]
     using congrArg (toRel (lineGroup J)) (MilnorK.ι_mul_ι_neg x)
 
+/-- The product of distinct factors is the sum of two mixed terms involving their secant
+difference. -/
 private theorem product_factors (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J)
     {a b : k} (hab : a ≠ b) :
     let c := Units.mk0 (b - a) (sub_ne_zero.2 hab.symm)
@@ -117,11 +127,13 @@ private theorem product_factors (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J)
     sub_eq_zero] at hz
   rwa [add_comm] at hz
 
+/-- Fix the constant coordinate and permute the finitely supported affine coordinates. -/
 private def permuteCoordinates {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (j : k ≃ k) : A × (k →₀ B) ≃+ A × (k →₀ B) :=
   (AddEquiv.refl A).prodCongr (Finsupp.domCongr j)
 
 omit [Field k] in
+/-- A singleton coordinate is transported to the permuted index. -/
 private theorem permuteCoordinates_single {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (j : k ≃ k) (a : k) (b : B) :
     permuteCoordinates (A := A) j (0, Finsupp.single a b) = (0, Finsupp.single (j a) b) := by
@@ -129,16 +141,19 @@ private theorem permuteCoordinates_single {A B : Type*} [AddCommGroup A] [AddCom
   rw [Finsupp.equivMapDomain_single]
 
 omit [Field k] in
+/-- The permutation fixes classes supported only in the constant coordinate. -/
 private theorem permuteCoordinates_const {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (j : k ≃ k) (a : A) :
     permuteCoordinates j (a, (0 : k →₀ B)) = (a, 0) := by
   change (a, Finsupp.domCongr j (0 : k →₀ B)) = _
   rw [map_zero]
 
+/-- Conjugate an affine-coordinate permutation by the given coordinate equivalence. -/
 private def transport {V A B : Type*} [AddCommGroup V] [AddCommGroup A] [AddCommGroup B]
     (d : V ≃+ A × (k →₀ B)) (j : k ≃ k) : V ≃+ V :=
   d.trans ((permuteCoordinates j).trans d.symm)
 
+/-- In degree one, transport sends the class of a factor to the class at its permuted label. -/
 private theorem transport_factor (J : Subgroup kˣ)
     (d : D₁ J ≃+ Additive (kˣ ⧸ J) × (k →₀ ℤ))
     (hf : ∀ a, d (cl J (factor a)) = (0, Finsupp.single a 1)) (j : k ≃ k) (a : k) :
@@ -146,6 +161,7 @@ private theorem transport_factor (J : Subgroup kˣ)
   change d.symm (permuteCoordinates j (d _)) = _
   rw [hf, permuteCoordinates_single, ← hf, d.symm_apply_apply]
 
+/-- In degree one, transport fixes the class of each constant. -/
 private theorem transport_constant (J : Subgroup kˣ)
     (d : D₁ J ≃+ Additive (kˣ ⧸ J) × (k →₀ ℤ))
     (hc : ∀ c : kˣ, d (cl J (constant c)) = (.ofMul (c : kˣ ⧸ J), 0)) (j : k ≃ k) (c : kˣ) :
@@ -153,6 +169,7 @@ private theorem transport_constant (J : Subgroup kˣ)
   change d.symm (permuteCoordinates j (d _)) = _
   rw [hc, permuteCoordinates_const, ← hc, d.symm_apply_apply]
 
+/-- A secant ratio in the denominator identifies the classes of the two secant differences. -/
 private theorem secant_const (J : Subgroup kˣ) (j : k ≃ k)
     (hj : ∀ a b : k, a ≠ b → ∃ u ∈ J, j a - j b = (u : k) * (a - b))
     {a b : k} (hab : a ≠ b) :
@@ -167,6 +184,8 @@ private theorem secant_const (J : Subgroup kˣ) (j : k ≃ k)
     (Units.mk0 (j a - j b) _)) : (RatFunc k)ˣ ⧸ lineGroup J) = _
   rw [hmul, map_mul, QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 hm, one_mul]
 
+/-- The degree-one permutation commutes with products after applying the degree-two permutation.
+-/
 private theorem product_compat (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J)
     (j : k ≃ k) (hj : ∀ a b : k, a ≠ b → ∃ u ∈ J, j a - j b = (u : k) * (a - b))
     (d : D₁ J ≃+ Additive (kˣ ⧸ J) × (k →₀ ℤ))
@@ -240,7 +259,7 @@ open Permutation MilnorKRel in
 /-- A permutation preserving each secant difference modulo `J` induces a graded
 integral Milnor automorphism fixing constants and permuting linear factor classes.
 See Part A (The product in degree two) of `notes/relative-general.md`. Proof package J. -/
-theorem permuteFactors [IsAlgClosed k] (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J) (j : k ≃ k)
+theorem permute_factors [IsAlgClosed k] (J : Subgroup kˣ) (hsign : (-1 : kˣ) ∈ J) (j : k ≃ k)
     (hj : ∀ a b : k, a ≠ b → ∃ u ∈ J, j a - j b = (u : k) * (a - b)) :
     ∃ φ : MilnorKRel (lineGroup J) ≃+* MilnorKRel (lineGroup J),
       MilnorKRel.IsGraded φ.toRingHom ∧
@@ -250,8 +269,8 @@ theorem permuteFactors [IsAlgClosed k] (J : Subgroup kˣ) (hsign : (-1 : kˣ) �
                 let z := MilnorKRel.ι (lineGroup J) (.ofMul (x : (RatFunc k)ˣ ⧸ _))
                 φ z = z := by
   classical
-  obtain ⟨d, hf, hc⟩ := lineDegreeOne J
-  obtain ⟨d₂, hc₂, hm₂⟩ := lineDegreeTwo J hsign
+  obtain ⟨d, hf, hc⟩ := line_degree_one J
+  obtain ⟨d₂, hc₂, hm₂⟩ := line_degree_two J hsign
   have make (e : k ≃ k) (he : ∀ a b : k, a ≠ b → ∃ u ∈ J,
       e a - e b = (u : k) * (a - b)) :
       ∃ f : MilnorKRel (lineGroup J) →+* MilnorKRel (lineGroup J),

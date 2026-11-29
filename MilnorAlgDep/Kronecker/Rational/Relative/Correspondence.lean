@@ -1,6 +1,7 @@
 module
 
 public import MilnorAlgDep.Kronecker.Rational.Relative.Residue
+public import MilnorAlgDep.Kronecker.Rational.General.Geometry
 public import MilnorAlgDep.Kronecker.Rational.Relative.UnitEquations
 public import MilnorAlgDep.Kronecker.Rational.Theorem
 public import MilnorAlgDep.AlternatingPairs.Centre
@@ -19,7 +20,7 @@ noncomputable section
 namespace MilnorAlgDep.Kronecker.RationalRelative
 
 open RationalGeneral (Point κ G Over value)
-open Residue (cl_units base_le_units val_cl_eq_zero angular_base)
+open Residue (base_le_units val_cl_eq_zero angular_base)
 
 variable {k l : Type*} [Field k] [Field l]
 variable {K L : Type*} [Field K] [Field L]
@@ -36,13 +37,20 @@ variable (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J))
 /-- A bijection from target to source horizontal points with the equivalence on constant
 classes and compatible equivalences modulo principal units and on rational values.
 This packages the place correspondence in Part B1 of `notes/relative-general.md`. -/
-structure Matches where
+structure HorizontalMatches where
+  /-- The horizontal source point matching each horizontal target point. -/
   π : Point l L ≃ Point k K
+  /-- The induced equivalence on rational classes of base units. -/
   α : VOf I ≃ₗ[ℚ] VOf J
+  /-- Compatibility of the ambient action with the constant inclusions. -/
   constants (a) : ψ (basePush I K a) = basePush J L (α a)
+  /-- The induced equivalence of the quotients by principal units. -/
   quot (p : Point l L) : localW (inField K I) (π p) ≃ₗ[ℚ] localW (inField L J) p
+  /-- Compatibility of the quotient equivalence with angular projection. -/
   quot_comm (p w) : quot p (angular (inField K I) (π p) w) = angular (inField L J) p (ψ w)
+  /-- The induced equivalence of the rational value spaces. -/
   values (p : Point l L) : G (π p) ≃ₗ[ℚ] G p
+  /-- Compatibility on the values of actual unit representatives of scaled classes. -/
   value_comm (p) (x : Kˣ) (y : Lˣ) (N : ℕ) :
     cl (inField L J) (y : L) = N • ψ (cl (inField K I) (x : K)) →
     cl p.val.unitGroup (y : L) = N • values p (cl (π p).val.unitGroup (x : K))
@@ -50,7 +58,7 @@ structure Matches where
 /-- At a pair of matched points, an actual representative of the scaled class has
 value one and its rational residue class is the transported constant of the fibre.
 See Part B1 of `notes/relative-general.md`. Proof package L. -/
-theorem fibre (C : Matches I J ψ) (p : Point l L) (f : Kˣ) (e : kˣ) (g : Lˣ) (N : ℕ)
+theorem fibre (C : HorizontalMatches I J ψ) (p : Point l L) (f : Kˣ) (e : kˣ) (g : Lˣ) (N : ℕ)
     (hg : cl (inField L J) (g : L) = N • ψ (cl (inField K I) (f : K)))
     (he : Over (C.π p) (f : K) (e : k)) :
     p.val.valuation (g : L) = 1 ∧ cl (inField (κ p) J) (value p (g : L)) =
@@ -68,28 +76,30 @@ theorem fibre (C : Matches I J ψ) (p : Point l L) (f : Kˣ) (e : kˣ) (g : Lˣ)
     exact he
   have hsource : angular (inField K I) Q (cl (inField K I) (f : K)) =
       angular (inField K I) Q (basePush I K (cl I (e : k))) := by
-    rw [cl_units, cl_units, VOf.mapRingHom_cls, VOf.proj_cls, VOf.proj_cls,
+    rw [cl_unit, cl_unit, VOf.mapRingHom_cls, VOf.proj_cls, VOf.proj_cls,
       ← sub_eq_zero, ← VOf.cls_div]
     exact VOf.cls_eq_zero_of_mem (Subgroup.mem_sup_right hratio)
   have hval : cl Q.val.unitGroup (f : K) = 0 :=
-    (cl_units _ f).trans (VOf.cls_eq_zero_of_mem ((Q.val.mem_unitGroup_iff f).2 hf))
+    (cl_unit _ f).trans (VOf.cls_eq_zero_of_mem ((Q.val.mem_unitGroup_iff f).2 hf))
   have hg1 : p.val.valuation (g : L) = 1 := by
     have hw := C.value_comm p f g N hg
-    rw [hval, map_zero, nsmul_zero, cl_units, ← Tame.val_cls,
+    rw [hval, map_zero, nsmul_zero, cl_unit, ← Tame.val_cls,
       Tame.val_cls_eq_zero_iff, ValuationSubring.mem_unitGroup_iff] at hw
     exact hw
   have htarget : angular (inField L J) p (ψ (cl (inField K I) (f : K))) =
       angular (inField L J) p (basePush J L (C.α (cl I (e : k)))) := by
     rw [← C.constants, ← C.quot_comm, ← C.quot_comm, hsource]
-  refine ⟨hg1, Residue.residueIn_injective J p ?_⟩
-  rw [Residue.residueIn_cl J p g hg1, hg, map_nsmul, htarget, angular_base, map_nsmul]
+  refine ⟨hg1, Residue.relativeResidueIn_injective J p ?_⟩
+  rw [Residue.relativeResidueIn_cl J p g hg1, hg, map_nsmul, htarget, angular_base, map_nsmul]
 
 end Geometry
 
 namespace Correspondence
 
-open MilnorKQ AlternatingPairs
+open MilnorKQ
+open AlternatingPairs (IsAlternatingPair centre mem_centre proposition_3_7_rat)
 
+/-- The sparse test separates the weights of distinct exponent pairs modulo the denominator. -/
 private theorem sparse_separates {D : Type*} [Field D] {B : Subgroup Dˣ} {p : ℕ}
     (hs : Sparse B p) (x y : Dˣ) (hx : (x : D) = p) (hy : (y : D) = 1 - (p : D))
     (e₀ e₁ : ℕ × ℕ) (he : e₀ ≠ e₁) :
@@ -121,6 +131,7 @@ private theorem sparse_separates {D : Type*} [Field D] {B : Subgroup Dˣ} {p : �
       simp [c]
   exact Set.infinite_univ ((hs 2 c e).subset fun n _ ↦ hall n)
 
+/-- The two complementary scale classes are linearly independent modulo the denominator. -/
 private theorem sparse_independent {D : Type*} [Field D] {B : Subgroup Dˣ} {p : ℕ}
     (hs : Sparse B p) (hsat : Subgroup.sat B ≤ B)
     (x y : Dˣ) (hx : (x : D) = p) (hy : (y : D) = 1 - (p : D)) :
@@ -164,6 +175,7 @@ private theorem sparse_independent {D : Type*} [Field D] {B : Subgroup Dˣ} {p :
 
 variable [Algebra k K] [Algebra l L]
 
+/-- Horizontal reduction preserves a nonalternating constant pair supplied by the sparse test. -/
 private theorem sparse_pair [CharZero l] (J : Subgroup lˣ) (hJ : P J) (p : Point l L) :
     ∃ x y : Lˣ, (x : L) + y = 1 ∧
       LinearIndependent ℚ
@@ -199,10 +211,12 @@ private theorem sparse_pair [CharZero l] (J : Subgroup lˣ) (hJ : P J) (p : Poin
 
 variable (I : Subgroup kˣ) (J : Subgroup lˣ)
 
+/-- The rational order functional obtained by choosing a coordinate on the value space. -/
 private abbrev valAt (p : Point l L) (d : RationalGeneral.Coordinate p) :
     VOf (inField L J) →ₗ[ℚ] ℚ :=
   d.line.toLinearMap ∘ₗ Residue.valMap J p
 
+/-- The local order and angular projection satisfy the Steinberg determinant after transport. -/
 private theorem determinant_pull
     (φ : MilnorKQ (inField K I) ≃ₐ[ℚ] MilnorKQ (inField L J))
     (hφ : IsGraded φ.toAlgHom) (p : Point l L) (d : RationalGeneral.Coordinate p)
@@ -216,6 +230,8 @@ private theorem determinant_pull
     rw [symbol_eq_zero _ hxy, map_zero, map_zero]
   rwa [hφ.apply_symbol, hf, sub_eq_zero] at hz
 
+/-- Compose a functional on a rational quotient of units with the class map to obtain a character
+on actual units. -/
 private def character {F : Type*} [Field F] {H : Subgroup Fˣ}
     {E : Type*} [AddCommGroup E] [Module ℚ E] (u : VOf H →ₗ[ℚ] E) :
     Module.Dual ℚ E →ₗ[ℚ] (Additive Fˣ →+ ℚ) where
@@ -223,6 +239,8 @@ private def character {F : Type*} [Field F] {H : Subgroup Fˣ}
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+/-- Alternation of a pulled-back pair of characters implies alternation on the target via the
+inverse graded map. -/
 private theorem alternating_pull {E : Type*} [AddCommGroup E] [Module ℚ E]
     (φ : MilnorKQ (inField K I) ≃ₐ[ℚ] MilnorKQ (inField L J))
     (hφ : IsGraded φ.toAlgHom) (u : VOf (inField L J) →ₗ[ℚ] E)
@@ -250,6 +268,8 @@ private theorem alternating_pull {E : Type*} [AddCommGroup E] [Module ℚ E]
     f (u (VOf.cls _ (.ofMul y))) * g (u (VOf.cls _ (.ofMul x)))
   exact sub_eq_zero.mp (by simpa only [B, LinearMap.mk₂_apply, hInv] using hz)
 
+/-- The dual of the transported local quotient has a pair of characters outside the alternating
+relation. -/
 private theorem characters_nonalt [CharZero l]
     (φ : MilnorKQ (inField K I) ≃ₐ[ℚ] MilnorKQ (inField L J)) (hφ : IsGraded φ.toAlgHom)
     (hJ : P J) (p : Point l L) :
@@ -283,6 +303,8 @@ private theorem characters_nonalt [CharZero l]
   rw [hz, mul_zero] at h
   exact (mul_ne_zero hf hg) h
 
+/-- A valuation whose units are killed by the pulled-back order and whose principal units are
+killed by the pulled-back angular projection. -/
 private structure Pullback (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J))
     (p : Point l L) (d : RationalGeneral.Coordinate p) where
   ring : ValuationSubring K
@@ -290,6 +312,8 @@ private structure Pullback (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)
   principal (x : Kˣ) : x ∈ ring.principalUnitGroup →
     angular (inField L J) p (ψ (VOf.cls _ (.ofMul x))) = 0
 
+/-- The alternating centre theorem constructs a valuation for the pulled-back order and angular
+projection. -/
 private theorem pullback [CharZero l]
     (φ : MilnorKQ (inField K I) ≃ₐ[ℚ] MilnorKQ (inField L J)) (hφ : IsGraded φ.toAlgHom)
     (hJ : P J) (p : Point l L) (d : RationalGeneral.Coordinate p) :
@@ -326,9 +350,11 @@ private theorem pullback [CharZero l]
     obtain ⟨g, hg⟩ := Module.Projective.exists_dual_ne_zero ℚ hne
     exact hg (hR (character v g) (LinearMap.mem_range_self _ _) x hx)
 
+/-- The image of the base denominator is contained in the group of constant units. -/
 private theorem base_le_const (J : Subgroup lˣ) : inField L J ≤ constUnits l L :=
   fun _ ⟨a, _, ha⟩ ↦ ⟨a, ha⟩
 
+/-- The kernel of projection modulo all constants is the image of the rational base unit space. -/
 private theorem projection_const_iff [IsRelAlgClosed l L] (J : Subgroup lˣ)
     (w : VOf (inField L J)) :
     VOf.proj (base_le_const J) w = 0 ↔ w ∈ LinearMap.range (basePush J L) := by
@@ -347,13 +373,14 @@ private theorem projection_const_iff [IsRelAlgClosed l L] (J : Subgroup lˣ)
     rwa [ha, map_smul, VOf.proj_cls, smul_eq_zero, or_iff_right hnq, V.cls_eq_zero_iff] at hz
 
 -- TODO(move): relative form of RationalGeneral.constants_iff.
+/-- Vanishing at every horizontal value functional characterizes the rational constant classes. -/
 private theorem value_const_iff [IsRelAlgClosed l L] (J : Subgroup lˣ)
     (w : VOf (inField L J)) :
     w ∈ LinearMap.range (basePush J L) ↔ ∀ p : Point l L, Residue.valMap J p w = 0 := by
   constructor
   · rintro ⟨a, rfl⟩ p
     obtain ⟨n, x, -, rfl⟩ := VOf.exists_eq_inv_smul_cls a
-    rw [map_smul, VOf.mapRingHom_cls, map_smul, ← cl_units,
+    rw [map_smul, VOf.mapRingHom_cls, map_smul, ← cl_unit,
       (val_cl_eq_zero J p _).2 (Valuation.IsTrivialOn.eq_one _ x.ne_zero), smul_zero]
   · intro hw
     obtain ⟨n, x, hn, rfl⟩ := VOf.exists_eq_inv_smul_cls w
@@ -363,13 +390,14 @@ private theorem value_const_iff [IsRelAlgClosed l L] (J : Subgroup lˣ)
         (IsRelAlgClosed.transcendental hnot) (0 : l)
       have h := hw p
       rw [map_smul, smul_eq_zero, or_iff_right (inv_ne_zero (Nat.cast_ne_zero.mpr hn.ne')),
-        ← cl_units, val_cl_eq_zero] at h
+        ← cl_unit, val_cl_eq_zero] at h
       have hsmall : p.val.valuation (x : L) < 1 := by
         simpa only [Over, map_zero, sub_zero] using hp
       exact hsmall.ne h
     obtain ⟨y, rfl⟩ := mem_constUnits.mpr hx
     exact ⟨(n : ℚ)⁻¹ • VOf.cls J (.ofMul y), by rw [map_smul, VOf.mapRingHom_cls]⟩
 
+/-- The order at a horizontal point remains nonzero after pullback. -/
 private theorem value_character_nonzero
     (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)) (p : Point l L)
     (d : RationalGeneral.Coordinate p) :
@@ -382,6 +410,8 @@ private theorem value_character_nonzero
   rw [hw, d.line.apply_symm_apply, nsmul_eq_mul, mul_one]
   exact Nat.cast_ne_zero.mpr hn.ne'
 
+/-- A valuation character killing a subfield's units also kills the units algebraic over that
+subfield. -/
 private theorem character_kills_algebraic
     (A : Subfield K) (R : ValuationSubring K) (m : Additive Kˣ →+ ℚ)
     (hR : ∀ x : Kˣ, x ∈ R.unitGroup → m (.ofMul x) = 0)
@@ -404,6 +434,8 @@ private theorem character_kills_algebraic
     nsmul_eq_mul, mul_eq_zero, or_iff_right (Nat.cast_ne_zero.mpr hn.ne')] at hz
   exact hz
 
+/-- A subfield containing the generated base and a transcendental parameter has algebraic ambient
+extension. -/
 private theorem algebraic_of_generated_and_parameter
     (k : Subfield K) (I : Subgroup kˣ) (ak : Algebra.IsAlgebraic (generated I) k)
     (dK : Algebra.trdeg k K = 1) (A : Subfield K)
@@ -433,6 +465,8 @@ section ConstantRecovery
 variable (k₀ : Subfield K) [IsRelAlgClosed k₀ K] [IsRelAlgClosed l L]
 variable (I₀ : Subgroup k₀ˣ)
 
+/-- A pullback of the constant unit space containing a nonconstant is closed under taking nonzero
+complements. -/
 private theorem complement_closed
     (φ : MilnorKQ (inField K I₀) ≃ₐ[ℚ] MilnorKQ (inField L J)) (hφ : IsGraded φ.toAlgHom)
     (dL : Algebra.trdeg l L = 1) :
@@ -521,11 +555,13 @@ private theorem complement_closed
       have hxy' : (y : K) = 1 - (x : K) := by linear_combination hxy
       rw [hxy']
       linear_combination -hweq
-    have hfneg : f (.ofMul (-1 : Kˣ)) = 0 := map_neg_one_eq_zero (by norm_num : (2 : ℚ) ≠ 0) f
+    have hfneg : f (.ofMul (-1 : Kˣ)) = 0 :=
+      AlternatingPairs.map_neg_one_eq_zero (by norm_num : (2 : ℚ) ≠ 0) f
     have h := div_zero' (mul_zero' hv hb) hz
     rwa [hidentity, ofMul_mul, map_add, hfneg, zero_add] at h
   · exact nonconstant x y hxy hxk hx
 
+/-- An actual unit whose class maps into the target constants belongs to the source base. -/
 private theorem source_constant_unit [CharZero l]
     (dK : Algebra.trdeg k₀ K = 1)
     (dL : Algebra.trdeg l L = 1) (ak : Algebra.IsAlgebraic (generated I₀) k₀)
@@ -576,6 +612,7 @@ private theorem source_constant_unit [CharZero l]
     rw [(value_const_iff J w).1 he p, map_zero]
   exact hb (character_kills_algebraic A R.ring m R.units hkill b (hA b))
 
+/-- The classes mapping into the target constant subspace lie in the source constant subspace. -/
 private theorem source_constants [CharZero l]
     (dK : Algebra.trdeg k₀ K = 1)
     (dL : Algebra.trdeg l L = 1) (ak : Algebra.IsAlgebraic (generated I₀) k₀)
@@ -593,6 +630,8 @@ private theorem source_constants [CharZero l]
 
 end ConstantRecovery
 
+/-- If a valuation's principal units on the base have class zero, binary finiteness forces the
+valuation to be trivial there. -/
 private theorem binary_trivial [CharZero k] (I : Subgroup kˣ) (hI : Binary (Rad k I))
     (R : ValuationSubring K)
     (hkill : ∀ a : kˣ, Units.map (algebraMap k K : k →* K) a ∈ R.principalUnitGroup →
@@ -661,6 +700,8 @@ private theorem binary_trivial [CharZero k] (I : Subgroup kˣ) (hI : Binary (Rad
     exact add_left_cancel (by simpa only [hu] using (algebraMap k D).injective he')
   exact Set.infinite_univ ((hI two (-1)).preimage hF_inj.injOn |>.subset fun n _ ↦ hF n)
 
+/-- Once the constant subspaces correspond, restriction of the pulled-back valuation to the base
+is trivial. -/
 private theorem principal_const
     (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)) (p : Point l L)
     (hc : ∀ w, w ∈ LinearMap.range (basePush I K) → ψ w ∈ LinearMap.range (basePush J L))
@@ -677,8 +718,9 @@ private theorem principal_const
     simpa only [LinearMap.comp_apply, map_zero, hb] using ha
   have hb0 := Residue.angular_base_injective J p hq
   rw [hb0, map_zero] at hb
-  exact (Residue.basePush_injective I) (by rw [map_zero, ← ψ.map_eq_zero_iff, ← hb])
+  exact (basePush_injective I) (by rw [map_zero, ← ψ.map_eq_zero_iff, ← hb])
 
+/-- A nonzero linear functional on a one-dimensional space has zero kernel. -/
 private theorem nonzero_on_line {E : Type*} [AddCommGroup E] [Module ℚ E]
     (d : E ≃ₗ[ℚ] ℚ) (f : E →ₗ[ℚ] ℚ) (w : E) (hw : f w ≠ 0) :
     ∀ z, f z = 0 ↔ z = 0 := by
@@ -695,6 +737,8 @@ private theorem nonzero_on_line {E : Type*} [AddCommGroup E] [Module ℚ E]
   · rintro rfl
     exact map_zero f
 
+/-- Recover the horizontal point matching a target point, together with the local kernel
+conditions. -/
 private theorem point_under [CharZero k] [CharZero l]
     (dK : Algebra.trdeg k K = 1) (dL : Algebra.trdeg l L = 1)
     (hI : P I) (hJ : P J)
@@ -750,6 +794,7 @@ private theorem point_under [CharZero k] [CharZero l]
     rw [map_smul, hz, smul_zero]
 
 -- TODO(move): the absolute correspondence uses the same linear quotient construction.
+/-- Surjective linear maps with the same kernel identify their codomains. -/
 private theorem quotient_equiv {E F F' : Type*} [AddCommGroup E] [Module ℚ E]
     [AddCommGroup F] [Module ℚ F] [AddCommGroup F'] [Module ℚ F']
     (f : E →ₗ[ℚ] F) (g : E →ₗ[ℚ] F')
@@ -764,6 +809,7 @@ private theorem quotient_equiv {E F F' : Type*} [AddCommGroup E] [Module ℚ E]
   simp
 
 -- TODO(move): relative form of RationalGeneral.eq_of_vq_kernel.
+/-- Horizontal valuations with the same rational value kernel define the same point. -/
 private theorem same_point (I : Subgroup kˣ) {p q : Point k K}
     (h : ∀ w, Residue.valMap I p w = 0 ↔ Residue.valMap I q w = 0) : p = q := by
   apply Subtype.ext
@@ -773,6 +819,8 @@ private theorem same_point (I : Subgroup kˣ) {p q : Point k K}
     ← val_cl_eq_zero I p, ← val_cl_eq_zero I q]
   exact h _
 
+/-- Identifying the ranges of the two base inclusions induces an equivalence on rational base unit
+spaces. -/
 private theorem constants_equiv
     (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J))
     (h : ∀ w, w ∈ LinearMap.range (basePush I K) ↔ ψ w ∈ LinearMap.range (basePush J L)) :
@@ -786,8 +834,8 @@ private theorem constants_equiv
     · rintro ⟨w, hw, rfl⟩
       exact (h w).1 hw
     · rwa [ψ.apply_symm_apply]
-  let eA : VOf I ≃ₗ[ℚ] A := LinearEquiv.ofInjective _ (Residue.basePush_injective I)
-  let eB : VOf J ≃ₗ[ℚ] B := LinearEquiv.ofInjective _ (Residue.basePush_injective J)
+  let eA : VOf I ≃ₗ[ℚ] A := LinearEquiv.ofInjective _ (basePush_injective I)
+  let eB : VOf J ≃ₗ[ℚ] B := LinearEquiv.ofInjective _ (basePush_injective J)
   let eAB := (ψ.submoduleMap A).trans (LinearEquiv.ofEq _ _ hab)
   exact ⟨eA.trans (eAB.trans eB.symm),
     fun w ↦ congrArg Subtype.val (eB.apply_symm_apply (eAB (eA w))).symm⟩
@@ -806,7 +854,7 @@ theorem correspondence [CharZero K] [CharZero L] (k : Subfield K) (l : Subfield 
     (ak : Algebra.IsAlgebraic (generated I) k) (al : Algebra.IsAlgebraic (generated J) l)
     (φ : MilnorKQ (inField K I) ≃ₐ[ℚ] MilnorKQ (inField L J))
     (hφ : MilnorKQ.IsGraded φ.toAlgHom) :
-    Nonempty (Matches I J (MilnorKQ.degOneEquiv φ hφ)) := by
+    Nonempty (HorizontalMatches I J (MilnorKQ.degOneEquiv φ hφ)) := by
   let : IsRelAlgClosed k K := IsRelAlgClosed.of_subfield fun _ hx ↦ by
     obtain ⟨a, ha⟩ := IsIntegrallyClosedIn.algebraMap_eq_of_integral hx.isIntegral
     exact ha ▸ a.property
@@ -863,8 +911,8 @@ theorem correspondence [CharZero K] [CharZero L] (k : Subfield K) (l : Subfield 
   refine ⟨⟨⟨π, π', left, right⟩, α, hα, eQuot, heQuot, eVal, ?_⟩⟩
   intro p x y N h
   have he := congrArg (Residue.valMap J p) h
-  rw [map_nsmul, ← heVal, cl_units, cl_units, Tame.valSub_cls, Tame.valSub_cls,
-    ← cl_units, ← cl_units] at he
+  rw [map_nsmul, ← heVal, cl_unit, cl_unit, Tame.valSub_cls, Tame.valSub_cls,
+    ← cl_unit, ← cl_unit] at he
   exact he
 
 end MilnorAlgDep.Kronecker.RationalRelative

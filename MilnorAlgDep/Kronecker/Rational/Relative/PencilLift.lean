@@ -2,6 +2,7 @@ module
 
 public import MilnorAlgDep.Kronecker.Rational.Relative.Specialization
 public import MilnorAlgDep.Kronecker.Rational.Relative.PowerPair
+public import MilnorAlgDep.Kronecker.Rational.Relative.Scales
 public import MilnorAlgDep.Kronecker.Rational.PhaseRelation
 
 /-!
@@ -25,37 +26,19 @@ open Filter MvPolynomial
 open RationalGeneral (Point κ Over value)
 open RationalGeneral.PhaseRelationProof (complement_fibre value_ne_zero)
 open RationalCurve (eq_of_scaled_complements)
-open SpecializationProof (cl_units)
-
 -- TODO(move): These class formulas specialize to the absolute formulas for ratCls.
-private theorem cl_map {F F' : Type*} [Field F] [Field F']
-    {H : Subgroup Fˣ} {H' : Subgroup F'ˣ} (f : F →+* F')
-    (h : H ≤ H'.comap (Units.map (f : F →* F'))) (x : F) :
-    VOf.mapRingHom f h (cl H x) = cl H' (f x) := by
-  rcases eq_or_ne x 0 with rfl | hx
-  · simp [cl]
-  let u := Units.mk0 x hx
-  change VOf.mapRingHom f h (cl H (u : F)) = cl H' (Units.map (f : F →* F') u : F')
-  rw [cl_units, cl_units, VOf.mapRingHom_cls]
-
+/-- The base inclusion takes the class of an element to the class of its image. -/
 private theorem basePush_cl {F A : Type*} [Field F] [Field A] [Algebra F A]
     (H : Subgroup Fˣ) (x : F) :
     basePush H A (cl H x) = cl (inField A H) (algebraMap F A x) :=
-  cl_map _ _ x
+  map_cl _ _ x
 
+/-- The class of a power is the corresponding natural multiple of the original class. -/
 private theorem cl_pow {F : Type*} [Field F] (H : Subgroup Fˣ) {x : F} (hx : x ≠ 0) (m : ℕ) :
     cl H (x ^ m) = m • cl H x := by
   let u := Units.mk0 x hx
   change cl H (↑(u ^ m : Fˣ) : F) = m • cl H (u : F)
-  rw [cl_units, cl_units, VOf.cls_pow]
-
-private theorem cl_mul {F : Type*} [Field F] (H : Subgroup Fˣ) {x y : F}
-    (hx : x ≠ 0) (hy : y ≠ 0) :
-    cl H (x * y) = cl H x + cl H y := by
-  let u := Units.mk0 x hx
-  let v := Units.mk0 y hy
-  change cl H (↑(u * v : Fˣ) : F) = cl H (u : F) + cl H (v : F)
-  simp only [cl_units, VOf.cls_mul]
+  rw [cl_unit, cl_unit, VOf.cls_pow]
 
 -- TODO(move): The absolute powers-of-two lemma is the case p = 2.
 /-- Natural powers of an integer greater than one give distinct base values. -/
@@ -89,16 +72,6 @@ private theorem nsmul_eq_of_scale {V : Type*} [AddCommGroup V] [Module ℚ V]
   rw [← Nat.cast_smul_eq_nsmul ℚ, smul_smul, ← hscale, Nat.cast_smul_eq_nsmul]
 
 -- TODO(move): The absolute representative lemma is the case H = ⊥.
-/-- Clear the same positive denominator for two rational unit classes. -/
-private theorem exists_pair_representatives {F : Type*} [Field F] {H : Subgroup Fˣ}
-    (v w : VOf H) :
-    ∃ (N : ℕ) (g h : Fˣ), 0 < N ∧ cl H (g : F) = N • v ∧ cl H (h : F) = N • w := by
-  obtain ⟨m, g, hm, hg⟩ := VOf.exists_nsmul_eq_cls v
-  obtain ⟨n, h, hn, hh⟩ := VOf.exists_nsmul_eq_cls w
-  refine ⟨m * n, g ^ n, h ^ m, Nat.mul_pos hm hn, ?_, ?_⟩
-  · rw [cl_units, VOf.cls_pow, ← hg, smul_smul, Nat.mul_comm n m]
-  · rw [cl_units, VOf.cls_pow, ← hh, smul_smul]
-
 -- TODO(move): This polynomial boundary calculation also serves the absolute pencil lift.
 /-- Removing common powers of the first coordinate gives a nonzero boundary equation
 for the second multiplier. -/
@@ -164,6 +137,7 @@ variable {D : Type*} [Field D] {B : Subgroup Dˣ} {U : Ultrafilter ℕ}
 private def IsRadicalGerm (B : Subgroup Dˣ) (U : Ultrafilter ℕ) (a : Omega D U) : Prop :=
   ∃ w : ℕ → B, a = ((fun n ↦ ((w n).val : D)) : Omega D U)
 
+/-- A germ represented by denominator-group units is nonzero. -/
 private theorem IsRadicalGerm.ne_zero {a : Omega D U} (ha : IsRadicalGerm B U a) :
     a ≠ 0 := by
   obtain ⟨w, rfl⟩ := ha
@@ -171,6 +145,7 @@ private theorem IsRadicalGerm.ne_zero {a : Omega D U} (ha : IsRadicalGerm B U a)
   rw [← Germ.coe_zero] at h
   exact (Germ.coe_eq.mp h).exists.elim fun n hn ↦ (w n).val.ne_zero hn
 
+/-- Every generator of the underlying subfield belongs to its relative algebraic closure. -/
 private theorem mem_phaseField_of_mem_closure {a : Omega D U}
     (ha : a ∈ Subfield.closure ((PolynomialPair.constants U D : Set (Omega D U)) ∪
       Set.range (fun w : ℕ → B ↦ ((fun n ↦ ((w n).val : D)) : Omega D U)))) :
@@ -179,11 +154,13 @@ private theorem mem_phaseField_of_mem_closure {a : Omega D U}
     (⟨a, ha⟩ : Subfield.closure ((PolynomialPair.constants U D : Set (Omega D U)) ∪
       Set.range (fun w : ℕ → B ↦ ((fun n ↦ ((w n).val : D)) : Omega D U)))))
 
+/-- A germ of denominator-group elements belongs to the phase field. -/
 private theorem IsRadicalGerm.mem_phaseField {a : Omega D U} (ha : IsRadicalGerm B U a) :
     a ∈ phaseField B U := by
   obtain ⟨w, rfl⟩ := ha
   exact mem_phaseField_of_mem_closure (Subfield.subset_closure (Or.inr ⟨w, rfl⟩))
 
+/-- Every diagonal constant belongs to the phase field. -/
 private theorem constant_mem_phaseField (a : D) :
     PolynomialPair.constHom U D a ∈ phaseField B U :=
   mem_phaseField_of_mem_closure (Subfield.subset_closure (Or.inl ⟨a, rfl⟩))
@@ -194,7 +171,7 @@ section Pencil
 
 variable [Algebra k K] [Algebra l L]
 variable {I : Subgroup kˣ} {J : Subgroup lˣ}
-variable {ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)} {C : Matches I J ψ}
+variable {ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)} {C : HorizontalMatches I J ψ}
 variable {s : ℚ} (σ : k →+* l)
 variable (hc : ∀ x : kˣ, C.α (cl I (x : k)) = s • cl J (σ x))
 
@@ -209,10 +186,10 @@ private theorem exists_radical_factor {x y : D} (hx : x ≠ 0) (hy : y ≠ 0)
   let u := Units.mk0 x hx
   let v := Units.mk0 y hy
   have hclass : cl (inField D J) (u : D) = cl (inField D J) (v : D) := h
-  rw [cl_units, cl_units] at hclass
+  rw [cl_unit, cl_unit] at hclass
   have ha : cl (inField D J) (↑(u / v : Dˣ) : D) = 0 := by
-    rw [cl_units, VOf.cls_div, hclass, sub_self]
-  exact ⟨⟨u / v, (VOf.cls_eq_zero_iff_mem_sat (u / v)).mp ((cl_units _ _).symm.trans ha)⟩,
+    rw [cl_unit, VOf.cls_div, hclass, sub_self]
+  exact ⟨⟨u / v, (VOf.cls_eq_zero_iff_mem_sat (u / v)).mp ((cl_unit _ _).symm.trans ha)⟩,
     (div_mul_cancel₀ x hy).symm⟩
 
 include hc
@@ -236,9 +213,9 @@ private theorem residue_power {q : Point l L} (j : κ q →ₐ[l] D)
   apply exists_radical_factor ((map_ne_zero j).2 (value_ne_zero q hunit)) (pow_ne_zero _ hne)
   calc
     _ = VOf.mapRingHom j.toRingHom hmap (cl (inField (κ q) J) (value q g)) :=
-      (cl_map j.toRingHom hmap _).symm
+      (map_cl j.toRingHom hmap _).symm
     _ = _ := by
-      rw [hres', map_nsmul, cl_map, cl_pow _ hne]
+      rw [hres', map_nsmul, map_cl, cl_pow _ hne]
       exact congrArg (fun x ↦ m • cl (inField D J) x) (j.commutes (σ e))
 
 /-- Simultaneous sampling gives a power identity up to a radical germ. -/
@@ -347,7 +324,7 @@ private theorem class_zero_of_radical_preimage {U : Ultrafilter ℕ} [Algebra l 
   obtain ⟨m, hm, v, hv, hvm⟩ := (w n).property
   have huv : u ^ m = v := Units.map_injective (f := (i : l →* D)) (i).injective (by
     simpa only [map_pow] using (congrArg (· ^ m) hu).trans hvm.symm)
-  have hz : cl J d = 0 := (cl_units J u).trans
+  have hz : cl J d = 0 := (cl_unit J u).trans
     ((VOf.cls_eq_zero_iff u).2 ⟨m, hm, huv.symm ▸ hv⟩)
   exact ⟨hx0, by rw [← hd, ← basePush_cl, hz, map_zero]⟩
 
@@ -381,7 +358,7 @@ private theorem recover_in_adjoin [CharZero l] {U : Ultrafilter ℕ}
       simp only [Set.insert_subset_iff, Set.singleton_subset_iff]
       exact ⟨⟨⟨g, IntermediateField.subset_adjoin _ _ (by simp)⟩, rfl⟩,
         ⟨⟨h, IntermediateField.subset_adjoin _ _ (by simp)⟩, rfl⟩⟩)
-  obtain ⟨haF, hbF, hZF⟩ := powerPair haAlg hbAlg ha.ne_zero hb.ne_zero hZl hm
+  obtain ⟨haF, hbF, hZF⟩ := power_pair haAlg hbAlg ha.ne_zero hb.ne_zero hZl hm
   have preimage {z : Omega D U} (hz : z ∈ R) : ∃ x : F, E (x : L) = z := hz
   obtain ⟨u, hu⟩ := preimage (hle haF)
   obtain ⟨v, hv⟩ := preimage (hle hbF)
@@ -410,11 +387,11 @@ include hc
 private theorem pairLift_of_sample [CharZero l] (hL : Algebra.trdeg l L = 1)
     (el : IsIntegrallyClosedIn l L) (hs : 0 < s)
     {f : K} (hf : Transcendental k f) {e : ℕ → k} (he : Function.Injective e)
-    {U : Ultrafilter ℕ} (hU : (U : Filter ℕ) ≤ cofinite) (S : Sample I J ψ f e C U)
+    {U : Ultrafilter ℕ} (hU : (U : Filter ℕ) ≤ cofinite) (S : MatchedSample I J ψ f e C U)
     (hZ : Transcendental (phaseField B U) ((fun n ↦ i (σ (e n))) : Omega D U)) :
     ∃ t : L, PairLift (ψ := ψ) (s := s) f t := by
   obtain ⟨n, g, h, hn, hg, hh⟩ :=
-    exists_pair_representatives (ψ (cl (inField K I) f)) (ψ (cl (inField K I) (1 - f)))
+    exists_units_with_common_denominator (ψ (cl (inField K I) f)) (ψ (cl (inField K I) (1 - f)))
   obtain ⟨d, p, hd, hp, hscale⟩ := exists_nat_scale hs
   let N := d * n
   let m := p * n
@@ -424,9 +401,9 @@ private theorem pairLift_of_sample [CharZero l] (hL : Algebra.trdeg l L = 1)
     simp only [m, N, Nat.cast_mul, hscale]
     ring
   have hgp : cl (inField L J) (↑(g ^ d : Lˣ) : L) = N • ψ (cl (inField K I) f) := by
-    rw [cl_units, VOf.cls_pow, ← cl_units, hg, smul_smul]
+    rw [cl_unit, VOf.cls_pow, ← cl_unit, hg, smul_smul]
   have hhp : cl (inField L J) (↑(h ^ d : Lˣ) : L) = N • ψ (cl (inField K I) (1 - f)) := by
-    rw [cl_units, VOf.cls_pow, ← cl_units, hh, smul_smul]
+    rw [cl_unit, VOf.cls_pow, ← cl_unit, hh, smul_smul]
   obtain ⟨a, b, ha, hb, hga, hhb⟩ := sampled_powers σ hc S.j S.evalAt hf S.over
     (eventually_ne_of_injective he hU 0) (eventually_ne_of_injective he hU 1) hscale' hgp hhp
   obtain ⟨t, _, ht, hgt, hht⟩ := recover_in_adjoin S.E S.const_E hL el hm hZ ha hb hga hhb
@@ -474,7 +451,7 @@ private theorem sampled_pairLift_eq {U : Ultrafilter ℕ} {q : ℕ → Point l L
 /-- Any lifts of the parameter and its translate are compared by one evaluation map. -/
 private theorem translate_of_sample (hs : 0 < s) {f : K} (hf : Transcendental k f)
     {e : ℕ → k} (he : Function.Injective e)
-    {U : Ultrafilter ℕ} (hU : (U : Filter ℕ) ≤ cofinite) (S : Sample I J ψ f e C U)
+    {U : Ultrafilter ℕ} (hU : (U : Filter ℕ) ≤ cofinite) (S : MatchedSample I J ψ f e C U)
     (hZ : Transcendental (phaseField B U) ((fun n ↦ i (σ (e n))) : Omega D U))
     (c : k) (hf' : Transcendental k (f + algebraMap k K c)) {t t' : L}
     (ht : PairLift (ψ := ψ) (s := s) f t)
@@ -511,11 +488,11 @@ open Filter PencilLiftProof
 /-- Lift the scaled rational classes to actual field elements with the prescribed
 action on constants, preserving transcendence and translation by constants.
 See Parts B6–B9 of `notes/relative-general.md`. Proof package S. -/
-theorem liftPencils [Algebra k K] [Algebra l L] [CharZero k] [CharZero l]
+theorem lift_pencils [Algebra k K] [Algebra l L] [CharZero k] [CharZero l]
     (hL : Algebra.trdeg l L = 1) (hK : Algebra.trdeg k K = 1)
     (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
     (I : Subgroup kˣ) (J : Subgroup lˣ) (hJ : P J)
-    (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)) (C : Matches I J ψ)
+    (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)) (C : HorizontalMatches I J ψ)
     (σ : k →+* l) (s : ℚ) (hs : 0 < s) (hc : ∀ x : kˣ, C.α (cl I (x : k)) = s • cl J (σ x)) :
     ∃ T : K → L, (∀ c : k, T (algebraMap k K c) = algebraMap l L (σ c)) ∧
       (∀ x : Kˣ, T (x : K) ≠ 0 ∧ ψ (cl (inField K I) (x : K)) = s • cl (inField L J) (T x)) ∧
@@ -531,8 +508,8 @@ theorem liftPencils [Algebra k K] [Algebra l L] [CharZero k] [CharZero l]
       ((fun n ↦ algebraMap l (AlgebraicClosure l) (σ (e n))) : Omega (AlgebraicClosure l) U) := by
     have hind := (scales (Rad l J) p hpSparse U hU 1 Nat.one_pos).transcendental (0 : Fin 2)
     simpa [e, map_pow] using hind
-  let sample (f : K) (hf : Transcendental k f) : Sample I J ψ f e C U :=
-    (sampleExists I J ψ C hK hL f hf e he U hU).some
+  let sample (f : K) (hf : Transcendental k f) : MatchedSample I J ψ f e C U :=
+    (matched_sample_exists I J ψ C hK hL f hf e he U hU).some
   have hLift (f : K) (hf : Transcendental k f) : ∃ t : L, PairLift (ψ := ψ) (s := s) f t :=
     pairLift_of_sample σ hc hL el hs hf he hU (sample f hf) hZ
   choose t ht using hLift

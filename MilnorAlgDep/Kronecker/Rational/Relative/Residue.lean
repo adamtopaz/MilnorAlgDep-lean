@@ -1,7 +1,6 @@
 module
 
 public import MilnorAlgDep.Kronecker.Integral.Relative.Formula
-public import MilnorAlgDep.Kronecker.Rational.General.Geometry
 public import MilnorAlgDep.Kronecker.Rational.General.Residue
 public import MilnorAlgDep.Milnor.General.Tame
 
@@ -46,14 +45,57 @@ abbrev basePush (J : Subgroup kˣ) (F : Type*) [Field F] [Algebra k F] :
     VOf J →ₗ[ℚ] VOf (inField F J) :=
   VOf.mapRingHom (algebraMap k F) (Subgroup.le_comap_map _ _)
 
+/-- The class of a field unit agrees with the rational class of its underlying element. -/
+theorem cl_unit {F : Type*} [Field F] (H : Subgroup Fˣ) (x : Fˣ) :
+    cl H (x : F) = VOf.cls H (.ofMul x) := by
+  rw [cl, dite_eq_right x.ne_zero, Units.mk0_val]
+
+/-- The relative class of a product of two nonzero elements is the sum of their classes. -/
+theorem cl_mul {F : Type*} [Field F] (H : Subgroup Fˣ) {x y : F}
+    (hx : x ≠ 0) (hy : y ≠ 0) :
+    cl H (x * y) = cl H x + cl H y := by
+  let u := Units.mk0 x hx
+  let v := Units.mk0 y hy
+  change cl H (↑(u * v : Fˣ) : F) = cl H (u : F) + cl H (v : F)
+  simp only [cl_unit, VOf.cls_mul]
+
+/-- Class formation commutes with a field embedding and a compatible denominator. -/
+theorem map_cl {F E : Type*} [Field F] [Field E] {H : Subgroup Fˣ} {H' : Subgroup Eˣ}
+    (j : F →+* E) (hj : H ≤ H'.comap (Units.map j.toMonoidHom)) (x : F) :
+    VOf.mapRingHom j hj (cl H x) = cl H' (j x) := by
+  obtain rfl | hx := eq_or_ne x 0
+  · simp [cl]
+  · let u := Units.mk0 x hx
+    change VOf.mapRingHom j hj (cl H (u : F)) = cl H' (j (u : F))
+    rw [cl_unit, VOf.mapRingHom_cls]
+    exact (cl_unit H' (Units.map j.toMonoidHom u)).symm
+
+/-- The rational map on units induced by an embedding is injective when the target
+denominator is the image of the source denominator. -/
+theorem basePush_injective {F : Type*} [Field F] [Algebra k F] (J : Subgroup kˣ) :
+    Function.Injective (basePush J F) := by
+  apply (injective_iff_map_eq_zero _).2
+  intro w hw
+  obtain ⟨n, x, hn, rfl⟩ := VOf.exists_eq_inv_smul_cls w
+  rw [map_smul, VOf.mapRingHom_cls, smul_eq_zero,
+    or_iff_right (inv_ne_zero (Nat.cast_ne_zero.mpr hn.ne')), VOf.cls_eq_zero_iff] at hw
+  obtain ⟨m, hm, y, hy, he⟩ := hw
+  have hinj := Units.map_injective (f := (algebraMap k F : k →* F)) (algebraMap k F).injective
+  rw [← map_pow] at he
+  rw [(VOf.cls_eq_zero_iff x).2 ⟨m, hm, hinj he ▸ hy⟩, smul_zero]
+
+/-- Clear a single positive denominator for two relative classes. -/
+theorem exists_units_with_common_denominator {F : Type*} [Field F] {H : Subgroup Fˣ} (v w : VOf H) :
+    ∃ (N : ℕ) (g h : Fˣ), 0 < N ∧ cl H (g : F) = N • v ∧ cl H (h : F) = N • w := by
+  obtain ⟨m, g, hm, hg⟩ := VOf.exists_nsmul_eq_cls v
+  obtain ⟨n, h, hn, hh⟩ := VOf.exists_nsmul_eq_cls w
+  refine ⟨m * n, g ^ n, h ^ m, Nat.mul_pos hm hn, ?_, ?_⟩
+  · rw [cl_unit, VOf.cls_pow, ← hg, smul_smul, Nat.mul_comm n m]
+  · rw [cl_unit, VOf.cls_pow, ← hh, smul_smul]
+
 namespace Residue
 
 variable [Algebra l L]
-
-/-- The class of a field unit agrees with the rational class of its underlying element. -/
-theorem cl_units {F : Type*} [Field F] (H : Subgroup Fˣ) (x : Fˣ) :
-    cl H (x : F) = VOf.cls H (.ofMul x) := by
-  rw [cl, dite_eq_right x.ne_zero, Units.mk0_val]
 
 /-- Horizontal reduction on units agrees with evaluation. -/
 theorem value_unit (p : Point l L) (u : p.val.unitGroup) :
@@ -93,9 +135,11 @@ theorem resSub_eq (J : Subgroup lˣ) (p : Point l L) :
 theorem val_cl_eq_zero (J : Subgroup lˣ) (p : Point l L) (x : Lˣ) :
     Tame.valSub p.val (base_le_units J p) (cl (inField L J) (x : L)) = 0 ↔
       p.val.valuation (x : L) = 1 := by
-  rw [cl_units, Tame.valSub_cls, ← Tame.val_cls, Tame.val_cls_eq_zero_iff,
+  rw [cl_unit, Tame.valSub_cls, ← Tame.val_cls, Tame.val_cls_eq_zero_iff,
     ValuationSubring.mem_unitGroup_iff]
 
+/-- The absolute residue injection takes the reduction of a unit to its class modulo principal
+units. -/
 private theorem absolute_residue_unit (p : Point l L) (u : p.val.unitGroup) :
     RationalGeneral.residueIn p
       (VOf.cls ⊥ (.ofMul (p.val.unitGroupToResidueFieldUnits u))) =
@@ -106,6 +150,7 @@ private theorem absolute_residue_unit (p : Point l L) (u : p.val.unitGroup) :
     VOf.proj_cls] at h
   exact h
 
+/-- A unit reduces to one exactly when it is principal. -/
 private theorem reduce_eq_one (p : Point l L) (u : p.val.unitGroup) :
     p.val.unitGroupToResidueFieldUnits u = 1 ↔ (u : Lˣ) ∈ p.val.principalUnitGroup := by
   rw [← MonoidHom.mem_ker, p.val.ker_unitGroupToResidueFieldUnits]
@@ -113,7 +158,7 @@ private theorem reduce_eq_one (p : Point l L) (u : p.val.unitGroup) :
 
 /-- The inverse of reduction on the valuation-unit part, descended from the absolute
 residue map. -/
-def residueIn (J : Subgroup lˣ) (p : Point l L) :
+def relativeResidueIn (J : Subgroup lˣ) (p : Point l L) :
     VOf (inField (κ p) J) →ₗ[ℚ] localW (inField L J) p :=
   let j := VOf.proj (le_sup_right : p.val.principalUnitGroup ≤
     inField L J ⊔ p.val.principalUnitGroup) ∘ₗ RationalGeneral.residueIn p
@@ -125,35 +170,21 @@ def residueIn (J : Subgroup lˣ) (p : Point l L) :
     exact VOf.cls_eq_zero_of_mem (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hu))
 
 /-- The descended residue map takes a reduced unit to its local class. -/
-theorem residueIn_unit (J : Subgroup lˣ) (p : Point l L) (u : p.val.unitGroup) :
-    residueIn J p (VOf.cls (inField (κ p) J) (.ofMul (p.val.unitGroupToResidueFieldUnits u))) =
+theorem relativeResidueIn_unit (J : Subgroup lˣ) (p : Point l L) (u : p.val.unitGroup) :
+    relativeResidueIn J p
+      (VOf.cls (inField (κ p) J) (.ofMul (p.val.unitGroupToResidueFieldUnits u))) =
       VOf.cls (inField L J ⊔ p.val.principalUnitGroup) (.ofMul (u : Lˣ)) := by
-  rw [residueIn, VOf.lift_cls]
+  rw [relativeResidueIn, VOf.lift_cls]
   simp only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply,
     absolute_residue_unit, VOf.proj_cls]
 
 /-- On actual valuation units the descended map agrees with angular projection. -/
-theorem residueIn_cl (J : Subgroup lˣ) (p : Point l L) (x : Lˣ)
+theorem relativeResidueIn_cl (J : Subgroup lˣ) (p : Point l L) (x : Lˣ)
     (hx : p.val.valuation (x : L) = 1) :
-    residueIn J p (cl (inField (κ p) J) (value p (x : L))) =
+    relativeResidueIn J p (cl (inField (κ p) J) (value p (x : L))) =
       angular (inField L J) p (cl (inField L J) (x : L)) := by
   let u : p.val.unitGroup := ⟨x, (p.val.mem_unitGroup_iff x).2 hx⟩
-  rw [value_unit p u, cl_units, residueIn_unit, cl_units, VOf.proj_cls]
-
--- TODO(move): relative form of the injectivity of the absolute push map.
-/-- The rational map on units induced by an embedding is injective when the target
-denominator is the image of the source denominator. -/
-theorem basePush_injective {F : Type*} [Field F] [Algebra l F] (J : Subgroup lˣ) :
-    Function.Injective (basePush J F) := by
-  apply (injective_iff_map_eq_zero _).2
-  intro w hw
-  obtain ⟨n, x, hn, rfl⟩ := VOf.exists_eq_inv_smul_cls w
-  rw [map_smul, VOf.mapRingHom_cls, smul_eq_zero,
-    or_iff_right (inv_ne_zero (Nat.cast_ne_zero.mpr hn.ne')), VOf.cls_eq_zero_iff] at hw
-  obtain ⟨m, hm, y, hy, he⟩ := hw
-  have hinj := Units.map_injective (f := (algebraMap l F : l →* F)) (algebraMap l F).injective
-  rw [← map_pow] at he
-  rw [(VOf.cls_eq_zero_iff x).2 ⟨m, hm, hinj he ▸ hy⟩, smul_zero]
+  rw [value_unit p u, cl_unit, relativeResidueIn_unit, cl_unit, VOf.proj_cls]
 
 open TensorProduct
 
@@ -164,14 +195,14 @@ abbrev valMap (J : Subgroup lˣ) (p : Point l L) : VOf (inField L J) →ₗ[ℚ]
 /-- In the relative value kernel, the tame unit part gives the local class. -/
 private theorem unitPart_eq (J : Subgroup lˣ) (p : Point l L)
     (w : VOf (inField L J)) (hw : valMap J p w = 0) :
-    ((residueIn J p).comp (VOf.proj (resSub_eq J p).le))
+    ((relativeResidueIn J p).comp (VOf.proj (resSub_eq J p).le))
       (Tame.unitPartSub p.val (base_le_units J p) w) = angular (inField L J) p w := by
   obtain ⟨n, x, hn, rfl⟩ := VOf.exists_eq_inv_smul_cls w
   rw [map_smul, smul_eq_zero, or_iff_right (inv_ne_zero (Nat.cast_ne_zero.mpr hn.ne')),
-    ← cl_units, val_cl_eq_zero] at hw
+    ← cl_unit, val_cl_eq_zero] at hw
   have hx := (p.val.mem_unitGroup_iff x).2 hw
   simp only [map_smul, Tame.unitPartSub_cls_of_mem _ _ hx, LinearMap.comp_apply,
-    VOf.proj_cls, residueIn_unit]
+    VOf.proj_cls, relativeResidueIn_unit]
 
 -- TODO(move): relative form of the determinant in RationalGeneral.tame_symbol.
 /-- The local determinant factors through Milnor multiplication by contracting the
@@ -182,7 +213,7 @@ theorem determinant (J : Subgroup lˣ) (p : Point l L) (d : RationalGeneral.Coor
         f (MilnorKQ.ι _ a * MilnorKQ.ι _ b) =
           d.line (valMap J p b) • angular (inField L J) p a -
           d.line (valMap J p a) • angular (inField L J) p b := by
-  let i := (residueIn J p).comp (VOf.proj (resSub_eq J p).le)
+  let i := (relativeResidueIn J p).comp (VOf.proj (resSub_eq J p).le)
   let u := Tame.unitPartSub p.val (base_le_units J p)
   let m := d.line.toLinearMap ∘ₗ valMap J p
   let q := angular (inField L J) p
@@ -213,23 +244,23 @@ theorem determinant (J : Subgroup lˣ) (p : Point l L) (d : RationalGeneral.Coor
 /-- The inclusion of constants into the local quotient factors through the residue
 embedding of the base. -/
 theorem angular_base (J : Subgroup lˣ) (p : Point l L) (w : VOf J) :
-    angular (inField L J) p (basePush J L w) = residueIn J p (basePush J (κ p) w) := by
+    angular (inField L J) p (basePush J L w) = relativeResidueIn J p (basePush J (κ p) w) := by
   have he : (angular (inField L J) p).comp (basePush J L) =
-      (residueIn J p).comp (basePush J (κ p)) := by
+      (relativeResidueIn J p).comp (basePush J (κ p)) := by
     apply VOf.linearMap_ext
     intro x
     simp only [LinearMap.comp_apply, VOf.mapRingHom_cls, VOf.proj_cls]
-    rw [← reduce_base p x, residueIn_unit]
+    rw [← reduce_base p x, relativeResidueIn_unit]
   exact LinearMap.congr_fun he w
 
 /-- The inverse of reduction embeds the relative residue space in the local quotient. -/
-theorem residueIn_injective (J : Subgroup lˣ) (p : Point l L) :
-    Function.Injective (residueIn J p) := by
+theorem relativeResidueIn_injective (J : Subgroup lˣ) (p : Point l L) :
+    Function.Injective (relativeResidueIn J p) := by
   apply (injective_iff_map_eq_zero _).2
   intro w hw
   obtain ⟨n, a, hn, rfl⟩ := VOf.exists_eq_inv_smul_cls w
   obtain ⟨u, rfl⟩ := p.val.surjective_unitGroupToResidueFieldUnits a
-  rw [map_smul, residueIn_unit, smul_eq_zero,
+  rw [map_smul, relativeResidueIn_unit, smul_eq_zero,
     or_iff_right (inv_ne_zero (Nat.cast_ne_zero.mpr hn.ne')), VOf.cls_eq_zero_iff] at hw
   obtain ⟨m, hm, hmem⟩ := hw
   obtain ⟨y, hy, z, hz, he⟩ := Subgroup.mem_sup.1 hmem
@@ -248,7 +279,7 @@ theorem angular_base_injective (J : Subgroup lˣ) (p : Point l L) :
     Function.Injective ((angular (inField L J) p).comp (basePush J L)) := by
   intro a b h
   simp only [LinearMap.comp_apply, angular_base] at h
-  exact basePush_injective J (residueIn_injective J p h)
+  exact basePush_injective J (relativeResidueIn_injective J p h)
 
 end Residue
 
@@ -259,19 +290,19 @@ variable [Algebra l L] (J : Subgroup lˣ)
 /-- Embed the rational relative residue space as the kernel of the local map to
 values, sending the class of a unit's reduction to its class modulo principal units.
 See Part B1 of `notes/relative-general.md`. Proof package L. -/
-theorem residueExact (p : Point l L) (h : inField L J ≤ p.val.unitGroup) :
+theorem relative_residue_exact (p : Point l L) :
     ∃ i : VOf (inField (κ p) J) →ₗ[ℚ] localW (inField L J) p,
       Function.Injective i ∧ LinearMap.range i =
-        LinearMap.ker (VOf.proj (sup_le h p.val.principal_units_le_units)) ∧
+        LinearMap.ker (VOf.proj (sup_le (base_le_units J p) p.val.principal_units_le_units)) ∧
       ∀ x : Lˣ, p.val.valuation (x : L) = 1 →
         i (cl (inField (κ p) J) (value p (x : L))) =
           angular (inField L J) p (cl (inField L J) (x : L)) := by
-  refine ⟨residueIn J p, residueIn_injective J p, ?_, residueIn_cl J p⟩
+  refine ⟨relativeResidueIn J p, relativeResidueIn_injective J p, ?_, relativeResidueIn_cl J p⟩
   apply le_antisymm
   · rintro _ ⟨w, rfl⟩
     obtain ⟨n, a, -, rfl⟩ := VOf.exists_eq_inv_smul_cls w
     obtain ⟨u, rfl⟩ := p.val.surjective_unitGroupToResidueFieldUnits a
-    rw [LinearMap.mem_ker, map_smul, residueIn_unit, map_smul, VOf.proj_cls,
+    rw [LinearMap.mem_ker, map_smul, relativeResidueIn_unit, map_smul, VOf.proj_cls,
       VOf.cls_eq_zero_of_mem u.property, smul_zero]
   · intro w hw
     obtain ⟨n, a, hn, rfl⟩ := VOf.exists_eq_inv_smul_cls w
@@ -280,6 +311,6 @@ theorem residueExact (p : Point l L) (h : inField L J ≤ p.val.unitGroup) :
       ← Tame.val_cls, Tame.val_cls_eq_zero_iff] at hw
     let u : p.val.unitGroup := ⟨a, hw⟩
     exact ⟨(n : ℚ)⁻¹ • VOf.cls _ (.ofMul (p.val.unitGroupToResidueFieldUnits u)),
-      by rw [map_smul, residueIn_unit]⟩
+      by rw [map_smul, relativeResidueIn_unit]⟩
 
 end MilnorAlgDep.Kronecker.RationalRelative

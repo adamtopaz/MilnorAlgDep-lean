@@ -1,7 +1,6 @@
 module
 
 public import MilnorAlgDep.Kronecker.Rational.General.Interfaces
-public import MilnorAlgDep.Kronecker.Rational.Relative.Scales
 
 /-!
 # Ultrapower evaluation
@@ -15,6 +14,10 @@ namespace MilnorAlgDep.Kronecker.RationalRelative
 
 open Filter
 open RationalGeneral (Point κ value value_spec)
+
+/-- The ultrapower of the coefficient type by the given ultrafilter on the natural
+numbers. See Parts B2–B9 of `notes/relative-general.md`. -/
+abbrev Omega (D : Type*) (U : Ultrafilter ℕ) := (U : Filter ℕ).Germ D
 
 variable {l L : Type*} [Field l] [Field L]
 

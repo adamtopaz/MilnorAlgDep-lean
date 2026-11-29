@@ -1,7 +1,6 @@
 module
 
 public import MilnorAlgDep.Kronecker.Rational.Relative.Correspondence
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import MilnorAlgDep.Kronecker.Rational.PhaseRelation
 
 /-!
@@ -40,55 +39,8 @@ open RationalGeneral (Point κ Over value value_spec residue_algebraic)
 variable [Algebra l L]
 variable {D : Type*} [Field D]
 
-/-- The relative class of a unit is computed by the tensor quotient map. -/
-theorem cl_unit {F : Type*} [Field F] (H : Subgroup Fˣ) (x : Fˣ) :
-    cl H (x : F) = VOf.cls H (.ofMul x) := by
-  simp only [cl, dite_eq_right x.ne_zero]
-  congr 2
-  exact Units.ext rfl
-
 -- TODO(move): Share these relative class and representative lemmas with their
 -- absolute specializations in Rational/PhaseDefs.lean and Rational/PhaseRelation.lean.
-
-/-- Class formation commutes with a field embedding and a compatible denominator. -/
-theorem map_cl {F E : Type*} [Field F] [Field E] {H : Subgroup Fˣ} {H' : Subgroup Eˣ}
-    (j : F →+* E) (hj : H ≤ H'.comap (Units.map j.toMonoidHom)) (x : F) :
-    VOf.mapRingHom j hj (cl H x) = cl H' (j x) := by
-  obtain rfl | hx := eq_or_ne x 0
-  · simp [cl]
-  · let u := Units.mk0 x hx
-    change VOf.mapRingHom j hj (cl H (u : F)) = cl H' (j (u : F))
-    rw [cl_unit, VOf.mapRingHom_cls]
-    exact (cl_unit H' (Units.map j.toMonoidHom u)).symm
-
-/-- The base inclusion is injective on the rational relative unit space. -/
-theorem basePush_injective {F E : Type*} [Field F] [Field E] [Algebra F E] (H : Subgroup Fˣ) :
-    Function.Injective (basePush H E) := by
-  apply (injective_iff_map_eq_zero (basePush H E)).2
-  intro v hv
-  obtain ⟨n, x, hn, hx⟩ := VOf.exists_nsmul_eq_cls v
-  have hi : VOf.cls (inField E H)
-      (.ofMul (Units.map (algebraMap F E).toMonoidHom x)) = 0 := by
-    have hm : basePush H E (VOf.cls H (.ofMul x)) = 0 := by
-      rw [← hx, map_nsmul, hv, nsmul_zero]
-    exact (VOf.mapRingHom_cls (algebraMap F E) (Subgroup.le_comap_map _ _) x).symm.trans hm
-  obtain ⟨m, hm, hxm⟩ := (VOf.cls_eq_zero_iff _).mp hi
-  rw [← map_pow] at hxm
-  obtain ⟨u, hu, he⟩ := hxm
-  have hinj := Units.map_injective (f := (algebraMap F E).toMonoidHom)
-    (algebraMap F E).injective
-  have hz := (VOf.cls_eq_zero_iff x).mpr ⟨m, hm, hinj he ▸ hu⟩
-  rw [hz, ← Nat.cast_smul_eq_nsmul ℚ] at hx
-  exact (smul_eq_zero.mp hx).resolve_left (Nat.cast_ne_zero.mpr hn.ne')
-
-/-- Clear a single positive denominator for two relative classes. -/
-theorem exists_pair {F : Type*} [Field F] {H : Subgroup Fˣ} (v w : VOf H) :
-    ∃ (N : ℕ) (g h : Fˣ), 0 < N ∧ cl H (g : F) = N • v ∧ cl H (h : F) = N • w := by
-  obtain ⟨m, g, hm, hg⟩ := VOf.exists_nsmul_eq_cls v
-  obtain ⟨n, h, hn, hh⟩ := VOf.exists_nsmul_eq_cls w
-  refine ⟨m * n, g ^ n, h ^ m, Nat.mul_pos hm hn, ?_, ?_⟩
-  · rw [cl_unit, VOf.cls_pow, ← hg, smul_smul, Nat.mul_comm n m]
-  · rw [cl_unit, VOf.cls_pow, ← hh, smul_smul]
 
 -- TODO(move): Share the primitive-polynomial and residue-evaluation helpers with
 -- RationalGeneral.PhaseRelationProof, whose corresponding helpers are private.
@@ -212,7 +164,7 @@ private theorem push_residue [Algebra l D] (J : Subgroup lˣ) (P : Point l L)
 
 /-- Specialize a primitive relation on representatives of the transported pencil. -/
 private theorem of_tests [Algebra k K] (I : Subgroup kˣ) (J : Subgroup lˣ)
-    {ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)} (C : Matches I J ψ)
+    {ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)} (C : HorizontalMatches I J ψ)
     (dL : Algebra.trdeg l L = 1) {f f' : Kˣ} (hff' : (f' : K) = 1 - f)
     (test : ∀ x : k, ∃ P : Point l L, Over (C.π P) (f : K) x)
     {g h : Lˣ} {N : ℕ} (hN : 0 < N) (hgtr : Transcendental l (g : L))
@@ -270,9 +222,9 @@ open PhaseRelationProof
 /-- Use simultaneous evaluations at matched horizontal fibres to produce one
 polynomial relation for the transported complementary pairs of constants.
 See Parts B2–B4 of `notes/relative-general.md`. Proof package C. -/
-theorem relationOfMatches [Algebra k K] [Algebra l L] (I : Subgroup kˣ) (J : Subgroup lˣ)
+theorem relation_of_matches [Algebra k K] [Algebra l L] (I : Subgroup kˣ) (J : Subgroup lˣ)
     (dK : Algebra.trdeg k K = 1) (dL : Algebra.trdeg l L = 1) (hl : IsIntegrallyClosedIn l L)
-    (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)) (C : Matches I J ψ) :
+    (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J)) (C : HorizontalMatches I J ψ) :
     Relation I J C.α := by
   have htr : Algebra.Transcendental k K :=
     trdeg_ne_zero_iff.mp (by rw [dK]; exact one_ne_zero)
@@ -280,7 +232,8 @@ theorem relationOfMatches [Algebra k K] [Algebra l L] (I : Subgroup kˣ) (J : Su
   let f := Units.mk0 t ht.ne_zero
   let f' := Units.mk0 (1 - t) (fun h ↦ ht ((sub_eq_zero.mp h) ▸ isAlgebraic_one))
   obtain ⟨N, g, h, hN, hg, hh⟩ :=
-    exists_pair (ψ (cl (inField K I) (f : K))) (ψ (cl (inField K I) (f' : K)))
+    exists_units_with_common_denominator
+      (ψ (cl (inField K I) (f : K))) (ψ (cl (inField K I) (f' : K)))
   have hgtr : Transcendental l (g : L) := by
     intro hAlg
     obtain ⟨c, hc⟩ := IsIntegrallyClosedIn.algebraMap_eq_of_integral hAlg.isIntegral

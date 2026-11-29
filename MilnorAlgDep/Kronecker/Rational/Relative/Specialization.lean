@@ -28,47 +28,51 @@ variable (ψ : VOf (inField K I) ≃ₗ[ℚ] VOf (inField L J))
 /-- Target points matching a sequence of source fibres, with residue embeddings and the
 resulting field evaluation into the ultrapower that is diagonal on constants. See
 Parts B6–B9 of `notes/relative-general.md`. -/
-structure Sample (f : K) (e : ℕ → k) (C : Matches I J ψ) (U : Ultrafilter ℕ) where
+structure MatchedSample (f : K) (e : ℕ → k) (C : HorizontalMatches I J ψ) (U : Ultrafilter ℕ) where
+  /-- The sampled horizontal target points. -/
   p : ℕ → Point l L
+  /-- Each matched source point lies over the prescribed parameter value. -/
   over (n) : Over (C.π (p n)) f (e n)
+  /-- The residue embedding into the chosen algebraic closure of the target base. -/
   j (n) : κ (p n) →ₐ[l] AlgebraicClosure l
+  /-- The evaluation homomorphism into the ultrapower of the algebraic closure. -/
   E : L →+* (U : Filter ℕ).Germ (AlgebraicClosure l)
+  /-- Evaluation is represented by the sequence of embedded residues. -/
   evalAt (z : L) :
     E z = ((fun n ↦ j n (value (p n) z)) : (U : Filter ℕ).Germ (AlgebraicClosure l))
+  /-- On the target base, evaluation is the diagonal embedding. -/
   const_E : E.comp (algebraMap l L) =
     (PolynomialPair.constHom U (AlgebraicClosure l)).comp (algebraMap l (AlgebraicClosure l))
 
 namespace SpecializationProof
 
-/-- The extended class agrees with the rational class on field units. -/
-theorem cl_units {F : Type*} [Field F] (H : Subgroup Fˣ) (x : Fˣ) :
-    cl H (x : F) = VOf.cls H (.ofMul x) := by
-  rw [cl, dite_eq_right x.ne_zero, Units.mk0_val]
-
+/-- A unit has zero rational value class exactly when its valuation is one. -/
 private theorem value_class_eq_zero (p : Point k K) (a : Kˣ) :
     cl p.val.unitGroup (a : K) = 0 ↔ p.val.valuation (a : K) = 1 := by
-  rw [cl_units, VOf.cls_eq_zero_iff, ← ValuationSubring.mem_unitGroup_iff]
+  rw [cl_unit, VOf.cls_eq_zero_iff, ← ValuationSubring.mem_unitGroup_iff]
   exact ⟨fun ⟨n, hn, h⟩ ↦ (ValuationExt.pow_mem_unitGroup_iff hn.ne').1 h,
     fun h ↦ ⟨1, one_pos, by simpa only [pow_one] using h⟩⟩
 
 -- TODO(move): This is the relative version of transported regularity.
-private theorem transported_units (C : Matches I J ψ) (dK : Algebra.trdeg k K = 1)
+/-- An actual target representative is a unit at almost every matched point over distinct source
+values. -/
+private theorem transported_units (C : HorizontalMatches I J ψ) (dK : Algebra.trdeg k K = 1)
     {f : K} (hf : Transcendental k f) {e : ℕ → k} (he : Function.Injective e)
     (p : ℕ → Point l L) (hover : ∀ n, Over (C.π (p n)) f (e n)) (z : Lˣ) :
     ∀ᶠ n in cofinite, (p n).val.valuation (z : L) = 1 := by
   obtain ⟨N, a, hN, ha⟩ := VOf.exists_nsmul_eq_cls (ψ.symm (cl (inField L J) (z : L)))
   have hclass : cl (inField K I) (a : K) = N • ψ.symm (cl (inField L J) (z : L)) :=
-    (cl_units _ _).trans ha.symm
+    (cl_unit _ _).trans ha.symm
   have hfinite := (finite_bad_fibres dK hf a).preimage he.injOn
   filter_upwards [hfinite.eventually_cofinite_notMem] with n hn
   have hval := C.value_comm (p n) a (z ^ N) 1 (by
-    rw [cl_units, VOf.cls_pow, ← cl_units, one_smul, hclass, map_nsmul,
+    rw [cl_unit, VOf.cls_pow, ← cl_unit, one_smul, hclass, map_nsmul,
       LinearEquiv.apply_symm_apply])
   have hau : (C.π (p n)).val.valuation (a : K) = 1 := by
     by_contra h
     exact hn ⟨C.π (p n), hover n, h⟩
   rw [(value_class_eq_zero _ a).2 hau, map_zero, smul_zero] at hval
-  rw [cl_units, VOf.cls_pow, ← cl_units] at hval
+  rw [cl_unit, VOf.cls_pow, ← cl_unit] at hval
   exact (value_class_eq_zero _ z).1 (VOf.nsmul_left_cancel hN.ne' (hval.trans (smul_zero _).symm))
 
 end SpecializationProof
@@ -76,10 +80,10 @@ end SpecializationProof
 /-- A transcendental parameter sampled at distinct base values gives a sequence of
 matched fibres carrying an ultrapower evaluation of the target field.
 See Parts B6–B9 of `notes/relative-general.md`. Proof package S. -/
-theorem sampleExists (C : Matches I J ψ) (dK : Algebra.trdeg k K = 1)
+theorem matched_sample_exists (C : HorizontalMatches I J ψ) (dK : Algebra.trdeg k K = 1)
     (dL : Algebra.trdeg l L = 1) (f : K) (hf : Transcendental k f)
     (e : ℕ → k) (he : Function.Injective e) (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ cofinite) :
-    Nonempty (Sample I J ψ f e C U) := by
+    Nonempty (MatchedSample I J ψ f e C U) := by
   choose q hq using fun n ↦ exists_over hf (e n)
   let p (n : ℕ) : Point l L := C.π.symm (q n)
   have hover (n : ℕ) : Over (C.π (p n)) f (e n) := C.π.apply_symm_apply (q n) ▸ hq n

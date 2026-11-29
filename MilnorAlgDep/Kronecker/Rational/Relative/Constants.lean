@@ -260,7 +260,8 @@ private theorem chosenGerm_independence [CharZero l] (U : Ultrafilter ℕ)
     fin_cases j
     · exact Nat.cast_ne_zero.mpr (by omega)
     · exact sub_ne_zero.mpr (by exact_mod_cast hp.ne)
-  obtain ⟨b, v, w, hb, hv, hw⟩ := exists_pair (α.symm (cl J (q 0))) (α.symm (cl J (q 1)))
+  obtain ⟨b, v, w, hb, hv, hw⟩ :=
+    exists_units_with_common_denominator (α.symm (cl J (q 0))) (α.symm (cl J (q 1)))
   let u : Fin 2 → kˣ := ![v, w]
   have hu (j : Fin 2) : α (cl I (u j : k)) = b • cl J (q j) := by
     have he : cl I (u j : k) = b • α.symm (cl J (q j)) := by
@@ -758,7 +759,7 @@ open ConstantsProof PhaseRelationProof
 /-- The uniform polynomial relation and the target finiteness tests give a scaled
 embedding of the source constants into the actual target base.
 See Part B5 of `notes/relative-general.md`. Proof package C. -/
-theorem descend [CharZero k] [CharZero l] (I : Subgroup kˣ) (J : Subgroup lˣ)
+theorem descend [CharZero l] (I : Subgroup kˣ) (J : Subgroup lˣ)
     (α : VOf I ≃ₗ[ℚ] VOf J) (h : Relation I J α) (hJ : P J) :
     ∃ (σ : k →+* l) (r : ℚˣ), ∀ x : kˣ, α (cl I (x : k)) = (r : ℚ) • cl J (σ x) := by
   let i := algebraMap l (AlgebraicClosure l)
@@ -776,7 +777,7 @@ theorem descend [CharZero k] [CharZero l] (I : Subgroup kˣ) (J : Subgroup lˣ)
   let σ : k →+* l := i.rangeRestrictFieldEquiv.symm.toRingHom.comp (δ.codRestrict _ hmem)
   have hσ (z : k) : i (σ z) = δ z :=
     i.rangeRestrictFieldEquiv_apply_symm_apply ⟨δ z, hmem z⟩
-  refine ⟨σ, r, fun x ↦ basePush_injective (E := AlgebraicClosure l) J ?_⟩
+  refine ⟨σ, r, fun x ↦ basePush_injective (F := AlgebraicClosure l) J ?_⟩
   rw [hδ, map_smul]
   have he : basePush J (AlgebraicClosure l) (cl J (σ x)) =
       cl (inField (AlgebraicClosure l) J) (i (σ x)) :=

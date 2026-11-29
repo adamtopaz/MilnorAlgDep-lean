@@ -36,13 +36,13 @@ abbrev constant : kˣ →* (RatFunc k)ˣ :=
   Units.map (algebraMap k (RatFunc k) : k →* RatFunc k)
 
 /-- The point of the affine line with coordinate `a`. -/
-def point (a : k) : Place k (RatFunc k) :=
+def affinePoint (a : k) : Place k (RatFunc k) :=
   Place.adicOfIrreducible (irreducible_X_sub_C a)
 
 /-- The factor at `a` has order one at `a` and zero at all other affine points. -/
 theorem ord_factor (a b : k) [Decidable (a = b)] :
-    (point b).ord (factor a : RatFunc k) = if a = b then 1 else 0 := by
-  change (point b).ord (RatFunc.X - RatFunc.C a) = _
+    (affinePoint b).ord (factor a : RatFunc k) = if a = b then 1 else 0 := by
+  change (affinePoint b).ord (RatFunc.X - RatFunc.C a) = _
   split_ifs with h
   · subst b
     exact Place.ord_adicOfIrreducible_X_sub_C_self a
@@ -53,6 +53,7 @@ theorem ord_factor (a b : k) [Decidable (a = b)] :
       ((Place.adicOfIrreducible_eq_adicOfIrreducible_iff _ _).2 hab).symm
 
 -- TODO(move): The shared Tau Ceti build lacks the module exporting this map.
+/-- The leading coefficient of the normalized numerator defines a multiplicative map. -/
 private def ratLeadingCoeff : RatFunc k →*₀ k where
   toFun f := f.num.leadingCoeff
   map_zero' := by simp
@@ -72,6 +73,8 @@ theorem leading_apply (f : (RatFunc k)ˣ) :
   unfold leading
   rfl
 
+/-- On polynomials the rational-function leading coefficient agrees with the polynomial leading
+coefficient. -/
 private theorem ratLeadingCoeff_algebraMap (p : k[X]) :
     ratLeadingCoeff (algebraMap k[X] (RatFunc k) p) = p.leadingCoeff := by
   change (algebraMap k[X] (RatFunc k) p).num.leadingCoeff = p.leadingCoeff
@@ -104,8 +107,9 @@ theorem constantQuot_apply (J : Subgroup kˣ) (c : kˣ) :
       .ofMul (constant c : (RatFunc k)ˣ ⧸ lineGroup J) :=
   rfl
 
+/-- The finite family of orders at affine points of a nonzero rational function. -/
 private def orders : Additive (RatFunc k)ˣ →+ (k →₀ ℤ) where
-  toFun x := Finsupp.ofSupportFinite (fun a ↦ (point a).ordAddMonoidHom x) (by
+  toFun x := Finsupp.ofSupportFinite (fun a ↦ (affinePoint a).ordAddMonoidHom x) (by
     induction x using Additive.rec with
     | ofMul f =>
       simp only [Function.support, Place.ordAddMonoidHom_apply]
@@ -114,19 +118,25 @@ private def orders : Additive (RatFunc k)ˣ →+ (k →₀ ℤ) where
   map_zero' := Finsupp.ext fun a ↦ by simp [Finsupp.ofSupportFinite_coe]
   map_add' _ _ := Finsupp.ext fun a ↦ by simp [Finsupp.ofSupportFinite_coe]
 
+/-- The affine order coordinate is the valuation order at that point. -/
 private theorem orders_apply (f : (RatFunc k)ˣ) (a : k) :
-    orders (.ofMul f) a = (point a).ord (f : RatFunc k) := by
+    orders (.ofMul f) a = (affinePoint a).ord (f : RatFunc k) := by
   simp [orders, Finsupp.ofSupportFinite_coe]
 
+/-- A linear factor has the singleton affine order vector at its zero. -/
 private theorem orders_factor (a : k) :
     orders (.ofMul (factor a)) = Finsupp.single a 1 := by
   classical
   ext b
   rw [orders_apply, ord_factor, Finsupp.single_apply]
 
+/-- A nonzero constant has zero order at every affine point. -/
 private theorem orders_constant (c : kˣ) : orders (.ofMul (constant c)) = 0 :=
-  Finsupp.ext fun a ↦ by rw [orders_apply, Finsupp.zero_apply]; exact (point a).ord_algebraMap c
+  Finsupp.ext fun a ↦ by
+    rw [orders_apply, Finsupp.zero_apply]
+    exact (affinePoint a).ord_algebraMap c
 
+/-- The constant class and affine orders of a rational-function unit modulo the denominator. -/
 private def coordinates (J : Subgroup kˣ) :
     Additive ((RatFunc k)ˣ ⧸ lineGroup J) →+ Additive (kˣ ⧸ J) × (k →₀ ℤ) :=
   quotLift _ (((QuotientGroup.mk' J).comp leading).toAdditive.prod orders) <| by
@@ -136,6 +146,7 @@ private def coordinates (J : Subgroup kˣ) :
     rw [leading_constant, orders_constant, (QuotientGroup.eq_one_iff _).2 hc]
     rfl
 
+/-- A factor has trivial constant class and the singleton affine order vector. -/
 private theorem coordinates_factor (J : Subgroup kˣ) (a : k) :
     coordinates J (.ofMul (factor a : (RatFunc k)ˣ ⧸ lineGroup J)) =
       (0, Finsupp.single a 1) := by
@@ -143,26 +154,32 @@ private theorem coordinates_factor (J : Subgroup kˣ) (a : k) :
   rw [leading_factor, orders_factor]
   rfl
 
+/-- A constant unit has its base class and no affine order coordinates. -/
 private theorem coordinates_constant (J : Subgroup kˣ) (c : kˣ) :
     coordinates J (constantQuot J (.ofMul (c : kˣ ⧸ J))) =
       (.ofMul (c : kˣ ⧸ J), 0) := by
   change (Additive.ofMul (leading (constant c) : kˣ ⧸ J), orders (.ofMul (constant c))) = _
   rw [leading_constant, orders_constant]
 
+/-- Assemble constant units and powers of affine factors from their additive coordinates. -/
 private def fromCoordinates (J : Subgroup kˣ) :
     Additive (kˣ ⧸ J) × (k →₀ ℤ) →+ Additive ((RatFunc k)ˣ ⧸ lineGroup J) :=
   (constantQuot J).coprod (Finsupp.liftAddHom fun a ↦
     zmultiplesHom _ (.ofMul (factor a : (RatFunc k)ˣ ⧸ lineGroup J)))
 
+/-- A singleton order vector yields the class of the corresponding power of a factor. -/
 private theorem fromCoordinates_single (J : Subgroup kˣ) (a : k) (n : ℤ) :
     fromCoordinates J (0, Finsupp.single a n) =
       n • Additive.ofMul (factor a : (RatFunc k)ˣ ⧸ lineGroup J) := by
   simp [fromCoordinates, AddMonoidHom.coprod_apply]
 
+/-- A constant coordinate alone yields the class of that constant in the ambient quotient. -/
 private theorem fromCoordinates_constant (J : Subgroup kˣ) (q : Additive (kˣ ⧸ J)) :
     fromCoordinates J (q, 0) = constantQuot J q := by
   simp [fromCoordinates, AddMonoidHom.coprod_apply]
 
+/-- Taking coordinates after assembling the factors and constant returns the starting coordinates.
+-/
 private theorem coordinates_leftInverse (J : Subgroup kˣ) :
     Function.LeftInverse (coordinates J) (fromCoordinates J) := by
   rintro ⟨q, f⟩
@@ -183,9 +200,12 @@ private theorem coordinates_leftInverse (J : Subgroup kˣ) :
   simpa only [Prod.mk_add_mk, add_zero, zero_add, AddMonoidHom.comp_apply, hc, hf] using
     ((coordinates J).comp (fromCoordinates J)).map_add (q, 0) (0, f)
 
+/-- A nonzero polynomial regarded as a unit of the rational function field. -/
 private def unitOfPolynomial (p : k[X]) (hp : p ≠ 0) : (RatFunc k)ˣ :=
   Units.mk0 (algebraMap k[X] (RatFunc k) p) (RatFunc.algebraMap_ne_zero hp)
 
+/-- A polynomial over an algebraically closed field splits as its leading coefficient times its
+linear factors. -/
 private theorem unitOfPolynomial_factorization [IsAlgClosed k] (p : k[X]) (hp : p ≠ 0) :
     unitOfPolynomial p hp =
       constant (Units.mk0 p.leadingCoeff (leadingCoeff_ne_zero.mpr hp)) *
@@ -205,6 +225,8 @@ private theorem unitOfPolynomial_factorization [IsAlgClosed k] (p : k[X]) (hp : 
   change algebraMap k[X] (RatFunc k) (X - C a) = RatFunc.X - RatFunc.C a
   rw [map_sub, RatFunc.algebraMap_X, RatFunc.algebraMap_C]
 
+/-- Factoring numerator and denominator shows the assembled units represent every degree-one
+class. -/
 private theorem fromCoordinates_surjective [IsAlgClosed k] (J : Subgroup kˣ) :
     Function.Surjective (fromCoordinates J) := by
   let R := (fromCoordinates J).range
@@ -242,7 +264,7 @@ end Factors
 /-- Use the leading coefficient modulo `J` and the finite family of signed root
 multiplicities as coordinates on units of the split line modulo `J`.
 See Part A (The product in degree two) of `notes/relative-general.md`. Proof package F. -/
-theorem lineDegreeOne [IsAlgClosed k] (J : Subgroup kˣ) :
+theorem line_degree_one [IsAlgClosed k] (J : Subgroup kˣ) :
     ∃ d : Additive ((RatFunc k)ˣ ⧸ lineGroup J) ≃+ Additive (kˣ ⧸ J) × (k →₀ ℤ),
       (∀ a, d (.ofMul (factor a : (RatFunc k)ˣ ⧸ lineGroup J)) = (0, Finsupp.single a 1)) ∧
       ∀ c : kˣ,

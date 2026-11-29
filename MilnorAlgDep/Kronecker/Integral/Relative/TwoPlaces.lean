@@ -30,7 +30,7 @@ def TwoPlaces (l : Type*) [Field l] (L : Type*) [Field L] [Algebra l L] : Prop :
 /-- A surjective discrete target valuation forces the rational degree scalar to be a sign.
 See Part C (The scale) of `notes/relative-general.md`.
 Proof package U. -/
-theorem onePlaceSign (v : Valuation L ℤᵐ⁰) (hv : Function.Surjective v)
+theorem one_place_sign (v : Valuation L ℤᵐ⁰) (hv : Function.Surjective v)
     (hH : H' ≤ v.valuationSubring.unitGroup) (φ : MilnorKRel H ≃+* MilnorKRel H')
     (hφ : MilnorKRel.IsGraded φ.toRingHom) (τ : K ≃+* L) (r : ℚˣ)
     (h : ∀ x : Kˣ, VOf.ofQuot H' (.ofMul (MilnorKRel.degOneEquiv φ hφ x)) =
@@ -56,6 +56,7 @@ theorem onePlaceSign (v : Valuation L ℤᵐ⁰) (hv : Function.Surjective v)
 
 namespace TwoPlaces
 
+/-- A valuation trivial on the base takes value one on all constant units. -/
 private theorem valuation_eq_one_of_mem_constUnits {l : Subfield L} {v : Valuation L ℤᵐ⁰}
     (htriv : v.IsTrivialOn l) {c : Lˣ} (hc : c ∈ constUnits l L) : v (c : L) = 1 :=
   htriv.eq_one ⟨c, mem_constUnits_subfield.1 hc⟩ (fun h ↦ c.ne_zero (congrArg Subtype.val h))
@@ -69,6 +70,8 @@ variable {l : Subfield L} {v : Valuation L ℤᵐ⁰} {f : Lˣ →* Lˣ ⧸ H'}
 include htriv hH hf herr
 
 -- TODO(move): generalizes the order-one step in `Integral/Relative/NoTwist.lean`.
+/-- A Steinberg-compatible map with constant saturation error agrees with the quotient on
+principal units at depth one. -/
 private theorem map_eq_mk_of_valuation_eq {w : Lˣ}
     (hw : v ((w : L) - 1) = exp (-1)) : f w = (w : Lˣ ⧸ H') := by
   have hlt : v ((w : L) - 1) < 1 := by rw [hw, exp_lt_one_iff]; decide
@@ -122,6 +125,7 @@ private theorem map_eq_mk_of_valuation_eq {w : Lˣ}
   exact hc
 
 -- TODO(move): generalizes the principal-unit step in `Integral/Relative/NoTwist.lean`.
+/-- Agreement at depth one implies agreement on the entire principal unit group. -/
 private theorem map_eq_mk_of_mem_principalUnits (hv : Function.Surjective v) {u : Lˣ}
     (hu : u ∈ MilnorK.principalUnits v) : f u = (u : Lˣ ⧸ H') := by
   have hy := MilnorK.mem_principalUnits.1 hu
@@ -154,7 +158,7 @@ end TwoPlaces
 when the saturation is constant at two distinct discrete places.
 See Part C (The residual error and two principal-unit groups) of `notes/relative-general.md`.
 Proof package U. -/
-theorem killTwist (l : Subfield L) (hH : Subgroup.sat H' ≤ constUnits l L)
+theorem kill_twist (l : Subfield L) (hH : Subgroup.sat H' ≤ constUnits l L)
     (places : TwoPlaces l L) (f : Lˣ →* Lˣ ⧸ H') (hf : MilnorKRel.IsSteinberg f)
     (herr : ∀ x y : Lˣ, (y : Lˣ ⧸ H') = f x → y / x ∈ Subgroup.sat H') :
     f = QuotientGroup.mk' H' := by
@@ -170,6 +174,8 @@ theorem killTwist (l : Subfield L) (hH : Subgroup.sat H' ≤ constUnits l L)
 namespace TwoPlaces
 
 -- TODO(move): generalizes the scalar-one assembly in `Integral/Relative/Main.lean`.
+/-- An integral isomorphism with scalar-one rational formula is the induced field map, with exact
+denominator transport. -/
 private theorem eq_mapEquiv_of_ofQuot_eq (l : Subfield L)
     (hH : Subgroup.sat H' ≤ constUnits l L) (places : TwoPlaces l L)
     {φ : MilnorKRel H ≃+* MilnorKRel H'} (hφ : IsGraded φ.toRingHom) (τ : K ≃+* L)
@@ -198,7 +204,7 @@ private theorem eq_mapEquiv_of_ofQuot_eq (l : Subfield L)
     rw [← hb, ofQuot_mk] at hcls
     rw [← cls_eq_zero_iff_mem_sat, cls_div, sub_eq_zero]
     exact hcls
-  have heq := killTwist l hH places f hst herr
+  have heq := kill_twist l hH places f hst herr
   have hdeg (x : Kˣ) : degOneEquiv φ hφ x = (e x : Lˣ ⧸ H') := by
     rw [← hf, heq]
     rfl
@@ -213,10 +219,12 @@ private theorem eq_mapEquiv_of_ofQuot_eq (l : Subfield L)
 
 end TwoPlaces
 
-/-- Upgrade the rational unit formula to an integral signed field map transporting the
-actual denominators.
-See Part C of `notes/relative-general.md`.
-Proof package U. -/
+/-- Suppose a graded integral isomorphism satisfies a rational formula on actual units for a
+field isomorphism and a nonzero rational scalar. If the target saturation is contained in the
+base units and there are two distinct normalized target valuations trivial on that base, the
+field isomorphism transports the actual denominators and the integral map is the field map with
+degree sign given by the scalar. See Part C of `notes/relative-general.md`. This result is
+outside the blueprint. -/
 theorem twoPlaceUpgrade (l : Subfield L) (hH : Subgroup.sat H' ≤ constUnits l L)
     (places : TwoPlaces l L) (φ : MilnorKRel H ≃+* MilnorKRel H')
     (hφ : MilnorKRel.IsGraded φ.toRingHom) (τ : K ≃+* L) (r : ℚˣ)
@@ -230,7 +238,7 @@ theorem twoPlaceUpgrade (l : Subfield L) (hH : Subgroup.sat H' ≤ constUnits l 
     have hvH : H' ≤ v.valuationSubring.unitGroup := fun c hc ↦
       (Valuation.mem_unitGroup_iff L v c).2
         (TwoPlaces.valuation_eq_one_of_mem_constUnits htriv (hH (Subgroup.le_sat H' hc)))
-    exact onePlaceSign v hv hvH φ hφ τ r h
+    exact one_place_sign v hv hvH φ hφ τ r h
   rcases hsign with rfl | rfl
   · obtain ⟨hτ, heq⟩ := TwoPlaces.eq_mapEquiv_of_ofQuot_eq l hH places hφ τ
       (by simpa only [Units.val_one, one_smul] using h)

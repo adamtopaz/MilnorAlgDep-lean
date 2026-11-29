@@ -63,17 +63,21 @@ namespace UnitEquations
 
 variable {D : Type*} [Field D]
 
+/-- Adjoin finitely many units to the denominator and take the saturation. -/
 private abbrev enlargement (B : Subgroup Dˣ) (S : Finset Dˣ) :=
   Subgroup.sat (B ⊔ Subgroup.closure (S : Set Dˣ))
 
+/-- The original denominator is contained in each saturated enlargement. -/
 private theorem le_enlargement (B : Subgroup Dˣ) (S : Finset Dˣ) : B ≤ enlargement B S :=
   le_sup_left.trans (Subgroup.le_sat _)
 
+/-- Each adjoined unit belongs to the saturated enlargement. -/
 private theorem mem_enlargement {B : Subgroup Dˣ} {S : Finset Dˣ} {a : Dˣ} (ha : a ∈ S) :
     a ∈ enlargement B S :=
   (Subgroup.le_sat _ : B ⊔ Subgroup.closure (S : Set Dˣ) ≤ _)
     ((le_sup_right : Subgroup.closure (S : Set Dˣ) ≤ B ⊔ _) (Subgroup.subset_closure ha))
 
+/-- The saturation of any subgroup of units contains minus one. -/
 private theorem neg_one_mem_sat (B : Subgroup Dˣ) : -1 ∈ Subgroup.sat B :=
   ⟨2, two_pos, by rw [neg_one_sq]; exact B.one_mem⟩
 
@@ -104,6 +108,7 @@ private theorem finite_pairs {B : Subgroup Dˣ} (h : Stable B) (S : Finset Dˣ) 
     · rw [Fin.sum_univ_two]
       exact ne_of_eq_of_ne hz one_ne_zero
 
+/-- Finiteness of nondegenerate equations in saturated enlargements implies the binary test. -/
 private theorem binary_of_stable {B : Subgroup Dˣ} (h : Stable B) : Binary B := by
   classical
   intro a b
@@ -119,12 +124,16 @@ private theorem binary_of_stable {B : Subgroup Dˣ} (h : Stable B) : Binary B :=
 
 variable [CharZero D]
 
+/-- A natural number greater than one regarded as a unit in a characteristic-zero field. -/
 private def natUnit (p : ℕ) (hp : 1 < p) : Dˣ :=
   Units.mk0 (p : D) (Nat.cast_ne_zero.mpr (by omega))
 
+/-- The complement of a natural number greater than one, regarded as a unit. -/
 private def complementUnit (p : ℕ) (hp : 1 < p) : Dˣ :=
   Units.mk0 (1 - (p : D)) (sub_ne_zero.mpr (by exact_mod_cast (show 1 ≠ p by omega)))
 
+/-- Binary finiteness forces some natural number greater than one to survive modulo the subgroup.
+-/
 private theorem exists_natUnit_outside {B : Subgroup Dˣ} (h : Binary B)
     (hneg : (-1 : Dˣ) ∈ B) : ∃ (p : ℕ) (hp : 1 < p), natUnit (D := D) p hp ∉ B := by
   by_contra! hall
@@ -188,11 +197,14 @@ private theorem exists_scale_pair {B : Subgroup Dˣ} (h : Stable B) (hB : Subgro
   intro hmem
   exact haB (hB ▸ Subgroup.mem_sat.mpr ⟨n + 1, by omega, hmem⟩)
 
+/-- The class of an actual unit in the rational unit space for the given denominator. -/
 private noncomputable abbrev unitClass (B : Subgroup Dˣ) (x : Dˣ) : VOf B := VOf.cls B (.ofMul x)
 
+/-- The product of powers of the two scale bases for one exponent pair. -/
 private def weight (a b : Dˣ) (e : ℕ × ℕ) : Dˣ := a ^ e.1 * b ^ e.2
 
 omit [CharZero D] in
+/-- Independent scale classes separate distinct exponent pairs modulo a saturated denominator. -/
 private theorem weights_injective {B : Subgroup Dˣ} (hB : Subgroup.sat B = B)
     {S : Finset Dˣ} {a b : Dˣ} (ha : a ∉ B) (haG : a ∈ enlargement B S)
     (hbG : b ∉ enlargement B S) : Function.Injective (unitClass B ∘ weight a b) := by
@@ -347,6 +359,8 @@ private theorem finite_mixed_indices {B : Subgroup Dˣ} (h : Stable B) {p q : D�
     abel
   · exact Set.finite_empty.subset fun n ⟨_, hi, hj, he, _, _⟩ ↦ (hmem ⟨hi, hj, he⟩).elim
 
+/-- Finiteness of nondegenerate equations in the enlarged group bounds the indices with nonzero
+collected coefficients. -/
 private theorem sparse_of_stable {B : Subgroup Dˣ} (h : Stable B)
     (p : ℕ) (hp : 1 < p)
     (hw : Function.Injective (unitClass B ∘ weight (natUnit p hp) (complementUnit p hp))) :
@@ -482,6 +496,8 @@ section Algebraic
 variable [Algebra.IsAlgebraic ℚ D]
 
 -- TODO(move): generalization of the private embedding bound in Rational/PhaseScales.lean.
+/-- The absolute values of the images of one algebraic number under complex embeddings are
+bounded. -/
 private theorem exists_embedding_bound (a : D) : ∃ C : ℝ, ∀ e : D →+* ℂ, ‖e a‖ ≤ C := by
   let K := IntermediateField.adjoin ℚ ({a} : Set D)
   let aK : K := ⟨a, IntermediateField.subset_adjoin ℚ _ (Set.mem_singleton a)⟩
@@ -492,6 +508,8 @@ private theorem exists_embedding_bound (a : D) : ∃ C : ℝ, ∀ e : D →+* �
     NumberField.norm_embedding_le_house aK (e.comp K.val.toRingHom)⟩
 
 -- TODO(move): generalization of the private large embedding lemma in Rational/PhaseScales.lean.
+/-- A nonzero algebraic integer has a complex embedding under which its absolute value is at least
+one. -/
 private theorem exists_large_embedding {a : D} (ha : IsIntegral ℤ a) (h0 : a ≠ 0) :
     ∃ e : D →+* ℂ, 1 ≤ ‖e a‖ := by
   let K := IntermediateField.adjoin ℚ ({a} : Set D)
@@ -507,10 +525,13 @@ private theorem exists_large_embedding {a : D} (ha : IsIntegral ℤ a) (h0 : a �
   change 1 ≤ ‖NumberField.ComplexEmbedding.lift D e (algebraMap K D aK)‖
   rwa [NumberField.ComplexEmbedding.lift_algebraMap_apply]
 
+/-- The absolute value of the weight with bases three and minus two. -/
 private def magnitude (e : ℕ × ℕ) : ℕ := 3 ^ e.1 * 2 ^ e.2
 
+/-- Every weight magnitude is positive. -/
 private theorem magnitude_pos (e : ℕ × ℕ) : 0 < magnitude e := by unfold magnitude; positivity
 
+/-- Unique factorization makes the magnitudes of distinct weights distinct. -/
 private theorem magnitude_injective : Function.Injective magnitude := by
   intro e f h
   have hfac (e : ℕ × ℕ) : (magnitude e).factorization =
@@ -525,6 +546,7 @@ private theorem magnitude_injective : Function.Injective magnitude := by
   · simpa [Finsupp.single_apply] using DFunLike.congr_fun he 3
   · simpa [Finsupp.single_apply] using DFunLike.congr_fun he 2
 
+/-- The complex norm of a weight is the natural magnitude of that weight. -/
 private theorem norm_three_weight (e : ℕ × ℕ) :
     ‖(3 : ℂ) ^ e.1 * (1 - (3 : ℂ)) ^ e.2‖ = (magnitude e : ℝ) := by
   rw [show (1 : ℂ) - 3 = -2 by norm_num, norm_mul, norm_pow, norm_pow, norm_neg]
@@ -598,6 +620,7 @@ private theorem eventually_three_sum_ne_zero (s : Finset (ℕ × ℕ)) (M : ℝ)
   exact (not_lt_of_ge ((one_le_div hwj).2 hle)) (hupper.trans_lt (hn j hjs))
 
 open Filter in
+/-- The torsion sparse test for the bases three and minus two and integral coefficients. -/
 private theorem sparse_three_integral (m : ℕ) (c : Fin m → D) (e : Fin m → ℕ × ℕ)
     (hc : ∀ j, IsIntegral ℤ (c j)) :
     {n : ℕ | ∃ u : Fin m → CommGroup.torsion Dˣ,
@@ -643,6 +666,7 @@ private theorem sparse_three_integral (m : ℕ) (c : Fin m → D) (e : Fin m →
   exact hn C (fun j _ ↦ hint j) (fun j _ ↦ hbound j)
     ⟨e h, Finset.mem_image_of_mem _ (Finset.mem_univ h), hh⟩ hzero
 
+/-- The torsion sparse test over an algebraic extension of the rationals. -/
 private theorem sparse_three_algebraic : Sparse (CommGroup.torsion Dˣ) 3 := by
   classical
   intro m c e
@@ -729,6 +753,8 @@ private theorem sparse_torsion : Sparse (CommGroup.torsion Dˣ) 3 := by
   change ∑ j, v.coord i (c j) * a j * w j = 0
   simpa only [map_sum, hterm, map_zero] using hz'
 
+/-- For a torsion denominator, its saturation in the algebraic closure is the full torsion
+subgroup. -/
 private theorem rad_eq_torsion (J : Subgroup kˣ) (h : J ≤ CommGroup.torsion kˣ) :
     Rad k J = CommGroup.torsion (AlgebraicClosure k)ˣ := by
   refine le_antisymm ?_ ?_
