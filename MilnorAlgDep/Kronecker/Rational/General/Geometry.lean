@@ -22,8 +22,8 @@ open RationalCurve Polynomial
 
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
 
-/-- Blueprint Lemma 12.2 and Proposition 12.3. A transcendental parameter generates a subfield over
-which the field is algebraic. -/
+/-- Blueprint Lemmas 12.2 and 12.4. In transcendence degree one over the base, a
+transcendental parameter generates a subfield over which the field is algebraic. -/
 theorem algebraic_over_parameter (hK : Algebra.trdeg k K = 1) {f : K}
     (hf : Transcendental k f) : Algebra.IsAlgebraic (IntermediateField.adjoin k {f}) K := by
   have hind : AlgebraicIndependent k (fun _ : Unit ↦ f) :=
@@ -32,7 +32,7 @@ theorem algebraic_over_parameter (hK : Algebra.trdeg k K = 1) {f : K}
   have hrange : Set.range (fun _ : Unit ↦ f) = {f} := Set.range_const
   exact hrange ▸ hb.isAlgebraic_field
 
-/-- Blueprint Lemma 12.2 and Proposition 12.3. Every constant fibre of a transcendental parameter
+/-- Blueprint Lemma 12.2. Every constant fibre of a transcendental parameter
 has a point. -/
 theorem exists_over {f : K} (hf : Transcendental k f) (e : k) :
     ∃ Q : Point k K, Over Q f e := by
@@ -46,8 +46,8 @@ theorem exists_over {f : K} (hf : Transcendental k f) (e : k) :
     exact (Valuation.isNontrivial_iff_exists_lt_one R.valuation).mpr ⟨_, htr.ne_zero, hsmall⟩
   exact ⟨⟨R, hproper, ⟨fun _ hx ↦ ValuationExt.valuation_algebraMap_eq_one hR hx⟩⟩, hsmall⟩
 
-/-- Blueprint Lemma 12.2 and Proposition 12.3. Every value is commensurable with the value of a
-nonzero element of the maximal ideal. -/
+/-- Blueprint Lemma 12.2. In transcendence degree one over the base, every value at a
+point is commensurable with the value of a chosen nonzero element of its maximal ideal. -/
 theorem value_commensurable (hK : Algebra.trdeg k K = 1) (P : Point k K)
     (t : Kˣ) (ht : P.val.valuation t < 1) (x : Kˣ) :
     ∃ (n : ℕ) (j : ℤ), 0 < n ∧ P.val.valuation x ^ n = P.val.valuation t ^ j := by
@@ -94,8 +94,8 @@ private theorem Geometry.nsmul_value_eq_zsmul (P : Point k K) (x t : Kˣ) (n : �
     ratCls_div (pow_ne_zero n x.ne_zero) (zpow_ne_zero j t.ne_zero),
     ratCls_pow, ratCls_zpow t.ne_zero, map_sub, map_nsmul, map_zsmul, sub_eq_zero] using hzero
 
-/-- Blueprint Lemma 12.2 and Proposition 12.3. The rational value group admits a positive
-coordinate. -/
+/-- Blueprint Lemma 12.2 and Proposition 12.3. In transcendence degree one over the
+base, the rational value group of a point admits a positive coordinate. -/
 theorem coordinate_nonempty (hK : Algebra.trdeg k K = 1) (P : Point k K) :
     Nonempty (Coordinate P) := by
   obtain ⟨t, ht⟩ := P.exists_small_unit
@@ -154,8 +154,8 @@ private theorem Geometry.div_mem_of_residue_ne_zero (P : Point k K) (a b : P.val
   rw [← P.val.valuation_le_one_iff, map_div₀, hval, div_one]
   exact P.val.valuation_le_one a
 
-/-- Blueprint Lemma 12.2 and Proposition 12.3. The residue field at a point is algebraic over the
-base. -/
+/-- Blueprint Lemma 12.2. For a field of transcendence degree one over the base,
+the residue field at a point is algebraic over the base. -/
 theorem residue_algebraic (hK : Algebra.trdeg k K = 1) (P : Point k K) :
     Algebra.IsAlgebraic k (κ P) := by
   constructor
@@ -276,8 +276,9 @@ private theorem Geometry.exists_denominator {f a : K}
   obtain ⟨a', rfl⟩ := IsIntegrallyClosed.isIntegral_iff.mp ⟨q, hmonic, hqa⟩
   exact a'.property
 
-/-- Blueprint Lemma 12.4. Only finitely many parameter values can have a point
-where a given nonzero element fails to be a valuation unit. -/
+/-- Blueprint Lemma 12.4. Given a transcendental parameter in transcendence degree one
+over the base, only finitely many parameter values can have a point where a given
+nonzero element fails to be a valuation unit. -/
 theorem finite_bad_fibres (hK : Algebra.trdeg k K = 1) {f : K} (hf : Transcendental k f)
     (a : Kˣ) : {e : k | ∃ Q : Point k K, Over Q f e ∧ Q.val.valuation a ≠ 1}.Finite := by
   let E := IntermediateField.adjoin k {f}

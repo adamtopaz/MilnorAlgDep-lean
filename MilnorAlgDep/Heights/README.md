@@ -16,9 +16,10 @@ unity.
 - **Theorem 13.8.** For number fields `K` and `L` and subgroups `H ≤ Mu K`, `H' ≤ Mu L`, a
   graded isomorphism `MilnorKRel H ≃+* MilnorKRel H'` whose degree-one map preserves the
   height is induced by a unique field isomorphism carrying `H` onto `H'` and a unique
-  grading sign. The negative sign acts by `(-1)^n` on degree `n`. The converse applies
-  to every such pair. See `Heights.numberField_reconstruction` and
-  `Heights.inducing_preserves`.
+  grading sign. The negative sign acts by `(-1)^n` on degree `n`. See
+  `Heights.numberField_reconstruction`. Conversely, `MilnorKRel.mapEquiv` and
+  `MilnorKRel.negDeg` construct the signed ring isomorphism from such a pair, and
+  `Heights.inducing_preserves` proves grading and height preservation for it.
 
 In Blueprint Corollary 13.16, `numberField_reconstruction_absolute` and
 `numberField_reconstruction_full_roots` apply to the absolute integral Milnor rings and

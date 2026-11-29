@@ -158,8 +158,14 @@ MilnorAlgDep/
     Tate.lean, Lang/, Rigidity.lean   related results
 ```
 
-Related results include Tate's theorem {name}`MilnorKQ.symbol_rat_eq_zero`, Lang's theorem
-{name}`Lang.lang_torsion_points`, and the rigidity result {name}`exists_ringHom_of_rootsOfUnity`.
+Related results include Tate's calculation over $`\QQ`
+(Milnor, _Introduction to Algebraic K-Theory_, [Theorem 11.6][tate]).
+{name}`MilnorKQ.symbol_rat_eq_zero` proves rational vanishing on symbols and
+{name}`MilnorKQ.grade_rat_eq_bot` proves rational vanishing in degrees at least two.
+The library also includes Lang's theorem {name}`Lang.lang_torsion_points` and the
+rigidity result {name}`exists_ringHom_of_rootsOfUnity`.
+
+[tate]: https://people.reed.edu/~ormsbyk/kgroup/resources/GaussQuadratic.pdf
 The rational curve proof uses Kaplansky's theorem {name}`subfield_eq_top_of_forall_pow_mem`.
 
 The files under `CharP/` are listed in dependency order.
@@ -725,9 +731,14 @@ See {ref "sec:rationalgeneral"}[Chapter 12]. The examples of
   * {name}`MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne`,
     {name}`MilnorKQ.exists_eq_degScale_comp_map_trdegOne`
 *
-  * {cref "lem:rationalvalue"}[] and {cref "prop:rationalfibre"}[]
-  * {name}`Kronecker.RationalGeneral.Point`, {name}`Kronecker.RationalGeneral.coordinate_nonempty`, {name}`Kronecker.RationalGeneral.residue_algebraic`,
-    {name}`Kronecker.RationalGeneral.tame_symbol`, {name}`Kronecker.RationalGeneral.prime_constants`, {name}`Kronecker.RationalGeneral.horizontal_of_graded`,
+  * {cref "lem:rationalvalue"}[]
+  * {name}`Kronecker.RationalGeneral.Point`, {name}`Kronecker.RationalGeneral.coordinate_nonempty`,
+    {name}`Kronecker.RationalGeneral.residue_algebraic`, {name}`Kronecker.RationalGeneral.exists_over`
+*
+  * {cref "prop:rationalfibre"}[]
+  * {name}`Kronecker.RationalGeneral.residue_exact`, {name}`Kronecker.RationalGeneral.tame_symbol`,
+    {name}`Kronecker.RationalGeneral.prime_constants`,
+    {name}`Kronecker.RationalGeneral.horizontal_of_graded`,
     {name}`Kronecker.RationalGeneral.fibre_rule`
 *
   * {cref "lem:rationalfibresample"}[]
@@ -741,7 +752,7 @@ See {ref "sec:rationalgeneral"}[Chapter 12]. The examples of
 *
   * {cref "thm:rationalcharzero"}[] and the dimension split
   * {name}`MilnorKQ.one_or_independent`, {name}`MilnorKQ.no_gradedEquiv_one_high`,
-    {name}`MilnorKQ.existsUnique_eq_degScale_comp_map_charZero`
+    {name}`TheoremD.exists_eq_of_degOne_bijective`, {name}`MilnorKQ.existsUnique_eq_degScale_comp_map_charZero`
 *
   * {cref "cor:rationalcharzero"}[]
   * {name}`MilnorKQ.nonempty_algEquiv_iff_charZero`, {name}`MilnorK.nonempty_ringEquiv_iff_charZero`
@@ -765,8 +776,11 @@ similarity in {cref "rem:heightscale"}[] is a written argument, not formalized.
   * {name}`Heights.places_of_height`, {name}`Heights.matched_orders`,
     {name}`Heights.places_of_height_preserving`
 *
-  * {cref "thm:heightreconstruction"}[] and its converse
-  * {name}`Heights.numberField_reconstruction`, {name}`Heights.inducing_preserves`
+  * {cref "thm:heightreconstruction"}[]
+  * {name}`Heights.numberField_reconstruction`, {name}`Heights.reconstruction_in_normal`
+*
+  * Construction and height preservation for the converse
+  * {name}`MilnorKRel.mapEquiv`, {name}`MilnorKRel.negDeg`, {name}`Heights.inducing_preserves`
 *
   * {cref "lem:heightsplit"}[] through {cref "lem:heightinterpolation"}[]
   * {name}`Heights.infinite_split`, {name}`Heights.degree_norms`, {name}`Heights.rational_primes`,

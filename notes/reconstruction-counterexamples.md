@@ -10,8 +10,10 @@ vanishes, the ring is the square-zero extension of the coefficient ring by degre
 ## Swapping primes over the rationals
 
 Unique factorization gives a basis of $V(\mathbb Q)$ consisting of the rational primes.
-The degree-two vanishing $A_2(\mathbb Q)=0$ is Tate's calculation, formalized as
-`MilnorKQ.symbol_rat_eq_zero` in [Tate.lean](../MilnorAlgDep/Kronecker/Tate.lean).
+Tate's calculation (Milnor, *Introduction to Algebraic K-Theory*, Theorem 11.6) implies
+$A_2(\mathbb Q)=0$. In [Tate.lean](../MilnorAlgDep/Kronecker/Tate.lean),
+`MilnorKQ.symbol_rat_eq_zero` proves the vanishing on symbols and `MilnorKQ.grade_rat_eq_bot`
+proves vanishing in every degree at least two. [Milnor, Theorem 11.6][tate]
 Swapping the basis vectors of 2 and 3 and fixing the other vectors extends to a
 graded automorphism of $A(\mathbb Q)$ by the square-zero description. The only
 field automorphism of $\mathbb Q$ is the identity, and no scalar takes $[2]$ to
@@ -120,3 +122,4 @@ under the positive-transcendence-degree hypotheses.
 
 [milnor]: https://webhomes.maths.ed.ac.uk/~v1ranick/papers/milnorktheoryforms.pdf#page=8
 [bass-tate]: https://doi.org/10.1007/BFb0073733
+[tate]: https://people.reed.edu/~ormsbyk/kgroup/resources/GaussQuadratic.pdf

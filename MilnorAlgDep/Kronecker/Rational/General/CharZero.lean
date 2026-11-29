@@ -7,8 +7,8 @@ public import MilnorAlgDep.Milnor.Integral.TheoremD
 /-!
 # Reconstruction in positive transcendence degree over `ℚ`
 
-The dimension split and Target B in Blueprint Theorem 12.6, with an integral
-isomorphism criterion obtained by rationalization.
+The dimension split and reconstruction of Blueprint Theorem 12.6 and the isomorphism
+criteria of Corollary 12.7. The integral criterion uses rationalization.
 -/
 
 @[expose] public section

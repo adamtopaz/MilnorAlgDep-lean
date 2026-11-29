@@ -27,8 +27,11 @@ variable [Algebra k K] [Algebra l L]
 
 variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
-/-- Blueprint Theorem 12.1. A positive scale on constants gives a field
-isomorphism inducing the entire degree-one map. -/
+/-- Part of the proof of Blueprint Theorem 12.1. For extensions of transcendence degree
+one with relatively algebraically closed bases, suppose a horizontal correspondence has
+constant action given by a field isomorphism of the bases times a positive scale. If the
+target base is algebraic over `ℚ` in characteristic zero, the degree-one map is induced by
+a field isomorphism times the same scale. -/
 theorem positive_lift [CharZero l] [Algebra.IsAlgebraic ℚ l]
     (hK : Algebra.trdeg k K = 1) (hL : Algebra.trdeg l L = 1)
     (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)

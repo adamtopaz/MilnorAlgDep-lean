@@ -30,13 +30,13 @@ private theorem dimension_algebraicIndependent_bot_iff {ι : Type*} {x : ι → 
   algebraicIndependent_ringHom_iff_of_comp_eq (Subfield.botEquivRat K).symm (RingHom.id K)
     Function.injective_id (Subsingleton.elim _ _)
 
-/-- Blueprint Lemma 12.2 and Proposition 12.3. Passing to the full constants preserves
+/-- Setup for Blueprint Theorem 12.1. Passing to the full constants preserves
 transcendence degree one. -/
 theorem full_constants_trdeg (hK : Algebra.trdeg ℚ K = 1) :
     Algebra.trdeg (algebraicClosure ℚ K) K = 1 := by
   rwa [TauCeti.trdeg_eq_of_isAlgebraic_base (R := ℚ)]
 
-/-- Blueprint Theorem 12.1. In positive transcendence degree, the scaled Milnor
+/-- Blueprint Theorems 12.1 and 12.6. In positive transcendence degree, the scaled Milnor
 map determines both its scale and its field isomorphism. -/
 theorem eq_of_degScale_comp_map_eq_charZero (hL : ¬ Algebra.IsAlgebraic ℚ L)
     {τ τ' : K ≃+* L} {r r' : ℚ} (hr : r ≠ 0)

@@ -33,28 +33,27 @@ instance (P : Point k K) : P.val.valuation.IsTrivialOn k := P.property.2
 Proposition 12.3. -/
 abbrev κ (P : Point k K) := IsLocalRing.ResidueField P.val
 
-/-- The rational value group, obtained by quotienting by valuation units. Used in Blueprint Lemma
+/-- The rational value group `(Kˣ / O_Pˣ) ⊗[ℤ] ℚ`. Used in Blueprint Lemma
 12.2 and Proposition 12.3. -/
 abbrev G (P : Point k K) := VOf P.val.unitGroup
 
-/-- The rational multiplicative group modulo principal units at a point. Used in Blueprint Lemma
-12.2 and Proposition 12.3. -/
+/-- The rational multiplicative group modulo principal units at a point.
+Used in Blueprint Proposition 12.3. -/
 abbrev W (P : Point k K) := VOf P.val.principalUnitGroup
 
 /-- The projection to the rational value group. Used in Blueprint Lemma 12.2 and Proposition 12.3.
 -/
 abbrev vq (P : Point k K) : VQ K →ₗ[ℚ] G P := MilnorAlgDep.Tame.val P.val
 
-/-- The projection to rational classes modulo principal units. Used in Blueprint Lemma 12.2 and
-Proposition 12.3. -/
+/-- The projection to rational classes modulo principal units.
+Used in Blueprint Proposition 12.3. -/
 abbrev uq (P : Point k K) : VQ K →ₗ[ℚ] W P := VOf.proj bot_le
 
-/-- The further quotient from classes modulo principal units to values. Used in Blueprint Lemma
-12.2 and Proposition 12.3. -/
+/-- The further quotient from classes modulo principal units to values.
+Used in Blueprint Proposition 12.3. -/
 abbrev wv (P : Point k K) : W P →ₗ[ℚ] G P := VOf.proj P.val.principal_units_le_units
 
-/-- Reduction of a regular element at a point, extended by zero at a pole. Used in Blueprint Lemmas
-12.2 and 12.4 and Proposition 12.3. -/
+/-- Reduction at a point, extended by zero outside the valuation ring in Blueprint Lemma 12.4. -/
 def value (P : Point k K) (x : K) : κ P := by
   classical
   exact if hx : x ∈ P.val then IsLocalRing.residue P.val ⟨x, hx⟩ else 0
@@ -65,7 +64,7 @@ abbrev Over (P : Point k K) (f : K) (e : k) : Prop :=
   P.val.valuation (f - algebraMap k K e) < 1
 
 /-- An identification of the rational value line with `ℚ` whose coordinate is positive at nonzero
-elements of the maximal ideal. Used in Blueprint Proposition 12.3 and Theorem 12.1. -/
+elements of the maximal ideal. See Blueprint Lemma 12.2 and Proposition 12.3. -/
 structure Coordinate (P : Point k K) where
   line : G P ≃ₗ[ℚ] ℚ
   positive (x : Kˣ) : 0 < line (vq P (ratCls (x : K))) ↔ P.val.valuation x < 1
@@ -89,8 +88,9 @@ structure Horizontal (k l : Type*) {K L : Type*} [Field k] [Field l] [Field K] [
   atPair (P) : AtPair ψ (π P) P
 
 /-- When `f` reduces to a nonzero constant `e` at the source, any unit representing
-`N • ψ (ratCls f)` is a target valuation unit and reduces to the transported rational class
-of `e`. Used in Blueprint Propositions 12.3 and 12.5. -/
+`N • ψ (ratCls f)` is a target valuation unit and has rational residue class equal to
+`N` times the transported rational class of `e`, included via reduction of target constants.
+Used in Blueprint Propositions 12.3 and 12.5. -/
 def FibreRule (ψ : VQ K ≃ₗ[ℚ] VQ L) (α : VQ k ≃ₗ[ℚ] VQ l)
     (Q : Point k K) (P : Point l L) : Prop :=
   ∀ (f : K) (e : kˣ) (g : Lˣ) (N : ℕ), ratCls (g : L) = N • ψ (ratCls f) →

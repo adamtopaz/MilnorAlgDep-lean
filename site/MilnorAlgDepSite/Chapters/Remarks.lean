@@ -197,6 +197,6 @@ _Tools that are avoided._
   is checked by the determinants of the differentials in the model of two elements
   ({name}`isNormalized_of_coords`).
 
-So no formal proof argues with Gauss' lemma, unique factorization or the irreducible polynomial
-relation of several elements; the norm of a finite extension is used once, in
-{cref "prop:rational"}[].
+The formal arguments listed here avoid those uses of Gauss' lemma, unique factorization
+and polynomial relations. The proof of {cref "prop:rational"}[] uses the norm of a finite
+extension.

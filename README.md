@@ -183,7 +183,9 @@ Also formalized, and **not** used by the Section 9 theorem (Theorem 9.3) above:
   satisfying the hypotheses of Step B is a logarithmic derivative, so the field contains two
   elements algebraically independent over its prime field
   (`StepBData.exists_algebraicIndependent`).
-- `Kronecker/Tate.lean`: Tate's theorem `ℚ ⊗ K₂(ℚ) = 0` (`MilnorKQ.symbol_rat_eq_zero`).
+- `Kronecker/Tate.lean`: Tate's calculation (Milnor, *Introduction to Algebraic K-Theory*,
+  [Theorem 11.6][tate]) gives `ℚ ⊗ K₂(ℚ) = 0`. Lean proves vanishing on symbols as
+  `MilnorKQ.symbol_rat_eq_zero` and in every degree at least two as `MilnorKQ.grade_rat_eq_bot`.
 - `Kronecker/Lang/`: Lang's theorem on torsion points of curves in `𝔾_m²`. For an irreducible
   curve over an algebraically closed field of characteristic zero with infinitely many torsion
   points, its torus points satisfy `x^a y^b = ε` for integers `(a,b) ≠ (0,0)` and a root of
@@ -217,6 +219,8 @@ Also formalized, and **not** used by the Section 9 theorem (Theorem 9.3) above:
   Under these hypotheses every graded ring isomorphism `K^M_*(K/kˣ) ≅ K^M_*(L/lˣ)` is
   `τ_*` or `(-1)^deg ∘ τ_*` for a field isomorphism `τ` with `τ(k) = l`. The case of imperfect
   constants in characteristic `p` remains open.
+
+[tate]: https://people.reed.edu/~ormsbyk/kgroup/resources/GaussQuadratic.pdf
 
 ### Rational coefficients for curves (Section 10)
 

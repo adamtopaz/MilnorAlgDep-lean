@@ -195,8 +195,8 @@ preserves this distinction. At matched finite places
 the least positive generators of the images give the weight equality. Cancelling the weights
 in the log identity gives the order equality. At infinity the identity is precisely that of
 the normalized logarithmic absolute values. Uniqueness on $`G_K` follows by real span.
-A coordinate permutation yields a group map only if its signed, scaled action carries the
-embedded source group onto the embedded target group.
+A signed, scaled coordinate permutation induces a group isomorphism $`G_K\to G_L` exactly
+when it carries the embedded source group onto the embedded target group.
 :::
 
 :::rmk "13.7" (title := "The scale") (tag := "rem:heightscale")
@@ -229,7 +229,10 @@ Conversely every such pair induces a height-preserving graded isomorphism.
 
 {docstring MilnorAlgDep.Heights.numberField_reconstruction}
 
-The converse is {name}`inducing_preserves`, for subgroups of roots of unity on both sides.
+Given a signed field isomorphism carrying $`H` onto $`H'`, {name}`MilnorKRel.mapEquiv` and
+the grading involution construct the ring isomorphism $`\phi`. With this inducing pair and
+both root inclusions, {name}`inducing_preserves` proves that $`\phi` is graded and preserves
+height.
 
 Start with $`H=\mu(K)` and $`H'=\mu(L)`. Write $`\psi` for the induced degree-one group map.
 Apply {cref "thm:heightplaces"}[] at $`c=1`, composing on the target with $`(-1)^{\deg}`
@@ -298,11 +301,12 @@ See {name}`rational_primes`.
 
 :::proof
 The bad primes form a finite set, contained in the divisors of the discriminants.
-Choose a good prime $`q`. At all primes above $`q`, its order in either field is one.
-The order is zero elsewhere.
-{cref "lem:heightsplit"}[] then gives $`(b_q/q)=\mathcal O_L`. At each infinite $`w=\pi v`,
-equality of the
-weighted logs and degrees yields
+Choose a good prime $`q`.
+For $`w=\pi v`, the positive orientation in {cref "thm:heightplaces"}[] gives
+$`w(b_q)=v(q)`. {cref "lem:heightsplit"}[] matches the places over $`q`, and $`q` is
+unramified in both fields, so $`v(q)=w(q)`. Hence $`w(b_q/q)=0` at every finite $`w`,
+and $`(b_q/q)=\mathcal O_L`. At each infinite $`w=\pi v`, equality of the weighted
+logs and degrees yields
 $$`\log|b_q/q|_w=(n_v/n_w-1)\log q .`
 For the integral unit $`u=b_q/q`, both $`|u|_w^2` and $`|u^{-1}|_w^2` are algebraic
 integers, since the square is the product of the image of a unit under $`j_w` and its
@@ -565,6 +569,14 @@ image pair is therefore $`7` modulo $`\bar\mu_4=\{1,5,8,12\}`. This class is non
 whereas the source symbol is zero. The inverse convention for the tame gives $`2=7^{-1}`
 and the same obstruction.
 :::
+
+The Lean proof of {cref "lem:heightrealification"}[] constructs the realified logarithm
+using generators for powers of prime ideals and the archimedean unit lattice.
+{cref "lem:heightinterpolation"}[] uses Lagrange interpolation, and the uniqueness
+proof in {cref "lem:heightunique"}[] compares polynomials on infinitely many integer
+translates. In {cref "ex:heightexchange"}[] Lean applies the principal-unit test at
+$`(3+2i)`: $`2(2+i)` is a principal unit there, while the residue of $`2(2-i)` has fourth
+power $`9` modulo $`13`. See `notes/heights.md`.
 
 This example distinguishes the actions on the rational and integral rings modulo all roots.
 For number fields it remains open here whether graded isomorphisms of the integral rings

@@ -177,8 +177,9 @@ private theorem logHeight_map (τ : K ≃+* L) (x : K) :
 end Main
 
 open Main in
-/-- A2 holds given infinitely many split primes in a specified common Galois field. Part of
-Blueprint Lemma 13.14. -/
+/-- The forward direction of Blueprint Theorem 13.8 in a specified common finite Galois field
+with infinitely many completely split primes. Lemma 13.14 gives descent to the specified root
+subgroups, and Lemma 13.15 gives uniqueness. -/
 theorem reconstruction_in_normal [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
     (hs : {p : ℕ | Split N p}.Infinite) (φ : MilnorKRel H ≃+* MilnorKRel H')
     (hφ : IsGraded φ.toRingHom) (hH : H ≤ Mu K) (hH' : H' ≤ Mu L)
@@ -287,8 +288,8 @@ theorem numberField_reconstruction_absolute (φ : MilnorK K ≃+* MilnorK L)
     simpa [ψ] using he
 
 open Main in
-/-- Every signed field isomorphism of the pairs induces a graded isomorphism preserving the
-height. Part of Blueprint Lemma 13.15. -/
+/-- A ring isomorphism induced by a signed field isomorphism is graded and preserves height
+when both subgroups lie in the roots of unity. Part of Blueprint Lemma 13.15. -/
 theorem inducing_preserves {φ : MilnorKRel H ≃+* MilnorKRel H'} {g : (K ≃+* L) × ℤˣ}
     (hg : Induces g φ) (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) :
     ∃ hφ : IsGraded φ.toRingHom, HeightPreserving φ hφ hH hH' := by

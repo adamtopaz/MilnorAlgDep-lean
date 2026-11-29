@@ -74,11 +74,11 @@ def natUnit (K : Type*) [Field K] [NumberField K] (n : ℕ) (hn : n ≠ 0) : Kˣ
   Units.mk0 (n : K) (Nat.cast_ne_zero.mpr hn)
 
 /-- The absolute value of the field discriminant. Its prime divisors supply the modulus
-excluding bad primes in Lemmas 7 and 10. Used in Blueprint Section 13.3. -/
+excluding bad primes in Blueprint Lemmas 13.9–13.10 and 13.12. -/
 def badModulus (K : Type*) [Field K] [NumberField K] := (NumberField.discr K).natAbs
 
 /-- A rational prime away from the discriminant has ramification index one at all places over
-it. Part of Blueprint Lemma 13.9. -/
+it. Used in Blueprint Lemmas 13.9–13.10 and 13.12. -/
 theorem prime_good {p : ℕ} (hp : p.Prime) (h : ¬ p ∣ badModulus K) : Good K p := by
   have hd : ¬ (p : ℤ) ∣ discr K := by
     intro hd
@@ -129,7 +129,7 @@ theorem split_down (i : K →ₐ[ℚ] N) {p : ℕ} (hs : Split N p) : Split K p 
   exact ⟨hs.1, fun v hv ↦ (split_at v hv).1, fun v hv ↦ (split_at v hv).2⟩
 
 /-- The place upstairs has the same predicate of absolute value less than one on the embedded
-field. This transports the valuation ideals in Lemma 10. Used in Blueprint Section 13.3. -/
+field. This transports the valuation ideals in Blueprint Lemma 13.12. -/
 def Extends (i : K →ₐ[ℚ] N) (v : FinitePlace K) (V : FinitePlace N) : Prop :=
   ∀ x : K, v x < 1 ↔ V (i x) < 1
 

@@ -10,7 +10,7 @@ public import TauCeti.RingTheory.AlgebraicIndependent.TranscendenceBasis
 /-!
 # Correspondence of horizontal points
 
-The prime-field bootstrap and pullback of points in Blueprint Lemma 12.2 and Proposition 12.3.
+The prime-field bootstrap and pullback of points in Blueprint Proposition 12.3.
 -/
 
 @[expose] public section
@@ -26,7 +26,7 @@ variable [Algebra k K] [Algebra l L]
 
 variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
-/-- Blueprint Lemma 12.2 and Proposition 12.3. The rational value kernel determines the valuation
+/-- Blueprint Proposition 12.3. The rational value kernel determines the valuation
 ring. -/
 theorem eq_of_vq_kernel {P Q : Point k K}
     (h : LinearMap.ker (vq P) = LinearMap.ker (vq Q)) : P = Q := by
@@ -52,8 +52,10 @@ private theorem correspondence_const_eq_zero (P : Point l L) {w : VQ L}
     simpa only [LinearMap.comp_apply, map_zero] using h
   rw [constants_in_quotient P hc, map_zero]
 
-/-- Blueprint Lemma 12.2 and Proposition 12.3. The degree-one map takes rational-number classes
-into the target constants. -/
+/-- Part of Blueprint Proposition 12.3. In characteristic zero, suppose the target has
+transcendence degree one over its relatively algebraically closed base and the linear
+equivalence satisfies the tame relation at every target point in every positive coordinate.
+Then the equivalence takes rational-number classes into the target constant subspace. -/
 theorem prime_constants [CharZero l] [CharZero K]
     (hL : Algebra.trdeg l L = 1) (el : IsIntegrallyClosedIn l L)
     (ht : ∀ (P : Point l L) (d : Coordinate P), Tame ψ.toLinearMap P d) (a : ℚ) :
@@ -145,8 +147,11 @@ theorem prime_constants [CharZero l] [CharZero K]
   rw [Rat.cast_def]
   exact div_mem_C (int_mem_C a.num) (nat_mem_C a.den)
 
-/-- Blueprint Lemma 12.2 and Proposition 12.3. Each target point pulls back to a unique source
-point with the same value kernel and with compatible principal-unit kernels. -/
+/-- Part of Blueprint Proposition 12.3. Assume the source has transcendence degree one
+over `ℚ` and its base is algebraic over `ℚ`. Given a target point with a positive coordinate
+satisfying the tame relation and transport of rational-number classes to target constants,
+there is a unique source point with matching value kernel and with principal-unit kernel
+mapped into the target principal-unit kernel. -/
 theorem point_under [CharZero K] (hK : Algebra.trdeg ℚ K = 1)
     (hk : ∀ a : k, IsAlgebraic ℚ (algebraMap k K a))
     (P : Point l L) (d : Coordinate P) (ht : Tame ψ.toLinearMap P d)
@@ -240,8 +245,10 @@ private theorem correspondence_quotient_equiv {E F G : Type*}
     ((Submodule.quotEquivOfEq _ _ hk).trans (g.quotKerEquivOfSurjective hg)), fun w ↦ ?_⟩
   simp
 
-/-- Blueprint Lemma 12.2 and Proposition 12.3. A graded equivalence determines the horizontal
-correspondence on points, constants and local quotients. -/
+/-- Blueprint Proposition 12.3. For two extensions of transcendence degree one with
+relatively algebraically closed bases algebraic over `ℚ` in characteristic zero, a graded
+isomorphism of absolute rational Milnor rings gives the horizontal correspondence on
+points, constants and local quotients. -/
 theorem horizontal_of_graded [CharZero k] [CharZero l]
     [Algebra.IsAlgebraic ℚ k] [Algebra.IsAlgebraic ℚ l]
     (hK : Algebra.trdeg k K = 1) (hL : Algebra.trdeg l L = 1)

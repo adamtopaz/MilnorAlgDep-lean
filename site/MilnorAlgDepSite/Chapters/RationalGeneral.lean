@@ -33,6 +33,12 @@ Every class is $`[a]/N` for $`N>0`, and equality $`[a]=[b]` means $`a/b` is a ro
 In particular $`[a]\in V(k)` implies $`a\in k`: a positive power of $`a` is in $`k` by
 denominator clearing and removal of the torsion ratio.
 
+The final proof comparison in `notes/rational-general.md` describes the Lean
+alternatives. For {cref "lem:rationalvalue"}[] Lean compares values in an algebraic
+extension and rules out a transcendental residue by properness. For
+{cref "prop:rationalfibre"}[] it tests two quotients to put $`[2]` in the constants
+and then treats rational numbers by induction.
+
 # Points and rational tame symbols
 
 :::lem "12.2" (title := "Points and value lines") (tag := "lem:rationalvalue")
@@ -66,8 +72,9 @@ chosen positive value, which need not be least.
 For a unit $`x`, divide an equation over $`k(t)` by a coefficient of least value. Its reduction
 now has coefficients in $`k` and at least one coefficient $`1`, so the residue of $`x` is
 algebraic. Every nonzero residue lifts to a unit. To find a point over $`f=e`, extend
-the valuation ring $`k[f]_{(f-e)}` of $`k(f)` to $`K`, using the valuation extension theorem
-as in {cref "lem:tame"}[]. The maximal ideal contracts to $`(f-e)`, so the extension
+the valuation ring $`k[f]_{(f-e)}` of $`k(f)` to $`K` by the valuation extension theorem,
+applied to the parameter $`f-e` as in the paragraph following {cref "lem:tame"}[].
+The maximal ideal contracts to $`(f-e)`, so the extension
 is proper. Distinct $`e` give disjoint fibres since constants inject into the residue field.
 For the joint kernel, clear a denominator and use a zero of the representative if it
 is nonconstant.
@@ -96,18 +103,24 @@ and
 Write $`U_P^1=1+\mathfrak m_P`, $`W_P=(L^\times/U_P^1)\otimes_\ZZ\QQ`, and $`q_P\colon V(L)\to W_P`.
 There is an exact sequence
 $`0\to V(\kappa_P)\to W_P\to G_P\to0`, by reduction on valuation units and exactness
-of rationalization. In particular $`q_P` is injective on $`V(l)`. In a positive coordinate
-on $`G_P`, contract the rational tame symbol to the alternating form
+of rationalization. In particular $`q_P` is injective on $`V(l)`. Choose a positive coordinate
+on $`G_P`. Contract the value factor of the tame symbol of {cref "lem:tame"}[] with this
+coordinate and negate the result. Identifying $`V(\kappa_P)` with its image in $`W_P` gives
+the alternating form
 $$`B_P(a,b)=v_P(b)q_P(a)-v_P(a)q_P(b)\ \in V(\kappa_P).`
 It has zero value and annihilates Steinberg pairs. If $`x` or $`1-x` has positive value,
 the other is a principal unit. If $`x` has negative value, $`(1-x)/(-x)=1-1/x` is a
 principal unit and $`[-1]=0`. In the remaining case both values are zero.
-Thus the formula factors through degree two. Before the coordinate choice the symbol
-takes values in $`V(\kappa_P)\otimes_\QQ G_P`: tensor the displayed formula with the
-vector of coordinate $`1`. A positive change of coordinate cancels between the factors.
+Thus the formula factors through degree two. Before choosing a coordinate, this oriented
+symbol is the negative of the symbol of {cref "lem:tame"}[] with its tensor factors
+interchanged. It takes values in $`V(\kappa_P)\otimes_\QQ G_P`: tensor the displayed
+formula with the vector of coordinate $`1`. A positive change of coordinate cancels between
+the factors.
 
-The transported forms $`m_P(x)=v_P\psi[x]` and $`u_P(x)=q_P\psi[x]` satisfy the
-determinant identity in the proof of {cref "prop:ratlocal"}[]. Surjectivity
+The oriented form vanishes on $`\psi[x],\psi[1-x]` for $`x\ne0,1`. Consequently the
+transported forms $`m_P(x)=v_P\psi[x]` and $`u_P(x)=q_P\psi[x]` obey the same identity as
+in {cref "prop:ratlocal"}[], namely
+$$`m_P(1-x)u_P(x)=m_P(x)u_P(1-x).` Surjectivity
 and denominator clearing give $`m_P\ne0`. To apply {cref "thm:places"}[], first set
 $`M=\{0\}\cup\{x\in K^\times:\psi[x]\in V(l)\}`. Its nonzero elements form a group containing
 all roots of unity, whose rational classes are zero.
@@ -135,9 +148,10 @@ unit kernels in both directions.
 For every $`y` of positive value at $`Q`, $`m_P(y)\ne0` and $`m_P(1-y)=0` directly
 give $`u_P(1-y)=0`. This transports principal units after rationalization, with
 equality by using the inverse. The value forms do the same for units. The quotient
-of these subspaces identifies their rationalized residues. Apply this to $`f/e`,
-which is a principal unit at $`Q`, and use the value identity to see that $`g` is
-a unit. This gives the claimed residue formula.
+of these subspaces identifies their rationalized residues, with action $`\alpha` on
+constant classes by the restriction of $`\psi`. At $`Q` the class of $`f/e` is zero modulo
+principal units, so $`f` has the residue class of $`e`. The value identity gives that $`g`
+is a unit at $`P`, and $`[g]=N\psi[f]` gives the residue class $`N\alpha[e]` there.
 :::
 
 # Sampling one family of fibres and gluing
@@ -211,11 +225,12 @@ In {cref "prop:pairlift"}[], sample at
 $`f=2^n` and replace {cref "lem:ratgerms"}[] by {cref "lem:rationalfibresample"}[].
 For representatives $`g,h` of a common multiple $`N` of the two classes and $`m=Ns>0`
 integral, the fibre rule gives $`J(g)=u t^m`, $`J(h)=v(1-t)^m`, where $`t=(2^n)` and
-$`u,v\in M`. The same polynomial relation of $`g,h`, stripped of common monomial factors,
-forces $`u,v` to be diagonal roots of unity by evaluation at $`1,0` using transcendence
-of $`t` over the relative algebraic closure of $`D(M)`. {cref "lem:twopowers"}[] then
-puts $`t` in $`J(l(g,h))`. Set $`T_f=J^{-1}(t)` in $`l(g,h)`. The preimages of
-$`u,v` are roots of unity, so taking classes in the two identities and dividing by
+$`u,v\in M`. Choose a nonzero relation $`R(g,h)=0` over $`l` for these representatives,
+which exists since $`\trdeg_l L=1`. Remove all common monomial factors of $`R`. Evaluating
+the resulting identity at $`1` and $`0`, using the transcendence of $`t` over the relative
+algebraic closure of $`D(M)`, forces $`u` and $`v` to be diagonal roots of unity.
+{cref "lem:twopowers"}[] then puts $`t` in $`J(l(g,h))`. Set $`T_f=J^{-1}(t)` in $`l(g,h)`.
+The preimages of $`u,v` are roots of unity, so taking classes in the two identities and dividing by
 $`N` gives the asserted class identities. For translation, the same sample works for
 both $`f` and $`f+c`, with value germs $`t` and $`t+\sigma(c)`. The fibre rule for these
 values gives the two power identities of {cref "lem:rattranslate"}[]. Its comparison of
@@ -237,16 +252,21 @@ $`\tau=T` and $`r` the original signed constant scale. Degree one generates the 
 so $`\Phi=r^{\deg}\circ\tau_*`. The converse follows by functoriality and by inverting
 the degree scale.
 
-For uniqueness, the proof of {cref "thm:rationalcurves"}[] applies in every positive
-transcendence degree in characteristic zero. The class of $`2` reads off the scale.
-The difference of the field maps then fixes classes, hence fixes each transcendental $`x`
-by comparing $`x` and $`x+1` up to roots of unity. It fixes constants by writing $`c=(cx)/x`
-with $`x` transcendental and $`c\ne0`.
+The uniqueness argument of {cref "thm:rationalcurves"}[] applies
+in every positive transcendence degree in characteristic zero. The class of $`2` reads off
+the scale.
+After cancelling the common scale, the automorphism $`b=\tau'\circ\tau^{-1}` of $`L`
+fixes every rational multiplicative class. For transcendental $`x`, write $`b(x)=u x` and
+$`b(x+1)=v(x+1)` with roots of unity $`u,v`. Then $`(u-v)x=v-1`. Since $`u,v` are algebraic
+over $`\QQ`, transcendence gives $`u=v=1`, so $`b(x)=x`. The automorphism $`b` fixes zero and
+also fixes every nonzero constant $`c` by writing $`c=(cx)/x` with $`x` transcendental.
+Thus $`b` is the identity and $`\tau'=\tau`.
 
 For the original map, $`Q=\pi P` has ring $`\tau^{-1}O_P` since the unit kernels agree.
 The field isomorphism thus identifies the ordered value groups and the residue fields.
-The transported maps on their rationalizations are the maps induced by $`\tau` times $`r`,
-by evaluation on unit and value representatives. In particular in any positive coordinates
+The transported maps on $`\Gamma_Q\otimes_\ZZ\QQ` and on $`\kappa_Q^\times\otimes_\ZZ\QQ`
+are $`r` times the corresponding maps induced by $`\tau`, as one sees on value and unit
+representatives. In particular in any positive coordinates
 $`r_P/r>0` at every $`P`. This is the common sign. With coordinates matched by $`\tau`,
 the factors are all $`r`, even where the group has no least positive element.
 See {name}`common_sign`, {name}`value_action` and {name}`residue_action`.
@@ -275,18 +295,22 @@ independent pair over $`\QQ`. For two fields of degree one use
 themselves, and use the preceding uniqueness proof.
 
 In the mixed case orient the graded isomorphism toward the field with an independent pair,
-using the graded inverse if necessary. The one-sided form
-{name}`TheoremD.exists_eq_of_degOne_bijective` applies to a graded rational homomorphism
-bijective in degree one, with positive source
-transcendence degree, a perfect target containing an independent pair over its prime field,
-and positive target characteristic implying positive source characteristic. It gives a scaled
-map of a field embedding $`\tau`. This follows from {cref "thm:C"}[]: surjectivity onto
-degree one supplies independent values after projection to the target modulo constants.
-Surjectivity again implies that every nonzero target element has a positive power in
-$`\tau(K)` by clearing denominators and killing a root of unity.
-Kaplansky's theorem makes the embedding surjective. The target independent pair would pull
-back to an independent pair in the transcendence-degree-one
-source. This excludes both mixed orientations.
+using the graded inverse if necessary. The one-sided Lean result
+{name}`TheoremD.exists_eq_of_degOne_bijective` applies to a graded $`\QQ`-algebra
+homomorphism $`\Kr_*(K)\to\Kr_*(L)` bijective in degree one. The source must have an element
+transcendental over its prime field, the target must be perfect with a pair algebraically
+independent over its prime field, and positive characteristic of the target must imply
+positive characteristic of the source. It gives a field embedding $`\tau:K\to L` and
+$`r\in\QQ^\times` such that the homomorphism is $`r^{\deg}\circ\tau_*`. In the stated
+generality this uses the Lean version of {cref "thm:C"}[], which requires only the target
+to be perfect. Lift the classes of an independent target pair through the degree-one surjection
+and clear denominators to obtain (A3) after projection modulo the target constants.
+In our characteristic-zero application both fields are perfect, so the printed
+{cref "thm:C"}[] also applies. By surjectivity in degree one, denominator clearing
+and removal of a root of unity put a positive power of every nonzero target element
+in $`\tau(K)`. Kaplansky's characteristic-zero theorem now gives $`\tau(K)=L`.
+The target independent pair would pull back to an independent pair in the
+transcendence-degree-one source. This excludes both mixed orientations.
 :::
 
 :::cor "12.7" (title := "Isomorphism criteria") (tag := "cor:rationalcharzero")
@@ -310,7 +334,9 @@ the respective coefficient rings.
 The following are written arguments, not formalized. Full details are also in
 [the counterexample notes][counterexamples].
 
-1. In $`\Kr_*(\QQ)` degree two vanishes by Tate's calculation. Thus higher degrees vanish
+1. In $`\Kr_*(\QQ)` degree two vanishes by Tate's calculation
+   (Milnor, _Introduction to Algebraic K-Theory_, [Theorem 11.6][tate]).
+   Thus higher degrees vanish
    and the primes form a basis of degree one by unique factorization. Transposing two primes
    extends to a graded automorphism of the square-zero extension of $`\QQ` by $`V(\QQ)`.
    Its action on degree one cannot be a scalar, and the only field automorphism of $`\QQ` is
@@ -347,8 +373,8 @@ The following are written arguments, not formalized. Full details are also in
 
 4. In $`F=\QQ(t)` the rational degree-one space and its subspace $`V(\QQ)` both have
    countably infinite dimension by factorization. A linear injection into that subspace
-   extends to a graded endomorphism: every product of two values vanishes by Tate's
-   calculation and functoriality, so all Steinberg relations are preserved. A field embedding,
+   extends to a graded endomorphism: every product of two values vanishes by (1)
+   and functoriality, so all Steinberg relations are preserved. A field embedding,
    even with a nonzero degree scale, cannot give this map because the image of $`t` is
    transcendental and its class cannot lie in $`V(\QQ)`.
 
@@ -367,3 +393,5 @@ The following are written arguments, not formalized. Full details are also in
 [bass-tate]: https://doi.org/10.1007/BFb0073733
 [counterexamples]:
   https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/reconstruction-counterexamples.md
+
+[tate]: https://people.reed.edu/~ormsbyk/kgroup/resources/GaussQuadratic.pdf

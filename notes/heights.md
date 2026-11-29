@@ -3,9 +3,10 @@
 Blueprint Theorems 13.6 and 13.8 (A1 and A2 below) are machine-checked as
 `Heights.places_of_height` and `Heights.numberField_reconstruction`. See also
 `Heights.matched_orders` for the finite orders and
-`Heights.inducing_preserves` for the converse. Lemma 14 is machine-checked as
-`Heights.gaussian_exchange`, using `Heights.gaussian_square_zero`. General number-field
-rational degree-two vanishing and the tuple-height calculation are outside the formalization.
+`Heights.inducing_preserves` for height preservation of the induced signed ring isomorphism.
+Lemma 14 is machine-checked as `Heights.gaussian_exchange`, using `Heights.gaussian_square_zero`.
+General number-field rational degree-two vanishing and the tuple-height calculation are
+outside the formalization.
 The reconstruction theorems here concern number fields. Global function fields are outside
 their scope.
 
@@ -185,8 +186,8 @@ preserves this distinction. At matched finite places
 the least positive generators of the images give the weight equality. Cancelling the weights
 in the log identity gives the order equality. At infinity the identity is precisely that of
 the normalized logarithmic absolute values. Uniqueness on $G_K$ follows by real span.
-A coordinate permutation yields a group map only if its signed, scaled action carries the
-embedded source group onto the embedded target group.
+A signed, scaled coordinate permutation induces a group isomorphism $G_K\to G_L$ exactly
+when it carries the embedded source group onto the embedded target group.
 
 **Remark (not formalized).** With $t=c\,d_L/d_K$, matched weights and unique prime ideal
 factorization give a bijection of nonzero integral ideals sending norm $n$ to norm $n^t$,
@@ -266,9 +267,11 @@ two-prime Dirichlet discreteness argument below. The theorem assumes positive si
 unit scale, equal degrees and matching primes below the finite places.
 
 **Proof.** The bad primes form a finite set, contained in the divisors of the discriminants.
-At all primes above $q$ the order of $q$ in either field is one, and it is zero elsewhere.
-Lemma 7 then gives $(b_q/q)=\mathcal O_L$. At each infinite $w=\pi v$, equality of the
-weighted logs and degrees yields
+Choose a good prime $q$. For $w=\pi v$, the positive orientation in Lemma 6 gives
+$w(b_q)=v(q)$. Lemma 7 matches the places over $q$, and $q$ is
+unramified in both fields, so $v(q)=w(q)$. Hence $w(b_q/q)=0$ at every finite $w$,
+and $(b_q/q)=\mathcal O_L$. At each infinite $w=\pi v$, equality of the weighted
+logs and degrees yields
 $$
  \log|b_q/q|_w=(n_v/n_w-1)\log q .
 $$

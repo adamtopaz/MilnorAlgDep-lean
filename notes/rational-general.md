@@ -612,9 +612,13 @@ The Lean proofs implement several steps differently from the arguments above.
   dependence-case conclusions `TamePair.valuation_eq_one_iff` and
   `TamePair.u_one_add_of_valuation_lt_one` on units and principal units.
 - The contracted tame symbol in §1 negates the existing `MilnorAlgDep.tameSymbol` after
-  evaluating its value factor in a positive coordinate. Its determinant agrees with
-  the one modulo principal units because the two unit components agree on the value
-  kernel. The fibre identity allows $N=0$, since the quotient maps are linear.
+  evaluating its value factor in a positive coordinate. At the $t$-adic point of
+  $\mathbb Q(t)$ with $v(t)=1$, this gives $[2]$ on $\{2,t\}$, while the contraction
+  in Blueprint Lemma 7.1 gives $-[2]$. Its determinant agrees with the one modulo
+  principal units because the two unit components agree on the value kernel.
+  The Steinberg equation is a vanishing identity, so the orientation changes neither
+  the fibre multiplier nor the comparison of value signs. The fibre identity allows
+  $N=0$, since the quotient maps are linear.
 - For §2 the relation is a polynomial in the second variable with coefficients in
   $l[U]$. Lean uses `Polynomial.primPart` and the unit content ideal to control every
   vertical specialization. The same fibre test supplies both reductions at one point.
@@ -630,8 +634,10 @@ The Lean proofs implement several steps differently from the arguments above.
 - In §11 the local value statement identifies the action on rationalized representatives
   and uses positive coordinates for the sign comparison. The residue statement gives an
   actual residue field isomorphism and its scaled action on rational classes.
-- In §12 Lean applies Kaplansky's theorem to the field range of the embedding in the mixed
-  case, then pulls the independent pair back along the resulting surjection. In the case
+- In §12 the mixed case uses `TheoremD.exists_eq_of_degOne_bijective`, whose proof
+  calls the Lean version of Theorem C with a perfect target. In characteristic zero,
+  Kaplansky's theorem makes the embedding surjective, and the independent pair pulls back
+  along the resulting surjection. In the case
   with two independent elements on each side, it specializes Blueprint Theorem D to the
   identity perfect closures.
 

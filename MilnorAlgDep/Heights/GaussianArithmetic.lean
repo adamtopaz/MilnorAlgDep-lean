@@ -19,7 +19,7 @@ open NumberField
 open scoped NumberField nonZeroDivisors
 
 /-- The Gaussian number field `ℚ(i)`, realized as the fourth cyclotomic field for the exchange
-example in Blueprint Example 13.18. -/
+field in Blueprint Proposition 13.17 and Example 13.18. -/
 abbrev Gaussian := CyclotomicField 4 ℚ
 
 namespace GaussianArithmetic
