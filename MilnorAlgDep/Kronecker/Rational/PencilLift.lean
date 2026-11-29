@@ -1,103 +1,57 @@
 module
 
 public import MilnorAlgDep.Kronecker.PolynomialPair.Descent
-public import MilnorAlgDep.Kronecker.Rational.Fiber
+public import MilnorAlgDep.Kronecker.Rational.PhaseRelation
 public import MilnorAlgDep.Kronecker.Rational.PhaseScales
 public import MilnorAlgDep.Kronecker.Rational.PowerPair
 
 /-!
 # Recovering functions and their translates
 
-Lemmas 8 and 9 of `notes/rational-curves.md`.
+Lemmas 8 and 9 of `notes/rational-curves.md` and §§7–9 of `notes/rational-general.md`.
 -/
 
 @[expose] public section
 
-namespace MilnorAlgDep.Kronecker.RationalCurve
+namespace MilnorAlgDep.Kronecker.RationalGeneral
 
-open Filter MvPolynomial TauCeti
+open Filter MvPolynomial RationalCurve
 
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
 
-/-- Sample distinct fibres of a nonconstant function to embed the target into an ultrapower. -/
-private theorem exists_pencil_embedding [CharZero k]
-    (hK : IsFunctionField k K) (hL : IsFunctionField l L) (ek : IsIntegrallyClosedIn k K)
-    {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ)
-    {f : K} (hf : f ∉ (algebraMap k K).fieldRange)
-    (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ cofinite)
-    (i : l →+* D) {e : ℕ → k} (he : Function.Injective e) :
-    ∃ (P : ℕ → Place l L) (j : ∀ n, (P n).ResidueField →+* D) (J : L →+* Ω U),
-      (∀ n, (C.π (P n)).valuation (f - algebraMap k K (e n)) < 1) ∧
-      (∀ n, (j n).comp (algebraMap l (P n).ResidueField) = i) ∧
-      (∀ z : L, J z = ((fun n ↦ j n (value (P n) z)) : Ω U)) ∧
-      J.comp (algebraMap l L) = (PolynomialPair.constHom U D).comp i := by
-  have hzero (n : ℕ) : ∃ Q : Place k K, Q.valuation (f - algebraMap k K (e n)) < 1 := by
-    apply (functionFieldCurveData k K hK ek).exists_v_lt_one
-    intro h
-    apply hf
-    change f ∈ FunctionFieldCurve.constants k K
-    simpa only [sub_add_cancel] using add_mem h (FunctionFieldCurve.algebraMap_mem_constants (e n))
-  choose Q hQ using hzero
-  let P : ℕ → Place l L := C.π.symm ∘ Q
-  have hP (n : ℕ) : (C.π (P n)).valuation (f - algebraMap k K (e n)) < 1 := by
-    simpa [P] using hQ n
-  have hPinj : Function.Injective P := by
-    intro n n' hnn'
-    apply he
-    have hlt : (C.π (P n)).valuation (algebraMap k K (e n' - e n)) < 1 := by
-      rw [map_sub, show algebraMap k K (e n') - algebraMap k K (e n) =
-        (f - algebraMap k K (e n)) - (f - algebraMap k K (e n')) by ring]
-      exact lt_of_le_of_lt (Valuation.map_sub _ _ _)
-        (max_lt (hP n) (hnn'.symm ▸ hP n'))
-    by_contra hne
-    rw [(C.π (P n)).isTrivialOn.eq_one _ (sub_ne_zero.mpr (Ne.symm hne))] at hlt
-    exact (lt_irrefl _ hlt)
-  let : Algebra l D := i.toAlgebra
-  let j (n : ℕ) : (P n).ResidueField →+* D := by
-    have : FiniteDimensional l (P n).ResidueField := (P n).finiteDimensional_residueField hL
-    exact (IsAlgClosed.lift : (P n).ResidueField →ₐ[l] D).toRingHom
-  have hj (n : ℕ) : (j n).comp (algebraMap l (P n).ResidueField) = i :=
-    RingHom.ext fun c ↦ by
-      have : FiniteDimensional l (P n).ResidueField := (P n).finiteDimensional_residueField hL
-      exact (IsAlgClosed.lift : (P n).ResidueField →ₐ[l] D).commutes c
-  obtain ⟨J, hJ, hJc⟩ := specialize_injective_places hL U hU P hPinj i j hj
-  exact ⟨P, j, J, hP, hj, hJ, hJc⟩
+namespace PencilLiftProof
 
 /-- The transported residue classes give a power identity up to a phase. -/
 private theorem exists_phase_of_sampled_power {ψ : VQ K ≃ₗ[ℚ] VQ L}
-    (C : Horizontal (k := k) (l := l) ψ) (σ : k ≃+* l)
-    {s : ℚ} (hc : ∀ x : k, C.α (ratCls x) = s • ratCls (σ x))
+    {α : VQ k ≃ₗ[ℚ] VQ l} (σ : k ≃+* l)
+    {s : ℚ} (hc : ∀ x : k, α (ratCls x) = s • ratCls (σ x))
     {N m : ℕ} (hscale : (m : ℚ) = N * s)
-    {U : Ultrafilter ℕ} {P : ℕ → Place l L} {i : l →+* D}
-    {j : ∀ n, (P n).ResidueField →+* D}
-    (hj : ∀ n, (j n).comp (algebraMap l (P n).ResidueField) = i)
+    {U : Ultrafilter ℕ} {P : ℕ → Point l L} {i : l →+* D}
+    {j : ∀ n, κ (P n) →+* D}
+    (hj : ∀ n, (j n).comp (algebraMap l (κ (P n))) = i)
     {J : L →+* Ω U} (hJ : ∀ z : L, J z = ((fun n ↦ j n (value (P n) z)) : Ω U))
+    {Q : ℕ → Point k K} (rule : ∀ n, FibreRule ψ α (Q n) (P n))
     {f : K} {g : Lˣ} (hg : ratCls (g : L) = N • ψ (ratCls f))
     {e : ℕ → k} (he : ∀ᶠ n in (U : Filter ℕ), e n ≠ 0)
-    (hP : ∀ n, (C.π (P n)).valuation (f - algebraMap k K (e n)) < 1) :
+    (hover : ∀ n, Over (Q n) f (e n)) :
     ∃ u : Ω U, IsPhase U u ∧
       J g = u * ((fun n ↦ i (σ (e n))) : Ω U) ^ m := by
   classical
   have hlocal (n : ℕ) (hn : e n ≠ 0) : ∃ u : D, IsOfFinOrder u ∧
       j n (value (P n) g) = u * i (σ (e n)) ^ m := by
     let a : kˣ := Units.mk0 (e n) hn
-    obtain ⟨hv, hr⟩ := C.residue (P n) f a g N hg (hP n)
-    have hreg : (g : L) ∈ (P n).integers := (P n).mem_integers_iff.2 hv.le
-    have hv₀ : value (P n) (g : L) ≠ 0 := fun h ↦
-      (lt_irrefl _ (hv ▸ (value_eq_zero_iff (P n) hreg).1 h))
+    obtain ⟨hv, hr⟩ := rule n f a g N hg (hover n)
     have hclass : ratCls (j n (value (P n) g)) = ratCls (i (σ (e n)) ^ m) := by
       calc
-        _ = push (j n) (push (algebraMap l (P n).ResidueField) (N • C.α (ratCls (a : k)))) :=
-          (push_ratCls _ _).symm.trans (congrArg (push (j n)) hr)
-        _ = (m : ℚ) • ratCls (i (σ (e n))) := by
-          rw [hc, ← Nat.cast_smul_eq_nsmul ℚ, smul_smul, ← hscale,
-            map_smul, map_smul, push_ratCls, push_ratCls]
-          congr 2
-          exact RingHom.congr_fun (hj n) (σ (e n))
-        _ = _ := by rw [ratCls_pow, Nat.cast_smul_eq_nsmul]
+        _ = push i (N • α (ratCls (a : k))) :=
+          PhaseRelationProof.push_residue_class (P n) (j n) (hj n) hr
+        _ = _ := by
+          rw [hc, ← Nat.cast_smul_eq_nsmul ℚ, smul_smul, ← hscale, map_smul, push_ratCls,
+            ratCls_pow, Nat.cast_smul_eq_nsmul]
+          rfl
     obtain ⟨u, ⟨d, hd, hpow⟩, hu⟩ :=
-      (ratCls_eq_ratCls_iff ((map_ne_zero (j n)).2 hv₀)
+      (ratCls_eq_ratCls_iff ((map_ne_zero (j n)).2 (PhaseRelationProof.value_ne_zero (P n) hv))
         (pow_ne_zero _ (map_ne_zero i |>.2 (map_ne_zero σ |>.2 hn)))).1 hclass
     exact ⟨u, isOfFinOrder_iff_pow_eq_one.2 ⟨d, Nat.pos_of_ne_zero hd, hpow⟩, hu⟩
   let a (n : ℕ) : D := if hn : e n ≠ 0 then (hlocal n hn).choose else 1
@@ -110,15 +64,6 @@ private theorem exists_phase_of_sampled_power {ψ : VQ K ≃ₗ[ℚ] VQ L}
   apply Germ.coe_eq.mpr
   filter_upwards [he] with n hn
   simpa [a, hn] using (hlocal n hn).choose_spec.2
-
-/-- A fibre of a function is a fibre of its complement at the complementary value. -/
-private theorem complement_fibre {ψ : VQ K ≃ₗ[ℚ] VQ L}
-    (C : Horizontal (k := k) (l := l) ψ) (P : Place l L) {f : K} {e : k}
-    (h : (C.π P).valuation (f - algebraMap k K e) < 1) :
-    (C.π P).valuation ((1 - f) - algebraMap k K (1 - e)) < 1 := by
-  rw [map_sub (algebraMap k K), map_one, show 1 - f - (1 - algebraMap k K e) =
-    -(f - algebraMap k K e) by ring, Valuation.map_neg]
-  exact h
 
 /-- The natural powers of two are distinct in characteristic zero. -/
 private theorem two_pow_injective (A : Type*) [Field A] [CharZero A] :
@@ -250,36 +195,95 @@ private theorem germ_sigma_two_pow (U : Ultrafilter ℕ) (i : l →+* D)
   funext n
   simp only [map_pow, map_ofNat]
 
-/-- Lemma 8 of `notes/rational-curves.md` (WP4). The two representatives
-are powers of a transcendental function and its complement, up to roots of unity. -/
-theorem recover_powers [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
-    (hK : IsFunctionField k K) (hL : IsFunctionField l L)
-    (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
-    {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ) (σ : k ≃+* l)
-    {s : ℚ} (hc : ∀ x : k, C.α (ratCls x) = s • ratCls (σ x))
-    {f : K} (hf : f ∉ (algebraMap k K).fieldRange) {g h : Lˣ} {N m : ℕ}
-    (hm : 0 < m) (he : (m : ℚ) = N * s)
-    (hg : ratCls (g : L) = N • ψ (ratCls f))
-    (hh : ratCls (h : L) = N • ψ (ratCls (1 - f))) :
-    ∃ (t : L) (u v : lˣ), Transcendental l t ∧ IsOfFinOrder u ∧ IsOfFinOrder v ∧
+/-- The two residue equations determine the image of a lift along any sequence of fibres
+whose transported constants are transcendental over the field containing the phases. -/
+private theorem sampled_pairLift_eq {ψ : VQ K ≃ₗ[ℚ] VQ L}
+    {α : VQ k ≃ₗ[ℚ] VQ l} (σ : k ≃+* l)
+    {s : ℚ} (hc : ∀ x : k, α (ratCls x) = s • ratCls (σ x))
+    {N m : ℕ} (hm : 0 < m) (hscale : (m : ℚ) = N * s)
+    {U : Ultrafilter ℕ} {P : ℕ → Point l L} {i : l →+* D}
+    {j : ∀ n, κ (P n) →+* D}
+    (hj : ∀ n, (j n).comp (algebraMap l (κ (P n))) = i)
+    {J : L →+* Ω U} (hJ : ∀ z : L, J z = ((fun n ↦ j n (value (P n) z)) : Ω U))
+    {Q : ℕ → Point k K} (rule : ∀ n, FibreRule ψ α (Q n) (P n))
+    {f : K} {t : L} (ht : PairLift ψ s f t)
+    (e : ℕ → k) (he₀ : ∀ᶠ n in (U : Filter ℕ), e n ≠ 0)
+    (he₁ : ∀ᶠ n in (U : Filter ℕ), e n ≠ 1)
+    (hover : ∀ n, Over (Q n) f (e n))
+    (hT : Transcendental (H U) (((fun n ↦ i (σ (e n))) : ℕ → D) : Ω U)) :
+    J t = (((fun n ↦ i (σ (e n))) : ℕ → D) : Ω U) := by
+  obtain ⟨ht₀, ht₁, hcls, hcls'⟩ := ht
+  let T : Ω U := ((fun n ↦ i (σ (e n))) : ℕ → D)
+  change Transcendental (H U) T at hT
+  let g := Units.mk0 (t ^ m) (pow_ne_zero _ ht₀)
+  let h := Units.mk0 ((1 - t) ^ m) (pow_ne_zero _ (sub_ne_zero.mpr (Ne.symm ht₁)))
+  have hg : ratCls (g : L) = N • ψ (ratCls f) := by
+    rw [hcls, nsmul_eq_of_scale hscale]
+    exact ratCls_pow _ _
+  have hh : ratCls (h : L) = N • ψ (ratCls (1 - f)) := by
+    rw [hcls', nsmul_eq_of_scale hscale]
+    exact ratCls_pow _ _
+  obtain ⟨a, ha, hga⟩ := exists_phase_of_sampled_power σ hc hscale hj hJ rule hg he₀ hover
+  obtain ⟨b, hb, hhb⟩ := exists_phase_of_sampled_power σ hc hscale hj hJ rule hh
+    (he₁.mono fun _ hn ↦ sub_ne_zero.mpr (Ne.symm hn))
+    (fun n ↦ PhaseRelationProof.complement_fibre (Q n) (hover n))
+  have hcompl : (((fun n ↦ i (σ (1 - e n))) : ℕ → D) : Ω U) = 1 - T := by
+    simp only [map_sub, map_one]
+    rfl
+  have hT₁ : 1 - T ≠ 0 := sub_ne_zero.mpr fun h ↦ hT (h ▸ isAlgebraic_one)
+  have halg {x y u : Ω U} (hy : y ≠ 0) (hu : IsPhase U u) (hpow : x ^ m = u * y ^ m) :
+      IsAlgebraic (H U) (x / y) := by
+    have hp : (x / y) ^ m = u := by
+      rw [div_pow, hpow, mul_div_cancel_right₀ _ (pow_ne_zero _ hy)]
+    apply IsAlgebraic.of_pow hm
+    rw [hp]
+    exact isAlgebraic_algebraMap (⟨u, ground_le_H U hu.mem_ground⟩ : H U)
+  change J (t ^ m) = _ at hga
+  change J ((1 - t) ^ m) = _ at hhb
+  rw [map_pow] at hga
+  rw [map_pow, map_sub, map_one, hcompl] at hhb
+  exact eq_of_scaled_complements hT (halg hT.ne_zero ha hga) (halg hT₁ hb hhb)
+    (div_mul_cancel₀ _ hT.ne_zero).symm (div_mul_cancel₀ _ hT₁).symm
+
+
+end PencilLiftProof
+
+open PencilLiftProof
+
+variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
+
+section Pencil
+
+variable [CharZero k] [CharZero l] {α : VQ k ≃ₗ[ℚ] VQ l} (σ : k ≃+* l)
+variable {s : ℚ} (hc : ∀ c : k, α (ratCls c) = s • ratCls (σ c))
+variable {f : K} {i : l →+* D} {U : Ultrafilter ℕ} (hU : (U : Filter ℕ) ≤ cofinite)
+variable (S : Sample ψ α f (fun n ↦ (2 : k) ^ n) i U)
+include hc hU S
+
+/-- §§7 and 8 of `notes/rational-general.md` (WP5). Recover the lift and its root-of-unity power
+factors inside the specified two-generator field. -/
+theorem recover_in_adjoin (hL : Algebra.trdeg l L = 1) (el : IsIntegrallyClosedIn l L)
+    {g h : Lˣ} {N m : ℕ} (hm : 0 < m) (he : (m : ℚ) = N * s)
+    (hg : ratCls (g : L) = N • ψ (ratCls f)) (hh : ratCls (h : L) = N • ψ (ratCls (1 - f))) :
+    ∃ (t : L) (u v : lˣ), t ∈ IntermediateField.adjoin l ({(g : L), (h : L)} : Set L) ∧
+      Transcendental l t ∧ IsOfFinOrder u ∧ IsOfFinOrder v ∧
       (g : L) = algebraMap l L (u : l) * t ^ m ∧
-      (h : L) = algebraMap l L (v : l) * (1 - t)^m := by
-  let U := hyperfilter ℕ
-  have hU : (U : Filter ℕ) ≤ cofinite := hyperfilter_le_cofinite
-  let i : l →+* D := (IsAlgClosed.lift : l →ₐ[ℚ] D).toRingHom
+      (h : L) = algebraMap l L (v : l) * (1 - t) ^ m := by
   let e : ℕ → k := fun n ↦ (2 : k) ^ n
   have he₀ : ∀ᶠ n in (U : Filter ℕ), e n ≠ 0 :=
     Eventually.of_forall fun n ↦ pow_ne_zero n two_ne_zero
   have he₁ : ∀ᶠ n in (U : Filter ℕ), 1 - e n ≠ 0 :=
     (eventually_ne_of_injective (two_pow_injective k) hU 1).mono fun _ hn ↦
       sub_ne_zero.mpr (Ne.symm hn)
-  obtain ⟨P, j, J, hP, hj, hJ, hJc⟩ :=
-    exists_pencil_embedding hK hL ek C hf U hU i (two_pow_injective k)
+  let J := S.J
+  have hJc : J.comp (algebraMap l L) = (PolynomialPair.constHom U D).comp i := S.const_J
   let T : Ω U := ((fun n : ℕ ↦ (2 : D) ^ n) : ℕ → D)
   have hT : Transcendental (H U) T := transcendental_two_pow U hU
-  obtain ⟨a, ha, hga⟩ := exists_phase_of_sampled_power C σ hc he hj hJ hg he₀ hP
-  obtain ⟨b, hb, hhb⟩ := exists_phase_of_sampled_power C σ hc he hj hJ hh he₁
-    (fun n ↦ complement_fibre C (P n) (hP n))
+  obtain ⟨a, ha, hga⟩ :=
+    exists_phase_of_sampled_power σ hc he S.extends_i S.eval_J S.rule hg he₀ S.over
+  obtain ⟨b, hb, hhb⟩ :=
+    exists_phase_of_sampled_power σ hc he S.extends_i S.eval_J S.rule hh he₁
+      (fun n ↦ PhaseRelationProof.complement_fibre (S.Q n) (S.over n))
   rw [germ_sigma_two_pow] at hga
   have hcompl : (((fun n ↦ i (σ (1 - e n))) : ℕ → D) : Ω U) = 1 - T := by
     simp only [map_sub, map_one, e, map_pow, map_ofNat]
@@ -288,7 +292,7 @@ theorem recover_powers [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
   have hdep : ¬ AlgebraicIndependent l ![(g : L), (h : L)] := by
     intro h
     have htwo := h.lift_cardinalMk_le_trdeg
-    rw [hL.trdeg_eq_one] at htwo
+    rw [hL] at htwo
     simp at htwo
   rw [algebraicIndependent_iff] at hdep
   push Not at hdep
@@ -318,64 +322,62 @@ theorem recover_powers [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
     exact hFJ
   obtain ⟨q, hq, hqa⟩ := boundary_root c (H U) hcH hbH haH hb.ne_zero hT' hm hFswap hFs
   have hafin : IsOfFinOrder a := phase_of_boundary_root i ha hq hqa
-  -- The pair of scaled powers generates `T` and both factors inside the image of `J`.
+  -- The pair of scaled powers generates `T` and both factors inside the image of the adjoin.
   let : Algebra l (Ω U) := (J.comp (algebraMap l L)).toAlgebra
   let : Algebra l (H U) := (c.codRestrict (H U) hcH).toAlgebra
   have : IsScalarTower l (H U) (Ω U) :=
     IsScalarTower.of_algebraMap_eq fun x ↦ RingHom.congr_fun hJc x
   have hTl : Transcendental l T := hT.of_tower_top l
-  let E := J.fieldRange.toIntermediateField (K := l) fun x ↦ ⟨algebraMap l L x, rfl⟩
-  have hle : IntermediateField.adjoin l ({a * T ^ m, b * (1 - T) ^ m} : Set (Ω U)) ≤ E :=
+  let E := IntermediateField.adjoin l ({(g : L), (h : L)} : Set L)
+  let JE : E →+* Ω U := J.comp E.subtype
+  let E' := JE.fieldRange.toIntermediateField (K := l) fun x ↦ ⟨algebraMap l E x, rfl⟩
+  have hgE : (g : L) ∈ E := IntermediateField.subset_adjoin l _ (Set.mem_insert _ _)
+  have hhE : (h : L) ∈ E :=
+    IntermediateField.subset_adjoin l _ (Set.mem_insert_of_mem _ (Set.mem_singleton _))
+  have hle : IntermediateField.adjoin l ({a * T ^ m, b * (1 - T) ^ m} : Set (Ω U)) ≤ E' :=
     IntermediateField.adjoin_le_iff.mpr (by
       rw [← hga, ← hhb]
       simp only [Set.insert_subset_iff, Set.singleton_subset_iff]
-      exact ⟨⟨g, rfl⟩, ⟨h, rfl⟩⟩)
+      exact ⟨⟨⟨g, hgE⟩, rfl⟩, ⟨⟨h, hhE⟩, rfl⟩⟩)
   obtain ⟨haE, hbE, hTE⟩ := mem_adjoin_power_pair hafin hbfin hTl hm
-  obtain ⟨x, hx⟩ : a ∈ J.fieldRange := hle haE
-  obtain ⟨y, hy⟩ : b ∈ J.fieldRange := hle hbE
-  obtain ⟨t, ht⟩ : T ∈ J.fieldRange := hle hTE
+  have preimage {z : Ω U} (hz : z ∈ E') : ∃ x : E, J (x : L) = z := by
+    change z ∈ JE.fieldRange at hz
+    exact hz
+  obtain ⟨x, hx⟩ := preimage (hle haE)
+  obtain ⟨y, hy⟩ := preimage (hle hbE)
+  obtain ⟨t, ht⟩ := preimage (hle hTE)
   have hfin {z : L} (hz : IsOfFinOrder (J z)) : IsOfFinOrder z := by
     obtain ⟨n, hn, hp⟩ := hz.exists_pow_eq_one
     exact isOfFinOrder_iff_pow_eq_one.2
       ⟨n, hn, J.injective (by simpa only [map_pow, map_one] using hp)⟩
   obtain ⟨u, hu, hux⟩ := finite_order_descends el (hfin (hx.symm ▸ hafin))
   obtain ⟨v, hv, hvy⟩ := finite_order_descends el (hfin (hy.symm ▸ hbfin))
-  refine ⟨t, u, v, ?_, hu, hv, J.injective ?_, J.injective ?_⟩
-  · have htJ : Transcendental l (J t) := ht.symm ▸ hTl
+  refine ⟨t, u, v, t.property, ?_, hu, hv, J.injective ?_, J.injective ?_⟩
+  · have htJ : Transcendental l (J (t : L)) := ht.symm ▸ hTl
     exact htJ.of_ringHom_of_comp_eq (RingHom.id l) J Function.injective_id (by rfl)
   · simpa only [map_mul, map_pow, hux, hx, ht] using hga
   · simpa only [map_mul, map_pow, map_sub, map_one, hvy, hy, ht] using hhb
 
-/-- Lemma 8 of `notes/rational-curves.md` (WP4). A nonconstant function
-admits a lift of its rational classes for the positive orientation. -/
-theorem exists_pairLift [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
-    (hK : IsFunctionField k K) (hL : IsFunctionField l L)
-    (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
-    {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ) (σ : k ≃+* l)
-    {s : ℚ} (hs : 0 < s) (hc : ∀ x : k, C.α (ratCls x) = s • ratCls (σ x))
-    {f : K} (hf : f ∉ (algebraMap k K).fieldRange) : ∃ t : L, PairLift ψ s f t := by
-  obtain ⟨n, g, hn, hg⟩ := VOf.exists_nsmul_eq_cls (ψ (ratCls f))
-  obtain ⟨n', h, hn', hh⟩ := VOf.exists_nsmul_eq_cls (ψ (ratCls (1 - f)))
-  rw [← ratCls_units] at hg hh
+/-- §8 of `notes/rational-general.md` (WP5). A sample over powers of two recovers a
+representative with the required complement class. -/
+theorem pairLift_of_sample (hL : Algebra.trdeg l L = 1) (el : IsIntegrallyClosedIn l L)
+    (hs : 0 < s) : ∃ t : L, PairLift ψ s f t := by
+  obtain ⟨n, g, h, hn, hg, hh⟩ :=
+    PhaseRelationProof.exists_pair_representatives (ψ (ratCls f)) (ψ (ratCls (1 - f)))
   obtain ⟨d, p, hd, hp, he⟩ := exists_nat_scale hs
-  let N := n * n' * d
-  let m := n * n' * p
-  have hN : 0 < N := Nat.mul_pos (Nat.mul_pos hn hn') hd
-  have hm : 0 < m := Nat.mul_pos (Nat.mul_pos hn hn') hp
+  let N := d * n
+  let m := p * n
+  have hN : 0 < N := Nat.mul_pos hd hn
+  have hm : 0 < m := Nat.mul_pos hp hn
   have hscale : (m : ℚ) = N * s := by
-    simp only [m, N, Nat.cast_mul, he, mul_assoc]
-  have hgp : ratCls ((g ^ (n' * d) : Lˣ) : L) = N • ψ (ratCls f) := by
-    rw [Units.val_pow_eq_pow_val, ratCls_pow, ← hg, smul_smul]
-    congr 1
-    dsimp [N]
+    simp only [m, N, Nat.cast_mul, he]
     ring
-  have hhp : ratCls ((h ^ (n * d) : Lˣ) : L) = N • ψ (ratCls (1 - f)) := by
-    rw [Units.val_pow_eq_pow_val, ratCls_pow, ← hh, smul_smul]
-    congr 1
-    dsimp [N]
-    ring
-  obtain ⟨t, u, v, ht, hu, hv, hgt, hht⟩ := recover_powers hK hL ek el C σ hc hf
-    hm hscale hgp hhp
+  have hgp : ratCls ((g ^ d : Lˣ) : L) = N • ψ (ratCls f) := by
+    rw [Units.val_pow_eq_pow_val, ratCls_pow, hg, smul_smul]
+  have hhp : ratCls ((h ^ d : Lˣ) : L) = N • ψ (ratCls (1 - f)) := by
+    rw [Units.val_pow_eq_pow_val, ratCls_pow, hh, smul_smul]
+  obtain ⟨t, u, v, _, ht, hu, hv, hgt, hht⟩ :=
+    recover_in_adjoin σ hc hU S hL el hm hscale hgp hhp
   have ht₀ := ht.ne_zero
   have ht₁ : t ≠ 1 := fun h ↦ ht (h ▸ isAlgebraic_one)
   have hcls (w : lˣ) (hw : IsOfFinOrder w) {x : L} (hx : x ≠ 0) :
@@ -398,54 +400,89 @@ theorem exists_pairLift [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
   · rw [nsmul_eq_of_scale hscale, ← hhp, hht]
     exact hcls v hv (sub_ne_zero.mpr (Ne.symm ht₁))
 
-/-- The two residue equations determine the image of a lift along any sequence of fibres
-whose transported constants are transcendental over the field containing the phases. -/
-private theorem sampled_pairLift_eq {ψ : VQ K ≃ₗ[ℚ] VQ L}
-    (C : Horizontal (k := k) (l := l) ψ) (σ : k ≃+* l)
-    {s : ℚ} (hc : ∀ x : k, C.α (ratCls x) = s • ratCls (σ x))
-    {N m : ℕ} (hm : 0 < m) (hscale : (m : ℚ) = N * s)
-    {U : Ultrafilter ℕ} {P : ℕ → Place l L} {i : l →+* D}
-    {j : ∀ n, (P n).ResidueField →+* D}
-    (hj : ∀ n, (j n).comp (algebraMap l (P n).ResidueField) = i)
-    {J : L →+* Ω U} (hJ : ∀ z : L, J z = ((fun n ↦ j n (value (P n) z)) : Ω U))
-    {f : K} {t : L} (ht : PairLift ψ s f t)
-    (e : ℕ → k) (he₀ : ∀ᶠ n in (U : Filter ℕ), e n ≠ 0)
-    (he₁ : ∀ᶠ n in (U : Filter ℕ), e n ≠ 1)
-    (hP : ∀ n, (C.π (P n)).valuation (f - algebraMap k K (e n)) < 1)
-    (hT : Transcendental (H U) (((fun n ↦ i (σ (e n))) : ℕ → D) : Ω U)) :
-    J t = (((fun n ↦ i (σ (e n))) : ℕ → D) : Ω U) := by
-  obtain ⟨ht₀, ht₁, hcls, hcls'⟩ := ht
-  let T : Ω U := ((fun n ↦ i (σ (e n))) : ℕ → D)
-  change Transcendental (H U) T at hT
-  let g := Units.mk0 (t ^ m) (pow_ne_zero _ ht₀)
-  let h := Units.mk0 ((1 - t) ^ m) (pow_ne_zero _ (sub_ne_zero.mpr (Ne.symm ht₁)))
-  have hg : ratCls (g : L) = N • ψ (ratCls f) := by
-    rw [hcls, nsmul_eq_of_scale hscale]
-    exact ratCls_pow _ _
-  have hh : ratCls (h : L) = N • ψ (ratCls (1 - f)) := by
-    rw [hcls', nsmul_eq_of_scale hscale]
-    exact ratCls_pow _ _
-  obtain ⟨a, ha, hga⟩ := exists_phase_of_sampled_power C σ hc hscale hj hJ hg he₀ hP
-  obtain ⟨b, hb, hhb⟩ := exists_phase_of_sampled_power C σ hc hscale hj hJ hh
-    (he₁.mono fun _ hn ↦ sub_ne_zero.mpr (Ne.symm hn))
-    (fun n ↦ complement_fibre C (P n) (hP n))
-  have hcompl : (((fun n ↦ i (σ (1 - e n))) : ℕ → D) : Ω U) = 1 - T := by
-    simp only [map_sub, map_one]
+/-- §9 of `notes/rational-general.md` (WP5). Lifts of a parameter and its constant translate
+satisfy exact translation under the same sample. -/
+theorem translate_of_sample (hs : 0 < s) {t t' : L} (c : k)
+    (ht : PairLift ψ s f t) (ht' : PairLift ψ s (f + algebraMap k K c) t') :
+    t' = t + algebraMap l L (σ c) := by
+  let e : ℕ → k := fun n ↦ (2 : k) ^ n
+  let e' : ℕ → k := fun n ↦ e n + c
+  have he : Function.Injective e := two_pow_injective k
+  have he' : Function.Injective e' := fun _ _ h ↦ he (add_right_cancel h)
+  obtain ⟨N, m, _, hm, hscale⟩ := exists_nat_scale hs
+  let T : Ω U := ((fun n : ℕ ↦ (2 : D) ^ n) : ℕ → D)
+  let d := PolynomialPair.constHom U D (i (σ c))
+  have hT : Transcendental (H U) T := transcendental_two_pow U hU
+  have hd : IsAlgebraic (H U) d :=
+    isAlgebraic_algebraMap (⟨d, ground_le_H U (constants_le_ground U ⟨_, rfl⟩)⟩ : H U)
+  have hT' : Transcendental (H U) (T + d) := fun h ↦ hT (by
+    simpa only [add_sub_cancel_right] using h.sub hd)
+  have heT : (((fun n ↦ i (σ (e n))) : ℕ → D) : Ω U) = T := germ_sigma_two_pow U i σ
+  have heT' : (((fun n ↦ i (σ (e' n))) : ℕ → D) : Ω U) = T + d := by
+    rw [← heT]
+    simp only [e', map_add]
     rfl
-  have hT₁ : 1 - T ≠ 0 := sub_ne_zero.mpr fun h ↦ hT (h ▸ isAlgebraic_one)
-  have halg {x y u : Ω U} (hy : y ≠ 0) (hu : IsPhase U u) (hpow : x ^ m = u * y ^ m) :
-      IsAlgebraic (H U) (x / y) := by
-    have hp : (x / y) ^ m = u := by
-      rw [div_pow, hpow, mul_div_cancel_right₀ _ (pow_ne_zero _ hy)]
-    apply IsAlgebraic.of_pow hm
-    rw [hp]
-    exact isAlgebraic_algebraMap (⟨u, ground_le_H U hu.mem_ground⟩ : H U)
-  change J (t ^ m) = _ at hga
-  change J ((1 - t) ^ m) = _ at hhb
-  rw [map_pow] at hga
-  rw [map_pow, map_sub, map_one, hcompl] at hhb
-  exact eq_of_scaled_complements hT (halg hT.ne_zero ha hga) (halg hT₁ hb hhb)
-    (div_mul_cancel₀ _ hT.ne_zero).symm (div_mul_cancel₀ _ hT₁).symm
+  have hover' (n : ℕ) : Over (S.Q n) (f + algebraMap k K c) (e' n) := by
+    change (S.Q n).val.valuation ((f + algebraMap k K c) - algebraMap k K (e n + c)) < 1
+    rw [map_add (algebraMap k K), add_sub_add_right_eq_sub]
+    exact S.over n
+  have hJt := sampled_pairLift_eq σ hc hm hscale S.extends_i S.eval_J S.rule ht e
+    (eventually_ne_of_injective he hU 0) (eventually_ne_of_injective he hU 1) S.over (heT.symm ▸ hT)
+  have hJt' := sampled_pairLift_eq σ hc hm hscale S.extends_i S.eval_J S.rule ht' e'
+    (eventually_ne_of_injective he' hU 0) (eventually_ne_of_injective he' hU 1) hover'
+    (heT'.symm ▸ hT')
+  apply S.J.injective
+  rw [map_add, hJt, heT, hJt', heT']
+  exact congrArg (T + ·) (RingHom.congr_fun S.const_J (σ c)).symm
+
+end Pencil
+
+end MilnorAlgDep.Kronecker.RationalGeneral
+
+namespace MilnorAlgDep.Kronecker.RationalCurve
+
+open Filter TauCeti
+open RationalGeneral (recover_in_adjoin pairLift_of_sample translate_of_sample sample_of_curve)
+open RationalGeneral.PencilLiftProof (two_pow_injective)
+
+variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
+variable [Algebra k K] [Algebra l L]
+
+/-- Lemma 8 of `notes/rational-curves.md` (WP4). The two representatives
+are powers of a transcendental function and its complement, up to roots of unity. -/
+theorem recover_powers [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
+    (hK : IsFunctionField k K) (hL : IsFunctionField l L)
+    (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
+    {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ) (σ : k ≃+* l)
+    {s : ℚ} (hc : ∀ x : k, C.α (ratCls x) = s • ratCls (σ x))
+    {f : K} (hf : f ∉ (algebraMap k K).fieldRange) {g h : Lˣ} {N m : ℕ}
+    (hm : 0 < m) (he : (m : ℚ) = N * s)
+    (hg : ratCls (g : L) = N • ψ (ratCls f))
+    (hh : ratCls (h : L) = N • ψ (ratCls (1 - f))) :
+    ∃ (t : L) (u v : lˣ), Transcendental l t ∧ IsOfFinOrder u ∧ IsOfFinOrder v ∧
+      (g : L) = algebraMap l L (u : l) * t ^ m ∧
+      (h : L) = algebraMap l L (v : l) * (1 - t)^m := by
+  let U := hyperfilter ℕ
+  have hU : (U : Filter ℕ) ≤ cofinite := hyperfilter_le_cofinite
+  let i : l →+* D := (IsAlgClosed.lift : l →ₐ[ℚ] D).toRingHom
+  obtain ⟨S⟩ := sample_of_curve hK hL ek C hf (two_pow_injective k) i U hU
+  obtain ⟨t, u, v, _, ht, hu, hv, hgt, hht⟩ :=
+    recover_in_adjoin σ hc hU S hL.trdeg_eq_one el hm he hg hh
+  exact ⟨t, u, v, ht, hu, hv, hgt, hht⟩
+
+/-- Lemma 8 of `notes/rational-curves.md` (WP4). A nonconstant function
+admits a lift of its rational classes for the positive orientation. -/
+theorem exists_pairLift [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
+    (hK : IsFunctionField k K) (hL : IsFunctionField l L)
+    (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
+    {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ) (σ : k ≃+* l)
+    {s : ℚ} (hs : 0 < s) (hc : ∀ x : k, C.α (ratCls x) = s • ratCls (σ x))
+    {f : K} (hf : f ∉ (algebraMap k K).fieldRange) : ∃ t : L, PairLift ψ s f t := by
+  let U := hyperfilter ℕ
+  have hU : (U : Filter ℕ) ≤ cofinite := hyperfilter_le_cofinite
+  let i : l →+* D := (IsAlgClosed.lift : l →ₐ[ℚ] D).toRingHom
+  obtain ⟨S⟩ := sample_of_curve hK hL ek C hf (two_pow_injective k) i U hU
+  exact pairLift_of_sample σ hc hU S hL.trdeg_eq_one el hs
 
 /-- Lemma 9 of `notes/rational-curves.md` (WP4). Lifts are equivariant
 for translations by constants. The translation by zero gives uniqueness. -/
@@ -460,78 +497,7 @@ theorem translate_pairLift [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ l]
   let U := hyperfilter ℕ
   have hU : (U : Filter ℕ) ≤ cofinite := hyperfilter_le_cofinite
   let i : l →+* D := (IsAlgClosed.lift : l →ₐ[ℚ] D).toRingHom
-  let e : ℕ → k := fun n ↦ (2 : k) ^ n
-  let e' : ℕ → k := fun n ↦ e n + c
-  have he : Function.Injective e := two_pow_injective k
-  have he' : Function.Injective e' := fun _ _ h ↦ he (add_right_cancel h)
-  obtain ⟨P, j, J, hP, hj, hJ, hJc⟩ := exists_pencil_embedding hK hL ek C hf U hU i he
-  obtain ⟨N, m, _, hm, hscale⟩ := exists_nat_scale hs
-  let T : Ω U := ((fun n : ℕ ↦ (2 : D) ^ n) : ℕ → D)
-  let d := PolynomialPair.constHom U D (i (σ c))
-  have hT : Transcendental (H U) T := transcendental_two_pow U hU
-  have hd : IsAlgebraic (H U) d :=
-    isAlgebraic_algebraMap (⟨d, ground_le_H U (constants_le_ground U ⟨_, rfl⟩)⟩ : H U)
-  have hT' : Transcendental (H U) (T + d) := fun h ↦ hT (by
-    simpa only [add_sub_cancel_right] using h.sub hd)
-  have heT : (((fun n ↦ i (σ (e n))) : ℕ → D) : Ω U) = T := germ_sigma_two_pow U i σ
-  have heT' : (((fun n ↦ i (σ (e' n))) : ℕ → D) : Ω U) = T + d := by
-    rw [← heT]
-    simp only [e', map_add]
-    rfl
-  have hP' (n : ℕ) :
-      (C.π (P n)).valuation ((f + algebraMap k K c) - algebraMap k K (e' n)) < 1 := by
-    change (C.π (P n)).valuation ((f + algebraMap k K c) - algebraMap k K (e n + c)) < 1
-    rw [map_add (algebraMap k K), add_sub_add_right_eq_sub]
-    exact hP n
-  have hJt := sampled_pairLift_eq C σ hc hm hscale hj hJ ht e
-    (eventually_ne_of_injective he hU 0) (eventually_ne_of_injective he hU 1) hP (heT.symm ▸ hT)
-  have hJt' := sampled_pairLift_eq C σ hc hm hscale hj hJ ht' e'
-    (eventually_ne_of_injective he' hU 0) (eventually_ne_of_injective he' hU 1) hP'
-    (heT'.symm ▸ hT')
-  apply J.injective
-  rw [map_add, hJt, heT, hJt', heT']
-  exact congrArg (T + ·) (RingHom.congr_fun hJc (σ c)).symm
+  obtain ⟨S⟩ := sample_of_curve hK hL ek C hf (two_pow_injective k) i U hU
+  exact translate_of_sample σ hc hU S hs c ht ht'
 
 end MilnorAlgDep.Kronecker.RationalCurve
-
-namespace MilnorAlgDep.Kronecker.RationalGeneral
-
-open Filter RationalCurve
-
-variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
-variable [Algebra k K] [Algebra l L]
-
-variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
-
-section Pencil
-
-variable [CharZero k] [CharZero l] {α : VQ k ≃ₗ[ℚ] VQ l} (σ : k ≃+* l)
-variable {s : ℚ} (hc : ∀ c : k, α (ratCls c) = s • ratCls (σ c))
-variable {f : K} {i : l →+* D} {U : Ultrafilter ℕ} (hU : (U : Filter ℕ) ≤ cofinite)
-variable (S : Sample ψ α f (fun n ↦ (2 : k) ^ n) i U)
-include hc hU S
-
-/-- §§7 and 8 of `notes/rational-general.md` (WP5). Recover the lift and its root-of-unity power
-factors inside the specified two-generator field. -/
-theorem recover_in_adjoin (hL : Algebra.trdeg l L = 1) (el : IsIntegrallyClosedIn l L)
-    {g h : Lˣ} {N m : ℕ} (hm : 0 < m) (he : (m : ℚ) = N * s)
-    (hg : ratCls (g : L) = N • ψ (ratCls f)) (hh : ratCls (h : L) = N • ψ (ratCls (1 - f))) :
-    ∃ (t : L) (u v : lˣ), t ∈ IntermediateField.adjoin l ({(g : L), (h : L)} : Set L) ∧
-      Transcendental l t ∧ IsOfFinOrder u ∧ IsOfFinOrder v ∧
-      (g : L) = algebraMap l L (u : l) * t ^ m ∧
-      (h : L) = algebraMap l L (v : l) * (1 - t) ^ m := by sorry
-
-/-- §8 of `notes/rational-general.md` (WP5). A sample over powers of two recovers a
-representative with the required complement class. -/
-theorem pairLift_of_sample (hL : Algebra.trdeg l L = 1) (el : IsIntegrallyClosedIn l L)
-    (hs : 0 < s) : ∃ t : L, PairLift ψ s f t := by sorry
-
-/-- §9 of `notes/rational-general.md` (WP5). Lifts of a parameter and its constant translate
-satisfy exact translation under the same sample. -/
-theorem translate_of_sample (hs : 0 < s) {t t' : L} (c : k)
-    (ht : PairLift ψ s f t) (ht' : PairLift ψ s (f + algebraMap k K c) t') :
-    t' = t + algebraMap l L (σ c) := by sorry
-
-end Pencil
-
-end MilnorAlgDep.Kronecker.RationalGeneral

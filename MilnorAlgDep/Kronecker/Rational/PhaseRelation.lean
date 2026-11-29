@@ -13,12 +13,16 @@ Lemma 2 of `notes/rational-curves.md`.
 
 @[expose] public section
 
-namespace MilnorAlgDep.Kronecker.RationalCurve
+namespace MilnorAlgDep.Kronecker.RationalGeneral
 
-open TauCeti MvPolynomial
+open RationalCurve
+
+open MvPolynomial
 
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
+
+namespace PhaseRelationProof
 
 /-- Evaluate a nested polynomial at its inner and outer variables in order. -/
 private noncomputable def evalPair {R S : Type*} [CommRing R] [CommRing S] (i : R →+* S) (x y : S) :
@@ -37,13 +41,13 @@ private theorem comp_evalPair {R S T : Type*} [CommRing R] [CommRing S] [CommRin
 
 /-- A pair of functions satisfies a primitive relation in the second variable if the first
 function is transcendental over the constants. -/
-private theorem exists_primitive_relation (hL : IsFunctionField l L) {x : L}
+private theorem exists_primitive_relation (hL : Algebra.trdeg l L = 1) {x : L}
     (hx : Transcendental l x) (y : L) :
     ∃ J : Polynomial (Polynomial l), J.IsPrimitive ∧ evalPair (algebraMap l L) x y J = 0 := by
   have hdep : ¬ AlgebraicIndependent l (![y, x] : Fin 2 → L) := by
     intro h
     have hdim := h.lift_cardinalMk_le_trdeg
-    rw [hL.trdeg_eq_one] at hdim
+    rw [hL] at hdim
     simp at hdim
   rw [algebraicIndependent_iff] at hdep
   push Not at hdep
@@ -84,29 +88,26 @@ private theorem exists_evalPair_ne_zero (i : l →+* D) {J : Polynomial (Polynom
   exact h w
 
 /-- A relation on a regular pair survives reduction and residue embedding. -/
-private theorem evalPair_value_eq_zero [Algebra l D] (P : Place l L) (i : l →+* D)
-    (j : P.ResidueField →ₐ[l] D) (hi : algebraMap l D = i)
-    {g h : L} (hg : g ∈ P.integers) (hh : h ∈ P.integers)
+private theorem evalPair_value_eq_zero (P : Point l L) (i : l →+* D)
+    (j : κ P →+* D) (hj : j.comp (algebraMap l (κ P)) = i)
+    {g h : L} (hg : g ∈ P.val) (hh : h ∈ P.val)
     {J : Polynomial (Polynomial l)} (hJ : evalPair (algebraMap l L) g h J = 0) :
     evalPair i (j (value P g)) (j (value P h)) J = 0 := by
-  let u : P.integers := ⟨g, hg⟩
-  let v : P.integers := ⟨h, hh⟩
-  let incl := algebraMap P.integers L
-  let ρ := j.toRingHom.comp (IsLocalRing.residue P.integers)
-  have hincl : incl.comp (algebraMap l P.integers) = algebraMap l L :=
-    RingHom.ext fun c ↦ P.coe_algebraMap_constants c
-  have hρ : ρ.comp (algebraMap l P.integers) = i := by
-    ext c
-    change j (IsLocalRing.residue P.integers (algebraMap l P.integers c)) = i c
-    rw [← P.algebraMap_residueField, j.commutes, hi]
-  have hzero : evalPair (algebraMap l P.integers) u v J = 0 := by
-    apply FaithfulSMul.algebraMap_injective P.integers L
+  let u : P.val := ⟨g, hg⟩
+  let v : P.val := ⟨h, hh⟩
+  let incl := algebraMap P.val L
+  let ρ := j.comp (IsLocalRing.residue P.val)
+  have hincl : incl.comp (algebraMap l P.val) = algebraMap l L :=
+    RingHom.ext fun _ ↦ rfl
+  have hρ : ρ.comp (algebraMap l P.val) = i := hj
+  have hzero : evalPair (algebraMap l P.val) u v J = 0 := by
+    apply FaithfulSMul.algebraMap_injective P.val L
     rw [map_zero]
-    have heval := DFunLike.congr_fun (comp_evalPair (algebraMap l P.integers) incl u v) J
+    have heval := DFunLike.congr_fun (comp_evalPair (algebraMap l P.val) incl u v) J
     rw [hincl] at heval
     exact heval.trans hJ
-  rw [value_of_mem P hg, value_of_mem P hh]
-  have heval := DFunLike.congr_fun (comp_evalPair (algebraMap l P.integers) ρ u v) J
+  rw [(value_spec P).1 g hg, (value_spec P).1 h hh]
+  have heval := DFunLike.congr_fun (comp_evalPair (algebraMap l P.val) ρ u v) J
   rw [hρ] at heval
   exact heval.symm.trans (by simp only [RingHom.comp_apply, hzero, map_zero])
 
@@ -121,49 +122,53 @@ private theorem exists_pow_representative {N : ℕ} (hN : 0 < N) {z : D} (hz : z
   change ratCls a = v
   simpa only [← ha, ratCls_pow, ← Nat.cast_smul_eq_nsmul ℚ, smul_right_inj hNq] using hclass
 
-/-- Lemma 2 of `notes/rational-curves.md` (WP1). Transporting a pencil
-gives one polynomial relation on all unit pairs summing to one, up to roots of unity. -/
-theorem phaseRelation_of_horizontal [CharZero k]
-    (hK : IsFunctionField k K) (hL : IsFunctionField l L)
-    (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
-    {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ) (i : l →+* D) :
-    PhaseRelation C.α i := by
-  obtain ⟨f, hf⟩ := hK.exists_transcendental
-  let DK := functionFieldCurveData k K hK ek
-  have hfconst : f ∉ FunctionFieldCurve.constants k K := by
-    rintro ⟨c, rfl⟩
-    exact hf (isAlgebraic_algebraMap c)
-  have hf₀ : f ≠ 0 := fun hf₀ ↦ hfconst (hf₀ ▸ zero_mem _)
-  obtain ⟨m, g₀, hm, hg₀⟩ := VOf.exists_nsmul_eq_cls (ψ (ratCls f))
-  obtain ⟨n, h₀, hn, hh₀⟩ := VOf.exists_nsmul_eq_cls (ψ (ratCls (1 - f)))
-  let N := m * n
-  let g := g₀ ^ n
-  let h := h₀ ^ m
-  have hN : 0 < N := Nat.mul_pos hm hn
-  have hg : ratCls (g : L) = N • ψ (ratCls f) := by
-    change ratCls ((g₀ ^ n : Lˣ) : L) = N • ψ (ratCls f)
-    rw [Units.val_pow_eq_pow_val, ratCls_pow, ratCls_units, ← hg₀, smul_smul,
-      Nat.mul_comm n m]
-  have hh : ratCls (h : L) = N • ψ (ratCls (1 - f)) := by
-    change ratCls ((h₀ ^ m : Lˣ) : L) = N • ψ (ratCls (1 - f))
-    rw [Units.val_pow_eq_pow_val, ratCls_pow, ratCls_units, ← hh₀, smul_smul]
-  have hgtr : Transcendental l (g : L) := by
-    intro halg
-    obtain ⟨c, hc⟩ := (hL.isAlgebraic_iff_mem_range_algebraMap hL el).mp halg
-    have hNq : (N : ℚ) ≠ 0 := by exact_mod_cast hN.ne'
-    let v := (N : ℚ)⁻¹ • ratCls c
-    have hv : push (algebraMap l L) v = ψ (ratCls f) := by
-      change push (algebraMap l L) ((N : ℚ)⁻¹ • ratCls c) = ψ (ratCls f)
-      rw [map_smul, push_ratCls, hc, hg, ← Nat.cast_smul_eq_nsmul ℚ, smul_smul,
-        inv_mul_cancel₀ hNq, one_smul]
-    have hfc : ratCls f = push (algebraMap k K) (C.α.symm v) := by
-      apply ψ.injective
-      rw [C.commutes, LinearEquiv.apply_symm_apply, hv]
-    have hmem : ratCls f ∈ constSubmodule (FunctionFieldCurve.constants k K) :=
-      (push_range_constants (l := k) (L := K)) ▸
-        (show ratCls f ∈ LinearMap.range (push (algebraMap k K)) from ⟨C.α.symm v, hfc.symm⟩)
-    rw [ratCls_of_ne_zero hf₀] at hmem
-    exact hfconst ((cls_mem_constSubmodule_iff DK (Units.mk0 f hf₀)).mp hmem)
+/-- The reduction of a valuation unit is a unit in the residue field. -/
+theorem value_ne_zero (P : Point l L) {g : Lˣ} (hg : P.val.valuation g = 1) :
+    value P g ≠ 0 := by
+  have hmem := (P.val.valuation_le_one_iff (g : L)).mp hg.le
+  rw [(value_spec P).1 (g : L) hmem]
+  exact (((P.val.valuation_eq_one_iff ⟨g, hmem⟩).mpr hg).map
+    (IsLocalRing.residue P.val)).ne_zero
+
+/-- Embedding a residue class into the common target transports the base coefficients by `i`. -/
+theorem push_residue_class (P : Point l L) {i : l →+* D} (j : κ P →+* D)
+    (hj : j.comp (algebraMap l (κ P)) = i) {z : κ P} {w : VQ l}
+    (hz : ratCls z = push (algebraMap l (κ P)) w) : ratCls (j z) = push i w := by
+  rw [← push_ratCls, hz, ← LinearMap.comp_apply]
+  simp only [push, VOf.mapRingHom_comp, hj]
+
+/-- Clear the same positive denominator for each of two rational multiplicative classes. -/
+theorem exists_pair_representatives (v w : VQ L) :
+    ∃ (N : ℕ) (g h : Lˣ), 0 < N ∧ ratCls (g : L) = N • v ∧ ratCls (h : L) = N • w := by
+  obtain ⟨m, g, hm, hg⟩ := VOf.exists_nsmul_eq_cls v
+  obtain ⟨n, h, hn, hh⟩ := VOf.exists_nsmul_eq_cls w
+  refine ⟨m * n, g ^ n, h ^ m, Nat.mul_pos hm hn, ?_, ?_⟩
+  · rw [Units.val_pow_eq_pow_val, ratCls_pow, ratCls_units, ← hg, smul_smul, Nat.mul_comm n m]
+  · rw [Units.val_pow_eq_pow_val, ratCls_pow, ratCls_units, ← hh, smul_smul]
+
+/-- A fibre of a function is a fibre of its complement at the complementary value. -/
+theorem complement_fibre (Q : Point k K) {f : K} {e : k} (h : Over Q f e) :
+    Over Q (1 - f) (1 - e) := by
+  change Q.val.valuation (1 - f - algebraMap k K (1 - e)) < 1
+  rw [map_sub (algebraMap k K), map_one, show 1 - f - (1 - algebraMap k K e) =
+    -(f - algebraMap k K e) by ring, Valuation.map_neg]
+  exact h
+
+end PhaseRelationProof
+
+open PhaseRelationProof
+
+variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
+
+/-- §2 of `notes/rational-general.md` (WP5). Fibre tests for a fixed pair of representatives give
+the polynomial phase relation on constants. -/
+theorem phase_of_tests [CharZero k] {α : VQ k ≃ₗ[ℚ] VQ l} (i : l →+* D)
+    {f : K} {g h : Lˣ} {N : ℕ} (hN : 0 < N) (hg : ratCls (g : L) = N • ψ (ratCls f))
+    (hh : ratCls (h : L) = N • ψ (ratCls (1 - f))) (hgtr : Transcendental l (g : L))
+    (hL : Algebra.trdeg l L = 1)
+    (test : ∀ e : k, ∃ (Q : Point k K) (P : Point l L) (j : κ P →+* D),
+      Over Q f e ∧ FibreRule ψ α Q P ∧ j.comp (algebraMap l (κ P)) = i) :
+    PhaseRelation α i := by
   obtain ⟨J, hJprim, hJ⟩ := exists_primitive_relation hL hgtr (h : L)
   let F := evalPair (MvPolynomial.C : l →+* MvPolynomial (Fin 2) l) (X 0 ^ N) (X 1 ^ N) J
   have hF (x y : D) : eval₂ i ![x, y] F = evalPair i (x ^ N) (y ^ N) J := by
@@ -182,68 +187,86 @@ theorem phaseRelation_of_horizontal [CharZero k]
   · obtain ⟨w, hw⟩ := hvert 0
     exact hw (by rw [hzero, eval₂_zero])
   intro x y hxy
-  have hxconst : f - algebraMap k K (x : k) ∉ FunctionFieldCurve.constants k K := by
-    intro hx
-    have hsum := add_mem hx (FunctionFieldCurve.algebraMap_mem_constants (x : k))
-    exact hfconst (by simpa only [sub_add_cancel] using hsum)
-  obtain ⟨Q, hQ⟩ := CurveData.exists_v_lt_one (D := DK) hxconst
-  let P := C.π.symm Q
-  have hx : (C.π P).valuation (f - algebraMap k K (x : k)) < 1 := by
-    simpa only [P, Equiv.apply_symm_apply, DK, functionFieldCurveData_v] using hQ
-  have hxy' : algebraMap k K (x : k) + algebraMap k K (y : k) = 1 := by
-    rw [← map_add, hxy, map_one]
-  have hy : (C.π P).valuation (1 - f - algebraMap k K (y : k)) < 1 := by
-    rw [show 1 - f - algebraMap k K (y : k) = -(f - algebraMap k K (x : k)) by
-      linear_combination -hxy', Valuation.map_neg]
-    exact hx
-  obtain ⟨hgv, hgc⟩ := C.residue P f x g N hg hx
-  obtain ⟨hhv, hhc⟩ := C.residue P (1 - f) y h N hh hy
-  let : Algebra l D := i.toAlgebra
-  let := P.finiteDimensional_residueField hL
-  let j : P.ResidueField →ₐ[l] D := IsAlgClosed.lift
-  have hgmem := P.mem_integers_iff.mpr hgv.le
-  have hhmem := P.mem_integers_iff.mpr hhv.le
-  have hjg : j (value P g) ≠ 0 := by
-    rw [map_ne_zero, ne_eq, value_eq_zero_iff P hgmem, hgv]
-    exact lt_irrefl _
-  have hjh : j (value P h) ≠ 0 := by
-    rw [map_ne_zero, ne_eq, value_eq_zero_iff P hhmem, hhv]
-    exact lt_irrefl _
-  have hclass (u : P.ResidueField) (w : VQ l)
-      (hu : ratCls u = push (algebraMap l P.ResidueField) (N • w)) :
-      ratCls (j u) = N • push i w := by
-    change ratCls (j.toRingHom u) = N • push i w
-    rw [← push_ratCls j.toRingHom, hu, map_nsmul, map_nsmul]
-    have hji : j.toRingHom.comp (algebraMap l P.ResidueField) = i :=
-      RingHom.ext fun c ↦ j.commutes c
-    have hpush : (push j.toRingHom).comp (push (algebraMap l P.ResidueField)) = push i := by
-      simp only [push, VOf.mapRingHom_comp, hji]
-    exact congrArg (N • ·) (DFunLike.congr_fun hpush w)
-  obtain ⟨a, ha, hac⟩ := exists_pow_representative hN hjg (hclass _ _ hgc)
-  obtain ⟨b, hb, hbc⟩ := exists_pow_representative hN hjh (hclass _ _ hhc)
+  obtain ⟨Q, P, j, hx, rule, hj⟩ := test (x : k)
+  have hy_value : (y : k) = 1 - (x : k) := by linear_combination hxy
+  have hy : Over Q (1 - f) (y : k) :=
+    hy_value.symm ▸ complement_fibre Q hx
+  obtain ⟨hgv, hgc⟩ := rule f x g N hg hx
+  obtain ⟨hhv, hhc⟩ := rule (1 - f) y h N hh hy
+  have hclass {z : κ P} {w : VQ l}
+      (hz : ratCls z = push (algebraMap l (κ P)) (N • w)) :
+      ratCls (j z) = N • push i w :=
+    (push_residue_class P j hj hz).trans (map_nsmul (push i) N w)
+  obtain ⟨a, ha, hac⟩ := exists_pow_representative hN
+    (map_ne_zero j |>.2 (value_ne_zero P hgv)) (hclass hgc)
+  obtain ⟨b, hb, hbc⟩ := exists_pow_representative hN
+    (map_ne_zero j |>.2 (value_ne_zero P hhv)) (hclass hhc)
   refine ⟨a, b, hac, hbc, ?_⟩
   rw [hF, ha, hb]
-  exact evalPair_value_eq_zero P i j rfl hgmem hhmem hJ
+  exact evalPair_value_eq_zero P i j hj
+    ((P.val.valuation_le_one_iff _).mp hgv.le) ((P.val.valuation_le_one_iff _).mp hhv.le) hJ
 
-end MilnorAlgDep.Kronecker.RationalCurve
+end MilnorAlgDep.Kronecker.RationalGeneral
 
-namespace MilnorAlgDep.Kronecker.RationalGeneral
+namespace MilnorAlgDep.Kronecker.RationalCurve
 
-open RationalCurve
+open TauCeti
+open RationalGeneral (ofPlace phase_of_tests fibre_rule_of_curve κ Over)
+open RationalGeneral.PhaseRelationProof (exists_pair_representatives)
 
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
 
-variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
+/-- Lemma 2 of `notes/rational-curves.md` (WP1). Transporting a pencil
+gives one polynomial relation on all unit pairs summing to one, up to roots of unity. -/
+theorem phaseRelation_of_horizontal [CharZero k]
+    (hK : IsFunctionField k K) (hL : IsFunctionField l L)
+    (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
+    {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ) (i : l →+* D) :
+    PhaseRelation C.α i := by
+  obtain ⟨f, hf⟩ := hK.exists_transcendental
+  let DK := functionFieldCurveData k K hK ek
+  have hfconst : f ∉ FunctionFieldCurve.constants k K := by
+    rintro ⟨c, rfl⟩
+    exact hf (isAlgebraic_algebraMap c)
+  have hf₀ : f ≠ 0 := fun hf₀ ↦ hfconst (hf₀ ▸ zero_mem _)
+  obtain ⟨N, g, h, hN, hg, hh⟩ :=
+    exists_pair_representatives (ψ (ratCls f)) (ψ (ratCls (1 - f)))
+  have hgtr : Transcendental l (g : L) := by
+    intro halg
+    obtain ⟨c, hc⟩ := (hL.isAlgebraic_iff_mem_range_algebraMap hL el).mp halg
+    have hNq : (N : ℚ) ≠ 0 := by exact_mod_cast hN.ne'
+    let v := (N : ℚ)⁻¹ • ratCls c
+    have hv : push (algebraMap l L) v = ψ (ratCls f) := by
+      change push (algebraMap l L) ((N : ℚ)⁻¹ • ratCls c) = ψ (ratCls f)
+      rw [map_smul, push_ratCls, hc, hg, ← Nat.cast_smul_eq_nsmul ℚ, smul_smul,
+        inv_mul_cancel₀ hNq, one_smul]
+    have hfc : ratCls f = push (algebraMap k K) (C.α.symm v) := by
+      apply ψ.injective
+      rw [C.commutes, LinearEquiv.apply_symm_apply, hv]
+    have hmem : ratCls f ∈ constSubmodule (FunctionFieldCurve.constants k K) :=
+      (push_range_constants (l := k) (L := K)) ▸
+        (show ratCls f ∈ LinearMap.range (push (algebraMap k K)) from ⟨C.α.symm v, hfc.symm⟩)
+    rw [ratCls_of_ne_zero hf₀] at hmem
+    exact hfconst ((cls_mem_constSubmodule_iff DK (Units.mk0 f hf₀)).mp hmem)
+  refine phase_of_tests i hN hg hh hgtr hL.trdeg_eq_one ?_
+  intro e
+  have hnotconst : f - algebraMap k K e ∉ FunctionFieldCurve.constants k K := by
+    intro hmem
+    exact hfconst (by
+      simpa only [sub_add_cancel] using
+        add_mem hmem (FunctionFieldCurve.algebraMap_mem_constants e))
+  obtain ⟨Q, hQ⟩ := CurveData.exists_v_lt_one (D := DK) hnotconst
+  let P := C.π.symm Q
+  have hover : Over (ofPlace (C.π P)) f e := by
+    change (C.π (C.π.symm Q)).integers.valuation (f - algebraMap k K e) < 1
+    rw [Equiv.apply_symm_apply, Place.integers_def,
+      ← Q.valuation.isEquiv_valuation_valuationSubring.lt_one_iff_lt_one]
+    exact hQ
+  let : Algebra l D := i.toAlgebra
+  let : FiniteDimensional l P.ResidueField := P.finiteDimensional_residueField hL
+  let j : P.ResidueField →ₐ[l] D := IsAlgClosed.lift
+  exact ⟨ofPlace (C.π P), ofPlace P, j.toRingHom, hover, fibre_rule_of_curve C P,
+    RingHom.ext fun x ↦ j.commutes x⟩
 
-/-- §2 of `notes/rational-general.md` (WP5). Fibre tests for a fixed pair of representatives give
-the polynomial phase relation on constants. -/
-theorem phase_of_tests [CharZero k] {α : VQ k ≃ₗ[ℚ] VQ l} (i : l →+* D)
-    {f : K} {g h : Lˣ} {N : ℕ} (hN : 0 < N) (hg : ratCls (g : L) = N • ψ (ratCls f))
-    (hh : ratCls (h : L) = N • ψ (ratCls (1 - f))) (hgtr : Transcendental l (g : L))
-    (hL : Algebra.trdeg l L = 1)
-    (test : ∀ e : k, ∃ (Q : Point k K) (P : Point l L) (j : κ P →+* D),
-      Over Q f e ∧ FibreRule ψ α Q P ∧ j.comp (algebraMap l (κ P)) = i) :
-    PhaseRelation α i := by sorry
-
-end MilnorAlgDep.Kronecker.RationalGeneral
+end MilnorAlgDep.Kronecker.RationalCurve
