@@ -1,6 +1,6 @@
 module
 
-public import MilnorAlgDep.Kronecker.Integral.Milnor
+public import MilnorAlgDep.Kronecker.Integral.Main
 public import MilnorAlgDep.Milnor.Integral.Sharp
 
 /-!
@@ -331,6 +331,207 @@ theorem eq_id_of_valuationSubring_ne (hv₁ : Function.Surjective v₁)
   exact eq_id_of_valuation_lt_one_lt hv₁ hv₂ hμ₁ hμ₂ ha₁ ha₂ hψ hst
 
 end Two
+
+/-! ### Graded isomorphisms without twist -/
+
+section NoTwist
+
+variable {K L : Type*} [Field K] [Field L]
+
+/-- A discrete valuation gives the non-divisibility hypothesis (ND) of `integralTheoremD_sharp`:
+for `ℓ ≥ 2`, a uniformizer is not of the form `η z ^ ℓ` with `η` of finite order. -/
+theorem exists_forall_not_isOfFinOrder_div_pow {v : Valuation K ℤᵐ⁰}
+    (hv : Function.Surjective v) {ℓ : ℕ} (hℓ : 2 ≤ ℓ) :
+    ∃ y : Kˣ, ∀ z : Kˣ, ¬IsOfFinOrder (y / z ^ ℓ) := by
+  obtain ⟨π, hπ⟩ := hv (exp (-1))
+  have hπ0 : π ≠ 0 := by
+    rintro rfl
+    rw [map_zero] at hπ
+    exact exp_ne_zero hπ.symm
+  refine ⟨Units.mk0 π hπ0, fun z hz ↦ ?_⟩
+  have hz0 : v (z : K) ≠ 0 := (Valuation.ne_zero_iff v).2 z.ne_zero
+  have h1 := valuation_eq_one_of_isOfFinOrder v hz
+  rw [Units.val_div_eq_div_val, Units.val_mk0, Units.val_pow_eq_pow_val, map_div₀, map_pow, hπ,
+    div_eq_one_iff_eq (pow_ne_zero _ hz0), ← exp_log hz0, ← exp_nsmul, exp_inj,
+    nsmul_eq_mul] at h1
+  rcases le_or_gt 0 (log (v (z : K))) with h | h <;> nlinarith
+
+/-- (ND) is transported by group isomorphisms `Kˣ ≃* Lˣ`, for instance the degree-one part of a
+graded ring isomorphism `K^M_*(K) ≃+* K^M_*(L)` (`notes/integral.md`, §2). -/
+theorem exists_forall_not_isOfFinOrder_div_pow_of_mulEquiv (e : Kˣ ≃* Lˣ) {ℓ : ℕ}
+    (h : ∃ y : Kˣ, ∀ z : Kˣ, ¬IsOfFinOrder (y / z ^ ℓ)) :
+    ∃ y : Lˣ, ∀ z : Lˣ, ¬IsOfFinOrder (y / z ^ ℓ) := by
+  obtain ⟨y, hy⟩ := h
+  refine ⟨e y, fun z hz ↦ hy (e.symm z) ?_⟩
+  have := e.symm.toMonoidHom.isOfFinOrder hz
+  simpa using this
+
+/-- A graded ring isomorphism with degree-one part `x ↦ τ(x) ^ ε` is `τ_*` or `(-1)^deg ∘ τ_*`. -/
+theorem eq_mapEquiv_or_of_forall_apply_ι {φ : MilnorK K ≃+* MilnorK L} {τ : K ≃+* L} {ε : ℤˣ}
+    (h : ∀ x : Kˣ, φ (ι K (.ofMul x)) =
+      ι L (.ofMul (Units.map ((τ : K →+* L) : K →* L) x ^ (ε : ℤ)))) :
+    φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg L) := by
+  rcases Int.units_eq_one_or ε with rfl | rfl
+  · left
+    have h' : (φ : MilnorK K →+* MilnorK L) = (mapEquiv τ : MilnorK K →+* MilnorK L) :=
+      ringHom_ext fun x ↦ by
+        rw [RingEquiv.coe_toRingHom, RingEquiv.coe_toRingHom, h, mapEquiv_ι, Units.val_one,
+          zpow_one]
+        rfl
+    exact RingEquiv.ext (RingHom.congr_fun h')
+  · right
+    have h' : (φ : MilnorK K →+* MilnorK L) =
+        ((mapEquiv τ).trans (negDeg L) : MilnorK K →+* MilnorK L) :=
+      ringHom_ext fun x ↦ by
+        rw [RingEquiv.coe_toRingHom, RingEquiv.coe_toRingHom, h, RingEquiv.trans_apply,
+          mapEquiv_ι, negDeg_ι, Units.val_neg, Units.val_one, zpow_neg, zpow_one, ofMul_inv,
+          map_neg]
+        rfl
+    exact RingEquiv.ext (RingHom.congr_fun h')
+
+/-- **Graded isomorphisms without twist, abstract form** (not in the blueprint; `notes/integral.md`,
+"Vanishing of twists", Theorem V3). Let `K`, `L` contain two elements algebraically independent
+over the prime field, let `L` satisfy (ND), and assume that `K` has no twist: every
+Steinberg-compatible `ψ : Kˣ →* Kˣ` with `ψ x / x` of finite order for all `x` is the identity.
+Then every graded ring isomorphism `φ : K^M_*(K) ≃+* K^M_*(L)` is `τ_*` or `(-1)^deg ∘ τ_*` for a
+field isomorphism `τ : K ≃+* L`. -/
+theorem exists_eq_mapEquiv_of_forall_eq_id
+    (hK : ∃ x : Fin 2 → K, AlgebraicIndependent (⊥ : Subfield K) x)
+    (hL : ∃ x : Fin 2 → L, AlgebraicIndependent (⊥ : Subfield L) x)
+    (hND : ∀ ℓ : ℕ, ℓ.Prime → (ℓ : L) ≠ 0 → ∃ y : Lˣ, ∀ z : Lˣ, ¬IsOfFinOrder (y / z ^ ℓ))
+    (hid : ∀ ψ : Kˣ →* Kˣ, (∀ x, IsOfFinOrder (ψ x / x)) → IsSteinberg ψ → ψ = MonoidHom.id Kˣ)
+    (φ : MilnorK K ≃+* MilnorK L) (hφ : IsGraded (φ : MilnorK K →+* MilnorK L)) :
+    ∃ τ : K ≃+* L, φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg L) := by
+  obtain ⟨τ₀, ε, ζ, hζ, hφζ⟩ := integralTheoremD_sharp hK hL φ hφ hND
+  -- the twist transported to `K`: `θ = τ₀⁻¹ ∘ ζ`, and `ψ x = θ(x) ^ ε x`
+  set θ : Kˣ →* Kˣ := (Units.map (τ₀.symm : L →* K)).comp ζ
+  have hθ (x : Kˣ) : IsOfFinOrder (θ x) := (Units.map (τ₀.symm : L →* K)).isOfFinOrder (hζ x)
+  set ψ : Kˣ →* Kˣ := θ ^ (ε : ℤ) * MonoidHom.id Kˣ
+  have hψ (x : Kˣ) : ψ x = θ x ^ (ε : ℤ) * x := rfl
+  have hfin (x : Kˣ) : IsOfFinOrder (ψ x / x) := by
+    rw [hψ, mul_div_cancel_right]
+    exact (hθ x).zpow
+  have hmap (x : Kˣ) : Units.map (τ₀.symm : L →* K)
+      (ζ x * Units.map ((τ₀ : K →+* L) : K →* L) x ^ (ε : ℤ)) = θ x * x ^ (ε : ℤ) := by
+    rw [map_mul, map_zpow]
+    congr 2
+    ext
+    simp
+  have hψε (x : Kˣ) : ψ x = (θ x * x ^ (ε : ℤ)) ^ (ε : ℤ) := by
+    rw [hψ, mul_zpow, ← zpow_mul x, ← Units.val_mul, Int.units_mul_self, Units.val_one, zpow_one]
+  -- `ψ` is Steinberg-compatible: apply `(τ₀⁻¹)_*` to `φ {x, y} = 0`
+  have hst : IsSteinberg ψ := by
+    intro x y hxy
+    have h0 := congrArg (mapEquiv τ₀.symm) (congrArg φ (ι_mul_ι_eq_zero K hxy))
+    rw [map_mul, map_mul, hφζ, hφζ, mapEquiv_ι, mapEquiv_ι, hmap, hmap, map_zero, map_zero] at h0
+    rw [hψε, hψε, ofMul_zpow, ofMul_zpow, map_zsmul, map_zsmul, smul_mul_assoc, mul_smul_comm,
+      h0, smul_zero, smul_zero]
+  -- so `ψ = id`, i.e. `ζ = 1`
+  have hψid := hid ψ hfin hst
+  have hζ1 (x : Kˣ) : ζ x = 1 := by
+    have h1 : θ x ^ (ε : ℤ) * x = x := by rw [← hψ, hψid, MonoidHom.id_apply]
+    rw [mul_eq_right] at h1
+    have h2 : θ x = 1 := by
+      rcases Int.units_eq_one_or ε with rfl | rfl
+      · rwa [Units.val_one, zpow_one] at h1
+      · rwa [Units.val_neg, Units.val_one, zpow_neg, zpow_one, inv_eq_one] at h1
+    exact Units.map_injective (f := (τ₀.symm : L →* K)) τ₀.symm.injective
+      (h2.trans (map_one _).symm)
+  refine ⟨τ₀, eq_mapEquiv_or_of_forall_apply_ι (ε := ε) fun x ↦ ?_⟩
+  rw [hφζ, hζ1, one_mul]
+
+/-- In any characteristic, if `K` has an element transcendental over the prime field, `τ_*` is
+never `(-1)^deg ∘ τ'_*`: otherwise `τ x = (τ' x)⁻¹` for all `x ≠ 0`, and `x = t`, `x = 1 + t`
+give `s ^ 2 + s + 1 = 0` for `s = τ' t`. -/
+theorem mapEquiv_ne_trans_negDeg_of_transcendental {t : K}
+    (ht : Transcendental (⊥ : Subfield K) t) (τ τ' : K ≃+* L) :
+    mapEquiv τ ≠ (mapEquiv τ').trans (negDeg L) := by
+  intro h
+  have key (x : K) (hx : x ≠ 0) : τ x * τ' x = 1 := by
+    have h1 := RingEquiv.congr_fun h (ι K (.ofMul (Units.mk0 x hx)))
+    rw [mapEquiv_ι, trans_negDeg_mapEquiv_ι, ι_inj, Additive.ofMul.injective.eq_iff] at h1
+    have h2 := congrArg Units.val h1
+    simp only [Units.coe_map, Units.val_mk0, MonoidHom.coe_ofClass, Units.val_inv_eq_inv_val] at h2
+    rw [h2, inv_mul_cancel₀ ((map_ne_zero τ').2 hx)]
+  have ht0 : t ≠ 0 := ht.ne_zero
+  have ht1 : 1 + t ≠ 0 := by
+    intro h1
+    apply ht
+    have : t = algebraMap (⊥ : Subfield K) K (-1) := by
+      rw [map_neg, map_one]
+      linear_combination h1
+    rw [this]
+    exact isAlgebraic_algebraMap _
+  have e₁ := key t ht0
+  have e₂ := key (1 + t) ht1
+  rw [map_add, map_add, map_one, map_one] at e₂
+  have hs : τ' t ^ 2 + τ' t + 1 = 0 := by
+    linear_combination τ' t * e₂ - (τ' t + 1) * e₁
+  apply ht
+  rw [← isAlgebraic_bot_map_iff (τ' : K →+* L)]
+  refine ⟨Polynomial.X ^ 2 + (Polynomial.X + Polynomial.C 1), ?_, ?_⟩
+  · refine Polynomial.Monic.ne_zero ((Polynomial.monic_X_pow 2).add_of_left ?_)
+    rw [Polynomial.degree_X_add_C, Polynomial.degree_X_pow]
+    exact_mod_cast one_lt_two
+  · simp only [map_add, map_pow, Polynomial.aeval_X, map_one, RingHom.coe_coe]
+    linear_combination hs
+
+/-- If `K` has an element transcendental over the prime field, a ring isomorphism
+`K^M_*(K) ≃+* K^M_*(L)` is of the form `τ_*` or `(-1)^deg ∘ τ_*` for at most one field isomorphism
+`τ` (in any characteristic; compare `MilnorK.eq_of_eq_mapEquiv_or` in characteristic `0`). -/
+theorem eq_of_eq_mapEquiv_or_of_transcendental {t : K} (ht : Transcendental (⊥ : Subfield K) t)
+    {φ : MilnorK K ≃+* MilnorK L} {τ τ' : K ≃+* L}
+    (h : φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg L))
+    (h' : φ = mapEquiv τ' ∨ φ = (mapEquiv τ').trans (negDeg L)) : τ = τ' := by
+  rcases h with rfl | rfl <;> rcases h' with h' | h'
+  · exact mapEquiv_injective h'
+  · exact absurd h' (mapEquiv_ne_trans_negDeg_of_transcendental ht τ τ')
+  · exact absurd h'.symm (mapEquiv_ne_trans_negDeg_of_transcendental ht τ' τ)
+  · exact trans_negDeg_mapEquiv_injective h'
+
+/-- **The integral Milnor ring without twist** (not in the blueprint; it complements Blueprint
+Remark 9.30 and the sharp integral form of Theorem D, `MilnorK.integralTheoremD_sharp`;
+`notes/integral.md`, "Vanishing of twists", Theorem V3). Let `K`, `L` be fields each containing
+two elements algebraically independent over the prime field, and let `v₁`, `v₂` be discrete
+valuations of `K` (surjective onto `ℤᵐ⁰`) with different valuation rings, such that no root of
+unity `η ≠ 1` of `K` is a principal unit of `v₁` or of `v₂`. Then every graded ring isomorphism
+`φ : K^M_*(K) ≃+* K^M_*(L)` is `τ_*` or `(-1)^deg ∘ τ_*` (`MilnorK.negDeg`) for a field isomorphism
+`τ : K ≃+* L`, which is unique (`MilnorK.existsUnique_eq_mapEquiv_of_valuationSubring_ne`). No
+hypothesis on `L` beyond the two independent elements is needed: the non-divisibility hypothesis
+of `MilnorK.integralTheoremD_sharp` follows from `v₁`. -/
+theorem exists_eq_mapEquiv_of_valuationSubring_ne
+    (hK : ∃ x : Fin 2 → K, AlgebraicIndependent (⊥ : Subfield K) x)
+    (hL : ∃ x : Fin 2 → L, AlgebraicIndependent (⊥ : Subfield L) x)
+    {v₁ v₂ : Valuation K ℤᵐ⁰} (hv₁ : Function.Surjective v₁) (hv₂ : Function.Surjective v₂)
+    (hne : v₁.valuationSubring ≠ v₂.valuationSubring)
+    (hμ₁ : ∀ η : Kˣ, IsOfFinOrder η → v₁ ((η : K) - 1) < 1 → η = 1)
+    (hμ₂ : ∀ η : Kˣ, IsOfFinOrder η → v₂ ((η : K) - 1) < 1 → η = 1)
+    (φ : MilnorK K ≃+* MilnorK L) (hφ : IsGraded (φ : MilnorK K →+* MilnorK L)) :
+    ∃ τ : K ≃+* L, φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg L) :=
+  exists_eq_mapEquiv_of_forall_eq_id hK hL
+    (fun _ hℓ _ ↦ exists_forall_not_isOfFinOrder_div_pow_of_mulEquiv (degOneEquiv φ hφ)
+      (exists_forall_not_isOfFinOrder_div_pow hv₁ hℓ.two_le))
+    (fun _ hψ hst ↦ eq_id_of_valuationSubring_ne hv₁ hv₂ hne hμ₁ hμ₂ hψ hst) φ hφ
+
+/-- **The integral Milnor ring without twist, uniqueness** (not in the blueprint;
+`notes/integral.md`, "Vanishing of twists", Theorem V3): the field isomorphism `τ` of
+`MilnorK.exists_eq_mapEquiv_of_valuationSubring_ne` is unique, and only one of the two cases
+occurs (`MilnorK.mapEquiv_ne_trans_negDeg_of_transcendental`). -/
+theorem existsUnique_eq_mapEquiv_of_valuationSubring_ne
+    (hK : ∃ x : Fin 2 → K, AlgebraicIndependent (⊥ : Subfield K) x)
+    (hL : ∃ x : Fin 2 → L, AlgebraicIndependent (⊥ : Subfield L) x)
+    {v₁ v₂ : Valuation K ℤᵐ⁰} (hv₁ : Function.Surjective v₁) (hv₂ : Function.Surjective v₂)
+    (hne : v₁.valuationSubring ≠ v₂.valuationSubring)
+    (hμ₁ : ∀ η : Kˣ, IsOfFinOrder η → v₁ ((η : K) - 1) < 1 → η = 1)
+    (hμ₂ : ∀ η : Kˣ, IsOfFinOrder η → v₂ ((η : K) - 1) < 1 → η = 1)
+    (φ : MilnorK K ≃+* MilnorK L) (hφ : IsGraded (φ : MilnorK K →+* MilnorK L)) :
+    ∃! τ : K ≃+* L, φ = mapEquiv τ ∨ φ = (mapEquiv τ).trans (negDeg L) := by
+  obtain ⟨x, hx⟩ := hK
+  obtain ⟨τ, hτ⟩ :=
+    exists_eq_mapEquiv_of_valuationSubring_ne ⟨x, hx⟩ hL hv₁ hv₂ hne hμ₁ hμ₂ φ hφ
+  exact ⟨τ, hτ, fun τ' hτ' ↦ eq_of_eq_mapEquiv_or_of_transcendental (hx.transcendental 0) hτ' hτ⟩
+
+end NoTwist
 
 end MilnorK
 
