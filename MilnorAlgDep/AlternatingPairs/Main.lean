@@ -28,6 +28,10 @@ converse (Lean 3 `src/main_converse.lean`) is a case distinction on the valuatio
 ## Main results
 
 * `MilnorAlgDep.AlternatingPairs.exists_valuationSubring_of_isAlternating`: the map form.
+* `MilnorAlgDep.AlternatingPairs.exists_valuationSubring_of_forall_isNonrigid_mem_span`: its
+  second half, without the Key Claim (the rank-one case of the valuation-or-derivation theorem,
+  `ValDer.lean`); `MilnorAlgDep.AlternatingPairs.IsNonrigid.mem_unitGroup`: non-rigid elements
+  are units of every valuation ring whose principal units are killed.
 * `MilnorAlgDep.AlternatingPairs.isAlternating_of_valuationSubring`: the converse.
 * `MilnorAlgDep.AlternatingPairs.isAlternating_iff`
 * `MilnorAlgDep.AlternatingPairs.IsAlternatingPair.exists_valuationSubring`,
@@ -126,18 +130,17 @@ theorem KeyClaim.exists_mem_span_of_isNonrigid (hkey : KeyClaim K Λ) {Ψ : Addi
 
 /-! ### The map form -/
 
-/-- **The alternating pair theorem, map form** (2211.14665, Theorem 3.1; 1208.0583, Claim 11.1;
-Lean 3 `main_theorem_mul`): let `Λ` be a field with `2 ≠ 0` for which the Key Claim holds (for
-instance a prime field, `keyClaim_of_isPrimeField`), and `Ψ : Kˣ → V` a homomorphism into a
-`Λ`-vector space such that `Ψ x`, `Ψ y` are linearly dependent whenever `x + y = 1`. Then there is
-a valuation ring `R` of `K` such that `Ψ` kills the principal units `1 + 𝔪_R` and maps the units
-`Rˣ` into a line `Λ ∙ w`. -/
-theorem exists_valuationSubring_of_isAlternating (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
-    {Ψ : Additive Kˣ →+ V} (hΨ : IsAlternating Λ Ψ) :
-    ∃ R : ValuationSubring K, (∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) ∧
-      ∃ w : V, ∀ x ∈ R.unitGroup, Ψ (.ofMul x) ∈ Λ ∙ w := by
+/-- **The rank-one case of the valuation-or-derivation theorem** (the second half of the proof of
+the map form, which uses neither the Key Claim nor alternation; `notes/valuation-derivation.md`
+§7, case (I)): let `Λ` be a
+field with `2 ≠ 0` and `Ψ : Kˣ → V` a homomorphism such that the images of all non-rigid elements
+lie on one line `Λ ∙ w`. Then there is a valuation ring `R` of `K` such that `Ψ` kills the
+principal units `1 + 𝔪_R` and maps the units `Rˣ` into `Λ ∙ w`. -/
+theorem exists_valuationSubring_of_forall_isNonrigid_mem_span (h2 : (2 : Λ) ≠ 0)
+    (Ψ : Additive Kˣ →+ V) (w : V) (hw : ∀ x : Kˣ, IsNonrigid Ψ x → Ψ (.ofMul x) ∈ Λ ∙ w) :
+    ∃ R : ValuationSubring K, (∀ u ∈ R.principalUnitGroup, Ψ (.ofMul u) = 0) ∧
+      ∀ u ∈ R.unitGroup, Ψ (.ofMul u) ∈ Λ ∙ w := by
   have hneg := map_neg_one_eq_zero h2 Ψ
-  obtain ⟨w, hw⟩ := hkey.exists_mem_span_of_isNonrigid hΨ hneg
   set T : Set K := {x | x ≠ 0 ∧ toFun Ψ x = 0}
   set H : Set K := {x | x ≠ 0 ∧ toFun Ψ x ∈ Λ ∙ w}
   have hT : IsMulSubgroup T :=
@@ -187,11 +190,64 @@ theorem exists_valuationSubring_of_isAlternating (h2 : (2 : Λ) ≠ 0) (hkey : K
     have := Submodule.smul_mem _ (2 : Λ)⁻¹ h2x
     rwa [smul_smul, inv_mul_cancel₀ h2, one_smul] at this
   obtain ⟨R, hRU, hRP⟩ := rp.exists_valuationSubring hsat
-  refine ⟨R, fun x hx ↦ ?_, w, fun x hx ↦ ?_⟩
+  refine ⟨R, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
   · have := (hRP x hx).2
     rwa [toFun_coe] at this
   · have := (hRU x hx).2
     rwa [toFun_coe] at this
+
+/-- **The alternating pair theorem, map form** (2211.14665, Theorem 3.1; 1208.0583, Claim 11.1;
+Lean 3 `main_theorem_mul`): let `Λ` be a field with `2 ≠ 0` for which the Key Claim holds (for
+instance a prime field, `keyClaim_of_isPrimeField`), and `Ψ : Kˣ → V` a homomorphism into a
+`Λ`-vector space such that `Ψ x`, `Ψ y` are linearly dependent whenever `x + y = 1`. Then there is
+a valuation ring `R` of `K` such that `Ψ` kills the principal units `1 + 𝔪_R` and maps the units
+`Rˣ` into a line `Λ ∙ w`. -/
+theorem exists_valuationSubring_of_isAlternating (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
+    {Ψ : Additive Kˣ →+ V} (hΨ : IsAlternating Λ Ψ) :
+    ∃ R : ValuationSubring K, (∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) ∧
+      ∃ w : V, ∀ x ∈ R.unitGroup, Ψ (.ofMul x) ∈ Λ ∙ w := by
+  obtain ⟨w, hw⟩ := hkey.exists_mem_span_of_isNonrigid hΨ (map_neg_one_eq_zero h2 Ψ)
+  obtain ⟨R, h1, hU⟩ := exists_valuationSubring_of_forall_isNonrigid_mem_span h2 Ψ w hw
+  exact ⟨R, h1, w, hU⟩
+
+/-- (L4) of the valuation-or-derivation theorem (`notes/valuation-derivation.md` §3): a non-rigid
+element is a unit of every
+valuation ring `R` such that `Ψ` kills the principal units `1 + 𝔪_R`. -/
+theorem IsNonrigid.mem_unitGroup {Ψ : Additive Kˣ →+ V} {x : Kˣ} (hx : IsNonrigid Ψ x)
+    (R : ValuationSubring K) (h1 : ∀ u ∈ R.principalUnitGroup, Ψ (.ofMul u) = 0) :
+    x ∈ R.unitGroup := by
+  rw [ValuationSubring.mem_unitGroup_iff]
+  set v := R.valuation
+  have hx0 : (x : K) ≠ 0 := x.ne_zero
+  rcases lt_trichotomy (v x) 1 with hlt | heq | hgt
+  · -- `1 + x` is a principal unit
+    have h1x : (1 : K) + x ≠ 0 := by
+      intro h
+      have : v (x : K) = 1 := by
+        rw [show (x : K) = -1 by linear_combination h, Valuation.map_neg, map_one]
+      exact hlt.ne this
+    have hp : Units.mk0 _ h1x ∈ R.principalUnitGroup := by
+      rw [ValuationSubring.mem_principalUnitGroup_iff, Units.val_mk0, add_sub_cancel_left]
+      exact hlt
+    exact absurd (h1 _ hp) (hx.2 _ rfl).1
+  · exact heq
+  · -- `1 + x⁻¹` is a principal unit and `1 + x = x (1 + x⁻¹)`
+    have hinv : v (x : K)⁻¹ < 1 := by
+      rw [map_inv₀]
+      exact inv_lt_one_of_one_lt₀ hgt
+    have h1x : (1 : K) + (x : K)⁻¹ ≠ 0 := by
+      intro h
+      have : v (x : K)⁻¹ = 1 := by
+        rw [show (x : K)⁻¹ = -1 by linear_combination h, Valuation.map_neg, map_one]
+      exact hinv.ne this
+    have hp : Units.mk0 _ h1x ∈ R.principalUnitGroup := by
+      rw [ValuationSubring.mem_principalUnitGroup_iff, Units.val_mk0, add_sub_cancel_left]
+      exact hinv
+    have hy : ((x * Units.mk0 _ h1x : Kˣ) : K) = 1 + x := by
+      rw [Units.val_mul, Units.val_mk0, mul_add, mul_inv_cancel₀ hx0, mul_one, add_comm]
+    have := (hx.2 _ hy).2
+    rw [ofMul_mul, map_add, h1 _ hp, add_zero] at this
+    exact absurd rfl this
 
 /-! ### The converse -/
 

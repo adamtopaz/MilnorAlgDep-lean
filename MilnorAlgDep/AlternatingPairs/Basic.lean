@@ -62,15 +62,20 @@ instance (p : ℕ) [Fact p.Prime] : IsPrimeField (ZMod p) where
 /-- The conclusion of the **Key Claim** (1208.0583, Claim 11.2) for coefficients `Λ`: for every
 alternating `ψ : Kˣ → Λ²` with `ψ(-1) = 0`, two non-rigid elements have linearly dependent
 images. The main theorems take this as a hypothesis; it holds when `Λ` is a prime field
-(`keyClaim_of_isPrimeField`) and when `char K = p > 0` is invertible in `Λ` and `2 ≠ 0` in `Λ`
+(`keyClaim_of_isPrimeField`), when `2 ≠ 0` in `Λ` and `Λ` is algebraic over its prime field
+(`keyClaim_of_isAlgebraic`), and when `char K = p > 0` is invertible in `Λ` and `2 ≠ 0` in `Λ`
 (`keyClaim_of_charP`). For `2 ≠ 0` it is equivalent to the map form
-(`exists_valuationSubring_of_isAlternating`) for `Λ²`-valued maps.
+(`exists_valuationSubring_of_isAlternating`) for `Λ²`-valued maps, and it fails exactly when some
+logarithmic derivation of a valuation with values in `Λ²` has residual rank `≥ 2`
+(`keyClaim_iff_forall_not_residualRankTwo`; see the valuation-or-derivation theorem,
+`notes/valuation-derivation.md`).
 
-It is **false** for general coefficient fields (hand-checked example, not formalized): for
-`K = Λ = ℚ(s, t)` and the logarithmic derivatives `ψ x = (∂ₛ x / x, ∂ₜ x / x)`, one has
-`ψ(-1) = 0`, `ψ` is alternating (`x + y = 1` gives `ψ y = -(x / y) ψ x`), `s` and `t` are
-non-rigid, and `ψ s = (1/s, 0)`, `ψ t = (0, 1/t)` are independent. The map form also fails for
-this `ψ`: a valuation ring `R ≠ K` with `ψ(1 + 𝔪_R) = 0` would force `𝔪_R ⊆ ℚ`. -/
+It is **false** for general coefficient fields (formalized: `not_keyClaim_of_algebraicIndependent`,
+`not_keyClaim_fractionRing_mvPolynomial`): for `K = Λ = ℚ(s, t)` and the logarithmic derivatives
+`ψ x = (∂ₛ x / x, ∂ₜ x / x)`, one has `ψ(-1) = 0`, `ψ` is alternating (`x + y = 1` gives
+`ψ y = -(x / y) ψ x`), `s` and `t` are non-rigid, and `ψ s = (1/s, 0)`, `ψ t = (0, 1/t)` are
+independent. The map form also fails for this `ψ`: a valuation ring `R ≠ K` with
+`ψ(1 + 𝔪_R) = 0` would force `𝔪_R ⊆ ℚ`. -/
 def KeyClaim (K Λ : Type*) [Field K] [Field Λ] : Prop :=
   ∀ ψ : Additive Kˣ →+ Λ × Λ, IsAlternating Λ ψ → ψ (.ofMul (-1)) = 0 →
     ∀ x y : Kˣ, IsNonrigid ψ x → IsNonrigid ψ y →
