@@ -7,7 +7,7 @@ public import MilnorAlgDep.Kronecker.Rational.General.Residue
 /-!
 # Phase relations from horizontal points
 
-The constant-pair polynomial in §2 of `notes/rational-general.md`.
+The constant-pair polynomial in Blueprint Proposition 12.5.
 -/
 
 @[expose] public section
@@ -23,7 +23,7 @@ variable [Algebra k K] [Algebra l L]
 
 variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
 
-/-- §2 of `notes/rational-general.md` (WP5). A horizontal correspondence supplies the tests for
+/-- Blueprint Proposition 12.5. A horizontal correspondence supplies the tests for
 the phase relation on constant classes. -/
 theorem phase_of_horizontal (hK : Algebra.trdeg k K = 1) (hL : Algebra.trdeg l L = 1)
     (el : IsIntegrallyClosedIn l L) (C : Horizontal k l ψ) (i : l →+* D) :

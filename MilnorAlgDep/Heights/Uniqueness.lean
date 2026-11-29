@@ -5,7 +5,7 @@ public import MilnorAlgDep.Heights.Relative
 /-!
 # Uniqueness of induction
 
-Uniqueness of the signed field isomorphism (Lemma 13 of `notes/heights.md`).
+Uniqueness of the signed field isomorphism (Blueprint Lemma 13.15).
 -/
 
 @[expose] public section
@@ -94,7 +94,7 @@ end Uniqueness
 open Uniqueness in
 /-- For number fields, if the target subgroup lies in the roots of unity, any two signed
 field isomorphisms inducing the same relative Milnor ring isomorphism agree.
-Part of Lemma 13 of `notes/heights.md` (package W8). -/
+Part of Blueprint Lemma 13.15. -/
 theorem unique_inducing {φ : MilnorKRel H ≃+* MilnorKRel H'} (hH' : H' ≤ Mu L)
     {a b : (K ≃+* L) × ℤˣ} (ha : Induces a φ) (hb : Induces b φ) : a = b := by
   have h (x : Kˣ) :

@@ -10,8 +10,7 @@ public import MilnorAlgDep.Heights.Space
 /-!
 # Realification of the logarithmic embedding
 
-Logarithmic embedding and realification of the number-field multiplicative group modulo roots of
-unity (Lemmas 1–2 of `notes/heights.md`).
+The group logarithm and its realification (Blueprint Lemmas 13.1–13.2).
 -/
 
 @[expose] public section
@@ -50,7 +49,7 @@ end Realification
 
 open Classical in
 /-- One positive exponent principalizes every finite prime ideal. The corresponding generators
-have the indicated orders. Part of Lemma 2 of `notes/heights.md` (package W2). -/
+have the indicated orders. Part of Blueprint Lemma 13.2. -/
 theorem principal_powers : ∃ C : ℕ, 0 < C ∧ ∀ v : FinitePlace K, ∃ t : Kˣ,
     ∀ w : FinitePlace K, ordAt w t = if w = v then (C : ℤ) else 0 := by
   let C := Fintype.card (ClassGroup (𝓞 K))
@@ -73,7 +72,7 @@ theorem principal_powers : ∃ C : ℕ, 0 < C ∧ ∀ v : FinitePlace K, ∃ t :
   simp only [FinitePlace.maximalIdeal_inj, eq_comm (a := v), mul_ite, mul_one, mul_zero]
 
 /-- Vanishing of all finite orders characterizes the image of the integral unit group. Part of
-Lemma 2 of `notes/heights.md` (package W2). -/
+Blueprint Lemma 13.2. -/
 theorem unit_kernel (x : Kˣ) : (∀ v, ordAt v x = 0) ↔
     ∃ t : (𝓞 K)ˣ, Units.map (algebraMap (𝓞 K) K).toMonoidHom t = x := by
   simp_rw [Realification.ord_zero_iff]
@@ -100,7 +99,7 @@ theorem unit_kernel (x : Kˣ) : (∀ v, ordAt v x = 0) ↔
 variable (K)
 
 /-- The common kernel of the normalized logarithmic coordinates consists of the roots of unity.
-Part of Lemma 1 of `notes/heights.md` (package W2). -/
+Part of Blueprint Lemma 13.1. -/
 theorem coord_kernel (x : Kˣ) : (∀ v, coord K x v = 0) ↔ x ∈ Mu K := by
   constructor
   · intro h
@@ -133,8 +132,8 @@ theorem coord_kernel (x : Kˣ) : (∀ v, coord K x v = 0) ↔ x ∈ Mu K := by
       simp only [coord, hw, mul_zero, zero_div]
 
 /-- The additive logarithmic homomorphism on `G K`. The product formula puts its finitely
-supported coordinates in the zero-sum space, and the roots of unity map to zero. Used in “The
-logarithmic embedding” in `notes/heights.md`. -/
+supported coordinates in the zero-sum space, and the roots of unity map to zero. Used in Blueprint
+Section 13.1. -/
 def logVector : Additive (G K) →+ X (Places K) := by
   let logs (x : Kˣ) : X (Places K) := by
     have hs := (coord_support_sum K x).1
@@ -164,13 +163,13 @@ def logVector : Additive (G K) →+ X (Places K) := by
   exact (coord_kernel K x).mpr hx v
 
 /-- The logarithm of the quotient class of a field unit evaluates to its normalized local
-coordinate. Part of Lemma 1 of `notes/heights.md` (package W2). W0 proves this by reduction of
+coordinate. Part of Blueprint Lemma 13.1. W0 proves this by reduction of
 the definition. -/
 theorem logVector_mk (x : Kˣ) (v : Places K) :
     (logVector K (.ofMul (x : G K))).val v = coord K x v := rfl
 
 /-- The mass of a logarithmic vector is the absolute logarithmic height of the corresponding
-quotient class. Part of Lemma 1 of `notes/heights.md` (package W2). -/
+quotient class. Part of Blueprint Lemma 13.1. -/
 theorem log_mass (x : G K) :
     mass (logVector K (.ofMul x)) = height K le_rfl x := by
   classical
@@ -483,7 +482,7 @@ private theorem tensorLog_bijective : Function.Bijective (tensorLog (K := K)) :=
 end Realification
 
 /-- There is a unique real-linear equivalence extending the logarithm from pure tensors with
-scalar one. Part of Lemma 2 of `notes/heights.md` (package W2). -/
+scalar one. Part of Blueprint Lemma 13.2. -/
 theorem log_realification :
     ∃! E : RealGroup K ≃ₗ[ℝ] X (Places K),
       ∀ x : Additive (G K), E (1 ⊗ₜ[ℤ] x) = logVector K x := by

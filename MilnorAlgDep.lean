@@ -61,6 +61,7 @@ public import MilnorAlgDep.Heights.RationalInputs
 public import MilnorAlgDep.Heights.Realification
 public import MilnorAlgDep.Heights.Relative
 public import MilnorAlgDep.Heights.Residues
+public import MilnorAlgDep.Heights.Scale
 public import MilnorAlgDep.Heights.Space
 public import MilnorAlgDep.Heights.SplitPrimes
 public import MilnorAlgDep.Heights.TameUnits

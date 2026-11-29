@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.PerfectClosure
 public import Mathlib.FieldTheory.Separable
+public import Mathlib.NumberTheory.NumberField.Ideal.Asymptotics
 public import Mathlib.RingTheory.AlgebraicIndependent.Defs
 public import Mathlib.RingTheory.Kaehler.Basic
 public import Mathlib.RingTheory.Valuation.ValuationSubring
