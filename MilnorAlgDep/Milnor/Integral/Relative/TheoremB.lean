@@ -37,8 +37,11 @@ unity: they lie in `l`.
 
 The hypotheses are those of the route through Theorem B: the two independent elements are needed
 for (A3), and only in `L` (they are transported to `K` in step 3). The characteristic `0`
-assumption is used because Theorem B needs `L` perfect; a version in characteristic `p` (through
-perfect closures, as for `MilnorK.integralTheoremD_sharp`) is not formalized.
+assumption makes `L` perfect for this application of Theorem B.
+`MilnorKRel.integralTheoremB_of_perfect` treats perfect constants in every characteristic. It
+assumes two independent elements over the respective constant field on both sides and
+nondivisibility of `Lˣ ⧸ lˣ` at every prime different from the characteristic of `L`. The
+positive-characteristic case with imperfect constants remains open.
 -/
 
 @[expose] public section

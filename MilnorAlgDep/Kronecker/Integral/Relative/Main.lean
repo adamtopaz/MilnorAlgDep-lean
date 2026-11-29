@@ -162,8 +162,10 @@ private theorem torsion_mem_algebraicClosure (hH' : H' ≤ CommGroup.torsion Lˣ
   rw [← Units.val_pow_eq_pow_val, he, Units.val_one]
   exact isAlgebraic_one
 
-/-- **Blueprint Theorem 11.18, uniqueness of the field isomorphism and sign.**
-A sign of `true` applies `negDeg`, and a sign of `false` leaves the induced map as it is. -/
+/-- **Blueprint Theorem 11.18, uniqueness of the field isomorphism and sign.** Under the
+hypotheses of `exists_eq_mapEquiv_functionField_of_torsion`, the graded ring isomorphism
+determines the field isomorphism and the sign. A sign of `true` applies `negDeg`, and a
+sign of `false` leaves the induced map as it is. -/
 theorem existsUnique_eq_mapEquiv_functionField_of_torsion
     [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ k] [Algebra.IsAlgebraic ℚ l]
     (hK : IsFunctionField k K) (hL : IsFunctionField l L)
@@ -198,9 +200,10 @@ theorem existsUnique_eq_mapEquiv_functionField_of_torsion
       cases eq_of_mapEquiv_eq hconst (hnot σ) (mapEquiv_eq_of_trans_negDeg_eq e)
       rfl
 
-/-- **Blueprint Theorem 11.18, quotient by all roots of unity.** The quotient recovers a
-one-variable function field over constants algebraic over `ℚ`. The isomorphism and sign are
-unique, with `true` denoting the negative sign. -/
+/-- **Blueprint Theorem 11.18, quotient by all roots of unity.** For two function fields of one
+variable over constants algebraic over `ℚ`, every graded isomorphism of the integral Milnor
+rings modulo all roots of unity determines a unique inducing field isomorphism and sign, with
+`true` denoting the negative sign. -/
 theorem existsUnique_eq_mapEquiv_functionField_mod_torsion
     [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ k] [Algebra.IsAlgebraic ℚ l]
     (hK : IsFunctionField k K) (hL : IsFunctionField l L)

@@ -122,7 +122,11 @@ For transcendence degree $\ge5$, Theorem~\ref{thm:D} and the analogue of Theorem
 the classification of ``alternating pairs'' by valuations and through the reconstruction of a field from its lattice of relatively algebraically closed subfields.
 The present approach avoids both: the only input from $K$-theory is the Steinberg relation $\{x,1-x\}=0$ and one family of homomorphisms out of $K_2$ (Lemma~\ref{lem:tame}).
 
-Theorem~\ref{thm:D} says nothing about fields of transcendence degree one over $\QQ$. For function fields of curves over fields algebraic over $\QQ$, Section~\ref{sec:curves}, which is new and independent of Theorems~\ref{thm:A}--\ref{thm:D}, proves the integral analogue: every isomorphism of graded rings $\KM_*(F)\to\KM_*(F')$ is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique field isomorphism $\tau\colon F\to F'$ (Theorem~\ref{thm:curves}).
+Theorem~\ref{thm:D} says nothing about fields of transcendence degree one over $\QQ$. Section~\ref{sec:curves}, which is independent of Theorems~\ref{thm:A}--\ref{thm:D}, gives
+integral reconstruction for function fields $F/k$ and $F'/k'$ of one variable in characteristic
+zero with $k$ algebraic over $\QQ$. Every isomorphism of graded rings
+$\KM_*(F)\to\KM_*(F')$ is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique field
+isomorphism $\tau\colon F\to F'$ (Theorem~\ref{thm:curves}).
 Section~\ref{sec:rationalcurves} reconstructs the same fields with rational coefficients
 when both bases are algebraic over $\QQ$, with multiplication by $r^n$ in degree $n$ for a
 single $r\in\QQ^\times$
@@ -904,8 +908,9 @@ Section~\ref{sec:K} needs, in addition, the extension of valuations. The appendi
 \section{Function fields of curves over number fields: the integral Milnor ring}\label{sec:curves}
 
 This section is new. It is independent of Theorems~\ref{thm:A}--\ref{thm:D} and of Sections~\ref{sec:conv}--\ref{sec:remarks}: apart from the motivation it uses only the definition of $\KM_*$ given in the introduction.
-Lean checks the integral curve theorem and the component results listed in Chapter~12 of the
-companion text (Remark~\ref{rem:curvesformal}).
+Lean checks the integral curve theorem. Chapter~12 of the companion text gives the
+declarations for its components and records when a statement is proved within a larger
+result (Remark~\ref{rem:curvesformal}).
 
 \subsection{Motivation}\label{ss:curvesmotivation}
 The \emph{Kronecker dimension} of a field is its transcendence degree over the prime field, plus one in characteristic~$0$.
@@ -1347,15 +1352,18 @@ Theorem~\ref{thm:integralD} gives the comparison on perfect closures. Under its 
 and nondivisibility hypotheses, the degree-one part of a graded integral Milnor-ring
 isomorphism is a signed field isomorphism times a root-of-unity character.
 Proposition~\ref{prop:twistedautomorphisms} constructs a nontrivial twist from a valuation
-and a character satisfying its hypotheses. Theorem~\ref{thm:notwist} shows that
-two discrete valuations whose principal units contain no nontrivial roots of unity force
-the character to vanish after removing the signed field isomorphism. In particular, places
-supply such valuations in every function field of one variable.
+and a character satisfying its hypotheses. The written example $\QQ_p$ for odd $p$ in
+\texttt{notes/integral.md}, Section~3.3, satisfies the hypotheses of both the construction
+and sharp Theorem~\ref{thm:integralD}. Theorem~\ref{thm:notwist} shows that two discrete
+valuations with distinct valuation rings, whose principal units contain no nontrivial
+roots of unity, force the character to vanish after removing the signed field isomorphism.
+A zero and a pole of a nonconstant function supply such valuations in a function field
+of one variable.
 \end{remark}
 
 \begin{remark}[On the formalization]\label{rem:curvesformal}
-Lean checks Theorems~\ref{thm:curves} and~\ref{thm:curvesabstract} and the component results
-identified in Chapter~12 of the companion text. The two theorems depend only on the standard
+Lean checks Theorems~\ref{thm:curves} and~\ref{thm:curvesabstract}. Chapter~12 of the
+companion text identifies the declarations for their component results. The two theorems depend only on the standard
 axioms. Corollary~\ref{cor:T1} is proved inside the version of Theorem~\ref{thm:curvesabstract}
 for $k$ algebraic over $\QQ$. Proposition~\ref{prop:fieldiso} is proved inside the version with
 $\psi(k^\times)=l^\times$, and its case $r_P=1$ has a separate formal statement.
@@ -1860,8 +1868,8 @@ See the rigid-elements proof in the
 \href{https://github.com/adamtopaz/MilnorAlgDep-lean/tree/main/MilnorAlgDep/AlternatingPairs}%
 {\texttt{AlternatingPairs} proof notes and Lean files}. For the $2$-saturated case the ring is
 $O^-\cup O^+$, where $O^-=\{x\notin H:1+x\in T\}$ and $O^+=\{x\in H:xO^-\subset O^-\}$.
-The general case first adjoins a square root of an element of $H$ to make this construction
-work, enlarging $H$ by at most one coset.
+In the general case, choose $t$ in $K^\times$ with $t^2\in H$ so that the construction
+applies after enlarging $H$ to $H\cup tH$.
 
 A pair of homomorphisms $f,g\colon K^\times\to E$ is \emph{alternating} if
 $f(x)g(1-x)=f(1-x)g(x)$ for $x\ne0,1$. The \emph{Key Claim} for $(K,E)$ says that

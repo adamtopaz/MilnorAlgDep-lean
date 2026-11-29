@@ -19,8 +19,9 @@ This chapter corresponds to Section 9 of the blueprint, which was added after th
 proofs of Theorems A–D had been formalized.
 It is independent of Theorems A–D and of {ref "sec:conv"}[Chapters 2–8]: apart from the
 motivation it uses only the definition of $`\KM_*`.
-Lean checks the integral curve theorem and the component results identified in
-{ref "sec:formalization"}[Chapter 12]. The function-field theory comes from Tau Ceti
+Lean checks the integral curve theorem. {ref "sec:formalization"}[Chapter 12] gives the
+declarations for its components and records when a statement is proved within a larger
+result. The function-field theory comes from Tau Ceti
 ({cref "ss:taucetidep"}[]). The formal development lives in `MilnorAlgDep/Kronecker/`.
 
 # Motivation
@@ -1149,16 +1150,19 @@ primitive vector and twice a primitive vector from primitive vectors.
 Under its transcendence-degree and nondivisibility hypotheses, the degree-one part of a
 graded integral Milnor-ring isomorphism is a signed field isomorphism times a root-of-unity
 character. {cref "prop:twistedautomorphisms"}[] constructs a nontrivial twist from a valuation
-and a character satisfying its hypotheses. {cref "thm:notwist"}[] shows that
-two discrete valuations whose principal units contain no nontrivial roots of unity force
-the character to vanish after removing the signed field isomorphism. In particular, places
-supply such valuations in every function field of one variable.
+and a character satisfying its hypotheses. The written example $`\QQ_p` for odd $`p` in
+Section 3.3 of `notes/integral.md` satisfies the hypotheses of both the construction and
+sharp {cref "thm:integralD"}[]. {cref "thm:notwist"}[] shows that two discrete valuations with
+distinct valuation rings, whose principal units contain no nontrivial roots of unity, force
+the character to vanish after removing the signed field isomorphism. A zero and a pole of a
+nonconstant function supply such valuations in a function field of one variable.
 :::
 
 :::rmk "9.31" (title := "On the formalization") (tag := "rem:curvesformal")
-Lean checks {cref "thm:curves"}[], {cref "thm:curvesabstract"}[] and the component results
-identified in {ref "sec:formalization"}[Chapter 12]. The two theorems depend only on the
-standard axioms. The rescaling example in {cref "rem:notcovered"}[] is a written calculation.
+Lean checks {cref "thm:curves"}[] and {cref "thm:curvesabstract"}[].
+{ref "sec:formalization"}[Chapter 12] identifies the declarations for their component results.
+The two theorems depend only on the standard axioms. The rescaling example in
+{cref "rem:notcovered"}[] is a written calculation.
 {cref "cor:T1"}[] and {cref "prop:fieldiso"}[] have no separate Lean declaration: they are proved
 inside {name}`Kronecker.exists_ringEquiv_of_isAlgebraic` and
 {name}`Kronecker.exists_ringEquiv_of_map_mem_iff` respectively (the case $`r_P = 1` of the latter

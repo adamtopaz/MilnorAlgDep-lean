@@ -7,13 +7,17 @@ public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 /-!
 # Vanishing of twists
 
-Blueprint Theorem 11.9 complements the sharp integral form of Theorem D (Blueprint
-Theorem 11.7), `MilnorK.integralTheoremD_sharp`, which writes a graded ring isomorphism
-`φ : K^M_*(K) ≃ K^M_*(L)` as `φ {x} = {ζ(x) τ₀(x) ^ ε}` with a field isomorphism `τ₀`, a sign `ε`
-and a *twist* `ζ` with values roots of unity. The twist cannot be removed in general
-(`MilnorK.exists_twisted_ringEquiv`). Here it is shown to vanish as soon as `K` has two discrete
-valuations at which no root of unity `η ≠ 1` is a principal unit. See `notes/integral.md`,
-Section 5 ("Vanishing of twists").
+Blueprint Theorem 11.9 complements the sharp integral form of Theorem D. Under the
+transcendence-degree and nondivisibility hypotheses of Theorem 11.7,
+`MilnorK.integralTheoremD_sharp` writes a graded ring isomorphism `φ : K^M_*(K) ≃ K^M_*(L)` in
+degree one as `φ {x} = {ζ(x) τ₀(x) ^ ε}` with a field isomorphism `τ₀`, a sign `ε` and a *twist*
+`ζ` with values in the roots of unity. Lean constructs a nontrivial twist under the hypotheses
+of Proposition 11.8 (`MilnorK.exists_twisted_ringEquiv`). The written example `ℚ_p` for odd `p`
+in `notes/integral.md` §3.3 satisfies these hypotheses and those of sharp Theorem 11.7, so the
+root-of-unity factor is necessary in general.
+
+The twist vanishes if `K` has two discrete valuations with different valuation rings at which
+no root of unity `η ≠ 1` is a principal unit. See `notes/integral.md`, Section 5.
 
 A homomorphism `ψ : Kˣ →* Lˣ` is *Steinberg-compatible* (`MilnorK.IsSteinberg`) if
 `{ψ x, ψ y} = 0` whenever `x + y = 1`: these are the degree-one parts of graded ring homomorphisms
@@ -40,8 +44,9 @@ A homomorphism `ψ : Kˣ →* Lˣ` is *Steinberg-compatible* (`MilnorK.IsSteinbe
   `(-1)^deg ∘ τ_*` for a unique field isomorphism `τ`. The non-divisibility hypothesis (ND) of
   `MilnorK.integralTheoremD_sharp` follows from a discrete valuation of `K`
   (`MilnorK.exists_forall_not_isOfFinOrder_div_pow`), transported to `L` by the degree-one part
-  (`MilnorK.exists_forall_not_isOfFinOrder_div_pow_of_mulEquiv`). Abstract form, for any `K`
-  without twists: `MilnorK.exists_eq_mapEquiv_of_forall_eq_id`.
+  (`MilnorK.exists_forall_not_isOfFinOrder_div_pow_of_mulEquiv`). The abstract form
+  `MilnorK.exists_eq_mapEquiv_of_forall_eq_id` keeps the transcendence-degree hypotheses and
+  assumes (ND) on `L` and the vanishing of twists on `K`.
 * `MilnorK.eq_one_of_isOfFinOrder_of_valuation_sub_one_lt_one`: no root of unity `η ≠ 1` is a
   principal unit of a valuation with `v n = 1` for all integers `n ≠ 0` in `K` (in characteristic
   `p` this holds for every valuation).

@@ -95,15 +95,16 @@ the pair in `L` using Theorem B.
 
 ## G3. Integral Milnor rings modulo subgroups
 
-**Theorem G3** (`MilnorKRel.integralTheorem_general`, `General/Integral.lean`). Hypotheses of G2,
-`p` the exponential characteristic, and
+**Theorem G3** (`MilnorKRel.integralTheorem_general`, `General/Integral.lean`). Take the field
+and subgroup hypotheses of G2. Write `p_K` and `p_L` for the exponential characteristics.
 
-* (ND) For every prime `ℓ ≠ p`, the group `Lˣ/sat(H')`, identified with the subgroup of
+* (ND) For every prime `ℓ ≠ p_L`, the group `Lˣ/sat(H')`, identified with the subgroup of
   `VOf H'` formed by the classes of units, is not `ℓ`-divisible (there is a unit `y` such that
   `[y] ≠ ℓ • [z]` for every unit `z`).
-* (P) every element of `sat H` (resp. `sat H'`) is a `p`-th power in `K` (resp. `L`). Empty in
-  characteristic `0`; true for `H = μ(K)` (`exists_pow_ringExpChar_eq_of_mem_sat_torsion`) and for
-  `H ≤ kˣ` with `k` perfect.
+* (P) Every element of `sat H` is a `p_K`-th power in `K` and every element of `sat H'` is
+  a `p_L`-th power in `L`. On each side this is automatic in characteristic `0`, for the subgroup
+  of roots of unity (`exists_pow_ringExpChar_eq_of_mem_sat_torsion`), or for a perfect constant
+  field.
 
 Then every graded ring isomorphism `φ : K^M_*(K/H) ≅ K^M_*(L/H')` satisfies
 `φ{x} = {u_x τ₀(x)^ε}` with `τ₀ : K ≅ L`, `ε = ±1`, `u_x ∈ sat H'`, and `τ₀⁻¹(sat H') = sat H`.
@@ -120,7 +121,8 @@ elements of `K` algebraically independent over `k`, two of `L` algebraically ind
 `l`, and that `Lˣ/lˣ` is not `ℓ`-divisible for any prime `ℓ ≠ p`. Perfection of the constant
 fields is equivalent to (P) in this full-constants case.
 
-*Proof.* `Φ = ratAlgEquiv φ`; G2 gives `τ`, `r` with `[ψx] = r[τx]` in `VOf H'^i`, `ψx` a
+*Proof.* Let `Φ = ratAlgEquiv φ`. As in G2 the two fields have the same exponential
+characteristic, denoted by `p`. G2 gives `τ`, `r` with `[ψx] = r[τx]` in `VOf H'^i`, `ψx` a
 representative of `φ₁[x]`. Then Steps 1-4 of Theorem Z2 (`notes/integral.md`) with `VOf ⊥` replaced
 by `VOf H'^i` and `A` the image of `(L^i)^×` (`GeneralIntegral.*`): `rA ⊆ A`, `r⁻¹A ⊆ A`; if `A` is
 `ℓ`-divisible then `L^×/sat H'` is (using `VOf H' ≅ VOf H'^i` and Bezout with `p^k`); so

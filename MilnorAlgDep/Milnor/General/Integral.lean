@@ -10,14 +10,15 @@ Integral form of the generalized Theorem D (`MilnorAlgDep.Milnor.General.Theorem
 integral Milnor rings `K^M_*(K/H) = MilnorKRel H` relative to a subgroup `H` of constants
 (Blueprint Theorem 11.14). See `notes/general-constants.md`, Theorem G3.
 
-Let `K`, `L`, `k`, `l`, `H ≤ kˣ`, `H' ≤ lˣ` be as in `theoremD_general`, `p` the exponential
-characteristic, and `φ : K^M_*(K/H) ≃ K^M_*(L/H')` a graded ring isomorphism. Assume
+Let `K`, `L`, `k`, `l`, `H ≤ kˣ`, `H' ≤ lˣ` be as in `theoremD_general`, and let
+`φ : K^M_*(K/H) ≃ K^M_*(L/H')` be a graded ring isomorphism. Assume
 
-* (ND) for every prime `ℓ ≠ p`, `Lˣ/sat(H')` is not `ℓ`-divisible, meaning there is a
-  `y : Lˣ` with `∀ z : Lˣ, [y] ≠ ℓ • [z]` in `VOf H'`;
-* (P) every element of `sat(H)` (resp. `sat(H')`) is a `p`-th power in `K` (resp. `L`). This is
-  empty in characteristic `0`; it holds for the groups of roots of unity, and for `H' ≤ lˣ` with
-  `l` perfect.
+* (ND) for every prime `ℓ` different from the characteristic of `L`, `Lˣ/sat(H')` is not
+  `ℓ`-divisible, meaning there is a `y : Lˣ` with `∀ z : Lˣ, [y] ≠ ℓ • [z]` in `VOf H'`;
+* (P) for each saturated subgroup, every element is a `p`-th power in the ambient field, where
+  `p` is the exponential characteristic of that field. On each side this is automatic in
+  characteristic zero, for the group of roots of unity, or when the relatively algebraically
+  closed constant field is perfect.
 
 Then there are a field isomorphism `τ₀ : K ≃ L` with `τ₀⁻¹(sat H') = sat H` and a sign `ε` such
 that `φ {x} = {u_x · τ₀(x) ^ ε}` with `u_x ∈ sat(H')` (`integralTheorem_general`); if `H'` is
@@ -34,7 +35,8 @@ The rationalization of `φ` is a graded isomorphism `MilnorKQ H ≅ MilnorKQ H'`
 gives `τ : K^i ≅ L^i` and `r` with `[ψ x] = r [τ x]` in `VOf (sat H'^i)`, where `ψ x ∈ Lˣ` is a
 representative of `φ₁ [x]`. Then the steps of Theorem Z2 (`MilnorAlgDep.Milnor.Integral.Sharp`)
 with `VOf ⊥` replaced by `VOf (sat H'^i)` (`GeneralIntegral.RelSub` and its lemmas): `r A ⊆ A`
-and `r⁻¹ A ⊆ A` for the image `A` of `(L^i)ˣ`; (ND) forces `r = ±p^m`; after a Frobenius twist,
+and `r⁻¹ A ⊆ A` for the image `A` of `(L^i)ˣ`. With `p` the common exponential characteristic,
+(ND) forces `r = ±p^m`; after a Frobenius twist,
 `[ψ x] = ε [τ x]`. The last step, that `τ` maps `K` onto `L`, needs that the elements of `L^i`
 with a power in `H'` lie in `L` (for `H' = μ(L)` these are the roots of unity of `L^i`); this is
 what (P) gives (`exists_units_map_eq_of_mem_satImage`).
@@ -438,12 +440,14 @@ generalized Theorem D, `theoremD_general`; generalizes `MilnorKRel.integralTheor
 
 Let `K`, `L` be fields, `k ⊆ K` and `l ⊆ L` relatively algebraically closed subfields such that
 `K` (resp. `L`) contains two elements algebraically independent over `k` (resp. `l`), and let
-`H ≤ kˣ`, `H' ≤ lˣ` be subgroups. Let `p` be the exponential characteristic. Assume
+`H ≤ kˣ`, `H' ≤ lˣ` be subgroups. Assume
 
-* (ND) for every prime `ℓ ≠ p`, `Lˣ/sat(H')` is not `ℓ`-divisible, meaning there is a
-  `y : Lˣ` with `∀ z : Lˣ, [y] ≠ ℓ • [z]` in `VOf H' = (Lˣ/H') ⊗ ℚ`;
-* (P) every element of `Kˣ` (resp. `Lˣ`) with a positive power in `H` (resp. `H'`) is a `p`-th
-  power in `K` (resp. `L`); this is empty in characteristic `0`.
+* (ND) for every prime `ℓ` different from the characteristic of `L`, `Lˣ/sat(H')` is not
+  `ℓ`-divisible, meaning there is a `y : Lˣ` with `∀ z : Lˣ, [y] ≠ ℓ • [z]` in
+  `VOf H' = (Lˣ/H') ⊗ ℚ`;
+* (P) every element of `Kˣ` (resp. `Lˣ`) with a positive power in `H` (resp. `H'`) has a root
+  in its respective field of degree the exponential characteristic of that field. This is
+  automatic in characteristic zero.
 
 Then for every graded ring isomorphism `φ : K^M_*(K/H) ≃ K^M_*(L/H')` of integral Milnor rings
 there are a field isomorphism `τ₀ : K ≃ L` with `τ₀⁻¹(sat H') = sat H` and a sign `ε = ±1` such

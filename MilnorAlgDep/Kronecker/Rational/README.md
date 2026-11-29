@@ -33,7 +33,7 @@ The existence form is `MilnorKQ.exists_eq_degScale_comp_map_functionField'`.
 The corollary `MilnorKQ.nonempty_algEquiv_functionField_iff'` says the rational Milnor rings
 are isomorphic as graded `ℚ`-algebras exactly when the fields are isomorphic.
 `MilnorKQ.existsUnique_eq_degScale_comp_map_functionField_of_numberField` specializes the
-the theorem to function fields of curves over number fields.
+theorem to function fields of curves over number fields.
 
 ### Modules for the curve proof
 
@@ -118,7 +118,7 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
 | `Constants.lean` | `InConstQ`, `InConstQ.one_sub`, `InConstQ.of_isAlgebraic`, `constSubfieldQ`, `map_mem_constSubmodule_iff` (Prop. 9.14 (d)); for `ℚ`-linear isomorphisms `map_mem_constSubmodule_iff_of_bijective`, `map_mem_constSubmodule_iff_mem_of_bijective` (`ψ (C_K) = C_L`) | Lemma 9.13, Proposition 9.14 |
 | `Local.lean` | `exists_ordQ_map_eq_mul` (point under a point, `r ∈ ℚ ∖ 0`, `u_P ∘ ψ` kills `1 + 𝔪_Q`), `RatLocalCorrespondence`, `exists_ratLocalCorrespondence` (bijection of points), `RatLocalCorrespondence.finsum_deg_mul_r_mul_ord` (weight identity `∑ deg P · r_P · ord_{π P} x = 0`) | Lemma 9.17, Proposition 9.19 |
 | `Points.lean` | evaluation `CurveData.unitQ_ratCls_eq_of_v_sub_lt_one`, `RatLocalCorrespondence.unitQ_map_ratCls_eq`; `RatLocalCorrespondence.symm` (correspondence of `ψ⁻¹`); `CurveData.HasConstResidues`, `HasConstPowResidues`, `RatLocalCorrespondence.hasConstPowResidues_π` (step 4 of the notes, generic half) | |
-| `FunctionField.lean` | `functionFieldCurveData_allPlaces` (`AllPlaces` for function fields of one variable) | (C2) |
+| `FunctionField.lean` | `functionFieldCurveData_allPlaces` (`AllPlaces` for function fields of one variable) | Strengthens (C2) |
 | `Coordinate.lean` | `CurveData.exists_zero_sub_of_simple_pole` (a function with one simple pole at a point of degree one takes every constant value exactly once, simply, at a point of degree one) | |
 | `Milnor.lean` | `CurveData.ratTameForm`, `CurveData.tameSymbolQ` (rational tame symbol `𝒦_*(L) → VOf (1 + 𝔪_P)`), `MilnorKQ.isRatTameCompatible_degOne` | Lemma 9.6 (b) |
 

@@ -16,7 +16,7 @@ summarized in A. Topaz, *Commuting-liftable subgroups of Galois groups II*, arXi
 Theorem 4. No coefficients occur.
 
 Subgroups of `Kˣ` are handled as subsets of `K` (`IsMulSubgroup`). A *rigid pair*
-(`RigidPair T H`) consists of subgroups `T ⊆ H` of `Kˣ` with `-1 ∈ T` such that every `x ∉ H` is
+(`RigidPair T H`) consists of subgroups `T ⊆ H` of `Kˣ` with `-1 ∈ T` such that each `x ∈ Kˣ ∖ H` is
 `T`-rigid: `1 + x ∈ T` or `1 + x⁻¹ ∈ T`. Put (AEJ §2)
 
 * `𝒪⁻ = {x ∉ H | 1 + x ∈ T}` (`Om T H`),

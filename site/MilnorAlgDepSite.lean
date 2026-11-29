@@ -48,10 +48,10 @@ the source to have positive absolute transcendence degree.
 isomorphism of absolute rational Milnor rings when both fields have absolute transcendence
 degree at least two.
 
-{ref "sec:curves"}[Chapter 9] is new, and independent of Theorems A–D: for function fields of
-curves over fields algebraic over $`\QQ` (fields of transcendence degree one over $`\QQ`, which
-Theorem D does not cover), every isomorphism of graded rings between the integral Milnor rings
-$`\KM_*` comes from a unique isomorphism of fields, up to the sign $`(-1)^n` in degree $`n`
+{ref "sec:curves"}[Chapter 9] gives integral reconstruction independently of Theorems A–D.
+For function fields $`F/k` and $`F'/k'` of one variable in characteristic zero with $`k`
+algebraic over $`\QQ`, every graded isomorphism between their integral Milnor rings $`\KM_*`
+comes from a unique field isomorphism, up to the sign $`(-1)^n` in degree $`n`
 ({cref "thm:curves"}[]).
 {ref "sec:rationalcurves"}[Chapter 10] treats rational coefficients when both bases are
 algebraic over $`\QQ`, with a unique rational scale and field isomorphism.

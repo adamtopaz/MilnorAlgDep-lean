@@ -37,7 +37,7 @@ All statements are in the namespace `MilnorAlgDep`:
 | Blueprint | Lean | File |
 |-----------|------|------|
 | Theorem A, `L` perfect | `theoremA_perfect` | `MilnorAlgDep/TheoremA.lean` |
-| Theorem A, any `L` | `theoremA` | `MilnorAlgDep/TheoremA.lean` |
+| Theorem A, perfect-closure form under (A1)–(A4) | `theoremA` | `MilnorAlgDep/TheoremA.lean` |
 | Theorem A, uniqueness (Lemma 6.13) | `theoremA_perfect_unique`, `theoremA_unique` | `MilnorAlgDep/TheoremA.lean` |
 | Converse of Theorem A | `theoremA_converse`, `theoremA_converse_perfectClosure` | `MilnorAlgDep/Converse.lean` |
 | Hypotheses of Theorem A are satisfiable | `theoremA_perfect_hypotheses`, `theoremA_perfect_hypotheses_ratFunc` (`ℚ(X₀, X₁)`), `theoremA_hypotheses`, `theoremA_hypotheses_ratFunc_charP` (`𝔽_p(X₀, X₁)`) | `MilnorAlgDep/Converse.lean` |
@@ -66,9 +66,10 @@ written calculation. [Calculation](notes/relative-curves.md)
 
 Section 11.1 describes versions of Topaz's Theorem 3.1 and Proposition 3.7, rigid elements,
 and tame pairs in `MilnorAlgDep/AlternatingPairs/`. The valuation-or-derivation dichotomy
-is the new result and applies to a coefficient field with `2 ≠ 0`. An alternating map either has
-rank at most one on the units of a compatible valuation ring or comes from a unique `ValDer`
-of residual rank at least two. Compatibility means that the map kills the principal units.
+is the new result and applies to a coefficient field `E` with `2 ≠ 0`. An alternating group
+homomorphism from `Kˣ` to an `E`-vector space either has rank at most one on the units of a
+compatible valuation ring or comes from a unique `ValDer` of residual rank at least two.
+Compatibility means that the map kills the principal units.
 See `AlternatingPairs.valuation_or_derivation` and
 `AlternatingPairs.existsUnique_valDer_of_isAlternating`. [Proof](notes/valuation-derivation.md)
 
@@ -76,9 +77,11 @@ See `AlternatingPairs.valuation_or_derivation` and
 
 Theorems B and C divide out all constants and the trivial subgroup, respectively.
 Section 11.3 treats Milnor rings modulo any subgroup of relatively algebraically closed
-constants. The homomorphism theorem assumes a proper source constant field and two
-independent projected target classes. The isomorphism theorems assume transcendence degree
-at least two over the constants on each side. [Proofs](notes/general-constants.md)
+constants. The homomorphism theorem takes a graded rational Milnor map injective in
+degree one, with a proper source constant field, a perfect target and two independent
+projected target classes. Positive characteristic of the target implies positive
+characteristic of the source. The isomorphism theorems assume transcendence degree at
+least two over the constants on each side. [Proofs](notes/general-constants.md)
 
 | Statement | Lean | File |
 |-----------|------|------|
@@ -134,7 +137,8 @@ The hypothesis on `k` can be removed: for function fields of one variable `F / k
 (`MilnorK.exists_eq_mapEquiv_functionField_of_charZero`, `existsUnique_…`,
 `MilnorK.nonempty_ringEquiv_functionField_iff_of_charZero`). If both bases are transcendental
 over `ℚ`, the sharp integral form of Theorem D gives
-`φ{x} = {ζ(x) τ₀(x)^ε}` with a torsion-valued twist `ζ`, and two places of `F / k` force `ζ = 1`
+`φ{x} = {ζ(x) τ₀(x)^ε}` with a torsion-valued twist `ζ`. Two distinct places of `F / k`, whose
+principal units contain no nontrivial roots of unity, force `ζ = 1`
 (`MilnorK.eq_id_of_valuationSubring_ne`, `MilnorK.exists_eq_mapEquiv_of_valuationSubring_ne`,
 `MilnorAlgDep/Milnor/Integral/NoTwist.lean`). This argument works in every characteristic, so the
 theorem also holds in characteristic `p` when neither `k` nor `k'` is algebraic over `𝔽_p`
@@ -150,8 +154,10 @@ Also formalized, and **not** used by the Section 9 theorem (Theorem 9.3) above:
   elements algebraically independent over its prime field
   (`StepBData.exists_algebraicIndependent`).
 - `Kronecker/Tate.lean`: Tate's theorem `ℚ ⊗ K₂(ℚ) = 0` (`MilnorKQ.symbol_rat_eq_zero`).
-- `Kronecker/Lang/`: Lang's theorem on torsion points of curves in `𝔾_m²`
-  (`Lang.lang_torsion_points`).
+- `Kronecker/Lang/`: Lang's theorem on torsion points of curves in `𝔾_m²`. For an irreducible
+  curve over an algebraically closed field of characteristic zero with infinitely many torsion
+  points, its torus points satisfy `x^a y^b = ε` for integers `(a,b) ≠ (0,0)` and a root of
+  unity `ε` (`Lang.lang_torsion_points`).
 - `Kronecker/Rigidity.lean`: for a characteristic-zero field `F` and a field `F'` embeddable
   in `ℂ`, a map `σ : F → F'` with `σ(1) = 1` is a ring homomorphism if, for all `x,y`,
   `σ(xy) = ζ σ(x)σ(y)` and `σ(x) − σ(y) = η σ(x − y)` for roots of unity `ζ,η` in `F'`
@@ -168,12 +174,14 @@ Also formalized, and **not** used by the Section 9 theorem (Theorem 9.3) above:
   `ℚ ⊗ K^M_*(L/H) ≅ MilnorKQ H`), a lattice lemma, and two reconstruction theorems without twist
   (Section 11.3). Every graded ring isomorphism `K^M_*(K/kˣ) ≅ K^M_*(L/lˣ)` (characteristic
   `0`, `k`, `l` relatively algebraically closed, two elements of `L` independent over `l`,
-  `Lˣ/lˣ` not `ℓ`-divisible) is
+  `Lˣ/lˣ` non-`ℓ`-divisible for every prime `ℓ`) is
   `τ_*` or `(-1)^deg ∘ τ_*` for a unique field isomorphism `τ` with `τ(k) = l`
   (`MilnorKRel.integralTheoremB`); every graded ring isomorphism `K^M_*(K/μ(K)) ≅ K^M_*(L/μ(L))`
-  (hypotheses of the sharp form above, any characteristic) is `τ_*` or `(-1)^deg ∘ τ_*` for a
-  unique `τ` (`MilnorKRel.integralTheoremD`). See `notes/integral.md`, Section 4. In characteristic
-  `p`, `MilnorKRel.integralTheoremB_of_perfect` assumes perfect relatively algebraically closed
+  is `τ_*` or `(-1)^deg ∘ τ_*` for a unique `τ` (`MilnorKRel.integralTheoremD`) if each field
+  contains two elements algebraically independent over its prime field and `Lˣ/μ(L)` is
+  non-`ℓ`-divisible for every prime `ℓ` other than the characteristic of `L`.
+  See `notes/integral.md`, Section 4. In characteristic `p`,
+  `MilnorKRel.integralTheoremB_of_perfect` assumes perfect relatively algebraically closed
   subfields `k ⊆ K` and `l ⊆ L`, with two elements of `K` algebraically independent over `k` and
   two of `L` over `l`. It requires `Lˣ/lˣ` to be non-`ℓ`-divisible for every prime `ℓ ≠ p`.
   Under these hypotheses every graded ring isomorphism `K^M_*(K/kˣ) ≅ K^M_*(L/lˣ)` is
@@ -187,9 +195,9 @@ every graded `ℚ`-algebra isomorphism of their absolute rational Milnor rings i
 `r^deg ∘ τ_*` for a unique field isomorphism `τ` and a nonzero `r ∈ ℚ`. The theorem
 holds for curves of every genus as `MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`
 in `MilnorAlgDep/Kronecker/Rational/CurveTheorem.lean`. The theorem for `K = k(t)` and
-`L = l(t)`, `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, permits an arbitrary
-characteristic-zero target base. After passing to full constants, the general curve proof
-applies Theorem A from the ultrapower of `k` to the ultrapower of `D = ℚ̄`. Its target
+`L = l(t)`, `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, requires `k` algebraic over `ℚ`
+and permits any characteristic-zero target base `l`. After passing to full constants, the general
+curve proof applies Theorem A from the ultrapower of `k` to the ultrapower of `D = ℚ̄`. Its target
 constants are the relative algebraic closure of `D(M)`, where `M` consists of germs of
 sequences of roots of unity. Section 10 also describes the polynomial-pair lemma.
 [Proof and declarations](notes/rational-curves.md)

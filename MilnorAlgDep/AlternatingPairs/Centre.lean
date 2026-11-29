@@ -9,10 +9,10 @@ import Mathlib.Tactic.Ring
 # The centre of a subspace (Proposition 3.7)
 
 Blueprint Proposition 11.5 is a version of Proposition 3.7 of A. Topaz,
-*Algebraic dependence and Milnor K-theory*, arXiv:2211.14665. If `D ⊆ Hom(Kˣ, Λ)` has centre
-`Z(D) = {f ∈ D | f is alternating with every g ∈ D}` is not all of `D`, there is a valuation `v`
-with `D ⊆ D_v` and `Z(D) ⊆ I_v` (`proposition_3_7`). Coefficients: any field `Λ` with `2 ≠ 0`
-satisfying the Key Claim (`proposition_3_7_rat` for `Λ = ℚ`).
+*Algebraic dependence and Milnor K-theory*, arXiv:2211.14665. If the centre
+`Z(D) = {f ∈ D | f is alternating with every g ∈ D}` of `D ⊆ Hom(Kˣ, Λ)` is proper in `D`,
+there is a valuation `v` with `D ⊆ D_v` and `Z(D) ⊆ I_v` (`proposition_3_7`). The coefficient
+field `Λ` must satisfy `2 ≠ 0` and the Key Claim (`proposition_3_7_rat` for `Λ = ℚ`).
 
 ## Proof
 
@@ -30,14 +30,14 @@ is a multiple of `f` (`mul_eq_mul_of_mem_unitGroup`).
 
 * If `R₁, R₂` are incomparable, `u ∈ (1 + 𝔪₁)(1 + 𝔪₂)` (`exists_mul_of_not_le`, a weak form of the
   approximation theorem), so `f u = 0`: contradiction.
-* If `R₁ ≤ R₂` (or `R₂ ≤ R₁`), all of `g, h` kill `1 + 𝔪₁` and are multiples of `f` on `R₁ˣ`, so
-  `g, h` are alternating by the converse of Theorem 3.1 (Lemma 3.2): contradiction.
+* If the rings are comparable, check the smaller one. Both `g` and `h` are multiples of `f` on its
+  units and kill its principal units, so they are alternating by `isAlternatingPair_of_le`.
 
 ## Main results
 
 * `MilnorAlgDep.AlternatingPairs.centre`: `Z_K(D)`.
-* `MilnorAlgDep.AlternatingPairs.exists_mul_of_not_le`: weak approximation for two incomparable
-  valuation rings.
+* `MilnorAlgDep.AlternatingPairs.exists_mul_of_not_le`: for two incomparable valuation rings,
+  a common unit is a product of one principal unit from each ring.
 * `MilnorAlgDep.AlternatingPairs.proposition_3_7`, `proposition_3_7_rat`.
 -/
 

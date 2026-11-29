@@ -84,8 +84,8 @@ The `AlternatingPairs` README explains the construction.
 
 For the $`2`-saturated case the ring is
 $`O^-\cup O^+`, where $`O^-=\{x\notin H:1+x\in T\}` and $`O^+=\{x\in H:xO^-\subset O^-\}`.
-The general case first adjoins a square root of an element of $`H` to make this construction
-work, enlarging $`H` by at most one coset.
+In the general case, choose $`t` in $`K^\times` with $`t^2\in H` so that the construction
+applies after enlarging $`H` to $`H\cup tH`.
 
 A pair of homomorphisms $`f,g\colon K^\times\to E` is _alternating_ if
 $`f(x)g(1-x)=f(1-x)g(x)` for $`x\ne0,1`. The _Key Claim_ for $`(K,E)` says that

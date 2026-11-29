@@ -52,10 +52,10 @@ fields of one variable, of arbitrary genus, with or without a place of degree on
 constant field `k` of the source is assumed algebraic over `ℚ`; `k'` is an arbitrary field of
 characteristic `0` (a posteriori `F' ≅ F`).
 
-**Not covered:**
+**Scope of the proof of Theorem 9.3**
 
-* rational coefficients (`ℚ ⊗ K^M_*`): the proof uses that the degree-one part of `φ` is a group
-  isomorphism `Fˣ ≃* F'ˣ`;
+* The integral proof uses that the degree-one part of `φ` is a group isomorphism `Fˣ ≃* F'ˣ`.
+  Blueprint Theorem 10.1 treats rational coefficients when both bases are algebraic over `ℚ`.
 * homomorphisms that are not isomorphisms: the proof uses the inverse of the degree-one part;
 * fields that are not function fields of one variable, in particular fields that are not finitely
   generated over their constants (for instance the algebraic closure of `ℚ(t)`);

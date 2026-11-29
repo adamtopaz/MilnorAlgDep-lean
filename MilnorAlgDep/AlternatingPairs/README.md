@@ -157,8 +157,8 @@ plus `exists_valuationSubring_of_isAlternating_rat` and
 `IsAlternatingPair.exists_valuationSubring_rat`.
 
 **Every prime field, including `𝔽₂`** (`CharTwo.lean`; Lean 3 `main_theorem_mul`,
-`main_theorem_mul_char_two`): over `𝔽₂` the pair `(ker Ψ, ker Ψ)` is rigid and the general AEJ
-theorem applies; no Key Claim is needed.
+`main_theorem_mul_char_two`): for an alternating homomorphism `Ψ` with coefficients in `𝔽₂`
+and `Ψ(-1) = 0`, the pair `(ker Ψ, ker Ψ)` is rigid. The general AEJ theorem applies directly.
 
 ```lean
 theorem exists_valuationSubring_of_isAlternating_of_isPrimeField [IsPrimeField Λ]
@@ -447,28 +447,31 @@ on the residue field: additivity of `δ = τ • Δ` on `R` follows directly fro
   (`keyClaim_iff_forall_not_residualRankTwo`).
 * For `2 ≠ 0`, the hypothesis `KeyClaim K Λ` is *equivalent* to the map form for `Λ²`-valued maps
   (`⟸`: a non-rigid element is a unit of any valuation ring `R` with `Ψ(1 + 𝔪_R) = 0`, so two of
-  them have images on the line `Ψ(Rˣ)`; `⟹`: `exists_valuationSubring_of_isAlternating`). So the
-  coefficient-free content of the proof is layer (A), layer (B), and the reduction from `V` to
-  `Λ²` (`KeyClaim.not_linearIndependent`); everything that depends on `Λ` is in the Key Claim.
+  them have images on the line `Ψ(Rˣ)`; `⟹`: `exists_valuationSubring_of_isAlternating`).
+  Once `2 ≠ 0` in `Λ` is assumed, the Key Claim is the remaining coefficient-field hypothesis.
 * `2 ≠ 0` in `Λ`: used for `Ψ(-1) = 0` and for 2-saturation of `H` (main theorem, Theorem 3.1
   for subspaces, Prop. 3.7, Stage 4). For `Λ = 𝔽_2` the map form and the pair form are proved in
   `CharTwo.lean` (with the hypothesis `Ψ(-1) = 0`, which is not automatic there), via the general
-  AEJ theorem with the pair `(T, T)`. For a non-prime field of characteristic 2 nothing is proved.
-  Theorem 3.1 for subspaces and Proposition 3.7 over `𝔽_2` are not done (Prop. 3.7 uses
+  AEJ theorem with the pair `(T, T)`. The map and pair theorems for non-prime coefficient fields
+  of characteristic 2 remain open here. Theorem 3.1 for subspaces and Proposition 3.7 over
+  `𝔽_2` are not done (Prop. 3.7 uses
   2-saturation of `Z(D)^⊥`).
-* `ℤ/ℓ` with `ℓ` odd is covered (`ZMod ℓ` is a prime field). `ℤ/ℓⁿ`, `ℤ_ℓ`: not covered.
+* For an odd prime `ℓ`, `ℤ/ℓ` is covered as a prime field (`ZMod ℓ`).
+  The rings `ℤ/ℓⁿ` for `n > 1` and `ℤ_ℓ` are outside these coefficient-field results.
 * Torsion-free abelian groups `A`: a homomorphism `Kˣ → A` with `ℤ`-dependent values at
   `x, 1 - x` is the case `V = ℚ ⊗ A`, `Λ = ℚ` of the map form (not stated separately).
-* A general coefficient field `Λ`: the Key Claim, and the map form, are **false**. Example
-  (formalized: `not_keyClaim_fractionRing_mvPolynomial`, `not_keyClaim_of_algebraicIndependent`):
+* With unrestricted coefficient field `Λ`, the Key Claim can fail, and so can the rank-one
+  conclusion of the map form without that hypothesis. The following example gives a formalized
+  failure of the Key Claim (`not_keyClaim_fractionRing_mvPolynomial`,
+  `not_keyClaim_of_algebraicIndependent`):
   `K = Λ = ℚ(s, t)`, `ψ x = (∂ₛ x / x, ∂ₜ x / x)`. Then
   `ψ(-1) = 0`; `ψ` is alternating (`x + y = 1` gives `∂y = -∂x`, so `ψ y = -(x / y) ψ x`); `s`
   and `t` are non-rigid, with `ψ s = (1/s, 0)` and `ψ t = (0, 1/t)` independent; and the
   conclusion of the map form fails for this `ψ`: `R = K` is excluded because `ψ(Kˣ)` is not on a
   line, and a valuation ring `R ≠ K` with `ψ(1 + 𝔪_R) = 0` would force `𝔪_R ⊆ ℚ` (the common
   constants of `∂ₛ, ∂ₜ`), which is impossible since `𝔪_R ≠ 0` is an ideal of `R` and `s` or
-  `s⁻¹` lies in `R`. The proof of the Key Claim uses that `A = ψ(1+u)/ψ(u)` is a ratio of
-  integers. For arbitrary coefficient fields with `2 ≠ 0` the correct statement is the
+  `s⁻¹` lies in `R`. The prime-field proof of the Key Claim uses that `A = ψ(1+u)/ψ(u)`
+  is a ratio of integers. For arbitrary coefficient fields with `2 ≠ 0` the correct statement is the
   valuation-or-derivation theorem (`valuation_or_derivation`): this `ψ` is in case (II), the `dlog`
   of the derivation `(∂ₛ, ∂ₜ)` of the trivial valuation.
 

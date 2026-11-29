@@ -41,11 +41,14 @@ If `2 ≠ 0` in `E`, then `Δ(−1) = 0`, because `2Δ(−1) = Δ(1) = 0` (`map_
 
 **The multiplier.** For `x ∉ T` the vector `Δ(1 − x)` lies on the line `EΔ(x)`; write
 `Δ(1 − x) = μ(x)Δ(x)`, and put `μ(x) = 0` for `x ∈ T` (`AltData.μ`). The multiplier is recorded by
-the point `t(x) = [μ(x) : μ(x) − 1]` of the projective line `ℙ¹(E) = E ∪ {∞}`:
+the point `t(x) = [μ(x) : μ(x) − 1]` of the projective line `ℙ¹(E) = E ∪ {∞}`.
+For a unit `x ∉ T`:
 
-* `t(x) = 0` iff `μ(x) = 0` iff `1 − x ∈ T`;
-* `t(x) = ∞` iff `μ(x) = 1` iff `Δ(1 − x) = Δ(x)`;
-* `t(x) ≠ 1` always; if `μ(x) ≠ 1`, `t(x) = μ(x)/(μ(x) − 1) ∈ E` (`AltData.t`).
+* `t(x) = 0` iff `μ(x) = 0` iff `1 − x ∈ T`.
+* `t(x) = ∞` iff `μ(x) = 1` iff `Δ(1 − x) = Δ(x)`.
+
+For every `x`, `t(x) ≠ 1`. If `μ(x) ≠ 1`, then `t(x) = μ(x)/(μ(x) − 1) ∈ E`
+(`AltData.t`).
 
 `N = {x ∉ T : t(x) ∈ E^×} = {x : Δ(x) ≠ 0, Δ(1 − x) ≠ 0, Δ(1 − x) ≠ Δ(x)}` (`AltData.N`,
 `AltData.N_iff`).
@@ -411,8 +414,9 @@ with `dlog(−1) = 0` (§2), and its two units with independent images are non-r
 *Lean:* `keyClaim_iff_forall_not_residualRankTwo`.
 
 **Coefficients algebraic over the prime field.** If `2 ≠ 0` in `Λ` and `Λ` is algebraic over its
-prime field (`ℚ`, `𝔽_ℓ` with `ℓ` odd, number fields, `ℚ̄`, `𝔽̄_ℓ`, …), then `KeyClaim K Λ` holds,
-and hence the generalized map form and Blueprint Theorem 11.4 apply with coefficients `Λ`.
+prime field, then `KeyClaim K Λ` holds and the generalized map form and Blueprint Theorem 11.4
+apply with coefficients `Λ`. Examples include number fields, `ℚ̄`, and `𝔽_ℓ` and `𝔽̄_ℓ` for odd
+primes `ℓ`.
 *Proof.* Let `(O, τ, dlog, δ)` be a logarithmic derivation with values in a `Λ`-vector space and
 `x ∈ O`. If `τ(x)` is a simple root of `f ∈ ℤ[X]`, then `f(x) ∈ 𝔪` (as `τ(f(x)) = f(τ(x)) = 0`),
 so `0 = δ(f(x)) = f′(τ(x))δ(x)` (Leibniz rule and additivity), and `δ(x) = 0`. Every `a ∈ Λ`

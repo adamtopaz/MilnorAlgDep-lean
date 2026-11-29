@@ -33,12 +33,14 @@ route):
 
 * (P3) `exists_N_notMem_span`: some `z ∈ N` avoids three given lines (the four lines
   `E Δ z₁, E Δ z₂, E (Δ z₁ ± Δ z₂)` are distinct because `2 ≠ 0`).
-* (∗) `μ_cross`: `t (x z) = τ x · t z` for `z ∈ N` with `Δ z ∉ E Δ x`.
-* (L3′) `P_eq_Q`: `τ c = 1` if `Δ c = 0 ≠ Δ (1 - c)`.
-* (M1) `cross_mul`: `τ (x y) = τ x τ y` if `τ y ∈ Eˣ`; (M1′) `cross_inv`: `τ (1 / y) = 1 / τ y`.
-* `P_neg_one`: `τ (-1) = -1`; (B) `cross_add`: `t (a + b) = t a + t b` for transverse `a, b`,
-  not both with `t = ∞`.
-* (A) `cross_one_sub`: `τ (1 - x) = 1 - τ x`.
+* (∗) `μ_cross`: `t (x z) = τ x · t z` for `x ≠ 0` and `z ∈ N` with `Δ z ∉ E Δ x`.
+* (L3′) `P_eq_Q`: `τ c = 1` if `c ≠ 0` and `Δ c = 0 ≠ Δ (1 - c)`.
+* (M1) `cross_mul`: `τ (x y) = τ x τ y` if `x ≠ 0` and `τ y ∈ Eˣ`.
+* (M1′) `cross_inv`: `τ (1 / y) = 1 / τ y` for `y ≠ 0`.
+* `P_neg_one`: `τ (-1) = -1`.
+* (B) `cross_add`: the cross-multiplied addition law for transverse `a, b` with at least one of
+  `t a, t b` finite. If both are finite, `t_add` gives `t (a + b) = t a + t b` in `E`.
+* (A) `cross_one_sub`: `τ (1 - x) = 1 - τ x` for `x ≠ 0, 1`, by cross-multiplication.
 * (R1)–(R6): `R = {x | Q x ≠ 0}` is a valuation ring with maximal ideal `{x | P x = 0}`,
   `τ = P / Q` is a ring homomorphism, and `Δ (1 + 𝔪_R) = 0`.
 -/
@@ -1153,8 +1155,8 @@ def TransverseNonrigid (E : Type*) [Field E] [Module E Ω] (Δ : Additive Kˣ �
 /-- **The valuation-or-derivation theorem, case (II), ring part** (`notes/valuation-derivation.md`
 §4–§6 and Blueprint Theorem 11.2; extends abstract Step B, Blueprint Proposition 6.9
 (`StepBData.exists_ringHom`), by removing (H1) and (H3)): let `E` be a field with `2 ≠ 0` and
-`Δ : Kˣ → Ω` a homomorphism into an `E`-vector space such that `Δ x`, `Δ (1 - x)` are linearly
-dependent for all `x`, and suppose two
+`Δ : Kˣ → Ω` a group homomorphism into an `E`-vector space such that `Δ x`, `Δ (1 - x)` are
+linearly dependent for `x ≠ 0, 1`, and suppose two
 non-rigid elements have linearly independent images. Then there are a valuation ring `R` of `K` and
 a ring homomorphism `τ : R →+* E` whose kernel is the maximal ideal of `R`, such that `Δ` kills the
 principal units `1 + 𝔪_R`, the multiplier relation `(τ x - 1) • Δ (1 - x) = τ x • Δ x` holds for

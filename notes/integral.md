@@ -135,20 +135,19 @@ homomorphism, and applying `φ` to `{x, 1 - x} = 0` gives, for all `x ≠ 0, 1`,
 Bijectivity of `ψ` forces `x ↦ χ(x) x` to be a bijection of `μ(K)` (for instance `χ(-1) = 1`
 when `μ(K) = {±1}`).
 
-**Answer: `χ = 1` is not forced in general (counterexample 3.3), but it is forced when `K` has
-enough discrete valuations (3.1, 3.2), for instance when `K` is finitely generated over its prime
-field.** The positive part needs the *integral* tame symbol `K^M_2(K) → k(v)^×` (the
-project's `Milnor/Tame.lean` only has the rational one, which kills roots of unity, so it cannot
-see `χ`); it is formalized in the sharper form of Section 5, with the integral tame symbol
-`MilnorK.tameSymbol` of `Kronecker/Integral/Milnor.lean`. The counterexample is formalized in
-the following form (`MilnorK.exists_twisted_ringEquiv`, file `Milnor/Integral/Twist.lean`): if
+**Answer.** Two discrete valuations with distinct valuation rings and no nontrivial roots of
+unity in either principal unit group force `χ = 1`. This applies to function fields of one
+variable in any characteristic. The formal proof in Section 5 uses the integral tame symbol
+`MilnorK.tameSymbol` of `Kronecker/Integral/Milnor.lean`. Section 3.3 gives a written
+counterexample to unconditional vanishing. Lean constructs the twist under the following
+hypotheses (`MilnorK.exists_twisted_ringEquiv`, file `Milnor/Integral/Twist.lean`). If
 `2 ≠ 0` in `K`, `K` has an element transcendental over the prime field, `A` is a valuation ring
 of `K` such that `1 - x` is a square whenever `v(x) > 0`, and `χ : K^× → {±1}` is a nontrivial
 character trivial on `A^×`, then `x ↦ χ(x) x` extends to a graded ring automorphism of
-`K^M_*(K)` whose degree one part is not `x ↦ τ(x)^ε` for any `τ ∈ Aut(K)`, `ε = ±1`. Not
-formalized: that such fields exist together with the hypotheses of Theorem D (for instance
-`ℚ_p`, `p` odd, or `ℚ(s)((t))`; this needs Hensel's lemma and, for `ℚ_p`, a cardinality
-argument).
+`K^M_*(K)` whose degree one part is not `x ↦ τ(x)^ε` for any `τ ∈ Aut(K)`, `ε = ±1`.
+The verification that `ℚ_p` for odd `p` and `ℚ(s)((t))` satisfy both these hypotheses and
+those of sharp Theorem 11.7 is written. It uses Hensel's lemma and, for `ℚ_p`, a cardinality
+argument.
 
 This is slightly more general than 3.3 below: `χ` may be any character of the value group
 `K^×/A^×` with values `±1`; discreteness of the valuation is not needed, only that `χ` is trivial
@@ -187,11 +186,11 @@ trivial on `k`, hence on `k'`; so the residue map is injective on `k' ⊇ μ(K)`
 `v(y - 1) > 0`, i.e. `y ∈ U¹_v`. If `y ∈ k'^×`, pick `z ∈ K \ k'`: `y = (y z^{-1}) z` with both
 factors outside `k'`. ∎
 
-**Consequence (integral Theorem D for finitely generated fields).** If `K` and `L` are finitely
-generated over their prime fields, of transcendence degree `≥ 2`, every graded ring isomorphism
-`K^M_*(K) → K^M_*(L)` is `ε^deg ∘ (τ₀)_*` for a field isomorphism `τ₀ : K → L` and `ε = ±1`
-(both unique, by the uniqueness in Theorem A). Such fields satisfy (ND) (they have discrete
-valuations), so Z2 applies, and 3.2 kills the twist.
+**Written consequence (integral Theorem D for finitely generated fields).** If `K` and `L` are
+finitely generated over their prime fields, of transcendence degree `≥ 2`, every graded ring
+isomorphism `K^M_*(K) → K^M_*(L)` is `ε^deg ∘ (τ₀)_*` for a field isomorphism `τ₀ : K → L`
+and `ε = ±1` (both unique, by the uniqueness in Theorem A). Discrete valuations supply (ND),
+so Z2 applies, and Section 3.2 kills the twist.
 
 ### 3.3. Counterexample
 
@@ -215,18 +214,17 @@ Let `K` be a field with a discrete valuation `v` such that `1 + 𝔪_v ⊆ (K^×
   `ζ_x = ζ_{1+x} = 1`, i.e. `τ(x) = x`, contradicting `ψ(x) = ζ^{v(x)} x ≠ x`. If `ε = -1`, then
   `η_y = τ(y) y ∈ μ(K)` and the same computation gives `x² + (1 + η_x - η_{1+x}) x + η_x = 0`,
   so `x` would be algebraic over `F(μ(K))`.
-* Such `K` satisfies the hypotheses of Z2: it contains two algebraically independent elements
-  (for `ℚ_p` by cardinality; for `k((t))` with `k = ℚ(s)` take `s, t`) and (ND) holds by the
-  discrete valuation.
+* The examples `ℚ_p` for odd `p` and `ℚ(s)((t))` satisfy the hypotheses of Z2. They contain
+  two algebraically independent elements, by cardinality for `ℚ_p` and by taking `s, t` for
+  `ℚ(s)((t))`. The discrete valuation supplies (ND).
 
-So for Henselian discretely valued fields whose residue characteristic does not divide `n` (then
-Hensel's lemma gives `1 + 𝔪_v ⊆ (K^×)^n`; for instance `n = 2`, `ζ = -1` and residue
-characteristic `≠ 2`) the integral Milnor ring has strictly more graded automorphisms than
-`Aut(K) × {±1}`, which is invisible in `𝒦_*`. The restriction on the residue characteristic is
-needed: for `ℚ_2` the twist by `(-1)^v` is not Steinberg-compatible, since it sends
+In these two examples the construction gives a graded automorphism outside the image of
+`Aut(K) × {±1}` that becomes the identity in `𝒦_*`. For a Henselian valuation with residue
+characteristic prime to `n`, Hensel's lemma supplies the power condition
+`1 + 𝔪_v ⊆ (K^×)^n`. For `ℚ_2` the twist by `(-1)^v` is not Steinberg-compatible, since it sends
 `{2, -1} = {2, 1 - 2} = 0` to `{-2, -1}`, whose Hilbert symbol `(-2, -1)_2` is `-1`. The
-hypothesis of 3.1 that the valuations be discrete *and numerous* is essential: in 3.3, `χ` is
-trivial on `U¹_v` (as 3.1 says) but `K^×` is not generated by such groups.
+local vanishing in Section 3.1 gives `χ = 1` on `U¹_v` in the examples. The generation
+hypothesis of Section 3.2 is needed to infer global vanishing from this local statement.
 
 ## 4. Relative integral Milnor rings
 

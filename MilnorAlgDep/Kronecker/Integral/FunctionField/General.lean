@@ -39,8 +39,10 @@ graded ring isomorphism `K^M_*(F) ≃+* K^M_*(F')` is `τ_*` or `(-1)^deg ∘ τ
   `MilnorK.nonempty_ringEquiv_functionField_iff_of_charZero`: Theorem (F) (characteristic `0`,
   arbitrary constant fields).
 * `Kronecker.FunctionFieldCurve.eq_one_of_isOfFinOrder`: at a place of `F / k`, no root of unity
-  `η ≠ 1` is a principal unit; `Kronecker.FunctionFieldCurve.exists_algebraicIndependent_bot`: two
-  elements algebraically independent over the prime field.
+  `η ≠ 1` is a principal unit.
+* `Kronecker.FunctionFieldCurve.exists_algebraicIndependent_bot`: if `F / k` is a function
+  field of one variable and `k` contains an element transcendental over its prime field, then
+  `F` contains two elements algebraically independent over its prime field.
 -/
 
 @[expose] public section

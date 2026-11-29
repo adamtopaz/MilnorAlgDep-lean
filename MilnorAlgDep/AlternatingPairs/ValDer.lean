@@ -17,7 +17,8 @@ abstract Step B (Blueprint Proposition 6.9). This file formalizes §1, §2, §6 
 A *logarithmic derivation of a valuation* (`ValDer K E Ω`, `notes/valuation-derivation.md` §2,
 form (Log)) consists of a valuation ring `R` of `K`, a ring homomorphism `τ : R →+* E` whose
 kernel is the maximal ideal (a place of `K` with values in `E`), a homomorphism `dlog : Kˣ → Ω`,
-and an additive map `δ : R → Ω` with `δ x = τ x • dlog x`. Then `δ` is a derivation along `τ`
+and an additive map `δ : R → Ω` with `δ x = τ x • dlog x`, extending `dlog` by zero at zero.
+Then `δ` is a derivation along `τ`
 (`ValDer.δ_mul`), `dlog` kills the principal units (`ValDer.dlog_eq_zero_of_mem_principalUnitGroup`)
 and `δ` kills the maximal ideal (`ValDer.δ_eq_zero_of_mem_nonunits`), so `δ` is a derivation of the
 residue field along the embedding induced by `τ`; and `dlog (-1) = 0` (`ValDer.dlog_neg_one`).
@@ -33,9 +34,9 @@ first alternative of the theorem, which is stated without `ValDer`.
 
 * `ValDer.isAlternating`: the `dlog` of a `ValDer` is alternating
   (`notes/valuation-derivation.md` §8).
-* `exists_valDer_of_isAlternating`: **the valuation-or-derivation theorem, case (II)**: an
-  alternating `Δ` with two non-rigid elements with independent values is the `dlog` of a
-  `ValDer` of residual rank `≥ 2`.
+* `exists_valDer_of_isAlternating`: **the valuation-or-derivation theorem, case (II)**. If
+  `2 ≠ 0` in `E`, an alternating `Δ` with two non-rigid elements with independent values is
+  the `dlog` of a `ValDer` of residual rank `≥ 2`.
 * `valuation_or_derivation`: **the valuation-or-derivation theorem**: for `2 ≠ 0` in `E`, every
   alternating `Δ : Kˣ → Ω` either maps the units of a valuation ring whose principal units it
   kills into a line, or is the `dlog` of a `ValDer` of residual rank `≥ 2`; and
@@ -273,8 +274,8 @@ end ValDer
 /-! ### The main theorem -/
 
 /-- **Blueprint Theorem 11.2, case (II)** (`notes/valuation-derivation.md` §1 and §4–§6): let `E` be
-a field with `2 ≠ 0` and `Δ : Kˣ → Ω` a homomorphism into an `E`-vector space such that `Δ x`,
-`Δ (1 - x)` are linearly dependent for all `x`. If two non-rigid elements have linearly
+a field with `2 ≠ 0` and `Δ : Kˣ → Ω` a group homomorphism into an `E`-vector space such that
+`Δ x`, `Δ (1 - x)` are linearly dependent for `x ≠ 0, 1`. If two non-rigid elements have linearly
 independent images, then `Δ` is the logarithmic derivative of a logarithmic derivation of a
 valuation of residual rank `≥ 2`: there are a valuation ring `R` with `Δ (1 + 𝔪_R) = 0`, a place
 `τ : R →+* E` with kernel `𝔪_R`, and `δ x = τ x • Δ x` is additive (a derivation along `τ`). -/
@@ -330,8 +331,8 @@ theorem not_forall_isNonrigid_mem_span_and_transverseNonrigid (Δ : Additive Kˣ
 
 /-- **The valuation-or-derivation theorem** (Blueprint Theorem 11.2;
 `notes/valuation-derivation.md` §1): let `E` be a
-field with `2 ≠ 0` and `Δ : Kˣ → Ω` a homomorphism into an `E`-vector space such that `Δ x`,
-`Δ (1 - x)` are linearly dependent for all `x`. Then
+field with `2 ≠ 0` and `Δ : Kˣ → Ω` a group homomorphism into an `E`-vector space such that
+`Δ x`, `Δ (1 - x)` are linearly dependent for `x ≠ 0, 1`. Then
 
 * (I) either there is a valuation ring `R` of `K` such that `Δ` kills `1 + 𝔪_R` and maps `Rˣ`
   into a line (this happens iff the images of the non-rigid elements lie on a line,

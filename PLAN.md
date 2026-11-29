@@ -118,6 +118,7 @@ Function field theory comes from Tau Ceti.
   over `ℚ`: `MilnorK.exists_eq_mapEquiv_of_essFiniteType`
   (`Kronecker/Integral/FinitelyGenerated.lean`). When `k` and `k'` are not algebraic over `ℚ`
   the proof removes the twist of `MilnorK.integralTheoremD_sharp` with two discrete valuations
+  having distinct valuation rings and no nontrivial roots of unity in either principal unit group
   (`MilnorK.eq_id_of_valuationSubring_ne`, `MilnorK.exists_eq_mapEquiv_of_valuationSubring_ne`,
   `Milnor/Integral/NoTwist.lean`).
 - *Constants preserved* (Section 11.4, `Kronecker/Integral/FunctionField/MapConstants.lean`):
@@ -130,9 +131,10 @@ Function field theory comes from Tau Ceti.
   every graded `ℚ`-algebra isomorphism of their absolute rational Milnor rings is
   `r^deg ∘ τ_*` for a unique field isomorphism `τ` and nonzero rational scale `r`
   (`MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`). The theorem for `K = k(t)` and
-  `L = l(t)`, `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, permits any characteristic-zero
-  target base. After passing to full constants, the proof applies Theorem A from the
-  ultrapower of `k` to that of `D = ℚ̄`. The target constants are the relative algebraic
+  `L = l(t)`, `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, requires `k` algebraic over `ℚ`
+  and permits any characteristic-zero target base `l`. After passing to full constants,
+  the proof applies Theorem A from the ultrapower of `k` to that of `D = ℚ̄`. The target
+  constants are the relative algebraic
   closure of `D(M)`, where `M` consists of germs of sequences of roots of unity.
   The polynomial-pair lemma uses Theorem A on ultrapowers (`Kronecker/PolynomialPair.lean`).
   [Proof and Lean declarations](notes/rational-curves.md)
@@ -155,8 +157,10 @@ Function field theory comes from Tau Ceti.
 derivation: differentials cannot see the arithmetic direction), `Kronecker/Tate.lean`
 (`ℚ ⊗ K₂(ℚ) = 0`), `Kronecker/Lang/` (torsion points on curves in `𝔾_m²`),
 `Kronecker/Rigidity.lean`, `Kronecker/Kaplansky.lean` (inputs to rational reconstruction),
-`Milnor/Integral/` (integral form of Theorem D, its sharp form, and the twisted
-automorphisms `MilnorK.exists_twisted_ringEquiv`).
+`Milnor/Integral/` (integral form of Theorem D and its sharp form).
+Under the hypotheses of Proposition 11.8, `MilnorK.exists_twisted_ringEquiv` constructs a
+nontrivial twist. Section 3.3 of `notes/integral.md` gives the written verification for `ℚ_p`
+with `p` odd, which also satisfies the hypotheses of sharp Theorem 11.7.
 
 **Open in the arithmetic curve programme.** Homomorphisms that are not isomorphisms, fields
 not finitely generated over their constants, and characteristic `p` when a constant field

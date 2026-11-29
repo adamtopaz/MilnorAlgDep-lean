@@ -13,12 +13,13 @@ The subspace form in Blueprint Theorem 11.4 extends Topaz's rational-coefficient
 (*Algebraic dependence and Milnor K-theory*, arXiv:2211.14665). For a subspace `D` of
 `𝒢_K = Hom(Kˣ, Λ)`, all pairs in `D` are alternating iff
 there are a valuation `v` and a subspace `I ⊆ D` of codimension `≤ 1` with `D ⊆ D_v` and
-`I ⊆ I_v` (`theorem_3_1`). Here `Λ` is any field with `2 ≠ 0` satisfying the Key Claim (a prime
-field, for instance; the paper has `Λ = ℚ`, `theorem_3_1_rat`).
+`I ⊆ I_v` (`theorem_3_1`). Here `Λ` is any field with `2 ≠ 0` satisfying the Key Claim, for
+example a prime field of characteristic different from two. The paper takes `Λ = ℚ`
+(`theorem_3_1_rat`).
 
 The paper assumes `D` closed in the weak topology. The proof below needs no topology: it applies
 the map form (`exists_valuationSubring_of_isAlternating`) to `Ψ x = (f ↦ f x) : Kˣ → (D → Λ)`,
-and `I` is `D ∩ {f | f x₀ = 0}` for a unit `x₀`. In particular `I` is closed whenever `D` is
+and takes `I = D ∩ {f | f x₀ = 0}` for a unit `x₀`. This `I` is closed whenever `D` is
 (`theorem_3_1_closed`, for the weak topology `weakTopology` of pointwise convergence with `Λ`
 discrete, as in the Lean 3 file `src/main_theorem.lean`).
 

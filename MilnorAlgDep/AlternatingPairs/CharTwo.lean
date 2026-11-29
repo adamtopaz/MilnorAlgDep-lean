@@ -16,12 +16,12 @@ coefficients of characteristic 2 (Lean 3 `main_theorem_mul_setup.mk_rigid_pair_c
 the generalized map and pair forms over every prime field (Lean 3 `main_theorem_mul` and
 `main_alternating_theorem_of_prime_field`). Topaz's published Theorem 3.1 is over `ℚ`.
 
-Over a prime field with `2 = 0` (that is, `𝔽₂`), the coefficients of a linear dependence are `0`
-or `1`, so every `x ∉ T = ker Ψ` is `T`-rigid: `(T, T)` is a rigid pair. `T` need not be
-2-saturated, and the general theorem of Arason–Elman–Jacob
+Let `Ψ` be alternating with `Ψ(-1) = 0` over the prime coefficient field `𝔽₂`. The coefficients
+of a linear dependence are `0` or `1`, so every `x ∉ T = ker Ψ` is `T`-rigid. Thus `(T, T)`
+is a rigid pair. `T` need not be 2-saturated, and the general theorem of Arason–Elman–Jacob
 (`RigidPair.exists_valuationSubring_of_sq`) gives `R` with `Rˣ ⊆ T ∪ t T`, so `Ψ(Rˣ) ⊆ {0, Ψ t}`.
-No Key Claim is needed. In characteristic 2 the hypothesis `Ψ(-1) = 0` is not automatic and is
-assumed (as in the Lean 3 statement).
+No Key Claim is needed. The prime-field map form assumes `Ψ(-1) = 0`. This is automatic if
+`2 ≠ 0` in the coefficient field or if the source field has characteristic two.
 
 ## Main results
 
@@ -136,7 +136,8 @@ theorem exists_valuationSubring_of_isAlternating_of_isPrimeField [IsPrimeField �
 /-- **The alternating pair theorem, pair form, over every prime field** (Lean 3
 `main_alternating_theorem_of_prime_field` for `D = ⟨f, g⟩`): if `f, g` are an alternating pair
 with values in a prime field and `f(-1) = g(-1) = 0`, there is a valuation ring `R` such that
-`f, g` kill `1 + 𝔪_R` and a non-trivial linear combination of `f, g` kills `Rˣ`. -/
+`f, g` kill `1 + 𝔪_R` and `a f + b g` kills `Rˣ` for some coefficients
+`(a, b) ≠ (0, 0)`. -/
 theorem IsAlternatingPair.exists_valuationSubring_of_isPrimeField [IsPrimeField Λ]
     {f g : Additive Kˣ →+ Λ} (h : IsAlternatingPair f g) (hf : f (.ofMul (-1)) = 0)
     (hg : g (.ofMul (-1)) = 0) :

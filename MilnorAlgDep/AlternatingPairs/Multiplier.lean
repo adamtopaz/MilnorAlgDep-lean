@@ -11,29 +11,31 @@ import Mathlib.Tactic.Ring
 
 The multiplier calculations for Blueprint Theorem 11.2.
 It formalizes the lemmas (L0)–(L3) of the proof
-(`notes/valuation-derivation.md` §3), valid for every alternating homomorphism `Δ : Kˣ → Ω` into a
-vector space over an arbitrary field `E`.
+(`notes/valuation-derivation.md` §3), valid for alternating group homomorphisms
+`Δ : Kˣ → Ω` into an `E`-vector space with `Δ (-1) = 0` in any characteristic.
 
-Let `Δ : K → Ω` be multiplicative on `Kˣ`, with `Δ 0 = 0`, `Δ (-1) = 0`, and `Δ (1 - x)`
-proportional to `Δ x` whenever `Δ x ≠ 0` (`AltData`; `AltData.ofIsAlternating` builds it from an
-alternating `Additive Kˣ →+ Ω`). The *multiplier* `μ x` is the scalar with
-`Δ (1 - x) = μ x • Δ x` (`μ x = 0` if `Δ x = 0`). In the notes the multiplier is recorded by the
+Let `Δ : K → Ω` be a group homomorphism on `Kˣ` into the additive group, with `Δ 0 = 0`,
+`Δ (-1) = 0`, and `Δ (1 - x)` proportional to `Δ x` whenever `Δ x ≠ 0` (`AltData`).
+`AltData.ofIsAlternating` builds this from an alternating homomorphism killing `-1`. If
+`Δ x ≠ 0`, the *multiplier* `μ x` is the scalar with `Δ (1 - x) = μ x • Δ x`. Set
+`μ x = 0` if `Δ x = 0`. In the notes the multiplier is recorded by the
 point `t x = [μ x : μ x - 1]` of `ℙ¹(E)`; here no projective line is used: `t x = 0`, `t x = ∞`,
 `t x ∈ Eˣ` are `μ x = 0`, `μ x = 1`, `μ x ∉ {0, 1}`, and the multiplicativity of `t` is a
 polynomial identity.
 
-Unlike the abstract Step B of the blueprint (`MilnorAlgDep.StepBData`), the hypothesis
-(H1) `Δ x = 0 ↔ Δ (1 - x) = 0` is **not** assumed: its failure is what produces a valuation.
+Abstract Step B (`MilnorAlgDep.StepBData`) adds (H1) `Δ x = 0 ↔ Δ (1 - x) = 0` for
+`x ≠ 0, 1`. In the derivation case of Theorem 11.2, (H1) forces the valuation to be trivial
+(`ValDer.eq_top_of_forall`).
 
 ## Main results
 
-* `AltData.μ_inv`, `AltData.μ_one_sub`: (L1), `μ (1 / x) = 1 - μ x`, and `μ (1 - x) = 1 / μ x`
-  if `μ x ≠ 0`.
+* `AltData.μ_inv`, `AltData.μ_one_sub`: (L1), if `Δ x ≠ 0` then `μ (1 / x) = 1 - μ x`.
+  If also `μ x ≠ 0`, then `μ (1 - x) = 1 / μ x`.
 * `AltData.Transverse.μ_mul`: (L2), `μ (x y) (μ x + μ y - 1) = μ x μ y` for transverse `x, y`
   (`Δ x, Δ y` linearly independent); `AltData.Transverse.μ_mul_cross` is the same identity in
   the form `t (x y) = t x t y` (cross-multiplied).
-* `AltData.μ_mul_of_Δ_eq_zero`: (L3), `μ (c z) = μ z` if `Δ c = 0` and `Δ z, Δ (1 - c)` are
-  linearly independent.
+* `AltData.μ_mul_of_Δ_eq_zero`: (L3), `μ (c z) = μ z` if `c ≠ 0`, `Δ c = 0` and
+  `Δ z, Δ (1 - c)` are linearly independent.
 * `AltData.isNonrigid_iff`: (L0), `x` is non-rigid iff `-x ∈ N`, where
   `N = {x | Δ x ≠ 0, μ x ≠ 0, μ x ≠ 1}` (`AltData.N`, `AltData.N_iff`).
 -/

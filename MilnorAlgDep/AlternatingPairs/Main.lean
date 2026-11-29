@@ -195,11 +195,11 @@ theorem exists_valuationSubring_of_forall_isNonrigid_mem_span (h2 : (2 : Λ) ≠
     rwa [toFun_coe] at this
 
 /-- **The generalized map form used in Blueprint Theorem 11.4** (1208.0583, Claim 11.1;
-Lean 3 `main_theorem_mul`): let `Λ` be a field with `2 ≠ 0` for which the Key Claim holds (for
-instance a prime field, `keyClaim_of_isPrimeField`), and `Ψ : Kˣ → V` a homomorphism into a
-`Λ`-vector space such that `Ψ x`, `Ψ y` are linearly dependent whenever `x + y = 1`. Then there is
-a valuation ring `R` of `K` such that `Ψ` kills the principal units `1 + 𝔪_R` and maps the units
-`Rˣ` into a line `Λ ∙ w`. -/
+Lean 3 `main_theorem_mul`): let `Λ` be a field with `2 ≠ 0` for which the Key Claim holds. For
+example, take a prime field of characteristic different from two (`keyClaim_of_isPrimeField`).
+Let `Ψ : Kˣ → V` be a group homomorphism into a `Λ`-vector space such that `Ψ x`, `Ψ y` are
+linearly dependent whenever `x + y = 1`. Then there is a valuation ring `R` of `K` such that `Ψ`
+kills the principal units `1 + 𝔪_R` and maps the units `Rˣ` into a line `Λ ∙ w`. -/
 theorem exists_valuationSubring_of_isAlternating (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
     {Ψ : Additive Kˣ →+ V} (hΨ : IsAlternating Λ Ψ) :
     ∃ R : ValuationSubring K, (∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) ∧
@@ -338,9 +338,10 @@ theorem exists_linear_combination_eq_zero {f g : Additive Kˣ →+ Λ} {R : Valu
       rw [← hc.1, ← hc.2]
       ring
 
-/-- **Blueprint Theorem 11.4, pair form.** If `f, g : Kˣ → Λ` are an alternating pair, with
-`2 ≠ 0` in `Λ` and the Key Claim, there is a valuation ring `R` of `K` such that `f` and `g`
-kill `1 + 𝔪_R` and there are coefficients `(a, b) ≠ (0, 0)` with `a f + b g` zero on `Rˣ`. -/
+/-- **Blueprint Theorem 11.4, pair form.** If `f, g : Kˣ → Λ` are group homomorphisms forming an
+alternating pair, with `2 ≠ 0` in `Λ` and the Key Claim, there is a valuation ring `R` of `K`
+such that `f` and `g` kill `1 + 𝔪_R` and there are coefficients `(a, b) ≠ (0, 0)` with
+`a f + b g` zero on `Rˣ`. -/
 theorem IsAlternatingPair.exists_valuationSubring (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
     {f g : Additive Kˣ →+ Λ} (h : IsAlternatingPair f g) :
     ∃ R : ValuationSubring K,

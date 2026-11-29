@@ -9,10 +9,10 @@ Saturation and rationalization for Blueprint Theorems 11.12–11.14
 (`MilnorAlgDep.Milnor.General`).
 
 For a subgroup `H` of a commutative group `G`, `Subgroup.sat H` is the subgroup of the elements
-some positive power of which lies in `H` (the isolator of `H`). Rationally nothing changes:
-`VOf H = VOf (sat H)` and `MilnorKQ H ≅ MilnorKQ (sat H)` (`MilnorKQ.satEquiv`), but the
-saturation is the natural target of the homomorphisms `τ_*` produced by the reconstruction
-theorems: a field embedding `τ` with `φ₁ [x] = r • [τ x]` only maps `H` into `sat H'`.
+some positive power of which lies in `H` (the isolator of `H`). The quotient map induces a linear
+isomorphism `VOf H ≅ VOf (sat H)` (`MilnorKQ.projLinearEquiv`) and a graded algebra isomorphism
+`MilnorKQ H ≅ MilnorKQ (sat H)` (`MilnorKQ.satEquiv`). A field embedding `τ` reconstructed from
+`φ₁ [x] = r • [τ x]` carries `H` into `sat H'`, which is the target subgroup used to form `τ_*`.
 
 ## Main definitions
 

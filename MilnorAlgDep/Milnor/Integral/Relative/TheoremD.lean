@@ -11,14 +11,16 @@ rings modulo roots of unity (Blueprint Theorem 11.11 (b)). See `notes/integral.m
 
 Let `K`, `L` be fields each containing two elements algebraically independent over the prime
 field, such that `L^×/μ(L)` is not `ℓ`-divisible for any prime `ℓ` different from the
-characteristic (the hypotheses of `MilnorK.integralTheoremD_sharp`). Then every graded ring
+characteristic of `L` (the hypotheses of `MilnorK.integralTheoremD_sharp`). Then every graded ring
 isomorphism `φ : K^M_*(K/μ(K)) ≃ K^M_*(L/μ(L))` of the integral Milnor rings relative to the
 groups of roots of unity (`MilnorKRel (CommGroup.torsion Kˣ)`) is `τ₀_*` or `(-1)^deg ∘ τ₀_*`
 for a field isomorphism `τ₀ : K ≃ L` (`MilnorKRel.integralTheoremD`), in every characteristic;
 `τ₀` and the sign are unique (`MilnorKRel.integralTheoremD_unique`,
 `MilnorKRel.mapEquiv_torsion_ne_trans_negDeg`). Dividing by the roots of unity removes the
-twists `x ↦ ζ(x) x` of `MilnorK.integralTheoremD_sharp` (which cannot be removed on `K^M_*(K)`
-itself, `MilnorK.exists_twisted_ringEquiv`).
+twists `x ↦ ζ(x) x` of `MilnorK.integralTheoremD_sharp`. Lean constructs a nontrivial twist
+under the hypotheses of Proposition 11.8 (`MilnorK.exists_twisted_ringEquiv`). The written
+example `ℚ_p` for odd `p` in `notes/integral.md` §3.3 satisfies these hypotheses and those of
+sharp Theorem 11.7, so the root-of-unity factor is necessary in general for the absolute ring.
 
 ## Proof
 

@@ -23,15 +23,15 @@ be any subgroups. Every isomorphism of graded `ℚ`-algebras `φ : MilnorKQ H �
 * Perfect closures `K^i`, `L^i` as in `theoremD`.
 * On the perfect closures we use the saturations of the images of `H`, `H'`:
   `H^i = satImage (algebraMap K K^i) H`, the elements of `(K^i)ˣ` with a positive power in `H`.
-  Then `MilnorKQ H ≅ MilnorKQ H^i` (`MilnorKQ.perfectClosureSatEquiv`), and `τ` maps `H^i` onto
-  `H'^i` (it maps `H^i` into `H'^i`, and `τ⁻¹` maps `H'^i` into `H^i`). The saturation (rather
+  Then `MilnorKQ H ≅ MilnorKQ H^i` (`MilnorKQ.perfectClosureSatEquiv`). The theorem gives
+  `τ(H^i) ⊆ H'^i`, and injectivity on degree one gives `τ(H^i) = H'^i`. The saturation (rather
   than the image) is needed for `τ_*` to be defined: `φ₁ [x] = r [τ x]` only says that `τ`
   maps `H` into the saturation of `H'`; for `H = ⊥` the image would be `⊥`, but `τ` maps `⊥`
   into `⊥` anyway, and `theoremD` is recovered in `theoremD_of_general` (the groups of roots of
   unity `H^i = μ(K^i)` are invisible rationally).
 * The conclusion: the square `MilnorKQ H → MilnorKQ H' → MilnorKQ H'^i` equals
   `MilnorKQ H → MilnorKQ H^i → MilnorKQ H'^i`, the last map `r^deg ∘ τ_*`; and in degree one,
-  `[φ₁ x] = r [τ x]` in `VOf H'^i` for `x ∈ Kˣ`.
+  `φ₁ [x]` maps to `r [τ x]` in `VOf H'^i` for `x ∈ Kˣ`.
 
 ## Proof
 
@@ -133,7 +133,7 @@ graded `ℚ`-algebras, and `K^i`, `L^i` perfect closures, on which we use the sa
 power in `H`, resp. `H'`). Then there are a field isomorphism `τ : K^i ≅ L^i` mapping `H^i` into
 `H'^i` and `r ∈ ℚ`, `r ≠ 0`, such that `φ` corresponds to `r^deg ∘ τ_*` under the isomorphisms
 `MilnorKQ H ≅ MilnorKQ H^i` and `MilnorKQ H' ≅ MilnorKQ H'^i` induced by the inclusions; in degree
-one, `[φ₁ x] = r [τ x]` in `VOf H'^i` for all `x ∈ Kˣ`. -/
+one, `φ₁ [x]` maps to `r [τ x]` in `VOf H'^i` for all `x ∈ Kˣ`. -/
 theorem theoremD_general
     (k : Subfield K) (hk : ∀ x : K, IsAlgebraic k x → x ∈ k)
     (hK : ∃ x : Fin 2 → K, AlgebraicIndependent k x) (H : Subgroup Kˣ) (hH : H ≤ constUnits k K)

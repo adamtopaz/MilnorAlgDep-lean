@@ -24,8 +24,8 @@ the theorem to the blueprint's Step B.
   valuative data in general are the first alternative of the valuation-or-derivation theorem.
 * `ValDer.ofStepBData`: the data of the blueprint's abstract Step B give a logarithmic
   derivation of the trivial valuation (through `MilnorAlgDep.StepBData.δ`, `Kronecker/NoGo.lean`).
-* `ValDer.eq_top_of_forall`: if `dlog x = 0 ↔ dlog (1 - x) = 0` for all `x` (hypothesis (H1) of
-  Step B) and the residual rank is `≥ 2`, the valuation ring is trivial.
+* `ValDer.eq_top_of_forall`: if `dlog x = 0 ↔ dlog (1 - x) = 0` for `x ≠ 0, 1` (hypothesis (H1)
+  of Step B) and the residual rank is `≥ 2`, the valuation ring is the whole field.
 * `exists_ringHom_of_stepB`: Blueprint Proposition 6.9 (`StepBData.exists_ringHom`) for `2 ≠ 0`,
   re-proved from the valuation-or-derivation theorem.
 -/

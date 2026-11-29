@@ -18,8 +18,9 @@ Corollary 9.11, Theorem 9.12 (places)).
 **Tame pairs without constants** (`exists_valuationSubring_of_tame`). Let `m : Kˣ → Λ` and
 `u : Kˣ → A` (`A` a `Λ`-vector space, `Λ` with `2 ≠ 0` satisfying the Key Claim, e.g. `Λ = ℚ`) be
 homomorphisms with `m(x) u(y) = m(y) u(x)` whenever `x + y = 1` (hypothesis (ii) of `TamePair`).
-No subfield of constants and no characteristic assumption are needed. Then there is a valuation
-ring `R` of `K` such that `m` and `u` kill `1 + 𝔪_R`, and either `m` kills `Rˣ`, or `u = m · c` on
+The source field `K` may have any characteristic and need not have a specified subfield of
+constants. There is a valuation ring `R` of `K` such that `m` and `u` kill `1 + 𝔪_R`, and either
+`m` kills `Rˣ`, or `u = m · c` on
 `Rˣ` for a constant `c ∈ A`. Proof: in `D = Λ m + {λ ∘ u | λ ∈ A^*}` the homomorphism `m` lies in
 the centre `Z(D)`. If `Z(D) ≠ D`, Proposition 3.7 gives `m(Rˣ) = 0`; otherwise `D` is alternating
 and Theorem 3.1 gives rank `≤ 1` on `Rˣ`.
