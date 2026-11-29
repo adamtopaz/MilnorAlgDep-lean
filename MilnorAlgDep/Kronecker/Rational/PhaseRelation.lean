@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.RingTheory.Polynomial.ContentIdeal
 public import MilnorAlgDep.Kronecker.Rational.Fiber
 
 /-!
@@ -12,10 +13,116 @@ Lemma 2 of `notes/rational-curves.md`.
 
 namespace MilnorAlgDep.Kronecker.RationalCurve
 
-open TauCeti
+open TauCeti MvPolynomial
 
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
+
+private noncomputable def evalPair {R S : Type*} [CommRing R] [CommRing S] (i : R →+* S) (x y : S) :
+    Polynomial (Polynomial R) →+* S :=
+  Polynomial.eval₂RingHom (Polynomial.eval₂RingHom i x) y
+
+private theorem comp_evalPair {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
+    (i : R →+* S) (j : S →+* T) (x y : S) :
+    j.comp (evalPair i x y) = evalPair (j.comp i) (j x) (j y) := by
+  apply Polynomial.ringHom_ext
+  · intro p
+    simpa only [RingHom.comp_apply, evalPair, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_C]
+      using Polynomial.hom_eval₂ p i j x
+  · simp [evalPair]
+
+/-- A pair of functions satisfies a primitive relation in the second variable if the first
+function is transcendental over the constants. -/
+private theorem exists_primitive_relation (hL : IsFunctionField l L) {x : L}
+    (hx : Transcendental l x) (y : L) :
+    ∃ J : Polynomial (Polynomial l), J.IsPrimitive ∧ evalPair (algebraMap l L) x y J = 0 := by
+  have hdep : ¬ AlgebraicIndependent l (![y, x] : Fin 2 → L) := by
+    intro h
+    have hdim := h.lift_cardinalMk_le_trdeg
+    rw [hL.trdeg_eq_one] at hdim
+    simp at hdim
+  rw [algebraicIndependent_iff] at hdep
+  push Not at hdep
+  obtain ⟨G, hG, hG₀⟩ := hdep
+  let E : MvPolynomial (Fin 2) l →+* Polynomial (Polynomial l) :=
+    (Polynomial.mapRingHom (uniqueAlgEquiv l (Fin 1)).toRingHom).comp
+      (finSuccEquiv l 1).toRingHom
+  have hE : (evalPair (algebraMap l L) x y).comp E =
+      (aeval ![y, x] : MvPolynomial (Fin 2) l →ₐ[l] L).toRingHom := by
+    apply MvPolynomial.ringHom_ext
+    · intro r
+      simp [E, evalPair, finSuccEquiv_apply]
+    · intro j
+      fin_cases j
+      · simp [E, evalPair, finSuccEquiv_X_zero]
+      · change evalPair (algebraMap l L) x y
+          (Polynomial.map (uniqueAlgEquiv l (Fin 1)).toRingHom
+            (finSuccEquiv l 1 (X (Fin.succ (0 : Fin 1))))) =
+          (aeval ![y, x] : MvPolynomial (Fin 2) l →ₐ[l] L) (X (Fin.succ (0 : Fin 1)))
+        rw [finSuccEquiv_X_succ]
+        simp [evalPair, uniqueAlgEquiv]
+  have hJ : evalPair (algebraMap l L) x y (E G) = 0 :=
+    (DFunLike.congr_fun hE G).trans hG
+  have hJ₀ : E G ≠ 0 := by
+    exact (map_ne_zero_iff _ ((Polynomial.map_injective _
+      (uniqueAlgEquiv l (Fin 1)).injective).comp (finSuccEquiv l 1).injective)).mpr hG₀
+  let : NormalizedGCDMonoid (Polynomial l) := Classical.choice inferInstance
+  refine ⟨(E G).primPart, Polynomial.isPrimitive_primPart _, ?_⟩
+  exact Polynomial.eval₂_primPart_eq_zero (transcendental_iff_injective.mp hx) hJ₀ hJ
+
+/-- A primitive polynomial in the second variable remains nonzero after specializing the first. -/
+private theorem exists_evalPair_ne_zero (i : l →+* D) {J : Polynomial (Polynomial l)}
+    (hJ : J.IsPrimitive) (z : D) : ∃ w : D, evalPair i z w J ≠ 0 := by
+  have htop : J.contentIdeal = ⊤ :=
+    (Submodule.IsPrincipal.isPrimitive_iff_contentIdeal_eq_top inferInstance).mp hJ
+  let R := J.map (Polynomial.eval₂RingHom i z)
+  have hR : R ≠ 0 := by
+    have hRtop : R.contentIdeal = ⊤ := by
+      change (J.map (Polynomial.eval₂RingHom i z)).contentIdeal = ⊤
+      rw [Polynomial.contentIdeal_map_eq_map_contentIdeal, htop, Ideal.map_top]
+    exact fun h ↦ top_ne_bot (hRtop.symm.trans (by rw [h, Polynomial.contentIdeal_zero]))
+  by_contra! h
+  apply hR
+  apply Polynomial.funext
+  intro w
+  rw [Polynomial.eval_zero, Polynomial.eval_map]
+  exact h w
+
+private theorem evalPair_value_eq_zero [Algebra l D] (P : Place l L) (i : l →+* D)
+    (j : P.ResidueField →ₐ[l] D) (hi : algebraMap l D = i)
+    {g h : L} (hg : g ∈ P.integers) (hh : h ∈ P.integers)
+    {J : Polynomial (Polynomial l)} (hJ : evalPair (algebraMap l L) g h J = 0) :
+    evalPair i (j (value P g)) (j (value P h)) J = 0 := by
+  let u : P.integers := ⟨g, hg⟩
+  let v : P.integers := ⟨h, hh⟩
+  let incl := algebraMap P.integers L
+  let ρ := j.toRingHom.comp (IsLocalRing.residue P.integers)
+  have hincl : incl.comp (algebraMap l P.integers) = algebraMap l L :=
+    RingHom.ext fun c ↦ P.coe_algebraMap_constants c
+  have hρ : ρ.comp (algebraMap l P.integers) = i := by
+    ext c
+    change j (IsLocalRing.residue P.integers (algebraMap l P.integers c)) = i c
+    rw [← P.algebraMap_residueField, j.commutes, hi]
+  have hzero : evalPair (algebraMap l P.integers) u v J = 0 := by
+    apply FaithfulSMul.algebraMap_injective P.integers L
+    rw [map_zero]
+    have heval := DFunLike.congr_fun (comp_evalPair (algebraMap l P.integers) incl u v) J
+    rw [hincl] at heval
+    exact heval.trans hJ
+  rw [value_of_mem P hg, value_of_mem P hh]
+  have heval := DFunLike.congr_fun (comp_evalPair (algebraMap l P.integers) ρ u v) J
+  rw [hρ] at heval
+  exact heval.symm.trans (by simp only [RingHom.comp_apply, hzero, map_zero])
+
+private theorem exists_pow_representative {N : ℕ} (hN : 0 < N) {z : D} (hz : z ≠ 0)
+    {v : VQ D} (hclass : ratCls z = N • v) :
+    ∃ a : Dˣ, (a : D) ^ N = z ∧ ratCls (a : D) = v := by
+  obtain ⟨a, ha⟩ := IsAlgClosed.exists_pow_nat_eq z hN
+  have ha₀ : a ≠ 0 := fun h ↦ hz (by rw [← ha, h, zero_pow hN.ne'])
+  have hNq : (N : ℚ) ≠ 0 := by exact_mod_cast hN.ne'
+  refine ⟨Units.mk0 a ha₀, ha, ?_⟩
+  change ratCls a = v
+  simpa only [← ha, ratCls_pow, ← Nat.cast_smul_eq_nsmul ℚ, smul_right_inj hNq] using hclass
 
 /-- Lemma 2 of `notes/rational-curves.md` (WP1). Transporting a pencil
 gives one polynomial relation on all unit pairs summing to one, up to roots of unity. -/
@@ -24,6 +131,101 @@ theorem phaseRelation_of_horizontal [CharZero k] [CharZero l] [Algebra.IsAlgebra
     (ek : IsIntegrallyClosedIn k K) (el : IsIntegrallyClosedIn l L)
     {ψ : VQ K ≃ₗ[ℚ] VQ L} (C : Horizontal (k := k) (l := l) ψ) (i : l →+* D) :
     PhaseRelation C.α i := by
-  sorry
+  obtain ⟨f, hf⟩ := hK.exists_transcendental
+  let DK := functionFieldCurveData k K hK ek
+  have hfconst : f ∉ FunctionFieldCurve.constants k K := by
+    rintro ⟨c, rfl⟩
+    exact hf (isAlgebraic_algebraMap c)
+  have hf₀ : f ≠ 0 := fun hf₀ ↦ hfconst (hf₀ ▸ zero_mem _)
+  obtain ⟨m, g₀, hm, hg₀⟩ := VOf.exists_nsmul_eq_cls (ψ (ratCls f))
+  obtain ⟨n, h₀, hn, hh₀⟩ := VOf.exists_nsmul_eq_cls (ψ (ratCls (1 - f)))
+  let N := m * n
+  let g := g₀ ^ n
+  let h := h₀ ^ m
+  have hN : 0 < N := Nat.mul_pos hm hn
+  have hg : ratCls (g : L) = N • ψ (ratCls f) := by
+    change ratCls ((g₀ ^ n : Lˣ) : L) = N • ψ (ratCls f)
+    rw [Units.val_pow_eq_pow_val, ratCls_pow, ratCls_units, ← hg₀, smul_smul,
+      Nat.mul_comm n m]
+  have hh : ratCls (h : L) = N • ψ (ratCls (1 - f)) := by
+    change ratCls ((h₀ ^ m : Lˣ) : L) = N • ψ (ratCls (1 - f))
+    rw [Units.val_pow_eq_pow_val, ratCls_pow, ratCls_units, ← hh₀, smul_smul]
+  have hgtr : Transcendental l (g : L) := by
+    intro halg
+    obtain ⟨c, hc⟩ := (hL.isAlgebraic_iff_mem_range_algebraMap hL el).mp halg
+    have hNq : (N : ℚ) ≠ 0 := by exact_mod_cast hN.ne'
+    let v := (N : ℚ)⁻¹ • ratCls c
+    have hv : push (algebraMap l L) v = ψ (ratCls f) := by
+      change push (algebraMap l L) ((N : ℚ)⁻¹ • ratCls c) = ψ (ratCls f)
+      rw [map_smul, push_ratCls, hc, hg, ← Nat.cast_smul_eq_nsmul ℚ, smul_smul,
+        inv_mul_cancel₀ hNq, one_smul]
+    have hfc : ratCls f = push (algebraMap k K) (C.α.symm v) := by
+      apply ψ.injective
+      rw [C.commutes, LinearEquiv.apply_symm_apply, hv]
+    have hmem : ratCls f ∈ constSubmodule (FunctionFieldCurve.constants k K) :=
+      (push_range_constants (l := k) (L := K)) ▸
+        (show ratCls f ∈ LinearMap.range (push (algebraMap k K)) from ⟨C.α.symm v, hfc.symm⟩)
+    rw [ratCls_of_ne_zero hf₀] at hmem
+    exact hfconst ((cls_mem_constSubmodule_iff DK (Units.mk0 f hf₀)).mp hmem)
+  obtain ⟨J, hJprim, hJ⟩ := exists_primitive_relation hL hgtr (h : L)
+  let F := evalPair (MvPolynomial.C : l →+* MvPolynomial (Fin 2) l) (X 0 ^ N) (X 1 ^ N) J
+  have hF (x y : D) : eval₂ i ![x, y] F = evalPair i (x ^ N) (y ^ N) J := by
+    have heval := DFunLike.congr_fun
+      (comp_evalPair (MvPolynomial.C : l →+* MvPolynomial (Fin 2) l) (eval₂Hom i ![x, y])
+        (X 0 ^ N) (X 1 ^ N)) J
+    have hi : (eval₂Hom i ![x, y]).comp (MvPolynomial.C : l →+* MvPolynomial (Fin 2) l) = i :=
+      RingHom.ext fun c ↦ eval₂_C _ _ c
+    simpa only [F, hi, RingHom.comp_apply, coe_eval₂Hom, map_pow, eval₂_X,
+      Matrix.cons_val_zero, Matrix.cons_val_one] using heval
+  have hvert (z : D) : ∃ w : D, eval₂ i ![z, w] F ≠ 0 := by
+    obtain ⟨t, ht⟩ := exists_evalPair_ne_zero i hJprim (z ^ N)
+    obtain ⟨w, hw⟩ := IsAlgClosed.exists_pow_nat_eq t hN
+    exact ⟨w, by rwa [hF, hw]⟩
+  refine ⟨F, fun hzero ↦ ?_, hvert, ?_⟩
+  · obtain ⟨w, hw⟩ := hvert 0
+    exact hw (by rw [hzero, eval₂_zero])
+  intro x y hxy
+  have hxconst : f - algebraMap k K (x : k) ∉ FunctionFieldCurve.constants k K := by
+    intro hx
+    have hsum := add_mem hx (FunctionFieldCurve.algebraMap_mem_constants (x : k))
+    exact hfconst (by simpa only [sub_add_cancel] using hsum)
+  obtain ⟨Q, hQ⟩ := CurveData.exists_v_lt_one (D := DK) hxconst
+  let P := C.π.symm Q
+  have hx : (C.π P).valuation (f - algebraMap k K (x : k)) < 1 := by
+    simpa only [P, Equiv.apply_symm_apply, DK, functionFieldCurveData_v] using hQ
+  have hxy' : algebraMap k K (x : k) + algebraMap k K (y : k) = 1 := by
+    rw [← map_add, hxy, map_one]
+  have hy : (C.π P).valuation (1 - f - algebraMap k K (y : k)) < 1 := by
+    rw [show 1 - f - algebraMap k K (y : k) = -(f - algebraMap k K (x : k)) by
+      linear_combination -hxy', Valuation.map_neg]
+    exact hx
+  obtain ⟨hgv, hgc⟩ := C.residue P f x g N hg hx
+  obtain ⟨hhv, hhc⟩ := C.residue P (1 - f) y h N hh hy
+  let : Algebra l D := i.toAlgebra
+  let := P.finiteDimensional_residueField hL
+  let j : P.ResidueField →ₐ[l] D := IsAlgClosed.lift
+  have hgmem := P.mem_integers_iff.mpr hgv.le
+  have hhmem := P.mem_integers_iff.mpr hhv.le
+  have hjg : j (value P g) ≠ 0 := by
+    rw [map_ne_zero, ne_eq, value_eq_zero_iff P hgmem, hgv]
+    exact lt_irrefl _
+  have hjh : j (value P h) ≠ 0 := by
+    rw [map_ne_zero, ne_eq, value_eq_zero_iff P hhmem, hhv]
+    exact lt_irrefl _
+  have hclass (u : P.ResidueField) (w : VQ l)
+      (hu : ratCls u = push (algebraMap l P.ResidueField) (N • w)) :
+      ratCls (j u) = N • push i w := by
+    change ratCls (j.toRingHom u) = N • push i w
+    rw [← push_ratCls j.toRingHom, hu, map_nsmul, map_nsmul]
+    have hji : j.toRingHom.comp (algebraMap l P.ResidueField) = i :=
+      RingHom.ext fun c ↦ j.commutes c
+    have hpush : (push j.toRingHom).comp (push (algebraMap l P.ResidueField)) = push i := by
+      simp only [push, VOf.mapRingHom_comp, hji]
+    exact congrArg (N • ·) (DFunLike.congr_fun hpush w)
+  obtain ⟨a, ha, hac⟩ := exists_pow_representative hN hjg (hclass _ _ hgc)
+  obtain ⟨b, hb, hbc⟩ := exists_pow_representative hN hjh (hclass _ _ hhc)
+  refine ⟨a, b, hac, hbc, ?_⟩
+  rw [hF, ha, hb]
+  exact evalPair_value_eq_zero P i j rfl hgmem hhmem hJ
 
 end MilnorAlgDep.Kronecker.RationalCurve
