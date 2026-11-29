@@ -13,6 +13,8 @@ unity.
   coordinate is multiplied by the sign times `c`. The finite-place weights scale by `c`
   and the primitive orders by the sign. See `Heights.places_of_height`,
   `Heights.matched_orders` and the `c = 1` case `Heights.places_of_height_preserving`.
+  `Heights.scale_eq_one` forces `c = 1` and equal field degrees, and
+  `Heights.scale_eq_one_of_matches` identifies matched finite norms and residue characteristics.
 - **A2.** For number fields `K` and `L` and subgroups `H ≤ Mu K`, `H' ≤ Mu L`, a
   graded isomorphism `MilnorKRel H ≃+* MilnorKRel H'` whose degree-one map preserves the
   height is induced by a unique field isomorphism carrying `H` onto `H'` and a unique
@@ -71,6 +73,7 @@ Lean names below are in `MilnorAlgDep.Heights` unless otherwise qualified.
 - `RationalInputs.lean` compares degrees, residue norms and rational-prime inputs via
   `degree_norms` and `rational_primes`. `Residues.lean` proves faithful reduction of roots
   and the CRT lemmas (`faithful_roots`, `split_residue_CRT` and `two_prime_CRT`).
+- `Scale.lean` determines the height scale from weight sums over unramified rational primes.
 - `IntegralDefs.lean` specifies `HeightPreserving` and `Induces`. For surjective discrete
   valuations and subgroups of their valuation units, a graded integral isomorphism
   matching primitive orders up to sign transports the quotient image of the principal units
