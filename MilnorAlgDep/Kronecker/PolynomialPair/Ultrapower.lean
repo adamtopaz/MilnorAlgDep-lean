@@ -16,7 +16,7 @@ lemma and verifies the hypotheses of Blueprint Theorem A.
 
 namespace MilnorAlgDep.Kronecker.PolynomialPair
 
-open Filter MvPolynomial
+open Filter MvPolynomial VOf
 
 variable {k l : Type*} [Field k] [Field l]
 
@@ -233,6 +233,139 @@ theorem ultrapowerMap_const (β : kˣ →* lˣ) (x : kˣ) :
   rw [← h, ultrapowerMap_germToUnit]
   exact h' _
 
+theorem ultrapowerMap_mem_constants_iff (β : kˣ →* lˣ) (hβ : (β.ker : Set kˣ).Finite)
+    (x : ((U : Filter I).Germ k)ˣ) :
+    (ultrapowerMap U β x : (U : Filter I).Germ l) ∈ constants U l ↔
+      (x : (U : Filter I).Germ k) ∈ constants U k := by
+  obtain ⟨z, rfl⟩ := (germToUnit_bijective (k := k) U).2 x
+  induction z using Germ.inductionOn with
+  | _ f =>
+    rw [ultrapowerMap_germToUnit, germToUnit_coe, germToUnit_coe]
+    constructor
+    · rintro ⟨b, hb⟩
+      have he : ∀ᶠ i in (U : Filter I), (β (f i) : l) = b := (Germ.coe_eq.1 hb).symm
+      obtain ⟨i, hi⟩ := he.exists
+      have hf : ∀ᶠ j in (U : Filter I), β (f j) = β (f i) :=
+        he.mono fun j hj ↦ Units.val_injective (hj.trans hi.symm)
+      have h : ∀ᶠ j in (U : Filter I), ∃ a ∈ {a | β a = β (f i)}, f j = a :=
+        hf.mono fun j hj ↦ ⟨f j, hj, rfl⟩
+      obtain ⟨a, _, ha⟩ := (Ultrafilter.eventually_exists_mem_iff
+        (finite_fiber β hβ (β (f i)))).1 h
+      exact ⟨a, (Germ.coe_eq.2 (ha.mono fun _ hj ↦ congrArg Units.val hj)).symm⟩
+    · rintro ⟨a, ha⟩
+      have he : ∀ᶠ i in (U : Filter I), (f i : k) = a := (Germ.coe_eq.1 ha).symm
+      obtain ⟨i, hi⟩ := he.exists
+      exact ⟨β (f i), (Germ.coe_eq.2 (he.mono fun _ hj ↦
+        congrArg (fun a ↦ (β a : l)) (Units.val_injective (hj.trans hi.symm)))).symm⟩
+
+theorem ultrapowerMap_relation (β : kˣ →* lˣ) (F : MvPolynomial (Fin 2) l)
+    (h : ∀ x y : kˣ, (x : k) + y = 1 → eval ![(β x : l), (β y : l)] F = 0)
+    (x y : ((U : Filter I).Germ k)ˣ) (hxy : (x : (U : Filter I).Germ k) + y = 1) :
+    eval₂ (constHom U l)
+      ![(ultrapowerMap U β x : (U : Filter I).Germ l),
+        (ultrapowerMap U β y : (U : Filter I).Germ l)] F = 0 := by
+  obtain ⟨a, rfl⟩ := (germToUnit_bijective (k := k) U).2 x
+  obtain ⟨b, rfl⟩ := (germToUnit_bijective (k := k) U).2 y
+  induction a, b using Germ.inductionOn₂ with
+  | _ f g =>
+    rw [germToUnit_coe, germToUnit_coe] at hxy
+    have he : ∀ᶠ i in (U : Filter I), (f i : k) + g i = 1 := Germ.coe_eq.1 hxy
+    simp only [ultrapowerMap_germToUnit, germToUnit_coe, Function.comp_apply]
+    let v : Fin 2 → I → l := ![fun i ↦ (β (f i) : l), fun i ↦ (β (g i) : l)]
+    have hv : ![((fun i ↦ (β (f i) : l)) : (U : Filter I).Germ l),
+        ((fun i ↦ (β (g i) : l)) : (U : Filter I).Germ l)] =
+        fun j ↦ (v j : (U : Filter I).Germ l) := by
+      ext j
+      fin_cases j <;> rfl
+    rw [hv, eval₂_constHom_germ]
+    apply Germ.coe_eq.2
+    filter_upwards [he] with i hi
+    have hvi : (fun j ↦ v j i) = ![(β (f i) : l), (β (g i) : l)] := by
+      ext j
+      fin_cases j <;> rfl
+    exact hvi ▸ h (f i) (g i) hi
+
 end Ultrapower
+
+theorem coordinate_independent (β : kˣ →* lˣ) (U : Ultrafilter (kˣ × kˣ))
+    (hU : ∀ G : MvPolynomial (Fin 2) l, G ≠ 0 →
+      ∀ᶠ ab in (U : Filter (kˣ × kˣ)), eval ![(β ab.1 : l), (β ab.2 : l)] G ≠ 0) :
+    ∃ x : Fin 2 → ((U : Filter (kˣ × kˣ)).Germ k)ˣ,
+      AlgebraicIndependent (constants U l)
+        (fun j ↦ (ultrapowerMap U β (x j) : (U : Filter (kˣ × kˣ)).Germ l)) := by
+  let f : Fin 2 → (kˣ × kˣ) → kˣ := ![Prod.fst, Prod.snd]
+  refine ⟨fun j ↦ germToUnit U k (f j), algebraicIndependent_iff.2 fun G hG ↦ ?_⟩
+  by_contra hne
+  let e := (constHom U l).rangeRestrictFieldEquiv
+  let P := MvPolynomial.map (e.symm : constants U l →+* l) G
+  have hP : P ≠ 0 := by
+    intro hz
+    apply hne (MvPolynomial.map_injective (e.symm : constants U l →+* l) e.symm.injective ?_)
+    simpa only [map_zero] using hz
+  have he : (constHom U l).comp (e.symm : constants U l →+* l) =
+      algebraMap (constants U l) _ :=
+    RingHom.ext fun c ↦ (constHom U l).rangeRestrictFieldEquiv_apply_symm_apply c
+  have hz : eval₂ (constHom U l)
+      (fun j ↦ (ultrapowerMap U β (germToUnit U k (f j)) :
+        (U : Filter (kˣ × kˣ)).Germ l)) P = 0 := by
+    simpa only [P, eval₂_map, he, ← aeval_def] using hG
+  simp only [ultrapowerMap_germToUnit, germToUnit_coe, eval₂_constHom_germ] at hz
+  have H := Germ.coe_eq.1 hz
+  refine (H.and (hU P hP)).exists.elim fun ab ⟨h₁, h₂⟩ ↦ h₂ ?_
+  have hf : (fun j ↦ (β (f j ab) : l)) = ![(β ab.1 : l), (β ab.2 : l)] := by
+    ext j
+    fin_cases j <;> rfl
+  exact hf ▸ h₁
+
+/-- Blueprint Theorem A applied to the induced map on a generic ultrapower. -/
+theorem exists_ultrapower_ringHom [CharZero l]
+    (β : kˣ →* lˣ) (hβ : (β.ker : Set kˣ).Finite)
+    (F : MvPolynomial (Fin 2) l) (hF : F ≠ 0)
+    (h : ∀ x y : kˣ, (x : k) + y = 1 → eval ![(β x : l), (β y : l)] F = 0)
+    (U : Ultrafilter (kˣ × kˣ))
+    (hU : ∀ G : MvPolynomial (Fin 2) l, G ≠ 0 →
+      ∀ᶠ ab in (U : Filter (kˣ × kˣ)), eval ![(β ab.1 : l), (β ab.2 : l)] G ≠ 0) :
+    let K := (U : Filter (kˣ × kˣ)).Germ k
+    let L := (U : Filter (kˣ × kˣ)).Germ l
+    ∃ (τ : K →+* L) (r : ℚ), r ≠ 0 ∧
+      (∀ x : K, τ x ∈ constants U l ↔ x ∈ constants U k) ∧
+      ∀ x : Kˣ, (〚ultrapowerMap U β x〛 : V (constants U l) L) =
+        r • 〚Units.map τ.toMonoidHom x〛 := by
+  let K := (U : Filter (kˣ × kˣ)).Germ k
+  let L := (U : Filter (kˣ × kˣ)).Germ l
+  let k₀ := constants U k
+  let l₀ := constants U l
+  let β' := ultrapowerMap U β
+  let ψ : Additive Kˣ →+ V l₀ L := (VOf.cls (constUnits l₀ L)).comp β'.toAdditive
+  have hclosed := mem_constants_of_isAlgebraic (l := l) U
+  let : IsRelAlgClosed l₀ L := IsRelAlgClosed.of_subfield hclosed
+  have A1 (x : Kˣ) : ψ (.ofMul x) = 0 ↔ (x : K) ∈ k₀ := by
+    change (〚β' x〛 : V l₀ L) = 0 ↔ (x : K) ∈ k₀
+    rw [V.cls_eq_zero_iff, mem_constUnits_subfield]
+    exact ultrapowerMap_mem_constants_iff U β hβ x
+  have A2 (x y : Kˣ) (hxy : (x : K) + y = 1) (_ : (x : K) ∉ k₀) :
+      ¬ VAlgIndep l₀ ![ψ (.ofMul x), ψ (.ofMul y)] := by
+    have he : ![ψ (.ofMul x), ψ (.ofMul y)] =
+        fun i ↦ (〚(![β' x, β' y] : Fin 2 → Lˣ) i〛 : V l₀ L) := by
+      ext i
+      fin_cases i <;> rfl
+    rw [he, VAlgIndep.cls_iff, algebraicIndependent_iff]
+    intro hind
+    apply hF (MvPolynomial.map_injective (constHom U l).rangeRestrictFieldEquiv.toRingHom
+      (constHom U l).rangeRestrictFieldEquiv.injective ?_)
+    rw [map_zero]
+    apply hind
+    rw [aeval_def, eval₂_map]
+    have hv : (fun i ↦ ((![β' x, β' y] : Fin 2 → Lˣ) i : L)) =
+        ![(β' x : L), (β' y : L)] := by
+      ext i
+      fin_cases i <;> rfl
+    rw [hv]
+    exact ultrapowerMap_relation U β F h x y hxy
+  have A3 : ∃ x : Fin 2 → Kˣ, VAlgIndep l₀ (fun i ↦ ψ (.ofMul (x i))) := by
+    obtain ⟨x, hx⟩ := coordinate_independent β U hU
+    exact ⟨x, VAlgIndep.cls_iff.2 hx⟩
+  have A4 : ringChar L ≠ 0 → ringChar K ≠ 0 := fun h' ↦ (h' (ringChar.eq_zero (R := L))).elim
+  exact (theoremA_perfect k₀ l₀ hclosed ψ A1 A2 A3 A4).2.2
 
 end MilnorAlgDep.Kronecker.PolynomialPair
