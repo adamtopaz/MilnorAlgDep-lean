@@ -138,6 +138,16 @@ Function field theory comes from Tau Ceti.
   relative algebraic closure of `D(M)`, where `M` consists of germs of sequences of roots of unity.
   The polynomial-pair lemma uses Theorem A on ultrapowers (`Kronecker/PolynomialPair.lean`).
   [Proof and Lean declarations](notes/rational-curves.md)
+- *Rational coefficients in characteristic zero* (`Kronecker/Rational/General/`): for any two
+  characteristic-zero fields not algebraic over `ℚ`, every graded `ℚ`-algebra isomorphism of
+  their absolute rational Milnor rings is `r^deg ∘ τ_*` for a unique pair consisting of a
+  field isomorphism `τ` and a nonzero rational scale `r`. No finite generation is required.
+  `MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne` treats transcendence degree one, and
+  `MilnorKQ.existsUnique_eq_degScale_comp_map_charZero` combines it with Blueprint Theorem D
+  and the exclusion of mixed transcendence degrees.
+  The function-field theorem above is a special case because both one-variable function
+  fields have transcendence degree one over `ℚ` when both base fields are algebraic over `ℚ`.
+  [Proof and Lean declarations](notes/rational-general.md)
 - *Arbitrary subgroups of constants* (Section 11.3, `Milnor/General/`):
   `theoremC_general`, `theoremD_general` and `MilnorKRel.integralTheorem_general`.
   [Proofs and hypotheses](notes/general-constants.md)
@@ -162,13 +172,39 @@ Under the hypotheses of Proposition 11.8, `MilnorK.exists_twisted_ringEquiv` con
 nontrivial twist. Section 3.3 of `notes/integral.md` gives the written verification for `ℚ_p`
 with `p` odd, which also satisfies the hypotheses of sharp Theorem 11.7.
 
-**Open in the arithmetic curve programme.** Homomorphisms that are not isomorphisms, fields
-not finitely generated over their constants, and characteristic `p` when a constant field
-is algebraic over `𝔽_p`. The integral theorem already covers characteristic `p` when
-both constant fields are transcendental over `𝔽_p`.
+**Open in the Kronecker programme.**
 
-Relative reconstruction with non-torsion constants divided out in transcendence degree one
-remains outside the scope of these results.
+Each item says under which hypotheses the question is open. The examples inside the items
+are written arguments outside the Lean formalization.
+
+- **Positive characteristic.** Blueprint Theorem D treats two algebraically independent
+  elements over the prime field on each side, with reconstruction on perfect closures.
+  The integral function-field theorem covers characteristic `p` when both base fields are
+  transcendental over `𝔽_p`. In transcendence degree one over `𝔽_p` the absolute rational
+  ring cannot reconstruct the field. The fields `𝔽_p(t)` and `𝔽_{p²}(t)` have isomorphic
+  rational Milnor rings. Degree two vanishes rationally by Milnor's computation of `K₂` of
+  a rational function field, and both degree-one parts have countably infinite dimension.
+  Their constant fields differ. Nonisomorphic perfect fields of transcendence degree one over
+  `𝔽_p` can have isomorphic absolute integral Milnor rings. Which restrictions on the fields,
+  or which additional data, suffice for reconstruction?
+  [Theorem 2.3](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/milnorktheoryforms.pdf#page=8)
+- **Homomorphisms.** Theorems B and C treat graded homomorphisms that are injective in
+  degree one and have two algebraically independent degree-one values, under their stated
+  hypotheses. In transcendence degree one, injectivity in degree one is insufficient.
+  For `F = ℚ(t)`, choose a ℚ-linear injection of its rational degree-one part into the ℚ-span
+  of the classes of rational constants. All products in that span vanish, so the injection
+  extends to a graded endomorphism of the absolute rational Milnor ring of `F`.
+  No field embedding induces this endomorphism. The open question is which hypotheses on the
+  image suffice.
+- **Integral coefficients without finite generation.** By rationalization, an integral
+  graded isomorphism determines the field up to isomorphism among characteristic-zero
+  fields not algebraic over `ℚ` (`MilnorK.nonempty_ringEquiv_iff_charZero`). Torsion twists
+  can occur without finite generation over the constants, as in the algebraic closure
+  of `ℚ(t)`. The open question is which hypotheses eliminate twists and force the scale
+  `±1`. [Vanishing of twists, Remark (4)](notes/integral.md#5-vanishing-of-twists)
+- **Relative reconstruction** in transcendence degree one when the subgroup divided out contains
+  non-torsion constants. Unrestricted reconstruction can fail, as in the example below.
+
 The rescaling example for `ℚ̄(t)` in Remark 9.29 has no Lean counterpart. The written
 calculation rules out naive rational reconstruction with all constants divided out over an
 algebraically closed constant field. [Calculation](notes/relative-curves.md)
@@ -184,7 +220,6 @@ The working notes `notes/kronecker.tex` are on the branch `kronecker`.
 - Document the specialization of the existing tame-pair construction to the place at infinity
   of `ℚ(t)`.
 - A `ℚ_p` instance (`p` odd) for the hypotheses of `MilnorK.exists_twisted_ringEquiv`.
-- Homomorphisms of Milnor rings that are not isomorphisms in the arithmetic curve programme.
 
 ```
 MilnorAlgDep/
@@ -200,7 +235,9 @@ MilnorAlgDep/
       FunctionField/      curve data for function fields, Lemma R (Section 9.9); README.md
       Relative/           integral curve reconstruction modulo torsion (Section 11.5)
     PolynomialPair/       generic ultrapowers and descent for the polynomial-pair lemma
-    Rational/             rational reconstruction for curves of every genus
+    Rational/             rational reconstruction for curves and characteristic-zero fields of
+                          positive transcendence degree over ℚ
+      General/            characteristic zero and positive absolute transcendence degree
     NoGo.lean             no-go for differentials (motivation of Section 9)
     Tate.lean, Lang/, Rigidity.lean, Kaplansky.lean    outside the Section 9 integral proof
 ```

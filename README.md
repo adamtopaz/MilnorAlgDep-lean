@@ -203,6 +203,24 @@ constants are the relative algebraic closure of `D(M)`, where `M` consists of ge
 sequences of roots of unity. Section 10 also describes the polynomial-pair lemma.
 [Proof and declarations](notes/rational-curves.md)
 
+### Rational coefficients in characteristic zero
+
+For any two characteristic-zero fields not algebraic over `ℚ`, every graded `ℚ`-algebra
+isomorphism of their absolute rational Milnor rings is `r^deg ∘ τ_*` for a unique pair
+consisting of a field isomorphism `τ` and a nonzero rational `r`. There is no finite generation
+hypothesis. The Lean theorems are `MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne` in
+transcendence degree one over `ℚ` and `MilnorKQ.existsUnique_eq_degScale_comp_map_charZero`
+in positive transcendence degree. The latter combines the former with Blueprint Theorem D
+and exclusion of the mixed case. These results are outside the blueprint.
+[Proof and Lean declarations](notes/rational-general.md)
+
+The function-field theorem for curves of every genus
+(`MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`) is a special case because
+both one-variable function fields have transcendence degree one over `ℚ` when both
+base fields are algebraic over `ℚ`. The separate genus-zero theorem
+`MilnorKQ.exists_eq_degScale_comp_map_ratFunc` permits an arbitrary characteristic-zero
+target base. [Curve proof and Lean declarations](notes/rational-curves.md)
+
 ### Integral reconstruction modulo torsion (Theorem 11.18)
 
 For function fields of one variable over algebraic extensions of `ℚ`, let `H ≤ μ(K)` and
@@ -219,14 +237,39 @@ unique degree sign. The declarations are in `MilnorAlgDep/Kronecker/Integral/Rel
 The proof uses the rational curve theorem, the degree-one lattice, and relative tame symbols
 at a zero and a pole. [Proof](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion)
 
-### Open cases
+### Open directions
 
-The arithmetic curve programme still has open cases involving homomorphisms that are
-not isomorphisms, fields not finitely generated over their constants, and reconstruction
-in characteristic `p` over constants algebraic over `𝔽_p`.
+Each item says under which hypotheses the question is open. The examples inside the items
+are written arguments outside the Lean formalization.
 
-Relative reconstruction with non-torsion constants divided out in transcendence degree one
-remains outside the scope of these results.
+- **Positive characteristic.** Blueprint Theorem D treats two algebraically independent
+  elements over the prime field on each side, with reconstruction on perfect closures.
+  The integral function-field theorem covers characteristic `p` when both base fields are
+  transcendental over `𝔽_p`. In transcendence degree one over `𝔽_p` the absolute rational
+  ring cannot reconstruct the field. The fields `𝔽_p(t)` and `𝔽_{p²}(t)` have isomorphic
+  rational Milnor rings. Degree two vanishes rationally by Milnor's computation of `K₂` of
+  a rational function field, and both degree-one parts have countably infinite dimension.
+  Their constant fields differ. Nonisomorphic perfect fields of transcendence degree one over
+  `𝔽_p` can have isomorphic absolute integral Milnor rings. Which restrictions on the fields,
+  or which additional data, suffice for reconstruction?
+  [Theorem 2.3](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/milnorktheoryforms.pdf#page=8)
+- **Homomorphisms.** Theorems B and C treat graded homomorphisms that are injective in
+  degree one and have two algebraically independent degree-one values, under their stated
+  hypotheses. In transcendence degree one, injectivity in degree one is insufficient.
+  For `F = ℚ(t)`, choose a ℚ-linear injection of its rational degree-one part into the ℚ-span
+  of the classes of rational constants. All products in that span vanish, so the injection
+  extends to a graded endomorphism of the absolute rational Milnor ring of `F`.
+  No field embedding induces this endomorphism. The open question is which hypotheses on the
+  image suffice.
+- **Integral coefficients without finite generation.** By rationalization, an integral
+  graded isomorphism determines the field up to isomorphism among characteristic-zero
+  fields not algebraic over `ℚ` (`MilnorK.nonempty_ringEquiv_iff_charZero`). Torsion twists
+  can occur without finite generation over the constants, as in the algebraic closure
+  of `ℚ(t)`. The open question is which hypotheses eliminate twists and force the scale
+  `±1`. [Vanishing of twists, Remark (4)](notes/integral.md#5-vanishing-of-twists)
+- **Relative reconstruction** in transcendence degree one when the subgroup divided out contains
+  non-torsion constants. Unrestricted reconstruction can fail, as in the example below.
+
 The rescaling example for `ℚ̄(t)` in Remark 9.29 has no Lean counterpart. The written
 calculation rules out naive rational reconstruction with all constants divided out over an
 algebraically closed constant field. [Calculation](notes/relative-curves.md)
@@ -239,7 +282,8 @@ MilnorAlgDep/Kronecker/
     FunctionField/     curve data for function fields of one variable, Lemma R; see README.md
     Relative/          integral curve reconstruction modulo torsion (Section 11.5)
   PolynomialPair/      Theorem A on ultrapowers and descent
-  Rational/            rational coefficients for curves of every genus
+  Rational/            rational reconstruction for curves and characteristic-zero fields of
+                       positive transcendence degree over ℚ
   TameValues.lean      tame pairs, rational values (Lemma 9.10)
   Places.lean          the places theorem (Theorem 9.12)
   Additivity.lean      additivity from zeros, poles and the fibre over one (Lemma 9.22)
@@ -296,6 +340,11 @@ import MilnorAlgDep
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField_of_charZero
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_of_essFiniteType
+#print axioms MilnorAlgDep.MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne
+#print axioms MilnorAlgDep.MilnorKQ.exists_eq_degScale_comp_map_trdegOne
+#print axioms MilnorAlgDep.MilnorKQ.existsUnique_eq_degScale_comp_map_charZero
+#print axioms MilnorAlgDep.MilnorKQ.exists_eq_degScale_comp_map_charZero
+#print axioms MilnorAlgDep.MilnorKQ.nonempty_algEquiv_iff_charZero
 #print axioms MilnorAlgDep.MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'
 #print axioms MilnorAlgDep.MilnorKQ.exists_eq_degScale_comp_map_functionField'
 #print axioms MilnorAlgDep.MilnorKQ.nonempty_algEquiv_functionField_iff'
