@@ -229,6 +229,7 @@ $J(z,V)$ is nonzero (coefficients are transported by $i$). Set $F(U,V)=J(U^N,V^N
 Positive powers preserve distinct monomials, and every vertical specialization of $F$ has a
 nonzero evaluation since $D$ is infinite.
 
+The fibre tests in `phase_of_tests` require the fibre rule at every base value $e\in k$.
 For $x+y=1$ in $k^\times$, take $Q$ over $f=x$ and $P=\pi^{-1}Q$. Apply (2) also to
 $1-f$, with residue $y$. Reducing $J(g,h)=0$ at $P$, embedding the residues in $D$, and
 taking $N$-th roots gives nonzero $a,b$ with $F(a,b)=0$, $[a]=i_*\alpha[x]$ and
@@ -326,6 +327,9 @@ on the quotients are multiplied by $\delta$. This choice uses only the scale on 
 The declarations in `Kronecker.RationalGeneral` are `finite_bad_fibres`,
 `transported_units`, `specialize_of_eventually_mem` and `sample_exists`.
 
+Given a transcendental parameter $f$ and a nonzero element $a$, `finite_bad_fibres` says
+that $a$ is a unit at every point over all but finitely many values of $f$.
+
 The conclusion of Lemma 6 for arbitrary distinct places fails. For example, let
 $k=\overline{\mathbb Q}$ and $K=\overline{k(t)}$. For every $d>0$ choose $s$ with $s^d=t$.
 In $k(s)$ the $d$ places at $s=\zeta$, $\zeta^d=1$, are distinct and lie over $t=1$.
@@ -402,7 +406,8 @@ The Lean declarations are `Kronecker.RationalGeneral.recover_in_adjoin` and
 Use the two boundary specializations of Lemma 8 with the embedding of §6. Fix $f\notin k$.
 Clear the denominators of $s,\psi[f],\psi[1-f]$ simultaneously, getting $N>0$,
 $m=Ns\in\mathbb Z_{>0}$ and $g,h\in L^\times$ with $[g]=N\psi[f]$, $[h]=N\psi[1-f]$.
-As in §2, $g$ is transcendental and $E=l(g,h)$ is finite over $l(g)$. Sample $e_n=2^n$.
+As in §2, $g$ is transcendental and $E=l(g,h)$ is finite over $l(g)$. The pencil lift uses
+the sample at $e_n=2^n$.
 For $n\ge1$, (2) applies to $f$ and $1-f$ at the same places. Since $\sigma$ fixes the
 rationals, the ratios of the embedded residues of $g,h$ to $(2^n)^m,(1-2^n)^m$ have zero
 class in $V(D)$ and are roots of unity. Consequently
@@ -505,7 +510,8 @@ again gives $T(K)=L$.
 
 The Lean declarations are `MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne` and
 `MilnorKQ.eq_of_degScale_comp_map_eq_charZero`. The local statements are
-`common_sign`, `value_action` and `residue_action` in `Kronecker.RationalGeneral`.
+`signed_value`, `common_sign`, `value_action` and `residue_action` in
+`Kronecker.RationalGeneral`.
 
 Use the degree-one determination in Lemma 11 without change. Undoing the orientation gives
 $\psi_{\rm original}=r\tau_*$ for $\tau=T$ and $r=s_0$. Degree-one classes generate the
@@ -582,8 +588,11 @@ transcendence degree. The input theorems and their precise hypotheses are in
 
 The general proof works over proper valuation rings trivial on the base. The function-field
 adapters in `Fiber.lean` identify those rings with places and use finite support on the curve
-for the existing specialization theorem. Both routes use the evaluator for eventual regularity
-and share the fibre-test and pencil arguments. The separate curve theorem applies when both
+for the existing specialization theorem. In `Fiber.lean`,
+`RationalCurve.horizontal_of_graded` keeps its proof via curve data and
+`exists_ratLocalCorrespondence`, with algebraicity over $\mathbb Q$ required only of the
+source base. The curve and general proofs share the evaluator for eventual regularity as well
+as the phase and pencil arguments. The separate curve theorem applies when both
 bases are algebraic over $\mathbb Q$, since then both function fields have absolute
 transcendence degree one. The Lean bridge is
 `MilnorKQ.existsUnique_eq_degScale_comp_map_functionField_of_trdegOne`.

@@ -2,7 +2,7 @@
 
 Here `𝒦_*(F) = MilnorKQ ⊥ = ℚ ⊗ K^M_*(F)` is the absolute rational Milnor ring.
 
-## Arbitrary fields of characteristic zero
+## Characteristic-zero fields of positive transcendence degree over ℚ
 
 Let `K` and `L` be characteristic-zero fields of transcendence degree one over `ℚ`. Every
 graded `ℚ`-algebra isomorphism of their absolute rational Milnor rings is `r^deg ∘ τ_*` for
@@ -67,23 +67,24 @@ The section numbers refer to the general proof notes. Unqualified Lean names bel
   The local tame symbol (`tame_symbol`) gives transport of the prime field (`prime_constants`).
   The resulting correspondence (`point_under`, `horizontal_of_graded`) transports rational
   residues above a prescribed constant value (`fibre_rule`).
-- §2 obtains a common polynomial for transported constant pairs
-  (`phase_of_tests`, `phase_of_horizontal`).
+- §2 takes fibre-rule witnesses at every base value to obtain a common polynomial for
+  transported pairs of constants (`phase_of_tests`, `phase_of_horizontal`).
 - §§3–5 prove independence in the ultrapower, apply Theorem A there and descend to the
   constants (`Kronecker.RationalCurve.independent_scales`,
   `Kronecker.RationalCurve.phaseTheoremA`, `Kronecker.RationalCurve.phaseConstants`).
-- §6 builds faithful specialization using exceptional values in the source and eventual
-  regularity in the target (`finite_bad_fibres`, `transported_units`,
+- §6 proves that each nonzero source element is a unit at every point over all but finitely
+  many values of a transcendental parameter (`finite_bad_fibres`). Transporting this bound
+  gives faithful specialization along the chosen sample (`transported_units`,
   `specialize_of_eventually_mem`, `sample_exists`).
-- §§7–9 recover a parameter from two powers (`Kronecker.RationalCurve.mem_adjoin_power_pair`),
-  construct lifts and translate them by constants (`recover_in_adjoin`, `pairLift_of_sample`,
-  `translate_of_sample`).
+- §§7–9 recover a parameter from two powers (`Kronecker.RationalCurve.mem_adjoin_power_pair`)
+  and use a sample at powers of two to construct and translate lifts
+  (`recover_in_adjoin`, `pairLift_of_sample`, `translate_of_sample`).
 - §10 glues the lifts into a field isomorphism (`positive_lift`, `Kronecker.RationalCurve.glue`).
 - §11 assembles the graded map and proves uniqueness
   (`MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne`,
   `MilnorKQ.eq_of_degScale_comp_map_eq_charZero`). The local statements identify the common
   sign and the scaled actions on rational values and residues
-  (`common_sign`, `value_action`, `residue_action`).
+  (`signed_value`, `common_sign`, `value_action`, `residue_action`).
 - §12 splits the dimensions, excludes the mixed case and applies Theorem D when both fields
   have an independent pair (`MilnorKQ.one_or_independent`,
   `MilnorKQ.no_gradedEquiv_one_high`, `MilnorKQ.exists_eq_degScale_comp_map_high`).
@@ -124,6 +125,10 @@ are isomorphic as graded `ℚ`-algebras exactly when the fields are isomorphic.
 theorem to number fields.
 
 ### Modules for the curve proof
+
+In `Fiber.lean`, `RationalCurve.horizontal_of_graded` keeps its proof via curve data and
+`exists_ratLocalCorrespondence`, with algebraicity over `ℚ` required only of the source base.
+Specialization, phase and pencil arguments share the corresponding general tools.
 
 | File | Role |
 |---|---|

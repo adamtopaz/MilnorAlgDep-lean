@@ -15,8 +15,9 @@ of curves of every genus over constants algebraic over `ℚ`.
 Theorem A: a homomorphism `ψ : Kˣ → (Lˣ/lˣ) ⊗ ℚ` which is injective modulo constants, sends `x`
 and `1 - x` to algebraically dependent classes, and has two algebraically independent values, is
 a rational multiple of the map induced by a field embedding of `K` into the perfect closure of
-`L`. Consequently homomorphisms of rational Milnor K-rings that are injective in degree one come
-from field embeddings (Theorems B, C, D). Two independent elements suffice in every
+`L`. Under their stated hypotheses, Theorems B and C reconstruct field embeddings from graded
+homomorphisms that are injective in degree one and have two algebraically independent degree-one
+values. Theorem D treats graded isomorphisms. Two independent elements suffice in every
 characteristic; an earlier version of the blueprint asked for three in positive characteristic,
 and proved Proposition 6.1 with the lemmas that are now in its Appendix A.
 
@@ -128,8 +129,9 @@ Also formalized, and **not** used by the Section 9 theorem (Theorem 9.3) above:
 - `Kronecker/Tate.lean`: Tate's theorem `ℚ ⊗ K₂(ℚ) = 0` (`MilnorKQ.symbol_rat_eq_zero`).
 - `Kronecker/Lang/`: Lang's theorem on torsion points of curves in `𝔾_m²`
   (`Lang.lang_torsion_points`).
-- `Kronecker/Rigidity.lean`: a map into a field embeddable in `ℂ` which is additive and
-  multiplicative up to roots of unity is a ring homomorphism (`exists_ringHom_of_rootsOfUnity`).
+- `Kronecker/Rigidity.lean` proves that a map `σ` from a characteristic-zero field into a field
+  embeddable in `ℂ` is a ring homomorphism if `σ 1 = 1` and `σ` preserves differences and
+  products up to roots of unity (`exists_ringHom_of_rootsOfUnity`).
 - `Kronecker/Kaplansky.lean`: Kaplansky's theorem in characteristic `0`
   (`subfield_eq_top_of_forall_pow_mem`).
 - `Milnor/Integral/`: the integral form of Theorem D (`MilnorK.integralTheoremD`, and
@@ -173,19 +175,40 @@ target base. [Curve proof and Lean declarations](notes/rational-curves.md)
 
 #### Open directions
 
-- Reconstruction in characteristic `p` in transcendence degree one over `𝔽_p`.
-  Blueprint Theorem D already treats two algebraically independent elements over the
-  prime field on each side, with reconstruction on perfect closures.
-- Reconstruction from homomorphisms in cases where the map is not an isomorphism.
-- Extending integral curve reconstruction to fields not finitely generated over their full
-  constant fields.
-- Relative reconstruction in transcendence degree one when the subgroup divided out contains
+Each item says under which hypotheses the question is open. The examples inside the items
+are written arguments outside the Lean formalization.
+
+- **Positive characteristic.** Blueprint Theorem D treats two algebraically independent
+  elements over the prime field on each side, with reconstruction on perfect closures.
+  The integral function-field theorem covers characteristic `p` when both base fields are
+  transcendental over `𝔽_p`. In transcendence degree one over `𝔽_p` the absolute rational
+  ring cannot reconstruct the field. The fields `𝔽_p(t)` and `𝔽_{p²}(t)` have isomorphic
+  rational Milnor rings. Degree two vanishes rationally by Milnor's computation of `K₂` of
+  a rational function field, and both degree-one parts have countably infinite dimension.
+  Their constant fields differ. The open question there concerns reconstruction from the
+  integral ring or from the ring with an additional invariant.
+  [Theorem 2.3](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/milnorktheoryforms.pdf#page=8)
+- **Homomorphisms.** Theorems B and C treat graded homomorphisms that are injective in
+  degree one and have two algebraically independent degree-one values, under their stated
+  hypotheses. In transcendence degree one, injectivity in degree one is insufficient.
+  For `F = ℚ(t)`, a linear injection of the degree-one part into the classes of rational
+  constants extends to a graded endomorphism because products of classes of rational
+  constants vanish rationally. No field embedding induces this endomorphism. The open
+  question is which hypotheses on the image suffice.
+- **Integral coefficients without finite generation.** By rationalization, an integral
+  graded isomorphism determines the field up to isomorphism among characteristic-zero
+  fields not algebraic over `ℚ` (`MilnorK.nonempty_ringEquiv_iff_charZero`). Torsion twists
+  can occur without finite generation over the constants, as in the algebraic closure
+  of `ℚ(t)`. The open question is which hypotheses eliminate twists and force the scale
+  `±1`. [Vanishing of twists, Remark (4)](notes/integral.md#5-vanishing-of-twists)
+- **Relative reconstruction** in transcendence degree one when the subgroup divided out contains
   non-torsion constants. Unrestricted reconstruction can fail, as in the example below.
 
 [Integral reconstruction modulo any torsion subgroup](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion) is formalized as `MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion` in `Kronecker/Integral/Relative/Main.lean`.
-The naive statement with all constants divided out is false over an algebraically closed
-constant field because for `K = ℚ̄(t)` the classes `e_a = [t − a]` form a degree-one basis,
-the Steinberg relation for `(t − a)/(b − a)` gives `e_a e_b = 0` for `a ≠ b`, and squares
+For the relative rational Milnor ring, the naive statement with all constants divided out
+is false over an algebraically closed constant field because for `K = ℚ̄(t)` the classes
+`e_a = [t − a]` form a degree-one basis, the Steinberg relation for `(t − a)/(b − a)` gives
+`e_a e_b = 0` for `a ≠ b`, and squares
 vanish over `ℚ`, so multiplying one `e_a` by `2` gives a graded automorphism that no field
 automorphism induces, even after a common degree scaling.
 
@@ -195,7 +218,8 @@ The working notes `notes/kronecker.tex` are on the branch `kronecker`.
 MilnorAlgDep/Kronecker/
   Integral/            the integral theorem (blueprint Section 9); see its README.md
     FunctionField/     curve data for function fields of one variable, Lemma R; see README.md
-  Rational/            rational reconstruction for curves and arbitrary characteristic-zero fields
+  Rational/            rational reconstruction for curves and characteristic-zero fields of
+                       positive transcendence degree over ℚ
   TameValues.lean      tame pairs, rational values (Lemma 9.10)
   Places.lean          the places theorem (Theorem 9.12)
   Additivity.lean      additivity from zeros, poles and the fibre over one (Lemma 9.22)

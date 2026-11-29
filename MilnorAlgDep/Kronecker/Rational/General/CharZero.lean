@@ -1,11 +1,14 @@
 module
 
+public import MilnorAlgDep.Kronecker.Integral.Milnor
 public import MilnorAlgDep.Kronecker.Rational.General.Theorem
+public import MilnorAlgDep.Milnor.Integral.TheoremD
 
 /-!
-# Rational reconstruction in characteristic zero
+# Reconstruction in positive transcendence degree over `ℚ`
 
-The dimension split and Target B in §12 of `notes/rational-general.md`.
+The dimension split and Target B in §12 of `notes/rational-general.md`, with an integral
+isomorphism criterion obtained by rationalization.
 -/
 
 @[expose] public section
@@ -64,3 +67,26 @@ theorem nonempty_algEquiv_iff_charZero
   exact ⟨τ⟩
 
 end MilnorAlgDep.MilnorKQ
+
+namespace MilnorAlgDep.MilnorK
+
+variable {K L : Type*} [Field K] [Field L] [CharZero K] [CharZero L]
+
+/-- A graded isomorphism of absolute integral Milnor rings determines the field up to
+isomorphism for characteristic-zero fields not algebraic over `ℚ`. -/
+theorem nonempty_fieldEquiv_of_gradedRingEquiv_charZero
+    (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L)
+    (φ : MilnorK K ≃+* MilnorK L) (hφ : IsGraded φ.toRingHom) :
+    Nonempty (K ≃+* L) :=
+  (MilnorKQ.nonempty_algEquiv_iff_charZero hK hL).mp
+    ⟨ratAlgEquiv φ, isGraded_ratHom hφ⟩
+
+/-- The absolute integral Milnor rings of characteristic-zero fields not algebraic over `ℚ`
+are isomorphic as graded rings if and only if the fields are isomorphic. -/
+theorem nonempty_ringEquiv_iff_charZero
+    (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L) :
+    (∃ φ : MilnorK K ≃+* MilnorK L, IsGraded φ.toRingHom) ↔ Nonempty (K ≃+* L) :=
+  ⟨fun ⟨φ, hφ⟩ ↦ nonempty_fieldEquiv_of_gradedRingEquiv_charZero hK hL φ hφ,
+    fun ⟨τ⟩ ↦ ⟨mapEquiv τ, isGraded_mapEquiv τ⟩⟩
+
+end MilnorAlgDep.MilnorK
