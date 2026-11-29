@@ -47,6 +47,9 @@ theorem cl_unit {F : Type*} [Field F] (H : Subgroup Fˣ) (x : Fˣ) :
   congr 2
   exact Units.ext rfl
 
+-- TODO(move): Share these relative class and representative lemmas with their
+-- absolute specializations in Rational/PhaseDefs.lean and Rational/PhaseRelation.lean.
+
 /-- Class formation commutes with a field embedding and a compatible denominator. -/
 theorem map_cl {F E : Type*} [Field F] [Field E] {H : Subgroup Fˣ} {H' : Subgroup Eˣ}
     (j : F →+* E) (hj : H ≤ H'.comap (Units.map j.toMonoidHom)) (x : F) :
