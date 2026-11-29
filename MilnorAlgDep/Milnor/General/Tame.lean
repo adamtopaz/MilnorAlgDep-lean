@@ -5,7 +5,8 @@ public import MilnorAlgDep.Milnor.Tame
 /-!
 # The tame symbol on Milnor rings modulo a subgroup of units
 
-Not in the blueprint. This generalizes the relative tame symbol of `MilnorAlgDep.Milnor.Tame`
+The tame symbol modulo a subgroup used in Blueprint Theorem 11.12. This generalizes the relative
+tame symbol of `MilnorAlgDep.Milnor.Tame`
 (Blueprint Lemma 7.1 and the proof of Lemma 7.2(a)) from `𝒦_*(L|l) = MilnorKQ (constUnits l L)`
 to `MilnorKQ H` for an arbitrary subgroup `H` of the unit group of a valuation ring `A` of `L`; it
 is used for the reconstruction theorems modulo an arbitrary subgroup of constants
@@ -191,7 +192,7 @@ open Tame
 variable (A : ValuationSubring L) {H : Subgroup Lˣ} (hH : H ≤ A.unitGroup)
 
 /-- The tame symbol on `MilnorKQ H` for `H ≤ A.unitGroup` (the generalization of
-`tameSymbolRel`, Blueprint Lemma 7.1, to an arbitrary subgroup of units; not in the blueprint):
+`tameSymbolRel`, Blueprint Lemma 7.1, to a subgroup of units; used in Blueprint Theorem 11.12):
 `T : MilnorKQ H → Γ_{v,ℚ} ⊗[ℚ] VOf H̄` with `T (ι α * ι β) = v(α) ⊗ 𝔲(β) - v(β) ⊗ 𝔲(α)`
 (`tameSymbolSub_ι_mul_ι`). -/
 noncomputable def tameSymbolSub :

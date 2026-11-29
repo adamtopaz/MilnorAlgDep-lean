@@ -110,6 +110,17 @@ public import MilnorAlgDep.Kronecker.Rational.CurveTheorem
 public import MilnorAlgDep.Kronecker.Rational.Defs
 public import MilnorAlgDep.Kronecker.Rational.Fiber
 public import MilnorAlgDep.Kronecker.Rational.FunctionField
+public import MilnorAlgDep.Kronecker.Rational.General.CharZero
+public import MilnorAlgDep.Kronecker.Rational.General.Correspondence
+public import MilnorAlgDep.Kronecker.Rational.General.Dimension
+public import MilnorAlgDep.Kronecker.Rational.General.Evaluation
+public import MilnorAlgDep.Kronecker.Rational.General.Geometry
+public import MilnorAlgDep.Kronecker.Rational.General.Interfaces
+public import MilnorAlgDep.Kronecker.Rational.General.LocalAction
+public import MilnorAlgDep.Kronecker.Rational.General.Phase
+public import MilnorAlgDep.Kronecker.Rational.General.Residue
+public import MilnorAlgDep.Kronecker.Rational.General.Specialization
+public import MilnorAlgDep.Kronecker.Rational.General.Theorem
 public import MilnorAlgDep.Kronecker.Rational.Higher
 public import MilnorAlgDep.Kronecker.Rational.Local
 public import MilnorAlgDep.Kronecker.Rational.Milnor

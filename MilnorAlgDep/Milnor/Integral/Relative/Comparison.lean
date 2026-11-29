@@ -6,7 +6,8 @@ public import MilnorAlgDep.Milnor.Integral.TheoremD
 /-!
 # Comparisons for the relative integral Milnor ring
 
-Not in the blueprint; see `notes/integral.md`, section "Relative integral Milnor rings". The ring
+Comparisons for Blueprint Definition 11.10. See `notes/integral.md`, section "Relative integral
+Milnor rings". The ring
 `MilnorKRel H` (`MilnorAlgDep.Milnor.Integral.Relative.Defs`) is compared with the integral Milnor
 ring `K^M_*(L) = MilnorK L` and with the rational relative Milnor ring `MilnorKQ H` of Blueprint
 Section 1.2.

@@ -4,11 +4,14 @@ public import MilnorAlgDep.Kronecker.Rational.CurveInterfaces
 public import MilnorAlgDep.Kronecker.Rational.FunctionField
 public import MilnorAlgDep.Kronecker.Rational.Theorem
 public import MilnorAlgDep.Kronecker.Integral.FunctionField.Main
+public import MilnorAlgDep.Kronecker.Rational.General.Evaluation
+public import MilnorAlgDep.Kronecker.Rational.General.Geometry
 
 /-!
 # Fibre correspondence and specialization along places
 
-Lemmas 1 and 6 of `notes/rational-curves.md`.
+Lemmas 1 and 6 of `notes/rational-curves.md`, with adapters for the valuation-ring
+and sampling interfaces of `notes/rational-general.md`.
 -/
 
 @[expose] public section
@@ -171,6 +174,129 @@ theorem horizontal_of_graded_symm [CharZero k] [CharZero l] [Algebra.IsAlgebraic
     Nonempty (Horizontal (k := l) (l := k) (MilnorKQ.degOneEquiv φ hφ).symm) :=
   horizontal_of_graded hL hK el ek φ.symm hφ.symm
 
+end MilnorAlgDep.Kronecker.RationalCurve
+
+namespace MilnorAlgDep.Kronecker.RationalGeneral
+
+open Filter RationalCurve
+
+variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
+variable [Algebra k K] [Algebra l L]
+
+variable {ψ : VQ K ≃ₗ[ℚ] VQ L}
+
+/-- The horizontal point underlying a function-field place. Used in §§1 and 6 of
+`notes/rational-general.md`. -/
+def ofPlace (p : TauCeti.Place k K) : Point k K :=
+  ⟨p.integers, p.integers_ne_top,
+    ⟨fun _ ha ↦ ValuationExt.valuation_algebraMap_eq_one p.algebraMap_mem_integers ha⟩⟩
+
+/-- §1 of `notes/rational-general.md` (WP4). The underlying valuation ring of the associated
+point is the place's valuation ring. -/
+theorem ofPlace_val (p : TauCeti.Place k K) : (ofPlace p).val = p.integers := rfl
+
+/-- §1 of `notes/rational-general.md` (WP4). Function-field places are in bijection with
+horizontal points. -/
+theorem ofPlace_bijective (hK : TauCeti.IsFunctionField k K) :
+    Function.Bijective (ofPlace (k := k) (K := K)) := by
+  refine ⟨fun p q h ↦ TauCeti.Place.integers_injective (congrArg Subtype.val h), fun P ↦ ?_⟩
+  obtain ⟨p, hp⟩ := FunctionFieldCurve.exists_integers_eq hK P.val P.property.1
+    P.val.algebraMap_mem_of_isTrivialOn
+  exact ⟨p, Subtype.ext hp⟩
+
+/-- Both evaluations use the residue field of the same valuation ring. -/
+private theorem fiber_value_ofPlace (P : TauCeti.Place l L) (z : L) :
+    value (ofPlace P) z = RationalCurve.value P z := rfl
+
+/-- The point and curve residue embeddings of constants agree. -/
+private theorem fiber_algebraMap_ofPlace (P : TauCeti.Place l L) :
+    algebraMap l (κ (ofPlace P)) = algebraMap l P.ResidueField := by
+  refine RingHom.ext fun c ↦ ?_
+  exact ((value_spec (ofPlace P)).2 c).symm.trans
+    ((fiber_value_ofPlace P (algebraMap l L c)).trans (value_algebraMap P c))
+
+/-- The canonical valuation of the point is equivalent to the curve valuation. -/
+private theorem fiber_valuation_equiv (P : TauCeti.Place l L) :
+    P.valuation.IsEquiv (ofPlace P).val.valuation := by
+  change P.valuation.IsEquiv P.integers.valuation
+  rw [P.integers_def]
+  exact P.valuation.isEquiv_valuation_valuationSubring
+
+/-- Finite support of a function on a curve gives eventual regularity at distinct places. -/
+private theorem fiber_eventually_mem_of_injective_places (hL : TauCeti.IsFunctionField l L)
+    (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ cofinite) (P : ℕ → TauCeti.Place l L)
+    (hP : Function.Injective P) (z : L) : ∀ᶠ n in (U : Filter ℕ), z ∈ (ofPlace (P n)).val := by
+  rcases eq_or_ne z 0 with rfl | hz
+  · exact Eventually.of_forall fun n ↦ zero_mem (P n).integers
+  have hfinite := FunctionFieldCurve.finite_mulSupport_valuation hL hz
+  refine hU ((eventually_cofinite.mpr (hfinite.preimage hP.injOn)).mono ?_)
+  intro n hn
+  exact (P n).mem_integers_iff.mpr hn.le
+
+/-- §1 of `notes/rational-general.md` (WP4). The curve fibre identity agrees with the
+valuation-ring fibre rule. -/
+theorem fibre_rule_of_curve {ψ : VQ K ≃ₗ[ℚ] VQ L}
+    (C : RationalCurve.Horizontal (k := k) (l := l) ψ) (P : TauCeti.Place l L) :
+    FibreRule ψ C.α (ofPlace (C.π P)) (ofPlace P) := by
+  intro f e g N hg he
+  have he' : (C.π P).valuation (f - algebraMap k K (e : k)) < 1 :=
+    (fiber_valuation_equiv (C.π P)).lt_one_iff_lt_one.2 he
+  obtain ⟨hunit, hres⟩ := C.residue P f e g N hg he'
+  refine ⟨(fiber_valuation_equiv P).eq_one_iff_eq_one.1 hunit, ?_⟩
+  rw [fiber_value_ofPlace P, fiber_algebraMap_ofPlace P]
+  exact hres
+
+/-- §6 of `notes/rational-general.md` (WP4). A curve correspondence supplies a sample at distinct
+constant values of a nonconstant parameter. -/
+theorem sample_of_curve (hK : TauCeti.IsFunctionField k K)
+    (hL : TauCeti.IsFunctionField l L) (ek : IsIntegrallyClosedIn k K)
+    (C : RationalCurve.Horizontal (k := k) (l := l) ψ) {f : K}
+    (hf : f ∉ (algebraMap k K).fieldRange) {e : ℕ → k} (he : Function.Injective e)
+    (i : l →+* D) (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ cofinite) :
+    Nonempty (Sample ψ C.α f e i U) := by
+  have hftr : Transcendental k f := fun ha ↦
+    hf (IsIntegrallyClosedIn.algebraMap_eq_of_integral ha.isIntegral)
+  have hzero (n : ℕ) :
+      ∃ Q : TauCeti.Place k K, Q.valuation (f - algebraMap k K (e n)) < 1 := by
+    obtain ⟨Q, hQ⟩ := exists_over hftr (e n)
+    obtain ⟨p, rfl⟩ := (ofPlace_bijective hK).2 Q
+    exact ⟨p, (fiber_valuation_equiv p).lt_one_iff_lt_one.2 hQ⟩
+  choose Q hQ using hzero
+  let P (n : ℕ) : TauCeti.Place l L := C.π.symm (Q n)
+  have hPinj : Function.Injective P := by
+    intro n m hnm
+    apply he
+    have hplaces : Q n = Q m := C.π.symm.injective hnm
+    have hlt : (Q n).valuation (algebraMap k K (e m - e n)) < 1 := by
+      rw [map_sub, show algebraMap k K (e m) - algebraMap k K (e n) =
+        (f - algebraMap k K (e n)) - (f - algebraMap k K (e m)) by ring]
+      exact (Valuation.map_sub _ _ _).trans_lt (max_lt (hQ n) (hplaces.symm ▸ hQ m))
+    by_contra hne
+    rw [(Q n).isTrivialOn.eq_one _ (sub_ne_zero.mpr (Ne.symm hne))] at hlt
+    exact lt_irrefl _ hlt
+  let : Algebra l D := i.toAlgebra
+  let j (n : ℕ) : (P n).ResidueField →ₐ[l] D := by
+    letI := (P n).finiteDimensional_residueField hL
+    exact IsAlgClosed.lift
+  have hj (n : ℕ) : (j n).toRingHom.comp (algebraMap l (κ (ofPlace (P n)))) = i := by
+    rw [fiber_algebraMap_ofPlace]
+    exact RingHom.ext (j n).commutes
+  obtain ⟨J, hJ, hJc⟩ := specialize_of_eventually_mem U (fun n ↦ ofPlace (P n))
+    (fiber_eventually_mem_of_injective_places hL U hU P hPinj) i (fun n ↦ (j n).toRingHom) hj
+  refine ⟨{ Q := fun n ↦ ofPlace (Q n), P := fun n ↦ ofPlace (P n)
+            over := fun n ↦ (fiber_valuation_equiv (Q n)).lt_one_iff_lt_one.1 (hQ n)
+            rule := fun n ↦ ?_
+            j := fun n ↦ (j n).toRingHom, extends_i := hj, J := J, eval_J := hJ, const_J := hJc }⟩
+  simpa only [P, Equiv.apply_symm_apply] using fibre_rule_of_curve C (P n)
+
+end MilnorAlgDep.Kronecker.RationalGeneral
+
+namespace MilnorAlgDep.Kronecker.RationalCurve
+
+open Filter TauCeti RationalGeneral
+
+variable {l L : Type*} [Field l] [Field L] [Algebra l L]
+
 /-- Lemma 6 of `notes/rational-curves.md` (WP1). Evaluation at distinct places
 induces a field embedding into the ultrapower over the diagonal constants. -/
 theorem specialize_injective_places (hL : IsFunctionField l L) (U : Ultrafilter ℕ)
@@ -179,34 +305,12 @@ theorem specialize_injective_places (hL : IsFunctionField l L) (U : Ultrafilter 
     (hj : ∀ n, (j n).comp (algebraMap l (P n).ResidueField) = i) :
     ∃ S : L →+* Ω U, (∀ z : L, S z = ((fun n ↦ j n (value (P n) z)) : Ω U)) ∧
       S.comp (algebraMap l L) = (PolynomialPair.constHom U D).comp i := by
-  have regular (z : L) : ∀ᶠ n in (U : Filter ℕ), z ∈ (P n).integers := by
-    rcases eq_or_ne z 0 with rfl | hz
-    · exact Eventually.of_forall fun n ↦ zero_mem (P n).integers
-    have hfinite := FunctionFieldCurve.finite_mulSupport_valuation hL hz
-    refine hU ((eventually_cofinite.mpr (hfinite.preimage hP.injOn)).mono ?_)
-    intro n hn
-    exact (P n).mem_integers_iff.mpr hn.le
-  let S : L →+* Ω U :=
-    { toFun := fun z ↦ ((fun n ↦ j n (value (P n) z)) : Ω U)
-      map_zero' := by
-        rw [← Germ.coe_zero]
-        exact Germ.coe_eq.mpr (Eventually.of_forall fun n ↦ by simp)
-      map_one' := by
-        rw [← Germ.coe_one]
-        exact Germ.coe_eq.mpr (Eventually.of_forall fun n ↦ by simp)
-      map_add' := fun x y ↦ by
-        apply Germ.coe_eq.mpr
-        filter_upwards [regular x, regular y] with n hx hy
-        simp only [value_add _ hx hy, map_add]
-      map_mul' := fun x y ↦ by
-        apply Germ.coe_eq.mpr
-        filter_upwards [regular x, regular y] with n hx hy
-        simp only [value_mul _ hx hy, map_mul] }
-  refine ⟨S, fun _ ↦ rfl, RingHom.ext fun c ↦ ?_⟩
-  apply Germ.coe_eq.mpr
-  exact Eventually.of_forall fun n ↦ by
-    change j n (value (P n) (algebraMap l L c)) = i c
-    rw [value_algebraMap]
-    exact DFunLike.congr_fun (hj n) c
+  have hj' (n : ℕ) : (j n).comp (algebraMap l (κ (ofPlace (P n)))) = i := by
+    rw [RationalGeneral.fiber_algebraMap_ofPlace, hj n]
+  obtain ⟨J, hJ, hJc⟩ := specialize_of_eventually_mem U (fun n ↦ ofPlace (P n))
+    (RationalGeneral.fiber_eventually_mem_of_injective_places hL U hU P hP) i j hj'
+  refine ⟨J, fun z ↦ (hJ z).trans ?_, hJc⟩
+  apply Germ.coe_eq.mpr (Eventually.of_forall fun n ↦ ?_)
+  exact congrArg (j n) (RationalGeneral.fiber_value_ofPlace (P n) z)
 
 end MilnorAlgDep.Kronecker.RationalCurve

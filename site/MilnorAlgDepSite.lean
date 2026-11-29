@@ -9,9 +9,11 @@ import MilnorAlgDepSite.Chapters.TheoremA
 import MilnorAlgDepSite.Chapters.MilnorK
 import MilnorAlgDepSite.Chapters.Remarks
 import MilnorAlgDepSite.Chapters.Curves
-import MilnorAlgDepSite.Chapters.Formalization
+import MilnorAlgDepSite.Chapters.RationalCurves
+import MilnorAlgDepSite.Chapters.Complements
 import MilnorAlgDepSite.Chapters.Appendix
 import MilnorAlgDepSite.Chapters.References
+import MilnorAlgDepSite.Chapters.Formalization
 
 open Verso.Genre Manual
 open MilnorAlgDepSite
@@ -28,41 +30,44 @@ from Milnor $`K`-theory.*
 A companion to the Lean 4 / Mathlib formalization
 [`MilnorAlgDep`](https://github.com/adamtopaz/MilnorAlgDep-lean).
 
-Let $`K` and $`L` be fields and let $`\psi` be a homomorphism from $`K^\times` to the rational
-multiplicative group of $`L` modulo constants.
-If $`\psi` is injective modulo constants, if $`\psi(x)` and $`\psi(1-x)` are always
-algebraically dependent, and if the image of $`\psi` contains two algebraically independent
-elements, then $`\psi` is a rational multiple of the map induced
-by an embedding of $`K` into the perfect closure of $`L` ({cref "thm:A"}[]).
-The proof is elementary: it uses Kähler differentials, separability and, in positive
-characteristic, a bookkeeping of Frobenius twists.
+Let $`l` be relatively algebraically closed in $`L` and $`k` a subfield of $`K`.
+Suppose a group homomorphism $`\psi\colon K^\times\to (L^\times/l^\times)\otimes_\ZZ\QQ`
+has kernel $`k^\times`, sends $`x` and $`1-x` to algebraically dependent classes for $`x\notin k`,
+and takes two algebraically independent values over $`l`.
+If positive characteristic of $`L` implies positive characteristic of $`K`, then
+{cref "thm:A"}[] gives $`\psi(x)=r[\tau(x)]` with $`r\in\QQ^\times` and a field embedding
+$`\tau` into the perfect closure of $`L`.
 
-As a consequence, every homomorphism between rational Milnor $`K`-rings of fields which is
-injective in degree one and non-degenerate comes from an embedding of fields
-({cref "thm:B"}[], {cref "thm:C"}[]).
-In particular a field of absolute transcendence degree at least $`2` is determined up to purely
-inseparable extensions by $`\QQ \otimes \KM_*` ({cref "thm:D"}[]).
+{cref "thm:B"}[] and {cref "thm:C"}[] give degree-scaled embeddings for graded rational
+Milnor maps into a perfect target with injective degree one, two algebraically independent
+degree-one values modulo the target constants, and the same characteristic condition.
+The relative theorem uses relatively algebraically closed constant subfields.
+The absolute theorem uses the relative algebraic closures of the prime fields and requires
+the source to have positive absolute transcendence degree.
+{cref "thm:D"}[] gives a degree-scaled isomorphism of perfect closures from a graded
+isomorphism of absolute rational Milnor rings when both fields have absolute transcendence
+degree at least two.
 
-{ref "sec:curves"}[Chapter 9] is new, and independent of Theorems A–D: for function fields of
-curves over fields algebraic over $`\QQ` (fields of transcendence degree one over $`\QQ`, which
-Theorem D does not cover), every isomorphism of graded rings between the integral Milnor rings
-$`\KM_*` comes from a unique isomorphism of fields, up to the sign $`(-1)^n` in degree $`n`
+{ref "sec:curves"}[Chapter 9] gives integral reconstruction independently of Theorems A–D.
+For function fields $`F/k` and $`F'/k'` of one variable in characteristic zero with $`k`
+algebraic over $`\QQ`, every graded isomorphism between their integral Milnor rings $`\KM_*`
+comes from a unique field isomorphism, up to the sign $`(-1)^n` in degree $`n`
 ({cref "thm:curves"}[]).
+{ref "sec:rationalcurves"}[Chapter 10] treats rational coefficients when both bases are
+algebraic over $`\QQ`, with a unique rational scale and field isomorphism.
+{ref "sec:complements"}[Chapter 11] gives the valuation-or-derivation theorem, integral and
+relative reconstruction, and the integral curve theorem over arbitrary characteristic-zero bases.
+It also treats integral reconstruction modulo torsion subgroups over algebraic extensions
+of $`\QQ` ({cref "thm:curvestorsion"}[]).
 
-The text follows the blueprint `blueprint/milnor-k-fields.tex`, chapter by chapter and with the
-same numbering, and gives the proofs as they were formalized.
-Each numbered statement is followed by the Lean declaration that formalizes it, rendered from
-the Lean sources; {ref "sec:formalization"}[Chapter 10] explains how the formalization is
-organized and where it deviates from the blueprint, and {ref "sec:app"}[Appendix A] contains the
-blueprint's appendix, which is formalized but not used in the proofs of the theorems.
-
-The blueprint is an unrefereed draft.
-Its proofs are now machine-checked in full: Theorems A, B, C and D are formalized in all
-characteristics, and the theorem of Chapter 9 (in characteristic $`0`) is formalized as well, with
-no `sorry` and no axioms beyond the standard ones ({ref "ss:status"}[Section 1.5]).
-The formalization found no error in the statements and proofs of the blueprint; where the formal
-proofs are simpler or differ from it, the text says so, and {ref "ss:deviations"}[Section 10.4]
-collects these places.
+The text follows the numbering of `blueprint/milnor-k-fields.tex`, an unrefereed draft.
+Lean checks the reconstruction theorems. {ref "sec:formalization"}[Chapter 12] identifies
+the Lean declarations for component results and indicates replacements and partial formalizations.
+Some of the written proofs use alternative arguments, described in {cref "ss:deviations"}[].
+The rescaling example in {cref "rem:notcovered"}[] is a written calculation.
+[Calculation](https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/relative-curves.md)
+The library has no `sorry`, and the main declarations use the standard axioms
+({cref "ss:formalStatus"}[]).
 
 {include 1 MilnorAlgDepSite.Chapters.Introduction}
 
@@ -82,8 +87,12 @@ collects these places.
 
 {include 1 MilnorAlgDepSite.Chapters.Curves}
 
-{include 1 MilnorAlgDepSite.Chapters.Formalization}
+{include 1 MilnorAlgDepSite.Chapters.RationalCurves}
+
+{include 1 MilnorAlgDepSite.Chapters.Complements}
 
 {include 1 MilnorAlgDepSite.Chapters.Appendix}
 
 {include 1 MilnorAlgDepSite.Chapters.References}
+
+{include 1 MilnorAlgDepSite.Chapters.Formalization}

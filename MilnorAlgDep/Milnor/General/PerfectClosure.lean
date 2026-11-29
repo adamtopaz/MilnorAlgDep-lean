@@ -9,7 +9,7 @@ public import MilnorAlgDep.Foundations.PerfectClosure
 
 Generalization of `MilnorAlgDep.Milnor.PerfectClosure` (Blueprint Sections 1.2 and 7.4: "`𝒦_*`
 does not change under purely inseparable extensions") from `𝒦_*(K) = MilnorKQ ⊥` to `MilnorKQ H`
-for an arbitrary subgroup `H ≤ Kˣ`; not in the blueprint.
+for an arbitrary subgroup `H ≤ Kˣ`, as used in Blueprint Theorem 11.13.
 
 Let `M / K` be a `p`-radical extension (for instance a perfect closure) and `H ≤ Kˣ`. On `M` we
 use the saturation of the image of `H`, `satImage (algebraMap K M) H` (the elements of `Mˣ` some
@@ -168,7 +168,7 @@ theorem ofPerfectClosureSat_ι (w : VOf (satImage (algebraMap K M) H)) :
 
 /-- `MilnorKQ H ≅ MilnorKQ (satImage _ H)` for a `p`-radical extension `M / K` (for instance a
 perfect closure), induced by the inclusion (generalization of `MilnorKQ.perfectClosureEquiv`,
-Blueprint 1.2 / 7.4, to an arbitrary subgroup `H`; not in the blueprint). -/
+Blueprint Sections 1.2 and 7.4, to an arbitrary subgroup `H`; used in Blueprint Theorem 11.13). -/
 noncomputable def perfectClosureSatEquiv :
     MilnorKQ H ≃ₐ[ℚ] MilnorKQ (satImage (algebraMap K M) H) :=
   AlgEquiv.ofAlgHom (map (algebraMap K M) (le_comap_satImage _ H)) (ofPerfectClosureSat K M p H)

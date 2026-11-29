@@ -5,8 +5,8 @@ A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, Theorem 
 gives no proof and refers to the Lean 3 formalization `adamtopaz/lean-acl-pairs`); the written
 proof is in A. Topaz, *Commuting-liftable subgroups of Galois groups II*, arXiv:1208.0583,
 §3.1 (Theorem 4, a summary of Arason–Elman–Jacob) and §11 (Claims 11.1, 11.2, and the proof of
-the Key Claim for `n = 1`). This directory is **not** part of the blueprint
-`blueprint/milnor-k-fields.tex`.
+the Key Claim for `n = 1`). Blueprint §11.1 presents these results and the
+valuation-or-derivation theorem.
 
 ## Status
 
@@ -30,12 +30,13 @@ only on `propext`, `Classical.choice`, `Quot.sound`.
 
 The **valuation-or-derivation theorem** (work package `valuation-derivation`; written proof:
 `notes/valuation-derivation.md`) removes the hypothesis `KeyClaim` and replaces the conclusion of
-the map form by a dichotomy: a valuation (rank one on units), or a logarithmic derivation of a
-valuation (a derivation of a residue field along an embedding into the coefficients). It
-generalizes Theorem 3.1 of 2211.14665 (from prime fields to coefficients in an arbitrary field with
-`2 ≠ 0`) and the abstract Step B of Blueprint Theorem A (Proposition 6.9). Its statement and proof
-are new: they are in neither the paper nor the blueprint. Also done with **no `sorry`** and only
-`propext`, `Classical.choice`, `Quot.sound`:
+the map form by a dichotomy between a valuation with rank at most one on units and a
+logarithmic derivation of a valuation with residual rank at least two. It generalizes Topaz's
+rational-coefficient Theorem 3.1 to fields with `2 ≠ 0` and generalizes abstract Step B
+(Blueprint Proposition 6.9). The Key Claim excludes the residual-rank-two case in the
+generalized map form. The dichotomy is
+the new result of the notes and appears as Theorem 11.2 in the blueprint. The declarations use
+only `propext`, `Classical.choice` and `Quot.sound`.
 
 | Step | Content | File |
 |---|---|---|
@@ -44,7 +45,7 @@ are new: they are in neither the paper nor the blueprint. Also done with **no `s
 | S2 | case (II), ring part: the place `τ : R →+* E` | `Place.lean` |
 | S3–S4 | `ValDer`; converse; main theorem; dichotomy; equivalence form | `ValDer.lean` |
 | S5 | uniqueness in case (II) | `ValDerUnique.lean` |
-| S6 | the Key Claim for `Λ` algebraic over its prime field | `KeyClaimAlgebraic.lean` |
+| S6 | the Key Claim for `Λ` algebraic over its prime field with `2 ≠ 0` in `Λ` | `KeyClaimAlgebraic.lean` |
 | S6′ | the Key Claim fails for `K = Λ = ℚ(X₀, X₁)` | `KeyClaimCounterexample.lean` |
 | S7 | derivations, valuations, Step B as `ValDer`; Prop. 6.9 re-proved | `ValDerExamples.lean` |
 
@@ -156,8 +157,8 @@ plus `exists_valuationSubring_of_isAlternating_rat` and
 `IsAlternatingPair.exists_valuationSubring_rat`.
 
 **Every prime field, including `𝔽₂`** (`CharTwo.lean`; Lean 3 `main_theorem_mul`,
-`main_theorem_mul_char_two`): over `𝔽₂` the pair `(ker Ψ, ker Ψ)` is rigid and the general AEJ
-theorem applies; no Key Claim is needed.
+`main_theorem_mul_char_two`): for an alternating homomorphism `Ψ` with coefficients in `𝔽₂`
+and `Ψ(-1) = 0`, the pair `(ker Ψ, ker Ψ)` is rigid. The general AEJ theorem applies directly.
 
 ```lean
 theorem exists_valuationSubring_of_isAlternating_of_isPrimeField [IsPrimeField Λ]
@@ -405,7 +406,7 @@ the `t`-adic valuation and `E = ℚ`) are the first alternative of `valuation_or
 is stated without `ValDer`.
 
 `keyClaim_of_isAlgebraic` contains `keyClaim_of_isPrimeField` for `2 ≠ 0` (second proof, without
-layers (B) and (C)) and is new for `ℚ̄`, `𝔽̄_ℓ`, number fields; so `theorem_3_1`,
+layers (B) and (C)) and is new for `ℚ̄`, `𝔽̄_ℓ` with `ℓ` odd, and number fields. Thus `theorem_3_1`,
 `proposition_3_7`, `exists_valuationSubring_of_tame` hold for these `Λ` with the same proofs.
 
 ### File dependencies
@@ -444,30 +445,35 @@ on the residue field: additivity of `δ = τ • Δ` on `R` follows directly fro
   holds whenever `2 ≠ 0` and `Λ` is algebraic over its prime field (`keyClaim_of_isAlgebraic`), and
   for `2 ≠ 0` it fails exactly when some `ValDer K Λ (Λ × Λ)` has residual rank `≥ 2`
   (`keyClaim_iff_forall_not_residualRankTwo`).
-* For `2 ≠ 0`, the hypothesis `KeyClaim K Λ` is *equivalent* to the map form for `Λ²`-valued maps
-  (`⟸`: a non-rigid element is a unit of any valuation ring `R` with `Ψ(1 + 𝔪_R) = 0`, so two of
-  them have images on the line `Ψ(Rˣ)`; `⟹`: `exists_valuationSubring_of_isAlternating`). So the
-  coefficient-free content of the proof is layer (A), layer (B), and the reduction from `V` to
-  `Λ²` (`KeyClaim.not_linearIndependent`); everything that depends on `Λ` is in the Key Claim.
+* For `2 ≠ 0`, the hypothesis `KeyClaim K Λ` is *equivalent* to the map form for `Λ²`-valued maps.
+  For the reverse implication, choose `R` supplied by the map form. Every non-rigid element is
+  a unit of `R`, and the `Λ`-span of `Ψ(Rˣ)` has dimension at most one, so any two non-rigid
+  elements have dependent images. The forward implication is
+  `exists_valuationSubring_of_isAlternating`.
+  Once `2 ≠ 0` in `Λ` is assumed, the Key Claim is the remaining coefficient-field hypothesis.
 * `2 ≠ 0` in `Λ`: used for `Ψ(-1) = 0` and for 2-saturation of `H` (main theorem, Theorem 3.1
   for subspaces, Prop. 3.7, Stage 4). For `Λ = 𝔽_2` the map form and the pair form are proved in
   `CharTwo.lean` (with the hypothesis `Ψ(-1) = 0`, which is not automatic there), via the general
-  AEJ theorem with the pair `(T, T)`. For a non-prime field of characteristic 2 nothing is proved.
-  Theorem 3.1 for subspaces and Proposition 3.7 over `𝔽_2` are not done (Prop. 3.7 uses
+  AEJ theorem with the pair `(T, T)`. The map and pair theorems for non-prime coefficient fields
+  of characteristic 2 remain open here. Theorem 3.1 for subspaces and Proposition 3.7 over
+  `𝔽_2` are not done (Prop. 3.7 uses
   2-saturation of `Z(D)^⊥`).
-* `ℤ/ℓ` with `ℓ` odd is covered (`ZMod ℓ` is a prime field). `ℤ/ℓⁿ`, `ℤ_ℓ`: not covered.
+* For an odd prime `ℓ`, `ℤ/ℓ` is covered as a prime field (`ZMod ℓ`).
+  The rings `ℤ/ℓⁿ` for `n > 1` and `ℤ_ℓ` are outside these coefficient-field results.
 * Torsion-free abelian groups `A`: a homomorphism `Kˣ → A` with `ℤ`-dependent values at
   `x, 1 - x` is the case `V = ℚ ⊗ A`, `Λ = ℚ` of the map form (not stated separately).
-* A general coefficient field `Λ`: the Key Claim, and the map form, are **false**. Example
-  (formalized: `not_keyClaim_fractionRing_mvPolynomial`, `not_keyClaim_of_algebraicIndependent`):
+* With unrestricted coefficient field `Λ`, the Key Claim can fail, and so can the rank-one
+  conclusion of the map form without that hypothesis. The following example gives a formalized
+  failure of the Key Claim (`not_keyClaim_fractionRing_mvPolynomial`,
+  `not_keyClaim_of_algebraicIndependent`):
   `K = Λ = ℚ(s, t)`, `ψ x = (∂ₛ x / x, ∂ₜ x / x)`. Then
   `ψ(-1) = 0`; `ψ` is alternating (`x + y = 1` gives `∂y = -∂x`, so `ψ y = -(x / y) ψ x`); `s`
   and `t` are non-rigid, with `ψ s = (1/s, 0)` and `ψ t = (0, 1/t)` independent; and the
   conclusion of the map form fails for this `ψ`: `R = K` is excluded because `ψ(Kˣ)` is not on a
   line, and a valuation ring `R ≠ K` with `ψ(1 + 𝔪_R) = 0` would force `𝔪_R ⊆ ℚ` (the common
   constants of `∂ₛ, ∂ₜ`), which is impossible since `𝔪_R ≠ 0` is an ideal of `R` and `s` or
-  `s⁻¹` lies in `R`. The proof of the Key Claim uses that `A = ψ(1+u)/ψ(u)` is a ratio of
-  integers. For arbitrary coefficient fields with `2 ≠ 0` the correct statement is the
+  `s⁻¹` lies in `R`. The prime-field proof of the Key Claim uses that `A = ψ(1+u)/ψ(u)`
+  is a ratio of integers. For arbitrary coefficient fields with `2 ≠ 0` the correct statement is the
   valuation-or-derivation theorem (`valuation_or_derivation`): this `ψ` is in case (II), the `dlog`
   of the derivation `(∂ₛ, ∂ₜ)` of the trivial valuation.
 
@@ -496,5 +502,5 @@ None.
    * coefficients of characteristic `2` (case (II) is expected to go through with `Δ(-1) = 0`;
      case (I) would use `RigidElementsGeneral.lean`);
    * `theorem_3_1`, `proposition_3_7`, `exists_valuationSubring_of_tame` restated for `Λ`
-     algebraic over its prime field (one line each from `keyClaim_of_isAlgebraic`).
+     algebraic over its prime field with `2 ≠ 0` in `Λ` (via `keyClaim_of_isAlgebraic`).
 6. Refactor `Kronecker/Places.lean` to take its valuation ring from `RigidElements.lean`.

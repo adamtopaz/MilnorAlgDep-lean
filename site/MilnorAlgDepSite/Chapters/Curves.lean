@@ -15,17 +15,14 @@ tag := "sec:curves"
 shortTitle := "Function fields of curves"
 %%%
 
-This chapter is new: it corresponds to Section 9 of the blueprint, which was added after the
+This chapter corresponds to Section 9 of the blueprint, which was added after the
 proofs of Theorems A–D had been formalized.
 It is independent of Theorems A–D and of {ref "sec:conv"}[Chapters 2–8]: apart from the
 motivation it uses only the definition of $`\KM_*`.
-Every numbered result in it is machine-checked, and so are the facts about function fields
-quoted in {cref "ss:curvesff"}[], which come from the Tau Ceti library ({cref "ss:taucetidep"}[]);
-the examples in {cref "rem:twist"}[] and the expected statement in {cref "rem:notcovered"}[] (1)
-are not formalized.
-The formal development lives in `MilnorAlgDep/Kronecker/` (directories `Integral/` and
-`Integral/FunctionField/`, files `TameValues.lean`, `Places.lean`, `Additivity.lean`), and the
-formal proofs follow the order of this chapter.
+Lean checks the integral curve theorem. {ref "sec:formalization"}[Chapter 12] gives the
+declarations for its components and records when a statement is proved within a larger
+result. The function-field theory comes from Tau Ceti
+({cref "ss:taucetidep"}[]). The formal development lives in `MilnorAlgDep/Kronecker/`.
 
 # Motivation
 %%%
@@ -66,7 +63,7 @@ symbols carry the arithmetic information ({cref "prop:constants"}[]).
 The main result, {cref "thm:curves"}[], says that the integral Milnor ring of the function field
 of a curve over a field algebraic over $`\QQ` determines the field, and determines the
 isomorphisms as well.
-The analogous statement for $`\Kr_* = \QQ \otimes \KM_*` is open ({cref "rem:notcovered"}[]).
+The rational version over algebraic extensions of $`\QQ` is {cref "thm:rationalcurves"}[].
 
 # Curve data and the statements
 %%%
@@ -119,7 +116,8 @@ places theorem ({cref "thm:places"}[]).
 The function field of a curve carries curve data with (C5); see {cref "ss:curvesff"}[].
 
 Some immediate consequences.
-By (C1), an element $`f \notin k` has a zero and a pole ({name}`Kronecker.CurveData.exists_v_lt_one`,
+By (C1), an element $`f \notin k` has a zero and a pole
+({name}`Kronecker.CurveData.exists_v_lt_one`,
 {name}`Kronecker.CurveData.exists_one_lt_v`).
 The field $`k` is algebraically closed in $`K`: if $`x^n + c_{n-1}x^{n-1} + \dots + c_0 = 0` with
 $`c_i \in k` and $`c_0 \neq 0`, then $`\ord_Q x > 0` would put $`c_0` into $`\mathfrak m_Q`, and
@@ -432,7 +430,8 @@ here:
 
 {docstring MilnorAlgDep.TamePair.rationalValues}
 
-The steps are {name}`TamePair.rel`, {name}`TamePair.bc`, {name}`TamePair.linearIndependent_u_natCast`,
+The steps are {name}`TamePair.rel`, {name}`TamePair.bc`,
+{name}`TamePair.linearIndependent_u_natCast`,
 {name}`TamePair.step1` and {name}`TamePair.m_ne_zero_of_m_ne_zero`; the arithmetic input of
 Step 2 is
 
@@ -797,7 +796,7 @@ tag := "ss:curvessigns"
 :::lem "9.20" (tag := "lem:fibreone")
 In the situation of {cref "prop:localcorr"}[], let $`x \in K^\times` with $`\psi(x) \neq 1`.
 Then
-$$`\sum_{P :\ x \equiv 1 \text{ at } \pi(P)} \deg P \ \leq\ \sum_P \deg P \cdot \max(-\ord_P \psi(x), 0).`
+$$`\sum_{P:x\equiv1\text{ at }\pi(P)}\deg P\le\sum_P\deg P\max(-\ord_P\psi(x),0).`
 :::
 
 _Proof._
@@ -926,7 +925,7 @@ $`e' \in k^\times` with $`e' \neq -1/e` (so $`e'' \neq 0`) such that $`t' - e'` 
 $`t - e''` have only simple zeros.
 {cref "lem:genadd"}[] (b) for $`(t', e')` and $`(t, e'')`, and {cref "lem:constadd"}[]
 ($`\psi(e'') = \psi(e) + \psi(e')^{-1}`), give
-$$`\frac{1}{\psi(t-e)} - \psi(e') = \psi(t' - e') = -\psi(e')\, \frac{\psi(t) - \psi(e) - \psi(e')^{-1}}{\psi(t-e)}.`
+$$`1/\psi(t-e)-\psi(e')=\psi(t'-e')=-\psi(e')\frac{\psi(t)-\psi(e)-\psi(e')^{-1}}{\psi(t-e)}.`
 Multiplying by $`\psi(t - e)` gives $`\psi(e')\bigl(\psi(t-e) - \psi(t) + \psi(e)\bigr) = 0`.
 
 {docstring MilnorAlgDep.Kronecker.LocalCorrespondence.ext0_sub_of_notMem}
@@ -951,7 +950,8 @@ $`x + y \neq 0`, and the remaining cases are trivial.
 So $`\psi`, extended by $`\psi(0) = 0`, is a bijective ring homomorphism.
 
 {cref "prop:fieldiso"}[] has no separate Lean declaration: it is the proof of
-{name}`Kronecker.exists_ringEquiv_of_map_mem_iff` (see {cref "thm:curvesabstract"}[]), which reduces to
+{name}`Kronecker.exists_ringEquiv_of_map_mem_iff` (see {cref "thm:curvesabstract"}[]),
+which reduces to
 the case $`r_P = 1`:
 
 {docstring MilnorAlgDep.Kronecker.LocalCorrespondence.exists_ringEquiv}
@@ -1118,85 +1118,51 @@ The formalization proves the case of rational function fields in this elementary
 tag := "ss:curvesremarks"
 %%%
 
-:::rmk "9.29" (title := "What is not covered") (tag := "rem:notcovered")
-* *(1)* _Rational coefficients._
-  For isomorphisms of graded $`\QQ`-algebras $`\Kr_*(F) \to \Kr_*(F')` the expected conclusion
-  is $`\varphi = r^{\deg} \circ \tau_*`; this is not proved here.
-  The proof above uses in an essential way that $`\psi` takes values in $`L^\times` and not in
-  $`L^\times \otimes \QQ`: to extend $`\psi` by $`0 \mapsto 0`, to compare residues exactly
-  ({cref "lem:exact"}[], which needs $`r_P = \pm 1`), and in {cref "prop:constants"}[].
-  {cref "thm:places"}[] is already a statement about tame pairs with values in an arbitrary
-  $`\QQ`-vector space.
-  Further ingredients of an approach with rational coefficients are formally verified, but they
-  are not used here: Tate's theorem that $`\QQ \otimes K_2(\QQ) = 0`; Lang's theorem on torsion
-  points of curves in $`\GG_m^2`; a rigidity statement for maps from a field of characteristic
-  $`0` to a field embeddable into $`\mathbb C` which are additive and multiplicative up to roots
-  of unity; and a theorem of Kaplansky (an extension $`E \supset F` of fields of characteristic
-  $`0` in which every non-zero element has a non-zero power in $`F` is trivial).
-* *(2)* _Homomorphisms which are not isomorphisms._
-  The proof uses $`\psi^{-1}`: its tame compatibility, the bijection of points and the signs
-  $`r_P = \pm 1`.
-* *(3)* _Other fields._
-  Fields which are not function fields of one variable over their constants, for instance fields
-  which are not finitely generated over them, such as an algebraic closure of $`\QQ(t)`; and
-  fields of positive characteristic.
-* *(4)* _Constants not algebraic over_ $`\QQ`.
-  If $`k` is not algebraic over $`\QQ`, for instance $`k = \mathbb C`, {cref "thm:curvesabstract"}[]
-  still applies to every $`\varphi` whose degree-one part maps $`k^\times` onto $`l^\times`, but
-  without this hypothesis nothing is proved here.
-  Function fields over such constant fields contain two elements algebraically independent over
-  $`\QQ`, so {cref "thm:D"}[] and {cref "rem:twist"}[] apply to them.
+:::rmk "9.29" (title := "Scope and open cases") (tag := "rem:notcovered")
+{cref "thm:rationalcurves"}[] gives the rational analogue of {cref "thm:curves"}[] when
+both bases are algebraic over $`\QQ`. {cref "prop:curvespreserveconstants"}[] and
+{cref "thm:curvesarbitraryconstants"}[] treat arbitrary bases of characteristic zero for
+the integral ring. The latter also applies in positive characteristic when both bases are
+transcendental over their prime fields. {cref "cor:integralfg"}[] covers the integral
+ring for finitely generated fields of positive transcendence degree over $`\QQ`.
+{cref "thm:curvestorsion"}[] covers the integral curve theorem modulo subgroups of roots
+of unity when both bases are algebraic over $`\QQ`.
+
+Open cases of the arithmetic curve programme include homomorphisms that are not
+isomorphisms, fields not finitely generated over their constants, and positive
+characteristic when a constant field is algebraic over the prime field. The integral
+and rational curve proofs here both use the inverse map. Relative reconstruction in
+transcendence degree one with non-torsion constants divided out remains outside the scope
+of these results. The following written calculation has no Lean counterpart and gives a
+counterexample to the naive rational statement with all constants divided out. In
+$`\overline{\QQ}(t)` the classes $`e_a=[t-a]` form a basis of
+relative degree one. The Steinberg relation for $`(t-a)/(b-a)` gives $`e_ae_b=0` for $`a\ne b`,
+and the squares vanish over $`\QQ`. Scaling just one basis vector by $`2` therefore gives a
+graded automorphism. On the degree-one lattice $`\overline{\QQ}(t)^\times/\overline{\QQ}^\times`
+a field automorphism
+takes primitive vectors to primitive vectors. A common scaling cannot produce both a
+primitive vector and twice a primitive vector from primitive vectors.
+[Calculation](https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/relative-curves.md)
 :::
-
-The formal statements behind (1), which belong to the working notes on the rational version (on
-the branch `kronecker` of the repository) and not to the blueprint:
-
-{docstring MilnorAlgDep.MilnorKQ.symbol_rat_eq_zero}
-
-{docstring MilnorAlgDep.Lang.lang_torsion_points}
-
-{docstring MilnorAlgDep.exists_ringHom_of_rootsOfUnity}
-
-{docstring MilnorAlgDep.subfield_eq_top_of_forall_pow_mem}
 
 :::rmk "9.30" (title := "The integral form of Theorem D, and twists") (tag := "rem:twist")
-Let $`K` and $`L` be fields each of which contains two elements algebraically independent over
-the prime field, and $`\varphi \colon \KM_*(K) \to \KM_*(L)` an isomorphism of graded rings.
-{cref "thm:D"}[], applied to $`\QQ \otimes \varphi`, gives a field isomorphism
-$`\tau \colon K^i \to L^i` and $`r \in \QQ^\times` such that $`\varphi` and
-$`r^{\deg} \circ \tau_*` agree after passing to $`\Kr_*(L^i)`.
-If moreover $`L^\times/\mu(L)` is not $`\ell`-divisible for any prime $`\ell` different from the
-characteristic, then $`\varphi\{x\} = \{\zeta(x)\,\tau_0(x)^\varepsilon\}` for a field isomorphism
-$`\tau_0 \colon K \to L`, a sign $`\varepsilon = \pm 1`, and a homomorphism
-$`\zeta \colon K^\times \to L^\times` with values in the roots of unity.
-Both statements are formally verified.
-The twist $`\zeta` cannot be removed in general.
-Let $`K` be a field with $`2 \neq 0`, containing an element transcendental over the prime field,
-with a valuation ring $`A` such that every element of $`1 + \mathfrak m_A` is a square, and let
-$`\chi \colon K^\times \to \{\pm 1\}` be a non-trivial character which is trivial on
-$`A^\times`.
-Then $`x \mapsto \chi(x)x` extends to a graded ring automorphism of $`\KM_*(K)` which is not of
-the form $`(\pm 1)^{\deg} \circ \tau_*` for any field automorphism $`\tau` (this is also formally
-verified).
-Examples are $`K = \QQ_p` for odd $`p` and $`K = k((t))` with $`\chr k \neq 2`, with
-$`\chi = (-1)^v` for the discrete valuation $`v`; that these fields satisfy the hypotheses is
-standard and not formalized.
-{cref "thm:curves"}[] shows that no such twist exists for function fields of curves over fields
-algebraic over $`\QQ`, which have many discrete valuations: the proof uses the tame symbols at
-all of them.
+{cref "thm:integralD"}[] gives the comparison on perfect closures.
+Under its transcendence-degree and nondivisibility hypotheses, the degree-one part of a
+graded integral Milnor-ring isomorphism is a signed field isomorphism times a root-of-unity
+character. {cref "prop:twistedautomorphisms"}[] constructs a nontrivial twist from a valuation
+and a character satisfying its hypotheses. The written example $`\QQ_p` for odd $`p` in
+Section 3.3 of `notes/integral.md` satisfies the hypotheses of both the construction and
+sharp {cref "thm:integralD"}[]. {cref "thm:notwist"}[] shows that two discrete valuations with
+distinct valuation rings, whose principal units contain no nontrivial roots of unity, force
+the character to vanish after removing the signed field isomorphism. A zero and a pole of a
+nonconstant function supply such valuations in a function field of one variable.
 :::
 
-{docstring MilnorAlgDep.MilnorK.integralTheoremD}
-
-{docstring MilnorAlgDep.MilnorK.integralTheoremD_sharp}
-
-{docstring MilnorAlgDep.MilnorK.exists_twisted_ringEquiv}
-
 :::rmk "9.31" (title := "On the formalization") (tag := "rem:curvesformal")
-The numbered results of this chapter are formalized in the directory `MilnorAlgDep/Kronecker` of
-the repository, with no `sorry`; {cref "thm:curves"}[] and {cref "thm:curvesabstract"}[] depend only
-on the standard axioms.
-The formal proofs follow the order of this chapter.
+Lean checks {cref "thm:curves"}[] and {cref "thm:curvesabstract"}[].
+{ref "sec:formalization"}[Chapter 12] identifies the declarations for their component results.
+The two theorems depend only on the standard axioms. The rescaling example in
+{cref "rem:notcovered"}[] is a written calculation.
 {cref "cor:T1"}[] and {cref "prop:fieldiso"}[] have no separate Lean declaration: they are proved
 inside {name}`Kronecker.exists_ringEquiv_of_isAlgebraic` and
 {name}`Kronecker.exists_ringEquiv_of_map_mem_iff` respectively (the case $`r_P = 1` of the latter
@@ -1204,9 +1170,9 @@ is {name}`Kronecker.LocalCorrespondence.exists_ringEquiv`).
 The facts about function fields used in {cref "ss:curvesff"}[] (places, the product
 formula, the classification of valuation rings, Riemann's theorem and the different) are taken
 from the Tau Ceti library, which the project uses as a dependency.
-The motivating no-go statement of {cref "ss:curvesmotivation"}[] and the results
-listed in {cref "rem:notcovered"}[] (1) and {cref "rem:twist"}[] are formalized as well, the latter
-in `MilnorAlgDep/Milnor/Integral`.
+The motivating no-go statement of {cref "ss:curvesmotivation"}[] is formalized as well.
+The later results are in {ref "sec:rationalcurves"}[Chapter 10] and
+{ref "sec:complements"}[Chapter 11].
 :::
 
 The Lean docstrings cite the statements of this chapter as "Blueprint Lemma 9.18" and so on, and

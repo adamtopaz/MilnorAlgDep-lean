@@ -8,9 +8,9 @@ public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 # Rigidity of maps that are additive and multiplicative up to roots of unity
 
 Lemma `lem:rigid` of the working notes `notes/kronecker.tex` (branch `kronecker`), on the version
-of the reconstruction theorem with rational coefficients. It is not part of the blueprint
-`milnor-k-fields.tex` and is not used by its Section 9 (it is mentioned in Blueprint
-Remark 9.29 (1)). This is one of the two places where the arithmetic of the constant field
+of the reconstruction theorem with rational coefficients. It is used in the proof for rational
+function fields mentioned in Blueprint Remark 10.13. This is one of the two places where the
+arithmetic of the constant field
 enters the reconstruction of `F(t)` from its rational Milnor K-ring: it recovers the addition of
 the constant field from one archimedean absolute value.
 
@@ -19,10 +19,11 @@ the constant field from one archimedean absolute value.
 * `MilnorAlgDep.exists_ringHom_complex_of_norm` (**Theorem R**): a map `σ : F → ℂ` on a field
   of characteristic `0` with `σ 1 = 1`, `‖σ (x * y)‖ = ‖σ x‖ * ‖σ y‖` and
   `‖σ x - σ y‖ = ‖σ (x - y)‖` is a ring homomorphism.
-* `MilnorAlgDep.exists_ringHom_of_rootsOfUnity` (**Corollary R'**): if `F'` embeds into `ℂ`,
-  a map `σ : F → F'` with `σ 1 = 1` which is multiplicative and additive up to roots of unity
-  is a ring homomorphism; `MilnorAlgDep.exists_ringEquiv_of_rootsOfUnity`: if it is bijective,
-  it is a field isomorphism.
+* `MilnorAlgDep.exists_ringHom_of_rootsOfUnity` (**Corollary R'**). Suppose `F` has
+  characteristic zero, `F'` embeds into `ℂ`, and `σ : F → F'` satisfies `σ 1 = 1`.
+  If `σ (x * y) = ζ * σ x * σ y` and `σ x - σ y = η * σ (x - y)` for roots of unity `ζ, η`
+  depending on `x, y`, then `σ` is a ring homomorphism. If `σ` is bijective, it is a field
+  isomorphism (`MilnorAlgDep.exists_ringEquiv_of_rootsOfUnity`).
 * Corollary R' applies directly to fields `F'` algebraic over `ℚ`: they embed into `ℂ` by
   Mathlib's instance `NumberField.Embeddings.instNonemptyRingHomOfIsAlgebraicRatOfIsAlgClosed`.
 

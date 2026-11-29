@@ -9,9 +9,8 @@ import Mathlib.Tactic.Module
 /-!
 # Valuations, derivations and Step B as logarithmic derivations of valuations
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
-A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes the examples of §2 of
+This file supplies examples for Blueprint Definition 11.1 and Theorem 11.2.
+It formalizes the examples of §2 of
 `notes/valuation-derivation.md` (derivations, valuations with a place) and the specialization of
 the theorem to the blueprint's Step B.
 
@@ -25,8 +24,8 @@ the theorem to the blueprint's Step B.
   valuative data in general are the first alternative of the valuation-or-derivation theorem.
 * `ValDer.ofStepBData`: the data of the blueprint's abstract Step B give a logarithmic
   derivation of the trivial valuation (through `MilnorAlgDep.StepBData.δ`, `Kronecker/NoGo.lean`).
-* `ValDer.eq_top_of_forall`: if `dlog x = 0 ↔ dlog (1 - x) = 0` for all `x` (hypothesis (H1) of
-  Step B) and the residual rank is `≥ 2`, the valuation ring is trivial.
+* `ValDer.eq_top_of_forall`: if `dlog x = 0 ↔ dlog (1 - x) = 0` for `x ≠ 0, 1` (hypothesis (H1)
+  of Step B) and the residual rank is `≥ 2`, the valuation ring is the whole field.
 * `exists_ringHom_of_stepB`: Blueprint Proposition 6.9 (`StepBData.exists_ringHom`) for `2 ≠ 0`,
   re-proved from the valuation-or-derivation theorem.
 -/

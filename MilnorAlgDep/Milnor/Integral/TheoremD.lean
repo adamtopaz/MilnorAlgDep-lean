@@ -8,7 +8,7 @@ public import MilnorAlgDep.Milnor.TheoremD
 # Theorem D for the integral Milnor ring
 
 The integral corollary of Blueprint Theorem D (Section 1.2, proved in Section 7.4), stated in
-Blueprint Remark 9.30; see `notes/integral.md`, Theorem Z1.
+Blueprint Theorem 11.7; see `notes/integral.md`, Theorem Z1.
 
 Let `K` and `L` be fields each containing two elements algebraically independent over the prime
 field, and let `φ : K^M_*(K) → K^M_*(L)` be a graded ring isomorphism of integral Milnor rings
@@ -137,7 +137,7 @@ theorem cls_degOne_eq_smul_of_comp_eq {Ki Li : Type*} [Field Ki] [Field Li] [Alg
   exact hx
 
 /-- **Theorem D for the integral Milnor ring** (integral corollary of Blueprint Theorem D, Blueprint
-Remark 9.30; `notes/integral.md`, Theorem Z1). Let `K` and `L` be fields each containing two
+Theorem 11.7; `notes/integral.md`, Theorem Z1). Let `K` and `L` be fields each containing two
 elements algebraically independent over the prime field, `φ : K^M_*(K) ≃ K^M_*(L)` a graded ring
 isomorphism of integral Milnor rings, and `K^i`, `L^i` perfect closures. Then there are a field
 isomorphism `τ : K^i ≅ L^i` and `r ∈ ℚ`, `r ≠ 0`, such that `φ` and `r^deg ∘ τ_*` agree after

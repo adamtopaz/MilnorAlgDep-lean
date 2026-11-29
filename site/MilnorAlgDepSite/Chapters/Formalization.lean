@@ -6,6 +6,7 @@ open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 open MilnorAlgDepSite
 open MilnorAlgDep
+open MilnorAlgDep.AlternatingPairs
 
 set_option pp.rawOnError true
 
@@ -16,10 +17,11 @@ tag := "sec:formalization"
 
 The Lean development lives in the library `MilnorAlgDep` of the
 [repository](https://github.com/adamtopaz/MilnorAlgDep-lean), on top of Mathlib.
-It proves Theorems A–D, and the integral theorem for function fields of curves of
-{ref "sec:curves"}[Chapter 9], with no `sorry` and no axioms beyond the standard ones
-({ref "ss:status"}[Section 1.5]).
-The library depends on Mathlib and, for Chapter 9 only, on Tau Ceti ({cref "ss:taucetidep"}[]).
+The library proves Theorems A–D and the integral and rational curve theorems.
+It also proves {cref "thm:valder"}[] and the reconstruction results in
+{ref "sec:complements"}[Chapter 11]. The tables give the Lean declarations for component
+results and indicate replacements and partial formalizations.
+The curve results use the theory of function fields from Tau Ceti ({cref "ss:taucetidep"}[]).
 This chapter describes how the library is organized, how to read its statements, which Lean
 declaration formalizes which statement of the blueprint, and where the formal proofs deviate
 from the blueprint.
@@ -91,8 +93,16 @@ MilnorAlgDep/
     TheoremD.lean         Theorem D                           7.4
     Comparison/           K^M_*, ℚ ⊗ K^M_*, quotient by l^×   7
                           (TauCeti.lean: Tau Ceti's K^M_*)
-    Integral/             integral form of Theorem D, twists  9.10
-  Kronecker/              Chapter 9 (and the rational programme)
+    Integral/             integral Theorem D and twists       11.2
+      NoTwist.lean        vanishing at two discrete places    11.2
+      Relative/           relative integral ring, B and D    11.3
+    General/              modulo subgroups of constants       11.3
+  AlternatingPairs/       alternating pairs, rigid elements   11.1
+    Subspace.lean         Topaz Theorem 3.1                    11.1
+    Centre.lean           Topaz Proposition 3.7               11.1
+    TamePairs.lean        tame pairs without constants        11.1
+    ValDer*.lean          valuation-or-derivation theorem     11.1
+  Kronecker/              curve reconstruction                9, 10, 11.4
     NoGo.lean             no-go for differentials             9.1
     TameValues.lean       tame pairs, Lemma 9.10              9.4
     Places.lean           Theorem 9.12                        9.4
@@ -110,14 +120,35 @@ MilnorAlgDep/
       RatFunc.lean        curve data for k(t)                 9.9
       Main.lean           Theorem 9.4, the case of k(t)       9.2, 9.9
       FunctionField/      Prop. 9.26, Lemma 9.27, Thm 9.3     9.9
-    Tate.lean, Lang/, Rigidity.lean, Kaplansky.lean
-                          rational programme (not used)       9.10
+        MapConstants.lean constants preserved                 11.4
+        General.lean      arbitrary constant fields           11.4
+      FinitelyGenerated.lean  finitely generated over ℚ       11.4
+      Relative/
+        Tame.lean         tame symbol modulo the residue of H  11.5
+        NoTwist.lean      vanishing of twists modulo torsion   11.5
+        Main.lean         integral reconstruction modulo torsion  11.5
+    PolynomialPair/       generic ultrapowers and descent     10.3
+    PolynomialPair.lean   polynomial-pair lemma               10.3
+    Rational/             rational local correspondence      10.1
+      Phase*.lean         roots of unity, scales, descent    10.2–10.3
+      Fiber.lean          evaluation along places             10.1, 10.4
+      PowerPair.lean      recovery from two powers            10.4
+      PencilLift.lean     class lifts and translation         10.4
+      CurveGlue.lean      gluing and surjectivity              10.5
+      CurveTheorem.lean   rational reconstruction             10
+      Theorem.lean        proof for k(t) and l(t)              10.5
+    Kaplansky.lean        characteristic-zero power descent   10.3, 10.5
+    Tate.lean, Lang/, Rigidity.lean   related results
 ```
+
+Related results include Tate's theorem {name}`MilnorKQ.symbol_rat_eq_zero`, Lang's theorem
+{name}`Lang.lang_torsion_points`, and the rigidity result {name}`exists_ringHom_of_rootsOfUnity`.
+The rational curve proof uses Kaplansky's theorem {name}`subfield_eq_top_of_forall_pow_mem`.
 
 The files under `CharP/` are listed in dependency order.
 No file contains a `sorry`.
-Every file is a Lean module and starts with a docstring saying which part of the blueprint it
-formalizes; every declaration corresponding to a numbered statement has a docstring naming it.
+Each library file is a Lean module with a docstring describing its role.
+The tables below map component results to declarations, including replacement arguments.
 The root module `MilnorAlgDep` imports all files.
 Hovering over a name in this text shows its type and documentation; clicking it jumps to its
 documentation.
@@ -579,15 +610,100 @@ The statements of {ref "sec:curves"}[Chapter 9]:
     {name}`MilnorK.exists_twisted_ringEquiv`
 :::
 
+:::table +header
+*
+  * Blueprint 10
+  * Lean declaration(s)
+*
+  * {cref "thm:rationalcurves"}[]
+  * {name}`MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`,
+    {name}`MilnorKQ.nonempty_algEquiv_functionField_iff'`
+*
+  * {cref "prop:ratlocal"}[]
+  * {name}`Kronecker.RationalCurve.horizontal_of_graded`,
+    {name}`Kronecker.RatLocalCorrespondence.ordQ_map`
+*
+  * {cref "lem:phaseequation"}[], {cref "lem:phasescales"}[]
+  * {name}`Kronecker.RationalCurve.phaseRelation_of_horizontal`,
+    {name}`Kronecker.RationalCurve.independent_scales`
+*
+  * {cref "lem:phaseA"}[], {cref "prop:phaseconstants"}[]
+  * {name}`Kronecker.RationalCurve.phaseTheoremA`, {name}`Kronecker.RationalCurve.phaseConstants`
+*
+  * {cref "lem:polynomialpair"}[]
+  * {name}`Kronecker.exists_ringHom_pow_eq_of_polynomial_relation`,
+    {name}`Kronecker.exists_surjective_ringHom_pow_eq_of_polynomial_relation`
+*
+  * {cref "lem:ratgerms"}[], {cref "lem:twopowers"}[]
+  * {name}`Kronecker.RationalCurve.specialize_injective_places`,
+    {name}`Kronecker.RationalCurve.mem_adjoin_power_pair`
+*
+  * {cref "prop:pairlift"}[], {cref "lem:rattranslate"}[], {cref "prop:ratglue"}[]
+  * {name}`Kronecker.RationalCurve.exists_pairLift`, {name}`Kronecker.RationalCurve.translate_pairLift`,
+    {name}`Kronecker.RationalCurve.glue`
+*
+  * {cref "rem:rationalratfunc"}[]
+  * {name}`MilnorKQ.exists_eq_degScale_comp_map_ratFunc`
+:::
+
+:::table +header
+*
+  * Blueprint 11
+  * Lean declaration(s)
+*
+  * {cref "def:valder"}[], {cref "thm:valder"}[]
+  * {name}`ValDer`, {name}`valuation_or_derivation`, {name}`not_valuation_and_derivation`,
+    {name}`existsUnique_valDer_of_isAlternating`, {name}`ValDer.le_of_forall_principalUnitGroup`
+*
+  * {cref "thm:rigidelements"}[]
+  * {name}`RigidPair.exists_valuationSubring_of_sq`, {name}`RigidPair.exists_valuationSubring`
+*
+  * {cref "thm:alternatingpairs"}[], {cref "prop:altcentre"}[], {cref "prop:tamenoConstants"}[]
+  * {name}`theorem_3_1`, {name}`isAlternatingPair_iff`, {name}`proposition_3_7`,
+    {name}`exists_valuationSubring_of_tame`
+*
+  * {cref "thm:integralD"}[], {cref "prop:twistedautomorphisms"}[]
+  * {name}`MilnorK.integralTheoremD`, {name}`MilnorK.integralTheoremD_sharp`,
+    {name}`MilnorK.exists_twisted_ringEquiv`
+*
+  * {cref "thm:notwist"}[]
+  * {name}`MilnorK.map_eq_self_of_mem_principalUnits`, {name}`MilnorK.eq_id_of_valuationSubring_ne`,
+    {name}`MilnorK.existsUnique_eq_mapEquiv_of_valuationSubring_ne`
+*
+  * {cref "def:relativeintegral"}[], {cref "thm:relativeintegral"}[]
+  * {name}`MilnorKRel`, {name}`MilnorKRel.ker_toRel`, {name}`MilnorKRel.ratEquiv`,
+    {name}`MilnorKRel.integralTheoremB`, {name}`MilnorKRel.integralTheoremB_of_perfect`,
+    {name}`MilnorKRel.integralTheoremD`
+*
+  * {cref "thm:generalC"}[], {cref "thm:generalD"}[], {cref "thm:relativegeneralintegral"}[]
+  * {name}`theoremC_general`, {name}`theoremD_general`, {name}`MilnorKRel.integralTheorem_general`,
+    {name}`MilnorKRel.integralTheorem_general_of_saturated`
+*
+  * {cref "prop:curvespreserveconstants"}[], {cref "thm:curvesarbitraryconstants"}[]
+  * {name}`MilnorK.existsUnique_eq_mapEquiv_functionField_of_isAlgebraic_iff`,
+    {name}`MilnorK.existsUnique_eq_mapEquiv_functionField_of_charZero`,
+    {name}`MilnorK.existsUnique_eq_mapEquiv_functionField_of_not_isAlgebraic`
+*
+  * {cref "cor:integralfg"}[]
+  * {name}`MilnorK.existsUnique_eq_mapEquiv_of_essFiniteType`
+*
+  * {cref "thm:curvestorsion"}[]
+  * {name}`MilnorKRel.exists_eq_mapEquiv_functionField_of_torsion`,
+    {name}`MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion`,
+    {name}`MilnorKRel.existsUnique_eq_mapEquiv_functionField_mod_torsion`,
+    {name}`MilnorKRel.tameSymbol`, {name}`MilnorKRel.eq_mk_of_isSteinberg_functionField`
+:::
+
 # Deviations from the blueprint
 %%%
 tag := "ss:deviations"
 %%%
 
-The formal proofs follow the blueprint, with the following differences.
-None of them is a correction of a mathematical error: the formalization found no error and no gap
-in the statements and proofs of the blueprint (see also {cref "ss:formalAdds"}[]).
-The differences are simplifications, reorganizations, and choices of encoding.
+The Lean proofs use the following alternative arguments and encodings.
+The library proves Theorems A–D and the integral and rational curve theorems.
+The tables give the Lean declarations for component results and indicate replacements and
+partial formalizations, including those for Lemmas 3.1 and 4.2 (b).
+The rescaling example in {cref "rem:notcovered"}[] is a written calculation.
 
 _Organization._
 
@@ -610,9 +726,9 @@ _Organization._
   The assertions $`\mu(x) \in Q_x` and $`t(x) \in Q_x` belong to the concrete setting and are
   proved there.
 * _Reductions_ ({ref "ss:reductions"}[Section 6.1]).
-  The formal statement of Theorem A allows an arbitrary field $`K`.
-  The reduction to perfect $`K` is only made in positive characteristic, and is proved for any
-  perfect $`q`-radical extension of $`K`; the characteristic $`0` proof works for arbitrary $`K`.
+  Theorem A allows imperfect $`K` subject to (A1)–(A4).
+  In positive characteristic the proof reduces to a perfect $`q`-radical extension of
+  $`K`. The characteristic $`0` proof works directly with $`K`.
 
 _Standard facts_ ({ref "sec:conv"}[Chapter 2]).
 
@@ -691,10 +807,12 @@ _Theorem A_ ({ref "sec:main"}[Chapter 6]).
 
 _Function fields of curves_ ({ref "sec:curves"}[Chapter 9]).
 
-* Chapter 9 was written after its formalization, and follows the formal proofs; there are no
-  deviations to record. {cref "cor:T1"}[] and {cref "prop:fieldiso"}[] have no separate Lean
-  declaration: they are proved inside {name}`Kronecker.exists_ringEquiv_of_isAlgebraic` and
-  {name}`Kronecker.exists_ringEquiv_of_map_mem_iff`.
+* The Lean proof of the integral curve theorem follows the outline in Chapter 9.
+  {cref "cor:T1"}[] and {cref "prop:fieldiso"}[] are proved inside
+  {name}`Kronecker.exists_ringEquiv_of_isAlgebraic` and
+  {name}`Kronecker.exists_ringEquiv_of_map_mem_iff`, respectively.
+* {ref "sec:rationalcurves"}[Chapter 10] identifies alternative arguments in the rational
+  local correspondence, descent on constants, and the polynomial-pair lemma.
 
 _The appendix_ ({ref "sec:app"}[Appendix A]; not used for Theorems A–D).
 
@@ -784,7 +902,7 @@ _Statements._
   $`l` in {name}`symbol_ne_zero_of_algebraicIndependent`, and the gradedness of
   $`\varphi^{-1}` in {name}`theoremD` (it follows from that of $`\varphi`:
   {name}`MilnorKQ.IsGraded.symm`).
-* The uniqueness clause of {cref "thm:A"}[] for arbitrary $`L` is {name}`theoremA_unique`,
+* The perfect-closure uniqueness clause of {cref "thm:A"}[] is {name}`theoremA_unique`,
   deduced from {name}`theoremA_perfect_unique`.
 
 # The Tau Ceti dependency
@@ -801,20 +919,47 @@ its history that has passed its security inspection), and its Lake configuration
 hand; nothing from the Tau Ceti checkout is run and no prebuilt Tau Ceti build is used, so the
 Tau Ceti modules that the library imports are compiled from source
 (`scripts/check-tauceti-pin.py` checks all this).
-Apart from `Milnor/Comparison/TauCeti.lean`, which identifies Tau Ceti's integral Milnor ring
-with ours, only files under `Kronecker/` import Tau Ceti: those of {ref "sec:curves"}[Chapter 9]
-use it for the theory of algebraic function fields of one variable (places, divisors, the
-product formula, Riemann's theorem, the different), for the tame symbol of a valuation and for
-the places of $`k(t)`, and two of the files listed in {cref "rem:notcovered"}[] (1) use a lemma
-on polynomials and Tau Ceti's Milnor ring.
-The proofs of Theorems A–D do not use it.
+The direct imports of Tau Ceti are in `Kronecker/` and `Milnor/Comparison/TauCeti.lean`.
+The comparison file identifies the two definitions of the integral Milnor ring.
+The curve results use Tau Ceti for places and divisors, the product formula, Riemann's theorem,
+the different, the valuation tame symbol, and the places of $`k(t)`.
+The formalizations of Lang's and Tate's theorems also import Tau Ceti.
 
 # Status
 %%%
 tag := "ss:formalStatus"
 %%%
 
-See {ref "ss:status"}[Section 1.5].
-The library has no `sorry`, and the main theorems, including those of
-{ref "sec:curves"}[Chapter 9], depend only on the axioms `propext`, `Classical.choice` and
-`Quot.sound`.
+The library has no `sorry`. Running `#print axioms` on the main declarations in the tables,
+including the additions in Chapters 10 and 11, reports only `propext`, `Classical.choice` and
+`Quot.sound`. For example, the following commands all report that list.
+
+```lean
+open MilnorAlgDep.MilnorKQ
+#print axioms
+  existsUnique_eq_degScale_comp_map_functionField'
+
+open MilnorAlgDep.Kronecker
+#print axioms exists_ringHom_pow_eq_of_polynomial_relation
+
+#print axioms valuation_or_derivation
+#print axioms existsUnique_valDer_of_isAlternating
+#print axioms MilnorK.integralTheoremD_sharp
+#print axioms MilnorK.eq_id_of_valuationSubring_ne
+#print axioms MilnorKRel.integralTheorem_general
+
+open MilnorAlgDep.MilnorK
+#print axioms
+  existsUnique_eq_mapEquiv_functionField_of_charZero
+#print axioms existsUnique_eq_mapEquiv_of_essFiniteType
+
+open MilnorAlgDep.MilnorKRel
+#print axioms exists_eq_mapEquiv_functionField_of_torsion
+#print axioms
+  existsUnique_eq_mapEquiv_functionField_of_torsion
+#print axioms
+  existsUnique_eq_mapEquiv_functionField_mod_torsion
+```
+
+The checks for Theorems A–D and the original integral curve theorem are listed in
+{ref "ss:status"}[Section 1.5].

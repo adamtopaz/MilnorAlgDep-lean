@@ -7,7 +7,8 @@ public import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 /-!
 # The lattice lemma and uniqueness for relative integral Milnor rings
 
-Not in the blueprint; see `notes/integral.md`, section "Relative integral Milnor rings". This is
+The lattice argument used in Blueprint Theorems 11.11 and 11.18. See `notes/integral.md`,
+section "Relative integral Milnor rings". This is
 the general form of the argument of `MilnorAlgDep.Milnor.Integral.Sharp` (Theorem Z2), for the
 rings `MilnorKRel H` (`MilnorAlgDep.Milnor.Integral.Relative.Defs`).
 
@@ -16,20 +17,24 @@ to `Lˣ ⧸ H` modulo torsion.
 
 ## Main statements
 
-* `AddSubgroup.eq_one_or_eq_neg_one_of_smul_mem`: if `r A ⊆ A`, `r⁻¹ A ⊆ A` and `A` is not
-  `ℓ`-divisible for any prime `ℓ`, then `r = ±1`.
+* `AddSubgroup.eq_one_or_eq_neg_one_of_smul_mem`: if `r ≠ 0`, `r A ⊆ A`, `r⁻¹ A ⊆ A` and `A` is
+  not `ℓ`-divisible for any prime `ℓ`, then `r = ±1`.
 * `MilnorKRel.eq_of_ratHom_eq` (lattice lemma, part (a)): if `Lˣ ⧸ H` is torsion-free, a graded
   homomorphism `MilnorKRel H₀ → MilnorKRel H` is determined by its rationalization.
 * `MilnorKRel.eq_one_or_eq_neg_one_of_ofQuot_eq_smul` (lattice lemma, part (b)): if
-  `[ψ x] = r • [τ x]` in `VOf H` for all `x ∈ Kˣ`, with `ψ : Kˣ ⧸ H₀ → Lˣ ⧸ H` and
-  `τ : K → L` surjective, and `A` is not `ℓ`-divisible for any prime `ℓ`, then `r = ±1`.
+  `[ψ x] = r • [τ x]` in `VOf H` for all `x ∈ Kˣ`, with a surjective map
+  `ψ : Kˣ ⧸ H₀ → Lˣ ⧸ H` and a surjective field homomorphism `τ : K → L`, and `A` is not
+  `ℓ`-divisible for any prime `ℓ`, then `r = ±1`.
 * `MilnorKRel.exists_forall_cls_ne_nsmul_of_surjective`: the non-divisibility hypothesis holds as
   soon as some surjective homomorphism `Lˣ → ℤ` (for instance a discrete valuation) kills `H`.
-* `RingHom.eq_of_forall_div_mem`, `RingHom.false_of_forall_mul_mem`: field embeddings agreeing up
-  to constants (resp. inverse up to constants); hence `MilnorKRel.eq_of_mapEquiv_eq`,
-  `MilnorKRel.mapEquiv_ne_trans_negDeg`, `MilnorKRel.eq_of_eq_mapEquiv_or`: the field isomorphism
-  and the sign in `φ = τ_*` or `φ = (-1)^deg ∘ τ_*` are unique when `H` consists of constants
-  of a subfield `F` over which some `τ t` is transcendental.
+* `RingHom.eq_of_forall_div_mem`: field embeddings that agree up to factors in a subfield `F`
+  are equal if the image of the second embedding is not contained in `F`.
+* `RingHom.false_of_forall_mul_mem`: field embeddings cannot be pointwise inverse up to factors
+  in `F` if the image of the second embedding contains an element transcendental over `F`.
+* When `H ≤ Fˣ`, these give `MilnorKRel.eq_of_mapEquiv_eq` (equality of field isomorphisms
+  inducing the same map) and `MilnorKRel.mapEquiv_ne_trans_negDeg` (exclusion of opposite signs)
+  under the corresponding hypotheses. If both field isomorphisms have a transcendental image
+  over `F`, `MilnorKRel.eq_of_eq_mapEquiv_or` gives uniqueness when signs may differ.
 -/
 
 @[expose] public section

@@ -9,8 +9,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The Key Claim
 
-This file belongs to the port of the alternating pair theorem (A. Topaz, *Algebraic dependence
-and Milnor K-theory*, arXiv:2211.14665, Theorem 3.1), **not** to the blueprint. It formalizes
+The Key Claim used in Blueprint Theorem 11.4.
+It formalizes
 layer (C) of the proof, the Key Claim (A. Topaz, *Commuting-liftable subgroups of Galois groups
 II*, arXiv:1208.0583, Claim 11.2; Lean 3 `bridge` and `bridge_char` in `src/bridge.lean`,
 `src/bridge_char.lean` of `adamtopaz/lean-acl-pairs`): for an alternating `ψ : Kˣ → Λ²` with
