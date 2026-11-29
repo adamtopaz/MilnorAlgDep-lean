@@ -114,7 +114,7 @@ private theorem exists_primeEquiv (e : FinitePlace K ≃ FinitePlace L) {c : ℝ
     exact ⟨primeBelow v, (hrho v).trans hw⟩
   exact ⟨Equiv.ofBijective rho ⟨hinj, hsurj⟩, hrho⟩
 
--- TODO(move): This is the private rational-prime order lemma from RationalInputs.lean.
+-- TODO(move): Adapted from RationalInputs.nat_ord, using primeBelow when Over v q fails.
 /-- An unramified rational prime has order one above it and order zero elsewhere. -/
 private theorem nat_ord {q : ℕ} (hq : q.Prime) (hg : Good K q)
     (v : FinitePlace K) [Decidable (Over v q)] :
