@@ -6,8 +6,8 @@ public import MilnorAlgDep.Milnor.Integral.Relative.Lattice
 # Theorem D for integral Milnor rings modulo roots of unity
 
 Integral form of Blueprint Theorem D (Section 1.2, proved in Section 7.4) for the integral Milnor
-rings modulo roots of unity; not in the blueprint. See `notes/integral.md`, section "Relative
-integral Milnor rings".
+rings modulo roots of unity (Blueprint Theorem 11.11 (b)). See `notes/integral.md`, section
+"Relative integral Milnor rings".
 
 Let `K`, `L` be fields each containing two elements algebraically independent over the prime
 field, such that `L^×/μ(L)` is not `ℓ`-divisible for any prime `ℓ` different from the
@@ -71,7 +71,7 @@ theorem torsionEquiv_symm_ratAlgEquiv_ι
     proj_ι, proj_ι, proj_cls, proj_cls, ← toMilnorKQ_ι_mk, ratAlgEquiv_toMilnorKQ,
     apply_ι_ofMul φ hφ, ← toMilnorKQ_ι_mk, QuotientGroup.out_eq']
 
-/-- **Integral form of Blueprint Theorem D modulo roots of unity** (not in the blueprint;
+/-- **Integral form of Blueprint Theorem D modulo roots of unity** (Blueprint Theorem 11.11 (b);
 `notes/integral.md`, section "Relative integral Milnor rings"). Let `K` and `L` be fields each
 containing two elements algebraically independent over the prime field, and assume (ND): for every
 prime `ℓ` different from the characteristic of `L`, the group `L^×/μ(L)` is not `ℓ`-divisible

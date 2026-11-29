@@ -7,8 +7,8 @@ public import MilnorAlgDep.Milnor.Integral.Relative.TheoremD
 # Integral Milnor rings modulo an arbitrary subgroup of constants
 
 Integral form of the generalized Theorem D (`MilnorAlgDep.Milnor.General.TheoremD`), for the
-integral Milnor rings `K^M_*(K/H) = MilnorKRel H` relative to a subgroup `H` of constants; not in
-the blueprint. See `notes/general-constants.md`, Theorem G3.
+integral Milnor rings `K^M_*(K/H) = MilnorKRel H` relative to a subgroup `H` of constants
+(Blueprint Theorem 11.14). See `notes/general-constants.md`, Theorem G3.
 
 Let `K`, `L`, `k`, `l`, `H ≤ kˣ`, `H' ≤ lˣ` be as in `theoremD_general`, `p` the exponential
 characteristic, and `φ : K^M_*(K/H) ≃ K^M_*(L/H')` a graded ring isomorphism. Assume
@@ -434,7 +434,7 @@ variable {K L : Type*} [Field K] [Field L]
 
 /-- **Integral Milnor rings modulo an arbitrary subgroup of constants** (integral form of the
 generalized Theorem D, `theoremD_general`; generalizes `MilnorKRel.integralTheoremB` and
-`MilnorKRel.integralTheoremD`; not in the blueprint).
+`MilnorKRel.integralTheoremD`; Blueprint Theorem 11.14).
 
 Let `K`, `L` be fields, `k ⊆ K` and `l ⊆ L` relatively algebraically closed subfields such that
 `K` (resp. `L`) contains two elements algebraically independent over `k` (resp. `l`), and let
@@ -539,7 +539,8 @@ theorem integralTheorem_general
     exact (Subgroup.sat H').zpow_mem htε _
 
 /-- **Integral Milnor rings modulo a saturated subgroup of constants** (generalizes
-`MilnorKRel.integralTheoremB` and `MilnorKRel.integralTheoremD`; not in the blueprint). Under the
+`MilnorKRel.integralTheoremB` and `MilnorKRel.integralTheoremD`; saturated case of Blueprint
+Theorem 11.14). Under the
 hypotheses of `integralTheorem_general`, if moreover `H'` is saturated in `Lˣ` (`y ^ n ∈ H'` with
 `n > 0` implies `y ∈ H'`), then `τ₀⁻¹(H') = H` and `φ = τ₀_*` or `φ = (-1)^deg ∘ τ₀_*`. -/
 theorem integralTheorem_general_of_saturated
@@ -761,7 +762,7 @@ theorem exists_pow_ringExpChar_eq_of_mem_sat_constUnits {F : Type*} [Field F] {k
   exact ⟨Units.mk0 c hc0, Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, hc'])⟩
 
 /-- **The integral form of Theorem B relative to the constants, in every characteristic, for
-perfect constant fields** (a special case of `integralTheorem_general`; not in the blueprint). Let
+perfect constant fields** (Blueprint Theorem 11.11 (a), by `integralTheorem_general`). Let
 `k ⊆ K`, `l ⊆ L` be perfect relatively algebraically closed subfields. Suppose `K` contains two
 elements algebraically independent over `k` and `L` contains two over `l`. Assume that for each
 prime `ℓ` with `(ℓ : L) ≠ 0`, there is a `y : Lˣ` with `∀ z : Lˣ, (y / z ^ ℓ : L) ∉ l`.

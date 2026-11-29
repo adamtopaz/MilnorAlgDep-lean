@@ -14,8 +14,9 @@ alternating maps and extensions of integral and relative reconstruction (Section
 ## What is proved
 
 - **Theorem A.** Let `l` be relatively algebraically closed in `L` and `k` a subfield of `K`.
-  Suppose `ψ : Kˣ → (Lˣ/lˣ) ⊗ ℚ` has kernel `kˣ`, sends `x` and `1 − x` to algebraically
-  dependent classes for `x ∉ k`, and has two algebraically independent values over `l`.
+  Suppose a group homomorphism `ψ : Kˣ → (Lˣ/lˣ) ⊗ ℚ` has kernel `kˣ`, sends `x` and `1 − x`
+  to algebraically dependent classes for `x ∉ k`, and has two algebraically independent values
+  over `l`.
   If positive characteristic of `L` implies positive characteristic of `K`, then `ψ` is a
   nonzero rational multiple of the map induced by an embedding into the perfect closure of `L`.
 - **Theorems B and C.** The graded rational Milnor map into a perfect target must be injective
@@ -54,8 +55,9 @@ The encodings (the group `V l L`, algebraic independence `VAlgIndep`, the ration
 companion text. The rational Milnor rings are defined by generators and relations.
 `MilnorK.ratEquiv` and `MilnorKQ.relQuotEquiv` relate them to the blueprint’s definitions.
 
-The blueprint is an unrefereed draft. Lean checks the reconstruction theorems and the component
-results identified in the Formalization chapter of the companion text. Some written proofs use
+The blueprint is an unrefereed draft. Lean checks the reconstruction theorems. The
+Formalization chapter gives declarations for component results and records replacements and
+partial formalizations. Some written proofs use
 alternative arguments. Lean replaces Lemma 3.1 by a differential criterion. The original
 three-element proof in Remark A.6 is expository. The rescaling example in Remark 9.29 is a
 written calculation. [Calculation](notes/relative-curves.md)

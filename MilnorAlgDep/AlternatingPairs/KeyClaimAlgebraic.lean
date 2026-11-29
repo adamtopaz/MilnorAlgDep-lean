@@ -8,9 +8,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The Key Claim for coefficient fields algebraic over their prime field
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
-A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes the criterion for the Key Claim in §10 of
+This file supplies the Key Claim criterion discussed before Blueprint Theorem 11.4.
+It formalizes the criterion for the Key Claim in §10 of
 `notes/valuation-derivation.md` (the counterexample is `KeyClaimCounterexample.lean`).
 
 The derivation `δ` of a logarithmic derivation of a valuation `D` kills the maximal ideal, so it
@@ -192,7 +191,7 @@ theorem keyClaim_of_isAlgebraic {Λ : Type*} [Field Λ] (h2 : (2 : Λ) ≠ 0)
   (keyClaim_iff_forall_not_residualRankTwo h2).2 fun D ↦ D.not_residualRankTwo_of_isAlgebraic hΛ
 
 /-- **The alternating pair theorem, map form, for coefficient fields algebraic over their prime
-field** (2211.14665, Theorem 3.1, extended from prime fields): if `2 ≠ 0` in `Λ`, `Λ` is algebraic
+field** (the map form used in Blueprint Theorem 11.4): if `2 ≠ 0` in `Λ`, `Λ` is algebraic
 over its prime field, and `Ψ : Kˣ → V` is alternating, there is a valuation ring `R` of `K` such
 that `Ψ` kills `1 + 𝔪_R` and maps `Rˣ` into a line. -/
 theorem exists_valuationSubring_of_isAlternating_of_isAlgebraic {Λ V : Type*} [Field Λ]

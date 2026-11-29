@@ -9,8 +9,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Collinearity and additive coordinates
 
-This file belongs to the port of the alternating pair theorem (A. Topaz, *Algebraic dependence
-and Milnor K-theory*, arXiv:2211.14665, Theorem 3.1), **not** to the blueprint. It formalizes
+Collinearity lemmas for the Key Claim used in Blueprint Theorem 11.4.
+It formalizes
 layer (B) of the proof, valid for every coefficient field `Λ`: the normalization of the proof of
 the Key Claim in A. Topaz, *Commuting-liftable subgroups of Galois groups II*, arXiv:1208.0583,
 §11 (proof of Claim 11.2 for `n = 1`, steps (1)–(5)), in the form of the Lean 3 files

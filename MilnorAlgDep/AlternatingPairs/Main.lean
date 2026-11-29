@@ -9,9 +9,7 @@ import Mathlib.Tactic.Ring
 /-!
 # The alternating pair theorem: map form and pair form
 
-This file belongs to the port of the alternating pair theorem, **not** to the blueprint. It
-proves the map form of A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665,
-Theorem 3.1 (it implies Theorem 3.1, see `Subspace.lean`), which is the analogue of Claim 11.1 of
+The generalized map form used in Blueprint Theorem 11.4 is the analogue of Claim 11.1 of
 A. Topaz, *Commuting-liftable subgroups of Galois groups II*, arXiv:1208.0583, for field
 coefficients: for an alternating homomorphism `Ψ : Kˣ → V` into a vector space over a field `Λ`
 with `2 ≠ 0` for which the Key Claim holds, there is a valuation ring `R` of `K` with
@@ -196,7 +194,7 @@ theorem exists_valuationSubring_of_forall_isNonrigid_mem_span (h2 : (2 : Λ) ≠
   · have := (hRU x hx).2
     rwa [toFun_coe] at this
 
-/-- **The alternating pair theorem, map form** (2211.14665, Theorem 3.1; 1208.0583, Claim 11.1;
+/-- **The generalized map form used in Blueprint Theorem 11.4** (1208.0583, Claim 11.1;
 Lean 3 `main_theorem_mul`): let `Λ` be a field with `2 ≠ 0` for which the Key Claim holds (for
 instance a prime field, `keyClaim_of_isPrimeField`), and `Ψ : Kˣ → V` a homomorphism into a
 `Λ`-vector space such that `Ψ x`, `Ψ y` are linearly dependent whenever `x + y = 1`. Then there is
@@ -340,10 +338,9 @@ theorem exists_linear_combination_eq_zero {f g : Additive Kˣ →+ Λ} {R : Valu
       rw [← hc.1, ← hc.2]
       ring
 
-/-- **The alternating pair theorem, pair form** (2211.14665, Theorem 3.1 for `D = ⟨f, g⟩`): if
-`f, g : Kˣ → Λ` are an alternating pair (`Λ` with `2 ≠ 0` satisfying the Key Claim), there is a
-valuation ring `R` of `K` such that `f` and `g` kill `1 + 𝔪_R` and a non-trivial linear
-combination of `f` and `g` kills `Rˣ`. -/
+/-- **Blueprint Theorem 11.4, pair form.** If `f, g : Kˣ → Λ` are an alternating pair, with
+`2 ≠ 0` in `Λ` and the Key Claim, there is a valuation ring `R` of `K` such that `f` and `g`
+kill `1 + 𝔪_R` and there are coefficients `(a, b) ≠ (0, 0)` with `a f + b g` zero on `Rˣ`. -/
 theorem IsAlternatingPair.exists_valuationSubring (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
     {f g : Additive Kˣ →+ Λ} (h : IsAlternatingPair f g) :
     ∃ R : ValuationSubring K,

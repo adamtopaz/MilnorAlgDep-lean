@@ -117,7 +117,8 @@ Compare {name}`theorem_3_1`, {name}`theorem_3_1_closed` and
 {name}`IsAlternatingPair.exists_valuationSubring_of_isPrimeField`.
 
 This version of Theorem 3.1 of {citet Bib.T}[] allows coefficient fields satisfying the stated
-hypotheses and arbitrary subspaces $`D`. Topaz's statement assumes weak closedness.
+hypotheses and arbitrary subspaces $`D`. Topaz's statement is for weakly closed subspaces
+of $`\operatorname{Hom}(K^\times,\QQ)`.
 Apply the first case of {cref "thm:valder"}[] to the evaluation map
 $`\Delta:x\mapsto(f(x))_{f\in D}`.
 The Key Claim applies after projecting any two independent vectors to $`E^2` by a linear map

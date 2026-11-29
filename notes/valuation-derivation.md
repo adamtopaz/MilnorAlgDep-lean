@@ -11,12 +11,12 @@ least two, arising from a residue-field derivation along an embedding into `E` (
 *derivation* case), and the non-rigid elements determine which of these mutually exclusive
 alternatives holds (§1).
 
-**What it generalizes.** It generalizes Theorem 3.1 of A. Topaz, *Algebraic dependence and Milnor
-K-theory* (arXiv:2211.14665), from prime coefficient fields to coefficients in an arbitrary field
-with `2 ≠ 0` (the hypothesis of Theorem 3.1, the Key Claim, holds exactly when the second
-alternative cannot occur, §10), and the
-abstract Step B of Theorem A of the blueprint (`blueprint/milnor-k-fields.tex`, Proposition 6.9),
-whose hypotheses (H1) and (H3) it removes (§2, `exists_ringHom_of_stepB`).
+**What it generalizes.** The dichotomy generalizes Topaz's rational-coefficient Theorem 3.1
+to coefficient fields `E` with `2 ≠ 0`. Topaz states the theorem for weakly closed subspaces
+of `Hom(K^×, ℚ)`. In the generalized map form, the Key Claim for `(K,E)` excludes the
+residual-rank-two alternative (§10). The dichotomy also generalizes abstract Step B of
+Theorem A (Blueprint Proposition 6.9) by removing (H1) and (H3)
+(§2, `exists_ringHom_of_stepB`). [Topaz, arXiv:2211.14665](https://arxiv.org/abs/2211.14665)
 
 **What is new.** The valuation-or-derivation dichotomy is the new result of these notes, now
 Theorem 11.2 of the blueprint. Theorem 11.4 and Proposition 11.5 give versions of Topaz's
@@ -88,9 +88,9 @@ compatible valuation ring `O` has `Δ(O^×)` on a line, or `Δ` is the `dlog` of
 derivation of a valuation. (`⟹` is the theorem; `⟸` is §8.) *Lean:*
 `isAlternating_iff_valuation_or_valDer`.
 
-**Special cases.** Theorem 3.1 of 2211.14665, in map form
-(`exists_valuationSubring_of_isAlternating`, `Main.lean`), assumes the *Key Claim*, which excludes
-case (II); §10 says when it holds. The abstract Step B of the blueprint (Proposition 6.9,
+**Special cases.** The generalized map form (`exists_valuationSubring_of_isAlternating`,
+`Main.lean`) assumes the *Key Claim*, which excludes case (II). Section 10 gives conditions
+for the Key Claim. The abstract Step B of the blueprint (Proposition 6.9,
 `StepBData.exists_ringHom`) assumes (H1) `Δ(x) = 0 ⟺ Δ(1 − x) = 0` and (H3) richness; under (H1)
 every `x ∉ T` is non-rigid, (H3) gives case (II), and (H1) forces `O = K`
 (`ValDer.eq_top_of_forall`); so for `2 ≠ 0` Proposition 6.9 follows (`exists_ringHom_of_stepB`).
@@ -345,8 +345,8 @@ is a *rigid pair*: `−1 ∈ T`; if `x ∉ H` then `x ∉ T` and `x` is rigid, s
 `1 + x ∈ xT`, i.e. `1 + x ∈ T` or `1 + x^{-1} ∈ T`. `H` is 2-saturated: `2Δ(x) ∈ Ew ⟹ Δ(x) ∈ Ew`
 since `2 ≠ 0`. The theorem of Arason–Elman–Jacob on rigid elements (Theorem 2.10 in the 2-saturated
 case; Lean `RigidPair.exists_valuationSubring`, `RigidElements.lean`) gives a valuation ring `O`
-with `O^× ⊆ H` and `1 + 𝔪 ⊆ T`. This is the second half of the proof of the map form of
-Theorem 3.1; only the line `w` came from the Key Claim there.
+with `O^× ⊆ H` and `1 + 𝔪 ⊆ T`. This is the second half of the proof of the generalized
+map form, where the Key Claim supplies the line `Ew`.
 *Lean:* `exists_valuationSubring_of_forall_isNonrigid_mem_span` (`Main.lean`).
 
 **Units with `dlog ≠ 0` are non-rigid.** Let `(O, τ, dlog, δ)` be a logarithmic derivation of a
@@ -371,7 +371,8 @@ field `E`). *Proof.* Let `x + y = 1`. If `x ∈ 𝔪` then `y ∈ 1 + 𝔪` and 
 (`dlog(−1) = 0`); otherwise `x, y ∈ O^×` and `τ(x) dlog(x) + τ(y) dlog(y) = δ(x + y) = δ(1) = 0`
 with `τ(x) ≠ 0`. ∎ *Lean:* `ValDer.isAlternating` (with `principalUnitGroup_or_of_add_eq_one`,
 `Main.lean`). The converse for the first alternative (a compatible `O` with `Δ(O^×)` on a line and
-`Δ(−1) = 0`) is the converse of Theorem 3.1, `isAlternating_of_valuationSubring` (`Main.lean`).
+`Δ(−1) = 0`) is the converse in the generalized map form,
+`isAlternating_of_valuationSubring` (`Main.lean`).
 
 ## 9. Uniqueness in case (II)
 
@@ -400,7 +401,7 @@ with `dlog(y) ≠ 0`. Then `δ = δ′`. ∎
 
 The *Key Claim* `KeyClaim K Λ` (A. Topaz, arXiv:1208.0583, Claim 11.2; Lean `KeyClaim`,
 `Basic.lean`) says: for every alternating `ψ : K^× → Λ²` with `ψ(−1) = 0`, two non-rigid elements
-have linearly dependent images. Theorem 3.1 of 2211.14665 is proved under it.
+have linearly dependent images. The generalized map form takes it as a hypothesis.
 
 **Criterion.** If `2 ≠ 0` in `Λ`, `KeyClaim K Λ` holds iff no logarithmic derivation of a valuation
 of `K` with values in `Λ²` has residual rank `≥ 2`.
@@ -411,7 +412,7 @@ with `dlog(−1) = 0` (§2), and its two units with independent images are non-r
 
 **Coefficients algebraic over the prime field.** If `2 ≠ 0` in `Λ` and `Λ` is algebraic over its
 prime field (`ℚ`, `𝔽_ℓ` with `ℓ` odd, number fields, `ℚ̄`, `𝔽̄_ℓ`, …), then `KeyClaim K Λ` holds,
-and hence Theorem 3.1 of 2211.14665 holds with coefficients `Λ`.
+and hence the generalized map form and Blueprint Theorem 11.4 apply with coefficients `Λ`.
 *Proof.* Let `(O, τ, dlog, δ)` be a logarithmic derivation with values in a `Λ`-vector space and
 `x ∈ O`. If `τ(x)` is a simple root of `f ∈ ℤ[X]`, then `f(x) ∈ 𝔪` (as `τ(f(x)) = f(τ(x)) = 0`),
 so `0 = δ(f(x)) = f′(τ(x))δ(x)` (Leibniz rule and additivity), and `δ(x) = 0`. Every `a ∈ Λ`
@@ -428,8 +429,8 @@ over `ℚ`, then `KeyClaim K K` fails. *Proof.* Let `d : K → Ω_{K/ℚ}` be th
 `ds, dt` are `K`-linearly independent, so there is a `K`-linear `g : Ω_{K/ℚ} → K²` with
 `g(ds) = (1, 0)`, `g(dt) = (0, 1)`. Then `δ = g ∘ d` is a derivation of `K`, `(K, id, δ/id, δ)` is
 a logarithmic derivation (§2, derivations), and `dlog(s) = (1/s, 0)`, `dlog(t) = (0, 1/t)` are
-independent. ∎ For `K = ℚ(s, t)` this is the map `x ↦ (∂_s x/x, ∂_t x/x)`; Theorem 3.1 with
-coefficients `K` fails for it, and it is in case (II) with `O = K`, `τ = id`. *Lean:*
+independent. ∎ For `K = ℚ(s, t)` this is the map `x ↦ (∂_s x/x, ∂_t x/x)`, in case (II) with
+`O = K` and `τ = id`. It violates the rank-one conclusion of the map form. *Lean:*
 `not_keyClaim_of_algebraicIndependent`, `not_keyClaim_fractionRing_mvPolynomial` (for
 `K = ℚ(X₀, X₁)`).
 

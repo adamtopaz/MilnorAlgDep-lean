@@ -120,8 +120,9 @@ $`Q_a`, which gives $`\mu(x) \in Q_x` and the derivation to which the eigenvalue
 tag := "ss:formalAdds"
 %%%
 
-Lean checks the reconstruction theorems and the component results listed in
-{ref "sec:formalization"}[Chapter 12]. Some of the written proofs use alternative arguments.
+Lean checks the reconstruction theorems. {ref "sec:formalization"}[Chapter 12] gives
+declarations for component results and records replacements and partial formalizations.
+Some of the written proofs use alternative arguments.
 Lean replaces Lemma 3.1 with a differential criterion ({cref "ss:sepcrit"}[]) and checks
 Lemma 4.2 (b) for the case $`j = 0` used in the proof. Remarks 5.3 and A.6 are expository.
 The rescaling example in {cref "rem:notcovered"}[] is a written calculation.

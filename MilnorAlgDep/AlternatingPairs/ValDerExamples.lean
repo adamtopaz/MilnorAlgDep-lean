@@ -9,9 +9,8 @@ import Mathlib.Tactic.Module
 /-!
 # Valuations, derivations and Step B as logarithmic derivations of valuations
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
-A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes the examples of §2 of
+This file supplies examples for Blueprint Definition 11.1 and Theorem 11.2.
+It formalizes the examples of §2 of
 `notes/valuation-derivation.md` (derivations, valuations with a place) and the specialization of
 the theorem to the blueprint's Step B.
 

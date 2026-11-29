@@ -8,8 +8,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Rigid elements and valuations (Arason–Elman–Jacob)
 
-This file belongs to the port of the alternating pair theorem (A. Topaz, *Algebraic dependence
-and Milnor K-theory*, arXiv:2211.14665, Theorem 3.1), **not** to the blueprint. It formalizes
+Rigid elements in the 2-saturated case of Blueprint Theorem 11.3.
+It formalizes
 layer (A) of the proof: the theory of rigid elements of J. Kr. Arason, R. Elman, B. Jacob,
 *Rigid elements, valuations, and realization of Witt rings*, J. Algebra 110 (1987), as
 summarized in A. Topaz, *Commuting-liftable subgroups of Galois groups II*, arXiv:1208.0583,

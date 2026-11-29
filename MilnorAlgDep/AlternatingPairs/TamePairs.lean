@@ -9,7 +9,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Tame pairs without constants
 
-This file belongs to the port of the alternating pair theorem, **not** to the blueprint. It is
+Tame pairs without constants (Blueprint Proposition 11.6).
+It is
 the bridge to `MilnorAlgDep/Kronecker/TameValues.lean` and `Places.lean`, which formalize the tame
 pairs of Blueprint Section 9 (Definition 9.8 (tame pair), Lemma 9.10 (rational values),
 Corollary 9.11, Theorem 9.12 (places)).

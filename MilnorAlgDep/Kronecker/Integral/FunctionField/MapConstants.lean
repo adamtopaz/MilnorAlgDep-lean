@@ -5,9 +5,9 @@ public import MilnorAlgDep.Kronecker.Integral.FunctionField.Main
 /-!
 # Function fields over arbitrary constant fields, with constants preserved
 
-Blueprint Theorem 9.4 (the abstract theorem, with hypothesis (T1)) applied to the curve data of
-function fields of one variable (Blueprint Proposition 9.26): the case of Blueprint Theorem 9.3
-over arbitrary constant fields of characteristic `0` (not necessarily algebraic over `ℚ`, for
+Blueprint Proposition 11.15 applies Theorem 9.4 with hypothesis (T1) to the curve data of
+function fields of one variable (Blueprint Proposition 9.26). It extends Blueprint Theorem 9.3
+to arbitrary constant fields of characteristic `0` (not necessarily algebraic over `ℚ`, for
 instance `ℂ`), under the hypothesis that the degree-one part of `φ` maps the constants onto the
 constants.
 
@@ -52,7 +52,7 @@ namespace MilnorK
 variable {k F k' F' : Type*} [Field k] [Field F] [Algebra k F] [Field k'] [Field F']
   [Algebra k' F'] [CharZero k] [CharZero k']
 
-/-- **Blueprint Theorem 9.3 over arbitrary constant fields, with constants preserved**, when `k`
+/-- **Blueprint Proposition 11.15**, when `k`
 and `k'` are algebraically closed in `F` and `F'`. Let `F / k` and `F' / k'` be algebraic function
 fields of one variable over fields of characteristic `0` that are algebraically closed in `F`
 resp. `F'`, and `φ : K^M_*(F) ≃+* K^M_*(F')` an isomorphism of graded rings whose degree-one part
@@ -71,7 +71,7 @@ theorem exists_eq_mapEquiv_functionField_of_map_mem_iff (hF : IsFunctionField k 
   exact exists_eq_mapEquiv_of_map_mem_iff (functionFieldCurveData k F hF hex)
     (functionFieldCurveData k' F' hF' hex') (functionFieldCurveData_c5 k F hF hex) φ hφ hT1
 
-/-- **Blueprint Theorem 9.3 over arbitrary constant fields, with constants preserved.** Let
+/-- **Blueprint Proposition 11.15, existence.** Let
 `F / k` and `F' / k'` be algebraic function fields of one variable over fields of characteristic
 `0` (no algebraicity over `ℚ`), and `φ : K^M_*(F) ≃+* K^M_*(F')` an isomorphism of graded rings
 whose degree-one part `ψ` maps the constants onto the constants: for `c ∈ Fˣ`, `c` is algebraic
@@ -93,7 +93,7 @@ theorem exists_eq_mapEquiv_functionField_of_isAlgebraic_iff (hF : IsFunctionFiel
     FunctionFieldCurve.mem_constants_algebraicClosure_iff]
   exact hT1 c
 
-/-- **Uniqueness**: under the hypotheses of
+/-- **Blueprint Proposition 11.15, uniqueness.** Under the hypotheses of
 `MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff`, the field isomorphism `τ` with
 `φ = τ_*` or `φ = (-1)^deg ∘ τ_*` is unique (and only one of the two cases occurs,
 `MilnorK.mapEquiv_ne_trans_negDeg`). -/

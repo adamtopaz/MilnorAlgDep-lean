@@ -7,10 +7,9 @@ public import Mathlib.FieldTheory.PrimeField
 /-!
 # The integral theorem for function fields of one variable over arbitrary constant fields
 
-Not in the blueprint: it extends Blueprint Theorem 9.3 (function fields of one variable over
-constant fields algebraic over `ℚ`) to arbitrary constant fields of characteristic `0`, and to
-positive characteristic when the constant fields are not algebraic over `𝔽_p`, two cases left open
-in Blueprint Remark 9.29 ((3) and (4)). See `notes/integral.md`, Section 5.
+Blueprint Theorem 11.16 extends Theorem 9.3 to arbitrary characteristic-zero constant fields
+and to positive characteristic when the constant fields are not algebraic over `𝔽_p`.
+See `notes/integral.md`, Section 5.
 
 **Theorem (F).** Let `k`, `k'` be fields of characteristic `0` and `F / k`, `F' / k'` algebraic
 function fields of one variable (Tau Ceti's `TauCeti.IsFunctionField`). Every isomorphism of graded
@@ -97,8 +96,8 @@ section General
 
 variable {k F : Type*} [Field k] [Field F] [Algebra k F]
 
-/-- **Function fields of one variable have no twist**, in any characteristic (not in the
-blueprint; `notes/integral.md`, §5): if `F / k` is a function field of one
+/-- **Function fields of one variable have no twist**, in any characteristic
+(used in Blueprint Theorem 11.16; `notes/integral.md`, §5): if `F / k` is a function field of one
 variable, every Steinberg-compatible `ψ : Fˣ →* Fˣ` with `ψ x / x` of finite order for all `x` is
 the identity. The zero and the pole of an element transcendental over `k` are two places, and
 `MilnorK.eq_id_of_valuation_lt_one_lt` applies. -/
@@ -119,9 +118,8 @@ theorem eq_id_functionField (hF : IsFunctionField k F) {ψ : Fˣ →* Fˣ}
 variable {k' F' : Type*} [Field k'] [Field F'] [Algebra k' F']
 
 /-- **The integral theorem for function fields of one variable whose constant fields are not
-algebraic over the prime field**, in any characteristic (not in the blueprint: it extends Blueprint
-Theorem 9.3 to constant fields that are not algebraic over `ℚ`, and to positive characteristic,
-cases left open in Blueprint Remark 9.29; `notes/integral.md`, Theorem P). Let
+algebraic over the prime field**, in any characteristic (Blueprint Theorem 11.16, transcendental
+constants case; `notes/integral.md`, Theorem P). Let
 `F / k` and `F' / k'` be algebraic function fields of one variable (`TauCeti.IsFunctionField`)
 such that neither `k` nor `k'` is algebraic over its prime field (`ℚ` or `𝔽_p`). Then every
 isomorphism of graded rings `φ : K^M_*(F) ≃+* K^M_*(F')` of integral Milnor rings is `τ_*` or
@@ -145,8 +143,8 @@ theorem exists_eq_mapEquiv_functionField_of_not_isAlgebraic (hF : IsFunctionFiel
       (exists_forall_not_isOfFinOrder_div_pow P.valuation_surjective hℓ.two_le))
     (fun _ hψ hst ↦ eq_id_functionField hF hψ hst) φ hφ
 
-/-- **Uniqueness** in `MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic` (not in the
-blueprint): the field isomorphism `τ` is unique, and only one of the two cases occurs
+/-- **Uniqueness** in `MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic`
+(Blueprint Theorem 11.16): the field isomorphism `τ` is unique, and only one of the two cases occurs
 (`MilnorK.mapEquiv_ne_trans_negDeg_of_transcendental`). -/
 theorem existsUnique_eq_mapEquiv_functionField_of_not_isAlgebraic (hF : IsFunctionField k F)
     (hF' : IsFunctionField k' F') (hk : ¬ Algebra.IsAlgebraic (⊥ : Subfield k) k)
@@ -159,8 +157,8 @@ theorem existsUnique_eq_mapEquiv_functionField_of_not_isAlgebraic (hF : IsFuncti
   exact ⟨τ, hτ, fun τ' hτ' ↦ eq_of_eq_mapEquiv_or_of_transcendental (hx.transcendental 0) hτ' hτ⟩
 
 /-- **Function fields of one variable are determined by their integral Milnor rings**, when the
-constant fields are not algebraic over the prime field, in any characteristic (not in the
-blueprint): `K^M_*(F) ≅ K^M_*(F')` as graded rings if and only if `F ≅ F'`. -/
+constant fields are not algebraic over the prime field, in any characteristic
+(Blueprint Theorem 11.16): `K^M_*(F) ≅ K^M_*(F')` as graded rings if and only if `F ≅ F'`. -/
 theorem nonempty_ringEquiv_functionField_iff_of_not_isAlgebraic (hF : IsFunctionField k F)
     (hF' : IsFunctionField k' F') (hk : ¬ Algebra.IsAlgebraic (⊥ : Subfield k) k)
     (hk' : ¬ Algebra.IsAlgebraic (⊥ : Subfield k') k') :
@@ -210,9 +208,8 @@ theorem isAlgebraic_bot_iff_isAlgebraic_rat {K : Type*} [Field K] [CharZero K] :
   simp only [Algebra.isAlgebraic_def, h]
 
 /-- **The integral theorem for function fields of one variable in characteristic `0`, over
-arbitrary constant fields** (not in the blueprint: it removes the hypothesis "`k` algebraic over
-`ℚ`" from Blueprint Theorem 9.3, settling the case of constant fields not algebraic over `ℚ` left
-open in Blueprint Remark 9.29; `notes/integral.md`, Theorem F). Let `k`, `k'` be fields
+arbitrary constant fields** (Blueprint Theorem 11.16, characteristic-zero case; `notes/integral.md`,
+Theorem F). Let `k`, `k'` be fields
 of characteristic `0` and `F / k`, `F' / k'` algebraic function fields of one variable
 (`TauCeti.IsFunctionField`). Then every isomorphism of graded rings `φ : K^M_*(F) ≃+* K^M_*(F')` of
 integral Milnor rings is `τ_*` or `(-1)^deg ∘ τ_*` (`MilnorK.negDeg`) for a field isomorphism
@@ -235,8 +232,9 @@ theorem exists_eq_mapEquiv_functionField_of_charZero (hF : IsFunctionField k F)
     (isAlgebraic_bot_iff_isAlgebraic_rat.not.2 hk) (isAlgebraic_bot_iff_isAlgebraic_rat.not.2 hk')
     φ hφ
 
-/-- **Uniqueness** in `MilnorK.exists_eq_mapEquiv_functionField_of_charZero` (not in the
-blueprint): the field isomorphism `τ` is determined by `φ`, and only one of the two cases occurs
+/-- **Uniqueness** in `MilnorK.exists_eq_mapEquiv_functionField_of_charZero`
+(Blueprint Theorem 11.16): the field isomorphism `τ` is determined by `φ`, and only one of the
+two cases occurs
 (`MilnorK.mapEquiv_ne_trans_negDeg`). -/
 theorem existsUnique_eq_mapEquiv_functionField_of_charZero (hF : IsFunctionField k F)
     (hF' : IsFunctionField k' F') (φ : MilnorK F ≃+* MilnorK F')
@@ -247,7 +245,7 @@ theorem existsUnique_eq_mapEquiv_functionField_of_charZero (hF : IsFunctionField
   exact ⟨τ, hτ, fun τ' hτ' ↦ eq_of_eq_mapEquiv_or hτ' hτ⟩
 
 /-- **The graded ring isomorphisms of integral Milnor rings of function fields in characteristic
-`0`** (not in the blueprint; Blueprint Theorem 9.3 without hypothesis on the constants): a ring
+`0`** (a consequence of Blueprint Theorem 11.16): a ring
 isomorphism `φ : K^M_*(F) ≃+* K^M_*(F')` is graded if and only if it is `τ_*` or
 `(-1)^deg ∘ τ_*` for a field isomorphism `τ : F ≃+* F'`. -/
 theorem isGraded_iff_functionField_of_charZero (hF : IsFunctionField k F)
@@ -258,9 +256,8 @@ theorem isGraded_iff_functionField_of_charZero (hF : IsFunctionField k F)
     fun ⟨_, h⟩ ↦ isGraded_of_eq_mapEquiv_or h⟩
 
 /-- **Function fields of one variable in characteristic `0` are determined by their integral
-Milnor rings**, over arbitrary constant fields (not in the blueprint; Blueprint Theorem 9.3
-without hypothesis on the constants): `K^M_*(F) ≅ K^M_*(F')` as graded rings if and only if
-`F ≅ F'` as fields. -/
+Milnor rings**, over arbitrary constant fields (Blueprint Theorem 11.16):
+`K^M_*(F) ≅ K^M_*(F')` as graded rings if and only if `F ≅ F'` as fields. -/
 theorem nonempty_ringEquiv_functionField_iff_of_charZero (hF : IsFunctionField k F)
     (hF' : IsFunctionField k' F') :
     (∃ φ : MilnorK F ≃+* MilnorK F', IsGraded (φ : MilnorK F →+* MilnorK F')) ↔

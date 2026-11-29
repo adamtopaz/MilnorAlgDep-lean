@@ -7,9 +7,8 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
 /-!
 # The Key Claim fails for coefficient fields with two independent transcendentals
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
-A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes the counterexample of
+This file supplies the counterexample to the Key Claim discussed before Blueprint Theorem 11.4.
+It formalizes the counterexample of
 `notes/valuation-derivation.md` §10: if `K` has characteristic `0` and contains two elements `s, t`
 algebraically independent over `ℚ`, then `KeyClaim K K` is false. The universal derivation
 `d : K → Ω[K⁄ℚ]` composed with a `K`-linear map `g : Ω[K⁄ℚ] → K²` with `g (d s) = (1, 0)`,

@@ -31,9 +31,10 @@ only on `propext`, `Classical.choice`, `Quot.sound`.
 The **valuation-or-derivation theorem** (work package `valuation-derivation`; written proof:
 `notes/valuation-derivation.md`) removes the hypothesis `KeyClaim` and replaces the conclusion of
 the map form by a dichotomy between a valuation with rank at most one on units and a
-logarithmic derivation of a valuation with residual rank at least two. It
-generalizes Theorem 3.1 of 2211.14665 (from prime fields to coefficients in an arbitrary field with
-`2 ≠ 0`) and the abstract Step B of Blueprint Theorem A (Proposition 6.9). The dichotomy is
+logarithmic derivation of a valuation with residual rank at least two. It generalizes Topaz's
+rational-coefficient Theorem 3.1 to fields with `2 ≠ 0` and generalizes abstract Step B
+(Blueprint Proposition 6.9). The Key Claim excludes the residual-rank-two case in the
+generalized map form. The dichotomy is
 the new result of the notes and appears as Theorem 11.2 in the blueprint. The declarations use
 only `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -44,7 +45,7 @@ only `propext`, `Classical.choice` and `Quot.sound`.
 | S2 | case (II), ring part: the place `τ : R →+* E` | `Place.lean` |
 | S3–S4 | `ValDer`; converse; main theorem; dichotomy; equivalence form | `ValDer.lean` |
 | S5 | uniqueness in case (II) | `ValDerUnique.lean` |
-| S6 | the Key Claim for `Λ` algebraic over its prime field | `KeyClaimAlgebraic.lean` |
+| S6 | the Key Claim for `Λ` algebraic over its prime field with `2 ≠ 0` in `Λ` | `KeyClaimAlgebraic.lean` |
 | S6′ | the Key Claim fails for `K = Λ = ℚ(X₀, X₁)` | `KeyClaimCounterexample.lean` |
 | S7 | derivations, valuations, Step B as `ValDer`; Prop. 6.9 re-proved | `ValDerExamples.lean` |
 
@@ -405,7 +406,7 @@ the `t`-adic valuation and `E = ℚ`) are the first alternative of `valuation_or
 is stated without `ValDer`.
 
 `keyClaim_of_isAlgebraic` contains `keyClaim_of_isPrimeField` for `2 ≠ 0` (second proof, without
-layers (B) and (C)) and is new for `ℚ̄`, `𝔽̄_ℓ`, number fields; so `theorem_3_1`,
+layers (B) and (C)) and is new for `ℚ̄`, `𝔽̄_ℓ` with `ℓ` odd, and number fields. Thus `theorem_3_1`,
 `proposition_3_7`, `exists_valuationSubring_of_tame` hold for these `Λ` with the same proofs.
 
 ### File dependencies
@@ -496,5 +497,5 @@ None.
    * coefficients of characteristic `2` (case (II) is expected to go through with `Δ(-1) = 0`;
      case (I) would use `RigidElementsGeneral.lean`);
    * `theorem_3_1`, `proposition_3_7`, `exists_valuationSubring_of_tame` restated for `Λ`
-     algebraic over its prime field (one line each from `keyClaim_of_isAlgebraic`).
+     algebraic over its prime field with `2 ≠ 0` in `Λ` (via `keyClaim_of_isAlgebraic`).
 6. Refactor `Kronecker/Places.lean` to take its valuation ring from `RigidElements.lean`.

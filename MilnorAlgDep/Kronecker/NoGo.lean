@@ -9,8 +9,8 @@ public import Mathlib.Algebra.Algebra.ZMod
 # Step B forces a derivation
 
 This file belongs to the working notes `notes/kronecker.tex` (branch `kronecker`;
-"Steinberg-compatible homomorphisms: notes towards Kronecker dimension two"), **not** to the
-blueprint. It formalizes Proposition 3.1 of the notes (`prop:nogo`, "Step B forces a
+"Steinberg-compatible homomorphisms: notes towards Kronecker dimension two"). It formalizes
+Proposition 3.1 of the notes (`prop:nogo`, "Step B forces a
 derivation"), which is the no-go statement in the motivation of Blueprint Section 9 (Section 9.1);
 it is not used in the proofs of Section 9.
 

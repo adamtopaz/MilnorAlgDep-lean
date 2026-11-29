@@ -7,7 +7,7 @@ public import MilnorAlgDep.Milnor.ValuationExt
 # Twisted automorphisms of the integral Milnor ring
 
 A complement to the integral corollaries of Blueprint Theorem D, stated in Blueprint
-Remark 9.30; see `notes/integral.md`, Question Z3 and its answer, Section 3.3.
+Proposition 11.8; see `notes/integral.md`, Question Z3 and its answer, Section 3.3.
 
 The sharp integral Theorem D (`MilnorAlgDep.Milnor.Integral.Sharp`) shows that a graded
 isomorphism `φ : K^M_*(K) ≅ K^M_*(L)` has degree one part `x ↦ ζ(x) τ₀(x)^ε` with `τ₀ : K ≅ L`,
@@ -249,7 +249,7 @@ theorem twistHom_comp_twistHom : (twistHom hsq hχ).comp (twistHom hsq hχ) = Ri
 
 end Twist
 
-/-- **Twisted automorphisms of the integral Milnor ring** (Blueprint Remark 9.30;
+/-- **Twisted automorphisms of the integral Milnor ring** (Blueprint Proposition 11.8;
 `notes/integral.md`, answer to Question Z3, Section 3.3). Let `K` be a field with `2 ≠ 0` containing
 an element transcendental over the prime field, and `A` a valuation ring of `K` such that every
 element `1 - x` with `v(x) > 0` is a square (for instance a Henselian valuation of residue

@@ -9,11 +9,12 @@ import Mathlib.Tactic.Ring
 /-!
 # The alternating pair theorem over every prime field
 
-This file belongs to the port of the alternating pair theorem, **not** to the blueprint. It treats
+The prime-field map and pair forms discussed after Blueprint Theorem 11.4.
+It treats
 coefficients of characteristic 2 (Lean 3 `main_theorem_mul_setup.mk_rigid_pair_char_two` and
 `main_theorem_mul_char_two` in `src/recover.lean` of `adamtopaz/lean-acl-pairs`) and assembles
-the map form and the pair form of A. Topaz, arXiv:2211.14665, Theorem 3.1 over **every** prime
-field (Lean 3 `main_theorem_mul`, `main_alternating_theorem_of_prime_field`).
+the generalized map and pair forms over every prime field (Lean 3 `main_theorem_mul` and
+`main_alternating_theorem_of_prime_field`). Topaz's published Theorem 3.1 is over `ℚ`.
 
 Over a prime field with `2 = 0` (that is, `𝔽₂`), the coefficients of a linear dependence are `0`
 or `1`, so every `x ∉ T = ker Ψ` is `T`-rigid: `(T, T)` is a rigid pair. `T` need not be

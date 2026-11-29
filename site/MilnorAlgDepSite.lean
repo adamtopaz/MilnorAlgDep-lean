@@ -31,9 +31,9 @@ A companion to the Lean 4 / Mathlib formalization
 [`MilnorAlgDep`](https://github.com/adamtopaz/MilnorAlgDep-lean).
 
 Let $`l` be relatively algebraically closed in $`L` and $`k` a subfield of $`K`.
-Suppose $`\psi\colon K^\times\to (L^\times/l^\times)\otimes_\ZZ\QQ` has kernel $`k^\times`,
-sends $`x` and $`1-x` to algebraically dependent classes for $`x\notin k`, and takes two
-algebraically independent values over $`l`.
+Suppose a group homomorphism $`\psi\colon K^\times\to (L^\times/l^\times)\otimes_\ZZ\QQ`
+has kernel $`k^\times`, sends $`x` and $`1-x` to algebraically dependent classes for $`x\notin k`,
+and takes two algebraically independent values over $`l`.
 If positive characteristic of $`L` implies positive characteristic of $`K`, then
 {cref "thm:A"}[] gives $`\psi(x)=r[\tau(x)]` with $`r\in\QQ^\times` and a field embedding
 $`\tau` into the perfect closure of $`L`.
@@ -61,8 +61,8 @@ It also treats integral reconstruction modulo torsion subgroups over algebraic e
 of $`\QQ` ({cref "thm:curvestorsion"}[]).
 
 The text follows the numbering of `blueprint/milnor-k-fields.tex`, an unrefereed draft.
-Lean checks the reconstruction theorems and the component results identified in
-{ref "sec:formalization"}[Chapter 12]. The site links to their Lean declarations.
+Lean checks the reconstruction theorems. {ref "sec:formalization"}[Chapter 12] identifies
+the Lean declarations for component results and indicates replacements and partial formalizations.
 Some of the written proofs use alternative arguments, described in {cref "ss:deviations"}[].
 The rescaling example in {cref "rem:notcovered"}[] is a written calculation.
 [Calculation](https://github.com/adamtopaz/MilnorAlgDep-lean/blob/main/notes/relative-curves.md)

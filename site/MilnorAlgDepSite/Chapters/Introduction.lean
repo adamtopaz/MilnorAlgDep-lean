@@ -62,10 +62,9 @@ characteristic $`0` the pair is unique.
 An earlier version of the blueprint asked in (A3) for three elements when $`\chr L > 0`, and
 proved {cref "prop:levels"}[] with the lemmas that are now in {ref "sec:app"}[Appendix A].
 
-In Lean, Theorem A is stated for a perfect field $`L` (then $`L^i = L` and $`l^i = l`) and for an
-arbitrary field $`L`, and the uniqueness clause is stated separately, again for a perfect and for
-an arbitrary field $`L`.
-In all of them, $`K` is an arbitrary field.
+Lean gives a perfect-target version, where $`L^i = L` and $`l^i = l`, and a perfect-closure
+version that allows imperfect $`L`. Each version has a separate uniqueness declaration.
+Both existence statements allow imperfect $`K` under (A1)–(A4).
 
 {docstring MilnorAlgDep.theoremA_perfect}
 
@@ -128,8 +127,10 @@ A field embedding $`\tau \colon K \to L` with $`\tau(k) \subset l` induces
 $`\tau_* \colon \Kr_*(K|k) \to \Kr_*(L|l)`, and for $`r \in \QQ^\times` we write $`r^{\deg}` for
 the automorphism of a graded $`\QQ`-algebra which is multiplication by $`r^n` in degree $`n`.
 The written versions of Theorems B and C take both fields perfect.
-The Lean statements require perfection of $`L` alone. Theorem D compares the perfect closures
-of arbitrary $`K` and $`L`.
+The Lean statements require perfection of $`L` alone. Theorem D allows imperfect $`K` and $`L`.
+If both have two elements algebraically independent over their prime fields, a graded
+isomorphism of their absolute rational Milnor rings is induced by an isomorphism of the
+perfect closures followed by a rational degree scaling under the comparison maps.
 
 In Lean, $`\Kr_*(L|l)` is {name}`MilnorKQ` `(constUnits l L)`, the tensor algebra
 over $`\QQ` of $`V_{L|l}` modulo the Steinberg relations, and $`\Kr_*(L)` is
@@ -152,7 +153,7 @@ The pair $`(\tau, r)` is unique up to $`(\Frob^j \circ \tau, p^{-j} r)`.
 
 {docstring MilnorAlgDep.theoremB}
 
-In the formal statement $`K` is arbitrary; only $`L` is assumed perfect.
+The Lean statement assumes perfection of $`L` alone.
 The homomorphism $`\tau_*` needs a proof that $`\tau(k^\times) \subset l^\times`; it is produced
 from `hτ`, inside the existential, by {name}`constUnits_le_comap`.
 
@@ -172,7 +173,7 @@ The pair $`(\tau, r)` is unique up to $`(\Frob^j \circ \tau, p^{-j} r)`.
 
 {docstring MilnorAlgDep.theoremC}
 
-As in Theorem B, $`K` is arbitrary in the formal statement; only $`L` is assumed perfect.
+As in Theorem B, the Lean statement assumes perfection of $`L` alone.
 The subfields $`k_0` and $`l_0` are arguments of the theorem, characterized by the hypotheses
 `hk₀` and `hl₀`; the prime field of $`K` is `⊥ : Subfield K`.
 The projection $`\Kr_1(L) = L^\times \otimes \QQ \to V_{L|l_0}` is
@@ -306,8 +307,9 @@ tag := "ss:status"
 The blueprint is an unrefereed working draft.
 The statements go beyond the literature cited (in the transcendence degree, and in allowing
 non-surjective homomorphisms), so it should be read as a detailed proposal for a proof.
-Lean checks the reconstruction theorems and the component results identified in
-{ref "sec:formalization"}[Chapter 12]. Some of the written proofs use alternative arguments.
+Lean checks the reconstruction theorems. {ref "sec:formalization"}[Chapter 12] gives the
+declarations for component results and records replacements and partial formalizations.
+Some of the written proofs use alternative arguments.
 Lean replaces Lemma 3.1 by a differential criterion. Lemmas A.1–A.5 of
 {ref "sec:app"}[Appendix A] are formalized as auxiliary results.
 The rescaling example in {cref "rem:notcovered"}[] is a written calculation.

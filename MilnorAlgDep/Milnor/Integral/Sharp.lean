@@ -8,7 +8,7 @@ public import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
 # The sharp form of Theorem D for the integral Milnor ring
 
 The sharp integral corollary of Blueprint Theorem D (Section 1.2, proved in Section 7.4), stated
-in Blueprint Remark 9.30; see `notes/integral.md`, Theorem Z2.
+in Blueprint Theorem 11.7; see `notes/integral.md`, Theorem Z2.
 
 Let `K` and `L` be fields each containing two elements algebraically independent over the prime
 field, `p` the exponential characteristic, and `φ : K^M_*(K) ≃ K^M_*(L)` a graded ring
@@ -492,7 +492,7 @@ open IntegralSharp
 variable {K L : Type*} [Field K] [Field L]
 
 /-- **Theorem D for the integral Milnor ring, sharp form** (integral corollary of Blueprint
-Theorem D, Blueprint Remark 9.30; `notes/integral.md`, Theorem Z2). Let `K` and `L` be fields each
+Theorem D, Blueprint Theorem 11.7; `notes/integral.md`, Theorem Z2). Let `K` and `L` be fields each
 containing two elements algebraically independent over the prime field, and
 `φ : K^M_*(K) ≃ K^M_*(L)` a graded ring isomorphism of integral Milnor rings. Assume (ND): for every
 prime `ℓ` different from the characteristic of `L` (that is, `(ℓ : L) ≠ 0`), the group `L^×/μ(L)` is

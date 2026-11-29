@@ -9,9 +9,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The multiplier of an alternating map
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of A. Topaz,
-*Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint Theorem A),
-**not** to the blueprint. It formalizes the lemmas (L0)–(L3) of the proof
+The multiplier calculations for Blueprint Theorem 11.2.
+It formalizes the lemmas (L0)–(L3) of the proof
 (`notes/valuation-derivation.md` §3), valid for every alternating homomorphism `Δ : Kˣ → Ω` into a
 vector space over an arbitrary field `E`.
 

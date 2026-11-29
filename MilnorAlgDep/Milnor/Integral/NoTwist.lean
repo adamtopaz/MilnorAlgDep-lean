@@ -7,8 +7,8 @@ public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 /-!
 # Vanishing of twists
 
-Not in the blueprint: a complement to the sharp integral form of Theorem D (Blueprint
-Remark 9.30), `MilnorK.integralTheoremD_sharp`, which writes a graded ring isomorphism
+Blueprint Theorem 11.9 complements the sharp integral form of Theorem D (Blueprint
+Theorem 11.7), `MilnorK.integralTheoremD_sharp`, which writes a graded ring isomorphism
 `φ : K^M_*(K) ≃ K^M_*(L)` as `φ {x} = {ζ(x) τ₀(x) ^ ε}` with a field isomorphism `τ₀`, a sign `ε`
 and a *twist* `ζ` with values roots of unity. The twist cannot be removed in general
 (`MilnorK.exists_twisted_ringEquiv`). Here it is shown to vanish as soon as `K` has two discrete
@@ -204,7 +204,7 @@ theorem map_eq_self_of_valuation_eq {z : K} (hz : v z = exp (-1)) {w : Kˣ}
   rw [inv_eq_one, div_eq_one] at h1
   exact h1
 
-/-- **Local vanishing of twists** (not in the blueprint; `notes/integral.md`, Theorem V1). Let
+/-- **Local vanishing of twists** (Blueprint Theorem 11.9; `notes/integral.md`, Theorem V1). Let
 `v` be a discrete valuation of `K` (surjective onto `ℤᵐ⁰`) such that no root of unity `η ≠ 1` of
 `K` is a principal unit of `v`, and let `ψ : Kˣ →* Kˣ` be Steinberg-compatible with
 `ψ x / x` of finite order for every `x`. Then `ψ u = u` for every principal unit `u` of `v`. -/
@@ -326,7 +326,8 @@ theorem exists_mem_principalUnits_div_mem {a : K} (ha₁ : v₁ a < 1) (ha₂ : 
 
 variable {ψ : Kˣ →* Kˣ}
 
-/-- **Two valuations kill all twists** (not in the blueprint; `notes/integral.md`, Theorem V2),
+/-- **Two valuations kill all twists** (variant of Blueprint Theorem 11.9;
+`notes/integral.md`, Theorem V2),
 with the two valuations given by an element `a` such that `v₁ a < 1 < v₂ a`: if `v₁`, `v₂` are
 discrete valuations (surjective onto `ℤᵐ⁰`) for which no root of unity `η ≠ 1` is a principal
 unit, then every Steinberg-compatible `ψ : Kˣ →* Kˣ` with `ψ x / x` of finite order for all `x` is
@@ -400,7 +401,7 @@ theorem exists_valuation_lt_one_lt (hv₁ : Function.Surjective v₁)
   · rw [map_div₀, one_lt_div₀ ((Valuation.pos_iff v₂).2 hc0)]
     exact hc₂.trans_lt hb₂
 
-/-- **Two valuations kill all twists** (not in the blueprint; `notes/integral.md`,
+/-- **Two valuations kill all twists** (Blueprint Theorem 11.9; `notes/integral.md`,
 Theorem V2). Let `v₁`, `v₂` be discrete valuations of `K` (surjective onto `ℤᵐ⁰`) with
 different valuation rings, such that no root of unity `η ≠ 1` of `K` is a principal unit of `v₁`
 or of `v₂`. Then every Steinberg-compatible homomorphism `ψ : Kˣ →* Kˣ` such that `ψ x / x` has
@@ -472,7 +473,8 @@ theorem eq_mapEquiv_or_of_forall_apply_ι {φ : MilnorK K ≃+* MilnorK L} {τ :
         rfl
     exact RingEquiv.ext (RingHom.congr_fun h')
 
-/-- **Graded isomorphisms without twist, abstract form** (not in the blueprint; `notes/integral.md`,
+/-- **Graded isomorphisms without twist, abstract form** (used in Blueprint Theorem 11.9;
+`notes/integral.md`,
 Theorem V3). Let `K`, `L` contain two elements algebraically independent
 over the prime field, let `L` satisfy (ND), and assume that `K` has no twist: every
 Steinberg-compatible `ψ : Kˣ →* Kˣ` with `ψ x / x` of finite order for all `x` is the identity.
@@ -572,8 +574,8 @@ theorem eq_of_eq_mapEquiv_or_of_transcendental {t : K} (ht : Transcendental (⊥
   · exact absurd h'.symm (mapEquiv_ne_trans_negDeg_of_transcendental ht τ' τ)
   · exact trans_negDeg_mapEquiv_injective h'
 
-/-- **The integral Milnor ring without twist** (not in the blueprint; it complements Blueprint
-Remark 9.30 and the sharp integral form of Theorem D, `MilnorK.integralTheoremD_sharp`;
+/-- **The integral Milnor ring without twist** (Blueprint Theorem 11.9, a complement to the sharp
+integral form of Theorem D, `MilnorK.integralTheoremD_sharp`;
 `notes/integral.md`, Theorem V3). Let `K`, `L` be fields each containing
 two elements algebraically independent over the prime field, and let `v₁`, `v₂` be discrete
 valuations of `K` (surjective onto `ℤᵐ⁰`) with different valuation rings, such that no root of
@@ -596,7 +598,7 @@ theorem exists_eq_mapEquiv_of_valuationSubring_ne
       (exists_forall_not_isOfFinOrder_div_pow hv₁ hℓ.two_le))
     (fun _ hψ hst ↦ eq_id_of_valuationSubring_ne hv₁ hv₂ hne hμ₁ hμ₂ hψ hst) φ hφ
 
-/-- **The integral Milnor ring without twist, uniqueness** (not in the blueprint;
+/-- **The integral Milnor ring without twist, uniqueness** (Blueprint Theorem 11.9;
 `notes/integral.md`, Theorem V3): the field isomorphism `τ` of
 `MilnorK.exists_eq_mapEquiv_of_valuationSubring_ne` is unique, and only one of the two cases
 occurs (`MilnorK.mapEquiv_ne_trans_negDeg_of_transcendental`). -/

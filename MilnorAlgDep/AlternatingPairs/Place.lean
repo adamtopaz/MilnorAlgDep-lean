@@ -11,9 +11,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The place of an alternating map with two transverse non-rigid elements
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of A. Topaz,
-*Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint Theorem A),
-**not** to the blueprint. It formalizes the ring part of case (II) (`notes/valuation-derivation.md`
+The valuation ring and place in case (II) of Blueprint Theorem 11.2.
+It formalizes the ring part of case (II) (`notes/valuation-derivation.md`
 §4–§6): if `Δ : Kˣ → Ω` is alternating, `2 ≠ 0` in `E`, and there are two non-rigid elements with
 linearly independent values, then the multiplier of `Δ` is a place: there are a valuation ring `R`
 of `K` and a ring homomorphism `τ : R →+* E` with kernel the maximal ideal, such that `Δ` kills
@@ -1152,10 +1151,10 @@ def TransverseNonrigid (E : Type*) [Field E] [Module E Ω] (Δ : Additive Kˣ �
   ∃ x y : Kˣ, IsNonrigid Δ x ∧ IsNonrigid Δ y ∧ LinearIndependent E ![Δ (.ofMul x), Δ (.ofMul y)]
 
 /-- **The valuation-or-derivation theorem, case (II), ring part** (`notes/valuation-derivation.md`
-§4–§6; generalizes Theorem 3.1 of arXiv:2211.14665, where the Key Claim excludes this case, and the
-abstract Step B of Blueprint Theorem A, Proposition 6.9 (`StepBData.exists_ringHom`), without its
-hypotheses (H1) and (H3)): let `E` be a field with `2 ≠ 0` and `Δ : Kˣ → Ω` a homomorphism into an
-`E`-vector space such that `Δ x`, `Δ (1 - x)` are linearly dependent for all `x`, and suppose two
+§4–§6 and Blueprint Theorem 11.2; extends abstract Step B, Blueprint Proposition 6.9
+(`StepBData.exists_ringHom`), by removing (H1) and (H3)): let `E` be a field with `2 ≠ 0` and
+`Δ : Kˣ → Ω` a homomorphism into an `E`-vector space such that `Δ x`, `Δ (1 - x)` are linearly
+dependent for all `x`, and suppose two
 non-rigid elements have linearly independent images. Then there are a valuation ring `R` of `K` and
 a ring homomorphism `τ : R →+* E` whose kernel is the maximal ideal of `R`, such that `Δ` kills the
 principal units `1 + 𝔪_R`, the multiplier relation `(τ x - 1) • Δ (1 - x) = τ x • Δ x` holds for

@@ -5,8 +5,8 @@ public import MilnorAlgDep.Milnor.Integral.Relative.Comparison
 /-!
 # The saturation of a subgroup of units
 
-Not in the blueprint; auxiliary for the reconstruction theorems modulo an arbitrary subgroup of
-constants (`MilnorAlgDep.Milnor.General`).
+Saturation and rationalization for Blueprint Theorems 11.12–11.14
+(`MilnorAlgDep.Milnor.General`).
 
 For a subgroup `H` of a commutative group `G`, `Subgroup.sat H` is the subgroup of the elements
 some positive power of which lies in `H` (the isolator of `H`). Rationally nothing changes:

@@ -9,12 +9,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Logarithmic derivations of valuations and the valuation-or-derivation theorem
 
-This file belongs to the valuation-or-derivation theorem, **not** to the blueprint. The theorem
-generalizes Theorem 3.1 of A. Topaz, *Algebraic dependence and Milnor K-theory*,
-arXiv:2211.14665 (from prime fields to coefficients in an arbitrary field with `2 ≠ 0`) and Step B
-of Blueprint Theorem A; its statement and its proof are new (they are in neither the paper nor the
-blueprint). The written proof is `notes/valuation-derivation.md`; this file formalizes its §1,
-§2, §6 (R7), §7 and §8.
+Blueprint Definition 11.1 and Theorem 11.2. The dichotomy generalizes Topaz's
+rational-coefficient Theorem 3.1 (arXiv:2211.14665) to fields with `2 ≠ 0` and extends
+abstract Step B (Blueprint Proposition 6.9). This file formalizes §1, §2, §6 (R7), §7 and §8 of
+`notes/valuation-derivation.md`.
 
 A *logarithmic derivation of a valuation* (`ValDer K E Ω`, `notes/valuation-derivation.md` §2,
 form (Log)) consists of a valuation ring `R` of `K`, a ring homomorphism `τ : R →+* E` whose
@@ -274,8 +272,7 @@ end ValDer
 
 /-! ### The main theorem -/
 
-/-- **The valuation-or-derivation theorem, case (II)** (`notes/valuation-derivation.md` §1 and
-§4–§6; generalizes Theorem 3.1 of arXiv:2211.14665 and Step B of Blueprint Theorem A): let `E` be
+/-- **Blueprint Theorem 11.2, case (II)** (`notes/valuation-derivation.md` §1 and §4–§6): let `E` be
 a field with `2 ≠ 0` and `Δ : Kˣ → Ω` a homomorphism into an `E`-vector space such that `Δ x`,
 `Δ (1 - x)` are linearly dependent for all `x`. If two non-rigid elements have linearly
 independent images, then `Δ` is the logarithmic derivative of a logarithmic derivation of a
@@ -331,9 +328,8 @@ theorem not_forall_isNonrigid_mem_span_and_transverseNonrigid (Δ : Additive Kˣ
   rintro ⟨⟨w, hw⟩, x, y, hx, hy, hlin⟩
   exact not_linearIndependent_of_mem_span_singleton (hw x hx) (hw y hy) hlin
 
-/-- **The valuation-or-derivation theorem** (`notes/valuation-derivation.md` §1; new; generalizes
-Theorem 3.1 of
-arXiv:2211.14665, which needs the Key Claim, and Step B of Blueprint Theorem A): let `E` be a
+/-- **The valuation-or-derivation theorem** (Blueprint Theorem 11.2;
+`notes/valuation-derivation.md` §1): let `E` be a
 field with `2 ≠ 0` and `Δ : Kˣ → Ω` a homomorphism into an `E`-vector space such that `Δ x`,
 `Δ (1 - x)` are linearly dependent for all `x`. Then
 

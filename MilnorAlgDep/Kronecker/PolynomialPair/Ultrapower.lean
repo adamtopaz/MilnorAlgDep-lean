@@ -8,8 +8,8 @@ public import MilnorAlgDep.TheoremA
 /-!
 # A generic ultrapower for a polynomial pair
 
-This file is not in the blueprint. It constructs the ultrapowers used in the polynomial-pair
-lemma and verifies the hypotheses of Blueprint Theorem A.
+This file constructs the ultrapowers for Blueprint Lemma 10.7 (the polynomial-pair lemma) and
+verifies the hypotheses of Blueprint Theorem A.
 -/
 
 @[expose] public section

@@ -7,9 +7,9 @@ public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 # A theorem of Kaplansky in characteristic `0`
 
 Lemma `lem:kaplansky` of the working notes `notes/kronecker.tex` (branch `kronecker`), on the
-version of the reconstruction theorem with rational coefficients. It is not part of the blueprint
-`milnor-k-fields.tex` and is not used by its Section 9 (it is mentioned in Blueprint
-Remark 9.29 (1)). This is one of the two places where the arithmetic of the constant field
+version of the reconstruction theorem with rational coefficients. It is used in the proof of
+Blueprint Theorem 10.1, for descent to the constants in Proposition 10.6 and gluing in
+Proposition 10.12. This is one of the two places where the arithmetic of the constant field
 enters the reconstruction of `F(t)` from its rational Milnor K-ring ("visibility of finite
 extensions").
 

@@ -7,7 +7,7 @@ public import MilnorAlgDep.Milnor.Integral.Relative.TheoremD
 /-!
 # Integral reconstruction of curves modulo roots of unity
 
-This extends Blueprint Theorem 9.3 to integral Milnor rings modulo arbitrary torsion subgroups
+Blueprint Theorem 11.18 extends Theorem 9.3 to integral Milnor rings modulo torsion subgroups
 over constants algebraic over `ℚ`. Rational reconstruction recovers a field isomorphism and a
 rational scale. A place gives a non-divisible integral lattice, forcing the scale to be a sign.
 The relative tame symbol removes the remaining torsion twist before the two subgroups are
@@ -116,7 +116,8 @@ private theorem exists_ofQuot_eq_smul_functionField
   rw [← MilnorKQ.ι_inj, ← hgen, he, map_smul, hP₁, MilnorKQ.projEquiv_apply, MilnorKQ.proj_ι,
     proj_cls, map_smul]
 
-/-- Over constants algebraic over `ℚ`, a graded integral Milnor ring isomorphism modulo torsion
+/-- **Blueprint Theorem 11.18, existence.** Over constants algebraic over `ℚ`, a graded integral
+Milnor ring isomorphism modulo torsion
 subgroups of the units of one-variable function fields is induced by a field isomorphism
 carrying one subgroup to the other, possibly followed by multiplication by `(-1)^n` in degree
 `n`. -/
@@ -161,7 +162,7 @@ private theorem torsion_mem_algebraicClosure (hH' : H' ≤ CommGroup.torsion Lˣ
   rw [← Units.val_pow_eq_pow_val, he, Units.val_one]
   exact isAlgebraic_one
 
-/-- The field isomorphism and the sign in relative integral reconstruction are unique.
+/-- **Blueprint Theorem 11.18, uniqueness of the field isomorphism and sign.**
 A sign of `true` applies `negDeg`, and a sign of `false` leaves the induced map as it is. -/
 theorem existsUnique_eq_mapEquiv_functionField_of_torsion
     [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ k] [Algebra.IsAlgebraic ℚ l]
@@ -197,9 +198,9 @@ theorem existsUnique_eq_mapEquiv_functionField_of_torsion
       cases eq_of_mapEquiv_eq hconst (hnot σ) (mapEquiv_eq_of_trans_negDeg_eq e)
       rfl
 
-/-- The integral Milnor rings modulo all roots of unity recover a one-variable function field
-over constants algebraic over `ℚ`. The field isomorphism and the degree sign are unique, with
-`true` denoting the negative sign. -/
+/-- **Blueprint Theorem 11.18, quotient by all roots of unity.** The quotient recovers a
+one-variable function field over constants algebraic over `ℚ`. The isomorphism and sign are
+unique, with `true` denoting the negative sign. -/
 theorem existsUnique_eq_mapEquiv_functionField_mod_torsion
     [CharZero k] [CharZero l] [Algebra.IsAlgebraic ℚ k] [Algebra.IsAlgebraic ℚ l]
     (hK : IsFunctionField k K) (hL : IsFunctionField l L)

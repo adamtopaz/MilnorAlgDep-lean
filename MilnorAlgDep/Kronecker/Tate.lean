@@ -8,8 +8,8 @@ public import TauCeti.RingTheory.MilnorK.Basic
 /-!
 # Tate's theorem: the rational `K₂` of `ℚ` vanishes
 
-An ingredient of the approach to the reconstruction theorem with rational coefficients (Blueprint
-Remark 9.29 (1)), not used by Blueprint Section 9: `ℚ ⊗ K₂(ℚ) = 0`, that is, every symbol
+Tate's theorem in rational Milnor K-theory, independent of the proofs of Blueprint
+Theorems 9.3 and 10.1: `ℚ ⊗ K₂(ℚ) = 0`, that is, every symbol
 `{a, b}` of two non-zero rational numbers vanishes in the rational Milnor ring
 `MilnorKQ (⊥ : Subgroup ℚˣ) = ℚ ⊗ K^M_*(ℚ)`. This is the rational form of Tate's computation of
 `K₂(ℚ)` (Milnor, *Introduction to algebraic K-theory*, §11): `K₂(ℚ)` is a torsion group.

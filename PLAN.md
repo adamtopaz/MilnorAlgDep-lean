@@ -79,8 +79,9 @@ Once WP0 is merged, the following may only change with the supervisor's approval
   (`∀ x : L, IsAlgebraic l x → x ∈ l`).
 - `V_{L|l}` is an additive `ℚ`-vector space. The homomorphism `ψ` is `Additive Kˣ →+ V`
   (or an equivalent bundling chosen in WP0 and then used everywhere).
-- Perfect closures: `theoremA_perfect` assumes `L` perfect and produces `τ : K →+* L`.
-  `theoremA` is for arbitrary `L` and produces `τ` into a perfect closure of `L`.
+- Perfect closures: under (A1)–(A4), `theoremA_perfect` assumes `L` perfect and produces
+  `τ : K →+* L`. The declaration `theoremA` allows imperfect `L` and produces `τ` into
+  a perfect closure of `L`.
 - Characteristic p code uses `(p : ℕ) [Fact p.Prime] [CharP L p]` and `Γ = ℤ`.
 
 ## The Kronecker programme (blueprint Sections 9–11)

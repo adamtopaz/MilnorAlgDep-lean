@@ -8,9 +8,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The centre of a subspace (Proposition 3.7)
 
-This file belongs to the port of the alternating pair theorem, **not** to the blueprint. It
-proves A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665,
-**Proposition 3.7**: if `D ⊆ Hom(Kˣ, Λ)` is a subspace whose `R_K`-centre
+Blueprint Proposition 11.5 is a version of Proposition 3.7 of A. Topaz,
+*Algebraic dependence and Milnor K-theory*, arXiv:2211.14665. If `D ⊆ Hom(Kˣ, Λ)` has centre
 `Z(D) = {f ∈ D | f is alternating with every g ∈ D}` is not all of `D`, there is a valuation `v`
 with `D ⊆ D_v` and `Z(D) ⊆ I_v` (`proposition_3_7`). Coefficients: any field `Λ` with `2 ≠ 0`
 satisfying the Key Claim (`proposition_3_7_rat` for `Λ = ℚ`).

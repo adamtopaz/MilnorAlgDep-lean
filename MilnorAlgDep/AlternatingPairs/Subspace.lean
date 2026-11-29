@@ -9,9 +9,9 @@ import Mathlib.Tactic.Ring
 /-!
 # The alternating pair theorem for subspaces (Theorem 3.1)
 
-This file belongs to the port of the alternating pair theorem, **not** to the blueprint. It
-proves A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, **Theorem 3.1** in
-its subspace form: for a subspace `D` of `𝒢_K = Hom(Kˣ, Λ)`, all pairs in `D` are alternating iff
+The subspace form in Blueprint Theorem 11.4 extends Topaz's rational-coefficient Theorem 3.1
+(*Algebraic dependence and Milnor K-theory*, arXiv:2211.14665). For a subspace `D` of
+`𝒢_K = Hom(Kˣ, Λ)`, all pairs in `D` are alternating iff
 there are a valuation `v` and a subspace `I ⊆ D` of codimension `≤ 1` with `D ⊆ D_v` and
 `I ⊆ I_v` (`theorem_3_1`). Here `Λ` is any field with `2 ≠ 0` satisfying the Key Claim (a prime
 field, for instance; the paper has `Λ = ℚ`, `theorem_3_1_rat`).
@@ -174,13 +174,13 @@ theorem exists_valuationSubring_of_forall_isAlternatingPair (h2 : (2 : Λ) ≠ 0
     refine ⟨R, 1, one_mem _, hP, fun f hf _ x hx ↦ ?_⟩
     simpa using congrFun (hex x hx) ⟨f, hf⟩
 
-/-- **Theorem 3.1** of 2211.14665, for an arbitrary subspace `D ⊆ Hom(Kˣ, Λ)` and coefficients
+/-- **Blueprint Theorem 11.4**, for any subspace `D ⊆ Hom(Kˣ, Λ)` and coefficients
 `Λ` with `2 ≠ 0` satisfying the Key Claim: all pairs in `D` are alternating iff there are a
 valuation ring `R` and a subspace `I ⊆ D` of codimension `≤ 1` (`D ≤ I ⊔ Λ ∙ h`) such that `D`
 kills `1 + 𝔪_R` (`D ⊆ D_v`) and `I` kills `Rˣ` (`I ⊆ I_v`).
 
 Here `D` need not be closed and `I` is not required to be closed. The statement printed in the
-paper (closed `D`, closed `I`) is this theorem together with `theorem_3_1_closed`, which shows
+paper (coefficients `ℚ`, closed `D` and `I`) follows via `theorem_3_1_closed`, which shows
 that `I` can be taken closed in the weak topology when `D` is closed. -/
 theorem theorem_3_1 (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
     (D : Submodule Λ (Additive Kˣ →+ Λ)) :

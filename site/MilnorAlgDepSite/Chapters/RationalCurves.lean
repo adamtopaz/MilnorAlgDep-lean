@@ -240,8 +240,8 @@ $`z\in l_0`.
 
 The power elimination and conjugate arguments above are characteristic-zero alternatives.
 Lean proves power elimination using integrality over $`l[U^q,V^q]`
-({name}`Kronecker.PolynomialPair.exists_relation_pow`). In the conjugate step, the ratios at
-shifts $`0` and $`1` generate a number field containing both conjugates
+({name}`Kronecker.PolynomialPair.exists_relation_pow`). To rule out a conjugate $`z'\ne z`,
+Lean shows that the ratios at shifts $`0` and $`1` generate a number field containing $`z` and $`z'`
 ({name}`Kaplansky.false_of_charZero`).
 
 :::prop "10.6" (title := "Descent on constants") (tag := "prop:phaseconstants")

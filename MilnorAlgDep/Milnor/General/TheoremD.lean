@@ -9,8 +9,8 @@ public import MilnorAlgDep.Milnor.Integral.Relative.TheoremB
 # Theorem D modulo an arbitrary subgroup of constants
 
 Generalization of Blueprint Theorem D (Section 1.2, proved in Section 7.4), and of Blueprint
-Theorem B for isomorphisms, to Milnor rings modulo an arbitrary subgroup of constants; the
-generalization is not in the blueprint. See `notes/general-constants.md`, Theorem G2.
+Theorem B for isomorphisms, to Milnor rings modulo an arbitrary subgroup of constants
+(Blueprint Theorem 11.13). See `notes/general-constants.md`, Theorem G2.
 
 Let `K`, `L` be fields with relatively algebraically closed subfields `k ⊆ K`, `l ⊆ L`, each field
 containing two elements algebraically independent over the subfield, and let `H ≤ kˣ`, `H' ≤ lˣ`
@@ -123,7 +123,7 @@ end GeneralD
 open GeneralD
 
 /-- **Theorem D modulo an arbitrary subgroup of constants** (generalization of Blueprint
-Theorem D, and of Blueprint Theorem B for isomorphisms; not in the blueprint).
+Theorem D and of Blueprint Theorem B for isomorphisms; Blueprint Theorem 11.13).
 
 Let `K`, `L` be fields, `k ⊆ K` and `l ⊆ L` relatively algebraically closed subfields such that
 `K` (resp. `L`) contains two elements algebraically independent over `k` (resp. `l`), and let

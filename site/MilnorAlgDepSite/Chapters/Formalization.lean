@@ -17,8 +17,10 @@ tag := "sec:formalization"
 
 The Lean development lives in the library `MilnorAlgDep` of the
 [repository](https://github.com/adamtopaz/MilnorAlgDep-lean), on top of Mathlib.
-The library proves Theorems A–D, the integral and rational curve theorems, and the results
-identified in the tables below.
+The library proves Theorems A–D and the integral and rational curve theorems.
+It also proves {cref "thm:valder"}[] and the reconstruction results in
+{ref "sec:complements"}[Chapter 11]. The tables give the Lean declarations for component
+results and indicate replacements and partial formalizations.
 The curve results use the theory of function fields from Tau Ceti ({cref "ss:taucetidep"}[]).
 This chapter describes how the library is organized, how to read its statements, which Lean
 declaration formalizes which statement of the blueprint, and where the formal proofs deviate
@@ -146,7 +148,7 @@ The rational curve proof uses Kaplansky's theorem {name}`subfield_eq_top_of_fora
 The files under `CharP/` are listed in dependency order.
 No file contains a `sorry`.
 Each library file is a Lean module with a docstring describing its role.
-The tables below identify the blueprint results with Lean counterparts.
+The tables below map component results to declarations, including replacement arguments.
 The root module `MilnorAlgDep` imports all files.
 Hovering over a name in this text shows its type and documentation; clicking it jumps to its
 documentation.
@@ -698,7 +700,9 @@ tag := "ss:deviations"
 %%%
 
 The Lean proofs use the following alternative arguments and encodings.
-The reconstruction theorems and the component results in the tables have Lean counterparts.
+The library proves Theorems A–D and the integral and rational curve theorems.
+The tables give the Lean declarations for component results and indicate replacements and
+partial formalizations, including those for Lemmas 3.1 and 4.2 (b).
 The rescaling example in {cref "rem:notcovered"}[] is a written calculation.
 
 _Organization._
@@ -722,9 +726,9 @@ _Organization._
   The assertions $`\mu(x) \in Q_x` and $`t(x) \in Q_x` belong to the concrete setting and are
   proved there.
 * _Reductions_ ({ref "ss:reductions"}[Section 6.1]).
-  The formal statement of Theorem A allows an arbitrary field $`K`.
-  The reduction to perfect $`K` is only made in positive characteristic, and is proved for any
-  perfect $`q`-radical extension of $`K`; the characteristic $`0` proof works for arbitrary $`K`.
+  Theorem A allows imperfect $`K` subject to (A1)–(A4).
+  In positive characteristic the proof reduces to a perfect $`q`-radical extension of
+  $`K`. The characteristic $`0` proof works directly with $`K`.
 
 _Standard facts_ ({ref "sec:conv"}[Chapter 2]).
 
@@ -898,7 +902,7 @@ _Statements._
   $`l` in {name}`symbol_ne_zero_of_algebraicIndependent`, and the gradedness of
   $`\varphi^{-1}` in {name}`theoremD` (it follows from that of $`\varphi`:
   {name}`MilnorKQ.IsGraded.symm`).
-* The uniqueness clause of {cref "thm:A"}[] for arbitrary $`L` is {name}`theoremA_unique`,
+* The perfect-closure uniqueness clause of {cref "thm:A"}[] is {name}`theoremA_unique`,
   deduced from {name}`theoremA_perfect_unique`.
 
 # The Tau Ceti dependency

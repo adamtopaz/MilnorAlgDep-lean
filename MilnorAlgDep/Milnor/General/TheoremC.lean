@@ -7,8 +7,8 @@ public import MilnorAlgDep.Milnor.TheoremC
 /-!
 # Theorem C modulo an arbitrary subgroup of constants
 
-Generalization of Blueprint Theorem C (Section 1.2, proved in Section 7.3); the generalization is
-not in the blueprint. See `notes/general-constants.md`, Theorem G1.
+Blueprint Theorem 11.12 generalizes Theorem C (Section 1.2, proved in Section 7.3).
+See `notes/general-constants.md`, Theorem G1.
 
 Blueprint Theorem C is the case `H = ⊥`, `H' = ⊥` (the absolute rings `𝒦_*(K)`, `𝒦_*(L)`) and
 Blueprint Theorem B the case `H = kˣ`, `H' = lˣ` (everything constant divided out). Here:
@@ -93,8 +93,9 @@ theorem pointV_eq_of_mem_pointGroup {v w : V l L} (hv : v ≠ 0) (hw : w ≠ 0)
     (h : w ∈ pointGroup (pointV l v)) : pointV l w = pointV l v :=
   ((mem_pointGroup_pointV_iff hv).1 h).resolve_left hw
 
-/-- The key step of the generalized Lemma 7.3 (not in the blueprint): let `a ≠ 0`, `b ∉ G_{Q_a}`,
-`e ≠ 0` and `b' ≠ b` with `b, b'` dependent and `a + b`, `a + b'` both dependent with `e`. Then
+/-- The key step of generalized Lemma 7.3 (used in Blueprint Theorem 11.12): let `a ≠ 0`,
+`b ∉ G_{Q_a}`, `e ≠ 0` and `b' ≠ b` with `b, b'` dependent and `a + b`, `a + b'` both dependent
+with `e`. Then
 `b - b'` lies in `G_{Q_e}` and in `G_{Q_b}`, so `Q_e = Q_b`; hence `a ∈ G_{Q_b}` and
 `Q_a = Q_b`, contradicting `b ∉ G_{Q_a}`. -/
 theorem false_of_not_vAlgIndep {a b b' e : V l L} (ha : a ≠ 0)
@@ -198,9 +199,8 @@ variable {k : Subfield K} (hk : ∀ x : K, IsAlgebraic k x → x ∈ k) (hHk : H
   (A3 : ∃ x : Fin 2 → Kˣ, VAlgIndep l fun i ↦ psi hH' φ (.ofMul (x i)))
 include hk hHk hkK A3
 
-/-- Generalized Blueprint Lemma 7.3, the case `[z] = 0` in `VOf H` (not in the blueprint, which
-treats roots of unity with the logarithmic derivative in characteristic `0` and directly in
-characteristic `p`): if `z + c = 1` and `z` has a power in `H`, then `ψ(c) = 0`. See the module
+/-- Generalized Blueprint Lemma 7.3, the case `[z] = 0` in `VOf H` (used in Blueprint Theorem
+11.12): if `z + c = 1` and `z` has a power in `H`, then `ψ(c) = 0`. See the module
 docstring for the argument. -/
 theorem psi_eq_zero_of_add_eq_one_of_cls_eq_zero {z c : Kˣ} (hzc : (z : K) + c = 1)
     (hz : cls H (.ofMul z) = 0) : psi hH' φ (.ofMul c) = 0 := by
@@ -327,7 +327,7 @@ theorem psi_eq_zero_of_add_eq_one_of_cls_eq_zero {z c : Kˣ} (hzc : (z : K) + c 
       exact hxG (by rw [hxinv]; exact zero_mem _)
   exact false_of_not_vAlgIndep ha hxG he hbb' h1 h2 h3
 
-/-- **Generalized Blueprint Lemma 7.3** (not in the blueprint in this generality): if `ψ(z) = 0`
+/-- **Generalized Blueprint Lemma 7.3** (used in Blueprint Theorem 11.12): if `ψ(z) = 0`
 and `z + y = 1`, then `ψ(y) = 0`. So `k' = {0} ∪ ker ψ` is a subfield of `K` (`subfieldOfKer`). -/
 theorem psi_eq_zero_of_add_eq_one {z y : Kˣ} (hzy : (z : K) + y = 1)
     (hz : psi hH' φ (.ofMul z) = 0) : psi hH' φ (.ofMul y) = 0 := by
@@ -424,7 +424,7 @@ open GeneralC
 variable {K L : Type*} [Field K] [Field L]
 
 /-- **Theorem C modulo an arbitrary subgroup of constants** (generalization of Blueprint Theorem C,
-and of Blueprint Theorem B for homomorphisms; not in the blueprint).
+and of Blueprint Theorem B for homomorphisms; Blueprint Theorem 11.12).
 
 Let `L` be a perfect field, `l ⊆ L` a relatively algebraically closed subfield and `H' ≤ lˣ` any
 subgroup; let `K` be a field, `k ⊆ K` a relatively algebraically closed subfield with `K ≠ k`, and
@@ -480,7 +480,8 @@ theorem theoremC_general [PerfectField L] (k : Subfield K)
   rw [degOne_comp _ hφ, degOne_proj, LinearMap.comp_apply, hdeg, map_smul, proj_cls]
 
 /-- **Theorem C modulo a saturated subgroup of constants** (generalization of Blueprint
-Theorem C; not in the blueprint). Under the hypotheses of `theoremC_general`, if moreover `H'` is
+Theorem C; saturated case of Blueprint Theorem 11.12). Under the hypotheses of
+`theoremC_general`, if moreover `H'` is
 saturated in `Lˣ` (`y ^ n ∈ H'` with `n > 0` implies `y ∈ H'`; for instance `H' = lˣ`, or `H'` the
 group of roots of unity), then `τ` maps `H` into `H'` and `φ = r^deg ∘ τ_*`. -/
 theorem theoremC_general_of_saturated [PerfectField L] (k : Subfield K)

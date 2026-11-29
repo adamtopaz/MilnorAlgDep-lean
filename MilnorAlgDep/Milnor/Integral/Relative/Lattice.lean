@@ -7,7 +7,8 @@ public import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 /-!
 # The lattice lemma and uniqueness for relative integral Milnor rings
 
-Not in the blueprint; see `notes/integral.md`, section "Relative integral Milnor rings". This is
+The lattice argument used in Blueprint Theorems 11.11 and 11.18. See `notes/integral.md`,
+section "Relative integral Milnor rings". This is
 the general form of the argument of `MilnorAlgDep.Milnor.Integral.Sharp` (Theorem Z2), for the
 rings `MilnorKRel H` (`MilnorAlgDep.Milnor.Integral.Relative.Defs`).
 

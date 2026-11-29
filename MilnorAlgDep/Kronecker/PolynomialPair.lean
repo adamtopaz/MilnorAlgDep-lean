@@ -7,7 +7,7 @@ public import MilnorAlgDep.Kronecker.PolynomialPair.Ultrapower
 /-!
 # The polynomial-pair lemma
 
-This result is not in the blueprint. A finite-kernel multiplicative homomorphism
+Blueprint Lemma 10.7. A finite-kernel multiplicative homomorphism
 satisfying a nonzero polynomial relation on the images of pairs summing to one is
 a rational power of a field embedding up to a torsion character. The proof applies
 Blueprint Theorem A to ultrapowers and descends to the original fields.
@@ -103,7 +103,7 @@ private theorem exists_ringHom_pow_eq_of_polynomial_relation_finite_range
     rw [← hb]
     exact hcor _
 
-/-- The polynomial-pair lemma, which is not in the blueprint. Let `β` be a homomorphism
+/-- The polynomial-pair lemma (Blueprint Lemma 10.7). Let `β` be a homomorphism
 on units of characteristic-zero fields with finite kernel. If a nonzero polynomial `F`
 vanishes at the images `(β x, β y)` of all unit pairs with `x + y = 1`, then a positive
 power of `β` agrees with a nonzero integral power of a field embedding up to a torsion character.
@@ -155,7 +155,7 @@ private theorem mem_of_forall_pow_mem [CharZero l] (s : Subfield l)
   have hdiv := s.div_mem hc (show (N : l) ∈ s from (N : s).property)
   rwa [mul_div_cancel_right₀ _ (Nat.cast_ne_zero.2 hN.ne')] at hdiv
 
-/-- The surjective case of the polynomial-pair lemma, which is not in the blueprint.
+/-- The surjective case of Blueprint Lemma 10.7 (the polynomial-pair lemma).
 Let `β` be a homomorphism on units of characteristic-zero fields with finite kernel
 and bounded-exponent cokernel. Suppose a nonzero polynomial `F` vanishes at the images
 `(β x, β y)` of all unit pairs with `x + y = 1`. Then the embedding in

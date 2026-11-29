@@ -7,7 +7,7 @@ public import MilnorAlgDep.Milnor.TheoremB
 # Theorem B for integral Milnor rings relative to the constants
 
 Integral form of Blueprint Theorem B (Section 1.2, proved in Section 7.2) relative to the
-constants; not in the blueprint. See `notes/integral.md`, section "Relative integral Milnor
+constants (Blueprint Theorem 11.11 (a)). See `notes/integral.md`, section "Relative integral Milnor
 rings".
 
 Let `K`, `L` be fields of characteristic `0` with relatively algebraically closed subfields
@@ -110,7 +110,7 @@ theorem forall_exists_div_pow_not_mem_of_surjective (v : Additive Lˣ →+ ℤ)
       rw [← sub_eq_zero, ← cls_pow, ← cls_div]
       exact cls_eq_zero_of_mem (mem_constUnits_subfield.2 hz))
 
-/-- **Integral form of Blueprint Theorem B relative to the constants** (not in the blueprint;
+/-- **Integral form of Blueprint Theorem B relative to the constants** (Blueprint Theorem 11.11 (a);
 `notes/integral.md`, section "Relative integral Milnor rings"). Let `K`, `L` be fields of
 characteristic `0`, `k ⊆ K` and `l ⊆ L` relatively algebraically closed subfields, such that `L`
 contains two elements algebraically independent over `l` and the group `Lˣ ⧸ lˣ` is not

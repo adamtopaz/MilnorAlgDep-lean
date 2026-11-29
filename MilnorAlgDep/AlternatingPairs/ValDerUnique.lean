@@ -9,9 +9,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Uniqueness in the valuation-or-derivation theorem
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
-A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes §9 (uniqueness in case (II)) of
+This file supplies the uniqueness part of Blueprint Theorem 11.2.
+It formalizes §9 (uniqueness in case (II)) of
 `notes/valuation-derivation.md`.
 
 ## Main results
