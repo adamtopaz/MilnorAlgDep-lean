@@ -91,13 +91,15 @@ def sectionPoints (D : Divisor k K) : sections D ≃ Projectivization k (riemann
       refine ⟨z, Projectivization.map_injective S.subtype Subtype.val_injective ?_⟩
       exact (projective_mk_eq_iff _ x).mpr (Quotient.out_eq _)
 
-/-- The number of projective sections is a geometric sum up to the Riemann–Roch dimension.
+/-- Over a finite base field, the number of projective sections is the geometric sum with one
+term per dimension of the Riemann–Roch space.
 Stage I, Lemma 5 of `notes/heights-function-fields.md` (FF3). -/
-theorem sections_card [Finite k] (_hK : IsFunctionField k K) (D : Divisor k K) :
+theorem sections_card [Finite k] (D : Divisor k K) :
     Nat.card (sections D) = ∑ i ∈ Finset.range (Divisor.dim D), Nat.card k ^ i := by
   rw [Nat.card_congr (sectionPoints D)]
   exact Projectivization.card_of_finrank k (riemannRochSpace D) (Divisor.dim_def D).symm
 
+/-- Taking an integer power multiplies the class order by the exponent. -/
 private theorem Counts.ordClass_zpow (P : Place k K) (x : PG k K) (n : ℤ) :
     ordClass P (x ^ n) = n * ordClass P x := by
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
@@ -127,12 +129,14 @@ def LargeRR (k K : Type*) [Field k] [Field K] [Algebra k K] : Prop :=
   ∃ N : ℤ, ∀ D : Divisor k K, N ≤ Divisor.degree D →
     (Divisor.dim D : ℤ) = Divisor.degree D + 1 - genus k K
 
+/-- Increasing the length of a geometric sum gives an affine recurrence. -/
 private theorem Counts.geom_sum_step (q : ℤ) (r d : ℕ) :
     (∑ i ∈ Finset.range (r + d), q ^ i) =
       q ^ d * (∑ i ∈ Finset.range r, q ^ i) + ∑ i ∈ Finset.range d, q ^ i := by
   rw [Nat.add_comm r d, Finset.sum_range_add]
   simp only [pow_add, Finset.mul_sum, add_comm]
 
+/-- A sufficiently large place multiple has nonnegative expected section dimension. -/
 private theorem Counts.dimension_nonneg {j d g : ℕ} (hd : 0 < d) (hj : g ≤ j) :
     0 ≤ (j : ℤ) * d + 1 - g := by
   have hd' : (1 : ℤ) ≤ d := by exact_mod_cast hd
@@ -140,6 +144,7 @@ private theorem Counts.dimension_nonneg {j d g : ℕ} (hd : 0 < d) (hj : g ≤ j
   have := le_mul_of_one_le_right (Int.natCast_nonneg j) hd'
   omega
 
+/-- Increasing the place multiple by one adds its degree to the dimension. -/
 private theorem Counts.dimension_step {j d g : ℕ} (h : 0 ≤ (j : ℤ) * d + 1 - g) :
     (((j + 1 : ℕ) : ℤ) * d + 1 - g).toNat = ((j : ℤ) * d + 1 - g).toNat + d := by
   have he : (((j + 1 : ℕ) : ℤ) * d + 1 - g) = ((j : ℤ) * d + 1 - g) + d := by
@@ -220,6 +225,7 @@ theorem count_tail {q Q d e g G : ℕ} (hq : 1 < q) (hQ : 1 < Q) (hd : 0 < d) (h
     Int.toNat_of_nonneg (Counts.dimension_nonneg hd (by dsimp [j]; omega))] at hr'
   omega
 
+/-- Eventual Riemann–Roch computes the dimension at a large place multiple. -/
 private theorem Counts.dim_of_place_multiple (P : Place k K) (hP : 1 ≤ P.degree)
     {N : ℤ} (hRR : ∀ D : Divisor k K, N ≤ Divisor.degree D →
       (Divisor.dim D : ℤ) = Divisor.degree D + 1 - genus k K)
@@ -256,7 +262,7 @@ theorem count_invariants [Finite k] [Finite l] (hK : IsFunctionField k K)
       rw [← WeilDivisor.single_eq_zsmul_ofPoint, ← WeilDivisor.single_eq_zsmul_ofPoint,
         Finsupp.domCongr_apply, Finsupp.equivMapDomain_single]
     have hc := Nat.card_congr s
-    rw [hmap, sections_card hK, sections_card hL,
+    rw [hmap, sections_card, sections_card,
       Counts.dim_of_place_multiple P hP hNK j (by omega),
       Counts.dim_of_place_multiple (a.1 P) hW hNL j (by omega)] at hc
     exact hc

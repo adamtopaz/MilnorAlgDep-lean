@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Data.ZMod.Basic
 public import MilnorAlgDep.Heights.FunctionField.Counts
 public import MilnorAlgDep.Heights.FunctionField.Places
 public import TauCeti.FieldTheory.RatFunc.Transcendental
@@ -24,9 +23,11 @@ open TauCeti
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
 
-/-- Theorem F1 recovers the unique signed order match, all place degrees, constant size and genus.
-The positive similarity factor must equal one.
-Stage I, Lemmas 4–5 of `notes/heights-function-fields.md` (FF3). -/
+/-- Theorem F1 of `notes/heights-function-fields.md`. For one-variable function fields over
+their exact finite constant fields, an isomorphism of the multiplicative groups modulo all
+constants that scales the pole-degree height by a positive factor determines a unique bijection
+of places with one common order sign. Matched place degrees, constant-field sizes and genera
+agree, and the factor is one. -/
 theorem places_of_height [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (u : PG k K ≃* PG l L) {c : ℝ} (hc : 0 < c) (h : Scales hK hL le_rfl le_rfl u c) :
@@ -43,9 +44,21 @@ theorem places_of_height [Finite k] [Finite l] (hK : IsFunctionField k K)
   refine ⟨mul_right_cancel₀ hP.ne' ?_, hq, hg, a, ha, hd⟩
   rw [one_mul, ← hscale P, hd P]
 
-example (u : PG (ZMod 2) (RatFunc (ZMod 2)) ≃* PG l L) [Finite l]
-    (hL : IsFunctionField l L) (exL : IsIntegrallyClosedIn l L) {c : ℝ} (hc : 0 < c)
-    (h : Scales (IsFunctionField.ratFunc (ZMod 2)) hL le_rfl le_rfl u c) : c = 1 :=
-  (places_of_height (IsFunctionField.ratFunc _) hL (by infer_instance) exL u hc h).1
+/-- A pole-height isometry of the full-constant unit quotients of global function fields
+determines a unique signed order match. -/
+theorem places_of_height_preserving [Finite k] [Finite l] (hK : IsFunctionField k K)
+    (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
+    (u : PG k K ≃* PG l L) (h : Scales hK hL le_rfl le_rfl u 1) :
+    ∃! a : Action k K l L, Orders u a := by
+  obtain ⟨_, _, _, a, ha, _⟩ := places_of_height hK hL exK exL u zero_lt_one h
+  exact ⟨a, (ha a).mpr rfl, fun b ↦ (ha b).mp⟩
+
+/-- Rational function fields over finite fields of different sizes admit no positive
+pole-height similarity between their full-constant unit quotients. -/
+theorem ratFunc_no_scales_of_card_ne [Finite k] [Finite l] (hne : Nat.card k ≠ Nat.card l)
+    (u : PG k (RatFunc k) ≃* PG l (RatFunc l)) {c : ℝ} (hc : 0 < c) :
+    ¬ Scales (IsFunctionField.ratFunc k) (IsFunctionField.ratFunc l) le_rfl le_rfl u c := by
+  intro h
+  exact hne (places_of_height _ _ (by infer_instance) (by infer_instance) u hc h).2.1
 
 end MilnorAlgDep.Heights.FunctionField

@@ -106,9 +106,10 @@ theorem lattice (hK : IsFunctionField k K) (exK : IsIntegrallyClosedIn k K) :
     mem_constUnits.mpr ((Divisor.principal_eq_zero_iff hK exK x).mp hz)
   exact hax ▸ congrArg Additive.ofMul ((QuotientGroup.eq_one_iff x).mpr hc)
 
-/-- The principal-divisor index equals the size of the degree-zero divisor class group.
+/-- Over a finite base field, the principal-divisor index is finite and equals the size of the
+degree-zero divisor class group.
 Stage I, Lemma 2 of `notes/heights-function-fields.md` (FF1). -/
-theorem lattice_index [Finite k] (hK : IsFunctionField k K) (_exK : IsIntegrallyClosedIn k K) :
+theorem lattice_index [Finite k] (hK : IsFunctionField k K) :
     (divMap hK).range.FiniteIndex ∧
       (divMap hK).range.index = Nat.card (Divisor.degreeClass hK).ker := by
   let := Divisor.finite_ker_degreeClass hK

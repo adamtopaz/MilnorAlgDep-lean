@@ -42,6 +42,7 @@ Stage I, Lemma 1 of `notes/heights-function-fields.md`. -/
 def poleHeight (hK : IsFunctionField k K) (_hH : H ≤ constUnits k K) (z : Kˣ ⧸ H) : ℝ :=
   (Divisor.degree (Divisor.poles hK z.out) : ℝ)
 
+/-- Changing representatives by a subgroup of constants leaves every order unchanged. -/
 private theorem ord_eq_of_quotient_eq (P : Place k K) (hH : H ≤ constUnits k K)
     {x y : Kˣ} (hxy : (x : Kˣ ⧸ H) = (y : Kˣ ⧸ H)) : P.ord (x : K) = P.ord (y : K) := by
   obtain ⟨a, ha⟩ := mem_constUnits.mp (hH (QuotientGroup.eq_iff_div_mem.mp hxy))

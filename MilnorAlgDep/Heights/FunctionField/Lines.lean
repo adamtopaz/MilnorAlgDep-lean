@@ -23,6 +23,7 @@ open TauCeti AlgebraicGeometry MilnorKRel Kronecker.RationalCurve
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
 
+/-- Constant units are units in every valuation ring. -/
 private theorem Lines.constUnits_le_unitGroup (P : Place k K) :
     constUnits k K ≤ P.valuation.valuationSubring.unitGroup := by
   intro x hx
@@ -43,12 +44,14 @@ theorem firstUnits_of_orders
   intro x y hxy
   simpa only [hxy, ordClass_mk, Place.ord_valuation] using ha P (x : PG k K)
 
+/-- A positive order match gives equal orders on matched representatives. -/
 private theorem Lines.ord_eq {u : PG k K ≃* PG l L} {π : Place k K ≃ Place l L}
     (ho : Orders u (π, 1)) (P : Place k K) {x : Kˣ} {y : Lˣ}
     (hxy : u (x : PG k K) = (y : PG l L)) :
     (π P).ord (y : L) = P.ord (x : K) := by
   simpa only [hxy, ordClass_mk, Units.val_one, one_mul] using ho P (x : PG k K)
 
+/-- An image representative of a principal unit is a constant times a principal unit. -/
 private theorem Lines.firstUnit_factor {u : PG k K ≃* PG l L} {π : Place k K ≃ Place l L}
     (hu : FirstUnits u π) (P : Place k K) {x : Kˣ} {y : Lˣ}
     (hx : x ∈ MilnorK.principalUnits P.valuation)
@@ -67,12 +70,14 @@ private theorem Lines.firstUnit_factor {u : PG k K ≃* PG l L} {π : Place k K 
   simp only [div_mul_cancel, Units.val_mul, Units.coe_map] at h
   exact h
 
+/-- Taking residues commutes with subtraction of regular elements. -/
 private theorem Lines.value_sub (P : Place k K) {x z : K}
     (hx : x ∈ P.integers) (hz : z ∈ P.integers) :
     value P (x - z) = value P x - value P z := by
   apply eq_sub_of_add_eq
   rw [← value_add P (sub_mem hx hz) hz, sub_add_cancel]
 
+/-- A principal unit is regular and has residue one. -/
 private theorem Lines.principalUnit_value (P : Place k K) {r : Kˣ}
     (hr : r ∈ MilnorK.principalUnits P.valuation) :
     (r : K) ∈ P.integers ∧ value P (r : K) = 1 := by
@@ -84,6 +89,7 @@ private theorem Lines.principalUnit_value (P : Place k K) {r : Kˣ}
   rw [← value_one P, ← sub_eq_zero, ← Lines.value_sub P hreg (one_mem P.integers)]
   exact (value_eq_zero_iff P hmem).mpr hlt
 
+/-- A function regular at every place belongs to the exact constant field. -/
 private theorem Lines.constant_of_regular (hK : IsFunctionField k K)
     (exK : IsIntegrallyClosedIn k K) {d : K} (hd : ∀ W : Place k K, d ∈ W.integers) :
     ∃ c : k, algebraMap k K c = d := by
@@ -92,11 +98,13 @@ private theorem Lines.constant_of_regular (hK : IsFunctionField k K)
   rw [riemannRochSpace_zero_of_isIntegrallyClosedIn hK exK] at hRR
   exact hRR
 
+/-- Representatives differing by a constant factor define the same projective point. -/
 private theorem Lines.class_eq_of_const_mul (a : k) {x z : Kˣ}
     (h : (x : K) = algebraMap k K a * (z : K)) : (x : PG k K) = (z : PG k K) := by
   rw [QuotientGroup.eq_iff_div_mem, mem_constUnits, Units.val_div_eq_div_val]
   exact ⟨a, (eq_div_iff z.ne_zero).mpr h.symm⟩
 
+/-- The chosen representative recovers the original class in the quotient. -/
 private theorem Lines.mk_out (z : PG k K) : (z.out : PG k K) = z :=
   Quotient.out_eq z
 
@@ -211,6 +219,7 @@ theorem simple_pole (hL : IsFunctionField l L) (exL : IsIntegrallyClosedIn l L)
   dsimp [d]
   ring
 
+/-- A regular function with nonzero residue has order zero. -/
 private theorem Lines.ord_eq_zero_of_value_ne_zero (W : Place k K) {f : K}
     (hf : f ∈ W.integers) (hv : value W f ≠ 0) : W.ord f = 0 := by
   have hf0 : f ≠ 0 := by
@@ -220,6 +229,7 @@ private theorem Lines.ord_eq_zero_of_value_ne_zero (W : Place k K) {f : K}
   by_contra! h
   exact hv ((value_eq_zero_iff W hf).mpr ((W.valuation_lt_one_iff_ord_pos hf0).mpr h))
 
+/-- Reduction commutes with affine transformations with constant coefficients. -/
 private theorem Lines.value_affine (W : Place k K) (A B : k) {f : K}
     (hf : f ∈ W.integers) :
     value W (algebraMap k K A * f + algebraMap k K B) =
@@ -228,6 +238,7 @@ private theorem Lines.value_affine (W : Place k K) (A B : k) {f : K}
   rw [value_add W (mul_mem hA hf) (W.algebraMap_mem_integers B), value_mul W hA hf,
     value_algebraMap, value_algebraMap]
 
+/-- A nonconstant residue gives an affine relation at the matched place. -/
 private theorem Lines.sample_at [Finite k] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     {u : PG k K ≃* PG l L} {π : Place k K ≃ Place l L} (ho : Orders u (π, 1))
@@ -342,6 +353,7 @@ theorem sampled_translates [Finite k] [Finite l] (hK : IsFunctionField k K)
   exact hW (Or.inr (Or.inr (Set.mem_iUnion.mpr
     ⟨(A, B), ((π W).valuation_lt_one_iff_ord_pos hne).mp hlt⟩)))
 
+/-- The translate property sends each incident triple to another incident triple. -/
 private theorem Lines.onLine_forward (u : PG k K ≃* PG l L) (h : Translates u)
     {a b z : PG k K} (hz : OnLine a b z) : OnLine (u a) (u b) (u z) := by
   classical
