@@ -11,9 +11,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The place of an alternating map with two transverse non-rigid elements
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of A. Topaz,
-*Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint Theorem A),
-**not** to the blueprint. It formalizes the ring part of case (II) (`notes/valuation-derivation.md`
+The valuation ring and place in case (II) of Blueprint Theorem 11.2.
+It formalizes the ring part of case (II) (`notes/valuation-derivation.md`
 §4–§6): if `Δ : Kˣ → Ω` is alternating, `2 ≠ 0` in `E`, and there are two non-rigid elements with
 linearly independent values, then the multiplier of `Δ` is a place: there are a valuation ring `R`
 of `K` and a ring homomorphism `τ : R →+* E` with kernel the maximal ideal, such that `Δ` kills
@@ -34,12 +33,14 @@ route):
 
 * (P3) `exists_N_notMem_span`: some `z ∈ N` avoids three given lines (the four lines
   `E Δ z₁, E Δ z₂, E (Δ z₁ ± Δ z₂)` are distinct because `2 ≠ 0`).
-* (∗) `μ_cross`: `t (x z) = τ x · t z` for `z ∈ N` with `Δ z ∉ E Δ x`.
-* (L3′) `P_eq_Q`: `τ c = 1` if `Δ c = 0 ≠ Δ (1 - c)`.
-* (M1) `cross_mul`: `τ (x y) = τ x τ y` if `τ y ∈ Eˣ`; (M1′) `cross_inv`: `τ (1 / y) = 1 / τ y`.
-* `P_neg_one`: `τ (-1) = -1`; (B) `cross_add`: `t (a + b) = t a + t b` for transverse `a, b`,
-  not both with `t = ∞`.
-* (A) `cross_one_sub`: `τ (1 - x) = 1 - τ x`.
+* (∗) `μ_cross`: `t (x z) = τ x · t z` for `x ≠ 0` and `z ∈ N` with `Δ z ∉ E Δ x`.
+* (L3′) `P_eq_Q`: `τ c = 1` if `c ≠ 0` and `Δ c = 0 ≠ Δ (1 - c)`.
+* (M1) `cross_mul`: `τ (x y) = τ x τ y` if `x ≠ 0` and `τ y ∈ Eˣ`.
+* (M1′) `cross_inv`: `τ (1 / y) = 1 / τ y` for `y ≠ 0`.
+* `P_neg_one`: `τ (-1) = -1`.
+* (B) `cross_add`: the cross-multiplied addition law for transverse `a, b` with at least one of
+  `t a, t b` finite. If both are finite, `t_add` gives `t (a + b) = t a + t b` in `E`.
+* (A) `cross_one_sub`: `τ (1 - x) = 1 - τ x` for `x ≠ 0, 1`, by cross-multiplication.
 * (R1)–(R6): `R = {x | Q x ≠ 0}` is a valuation ring with maximal ideal `{x | P x = 0}`,
   `τ = P / Q` is a ring homomorphism, and `Δ (1 + 𝔪_R) = 0`.
 -/
@@ -1152,10 +1153,10 @@ def TransverseNonrigid (E : Type*) [Field E] [Module E Ω] (Δ : Additive Kˣ �
   ∃ x y : Kˣ, IsNonrigid Δ x ∧ IsNonrigid Δ y ∧ LinearIndependent E ![Δ (.ofMul x), Δ (.ofMul y)]
 
 /-- **The valuation-or-derivation theorem, case (II), ring part** (`notes/valuation-derivation.md`
-§4–§6; generalizes Theorem 3.1 of arXiv:2211.14665, where the Key Claim excludes this case, and the
-abstract Step B of Blueprint Theorem A, Proposition 6.9 (`StepBData.exists_ringHom`), without its
-hypotheses (H1) and (H3)): let `E` be a field with `2 ≠ 0` and `Δ : Kˣ → Ω` a homomorphism into an
-`E`-vector space such that `Δ x`, `Δ (1 - x)` are linearly dependent for all `x`, and suppose two
+§4–§6 and Blueprint Theorem 11.2; extends abstract Step B, Blueprint Proposition 6.9
+(`StepBData.exists_ringHom`), by removing (H1) and (H3)): let `E` be a field with `2 ≠ 0` and
+`Δ : Kˣ → Ω` a group homomorphism into an `E`-vector space such that `Δ x`, `Δ (1 - x)` are
+linearly dependent for `x ≠ 0, 1`, and suppose two
 non-rigid elements have linearly independent images. Then there are a valuation ring `R` of `K` and
 a ring homomorphism `τ : R →+* E` whose kernel is the maximal ideal of `R`, such that `Δ` kills the
 principal units `1 + 𝔪_R`, the multiplier relation `(τ x - 1) • Δ (1 - x) = τ x • Δ x` holds for

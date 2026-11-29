@@ -7,8 +7,7 @@ public import MilnorAlgDep.Kronecker.Lang.Descent
 /-!
 # Lang's theorem on torsion points of curves in `𝔾_m²`
 
-An ingredient of the approach to the reconstruction theorem with rational coefficients (Blueprint
-Remark 9.29 (1)); it is not used by Blueprint Section 9. See
+A torsion-point theorem independent of the proofs of Blueprint Theorems 9.3 and 10.1. See
 `MilnorAlgDep/Kronecker/Lang/README.md`.
 
 **Theorem (Lang; Ihara–Serre–Tate).** Let `Ω` be an algebraically closed field of

@@ -6,7 +6,7 @@ public import MilnorAlgDep.Kronecker.Integral.FunctionField.General
 /-!
 # Vanishing of twists modulo a torsion subgroup
 
-This is the relative version of `MilnorK.eq_id_functionField` (outside the blueprint).
+This is the relative version of `MilnorK.eq_id_functionField`, used in Blueprint Theorem 11.18.
 The relative tame symbol at a place shows that a torsion twist fixes principal units modulo
 `H`, since reduction is injective on roots of unity. Two places then suffice by weak
 approximation.

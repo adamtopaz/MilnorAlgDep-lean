@@ -9,16 +9,14 @@ import Mathlib.Tactic.Ring
 /-!
 # The alternating pair theorem: map form and pair form
 
-This file belongs to the port of the alternating pair theorem, **not** to the blueprint. It
-proves the map form of A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665,
-Theorem 3.1 (it implies Theorem 3.1, see `Subspace.lean`), which is the analogue of Claim 11.1 of
+The generalized map form used in Blueprint Theorem 11.4 is the analogue of Claim 11.1 of
 A. Topaz, *Commuting-liftable subgroups of Galois groups II*, arXiv:1208.0583, for field
 coefficients: for an alternating homomorphism `Ψ : Kˣ → V` into a vector space over a field `Λ`
-with `2 ≠ 0` for which the Key Claim holds, there is a valuation ring `R` of `K` with
-`Ψ(1 + 𝔪_R) = 0` and `Ψ(Rˣ)` contained in a line.
+with `2 ≠ 0` for which the Key Claim holds, there is a valuation ring `R` of `K` such that
+`Ψ(1 + 𝔪_R) = 0` and the `Λ`-span of `Ψ(Rˣ)` has dimension at most one.
 
 Proof (Lean 3: `src/recover.lean`, `main_theorem_mul_char_ne_two`): with `T = ker Ψ`, the Key
-Claim puts the images of all non-rigid elements on a line `Λ ∙ w`
+Claim puts the images of all non-rigid elements in the span of `w`, allowing `w = 0`
 (`KeyClaim.exists_mem_span_of_isNonrigid`); then `(T, Ψ⁻¹(Λ ∙ w))` is a rigid pair, and
 `Ψ⁻¹(Λ ∙ w)` is 2-saturated because `2 ≠ 0`, so the theorem of Arason–Elman–Jacob
 (`RigidPair.exists_valuationSubring`) gives `R`. No duality and no topology are needed. The
@@ -117,7 +115,8 @@ theorem KeyClaim.not_linearIndependent (hkey : KeyClaim K Λ) {Ψ : Additive Kˣ
   rw [hψ_apply, hψ_apply, hgx, hgy, linearIndependent_pair_prod_iff] at this
   exact this (by norm_num)
 
-/-- The Key Claim gives a line `Λ ∙ w` containing the images of all non-rigid elements. -/
+/-- The Key Claim puts the images of all non-rigid elements in the span of some `w`, allowing
+`w = 0`. -/
 theorem KeyClaim.exists_mem_span_of_isNonrigid (hkey : KeyClaim K Λ) {Ψ : Additive Kˣ →+ V}
     (hΨ : IsAlternating Λ Ψ) (hneg : Ψ (.ofMul (-1)) = 0) :
     ∃ w : V, ∀ x : Kˣ, IsNonrigid Ψ x → Ψ (.ofMul x) ∈ Λ ∙ w := by
@@ -134,8 +133,8 @@ theorem KeyClaim.exists_mem_span_of_isNonrigid (hkey : KeyClaim K Λ) {Ψ : Addi
 the map form, which uses neither the Key Claim nor alternation; `notes/valuation-derivation.md`
 §7, case (I)): let `Λ` be a
 field with `2 ≠ 0` and `Ψ : Kˣ → V` a homomorphism such that the images of all non-rigid elements
-lie on one line `Λ ∙ w`. Then there is a valuation ring `R` of `K` such that `Ψ` kills the
-principal units `1 + 𝔪_R` and maps the units `Rˣ` into `Λ ∙ w`. -/
+lie in the span of `w`, allowing `w = 0`. Then there is a valuation ring `R` of `K` such that
+`Ψ` kills the principal units `1 + 𝔪_R` and maps the units `Rˣ` into `Λ ∙ w`. -/
 theorem exists_valuationSubring_of_forall_isNonrigid_mem_span (h2 : (2 : Λ) ≠ 0)
     (Ψ : Additive Kˣ →+ V) (w : V) (hw : ∀ x : Kˣ, IsNonrigid Ψ x → Ψ (.ofMul x) ∈ Λ ∙ w) :
     ∃ R : ValuationSubring K, (∀ u ∈ R.principalUnitGroup, Ψ (.ofMul u) = 0) ∧
@@ -196,12 +195,12 @@ theorem exists_valuationSubring_of_forall_isNonrigid_mem_span (h2 : (2 : Λ) ≠
   · have := (hRU x hx).2
     rwa [toFun_coe] at this
 
-/-- **The alternating pair theorem, map form** (2211.14665, Theorem 3.1; 1208.0583, Claim 11.1;
-Lean 3 `main_theorem_mul`): let `Λ` be a field with `2 ≠ 0` for which the Key Claim holds (for
-instance a prime field, `keyClaim_of_isPrimeField`), and `Ψ : Kˣ → V` a homomorphism into a
-`Λ`-vector space such that `Ψ x`, `Ψ y` are linearly dependent whenever `x + y = 1`. Then there is
-a valuation ring `R` of `K` such that `Ψ` kills the principal units `1 + 𝔪_R` and maps the units
-`Rˣ` into a line `Λ ∙ w`. -/
+/-- **The generalized map form used in Blueprint Theorem 11.4** (1208.0583, Claim 11.1;
+Lean 3 `main_theorem_mul`): let `Λ` be a field with `2 ≠ 0` for which the Key Claim holds. For
+example, take a prime field of characteristic different from two (`keyClaim_of_isPrimeField`).
+Let `Ψ : Kˣ → V` be a group homomorphism into a `Λ`-vector space such that `Ψ x`, `Ψ y` are
+linearly dependent whenever `x + y = 1`. Then there is a valuation ring `R` of `K` such that `Ψ`
+kills the principal units `1 + 𝔪_R` and the `Λ`-span of `Ψ(Rˣ)` has dimension at most one. -/
 theorem exists_valuationSubring_of_isAlternating (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
     {Ψ : Additive Kˣ →+ V} (hΨ : IsAlternating Λ Ψ) :
     ∃ R : ValuationSubring K, (∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) ∧
@@ -284,7 +283,8 @@ theorem principalUnitGroup_or_of_add_eq_one (R : ValuationSubring K) {x y : Kˣ}
     exact Valuation.map_sub_le _ (by rw [map_one]) hvx.le
 
 /-- **The converse of the map form** (Lean 3 `valuation_implies_alternating`): if `Ψ(-1) = 0`,
-`Ψ` kills `1 + 𝔪_R` and maps `Rˣ` into a line, then `Ψ` is alternating. -/
+`Ψ` kills `1 + 𝔪_R` and the `Λ`-span of `Ψ(Rˣ)` has dimension at most one, then `Ψ` is
+alternating. -/
 theorem isAlternating_of_valuationSubring {Ψ : Additive Kˣ →+ V} (hneg : Ψ (.ofMul (-1)) = 0)
     (R : ValuationSubring K) (h1 : ∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) (w : V)
     (hU : ∀ x ∈ R.unitGroup, Ψ (.ofMul x) ∈ Λ ∙ w) : IsAlternating Λ Ψ := by
@@ -340,10 +340,10 @@ theorem exists_linear_combination_eq_zero {f g : Additive Kˣ →+ Λ} {R : Valu
       rw [← hc.1, ← hc.2]
       ring
 
-/-- **The alternating pair theorem, pair form** (2211.14665, Theorem 3.1 for `D = ⟨f, g⟩`): if
-`f, g : Kˣ → Λ` are an alternating pair (`Λ` with `2 ≠ 0` satisfying the Key Claim), there is a
-valuation ring `R` of `K` such that `f` and `g` kill `1 + 𝔪_R` and a non-trivial linear
-combination of `f` and `g` kills `Rˣ`. -/
+/-- **Blueprint Theorem 11.4, pair form.** If `f, g : Kˣ → Λ` are group homomorphisms forming an
+alternating pair, with `2 ≠ 0` in `Λ` and the Key Claim, there is a valuation ring `R` of `K`
+such that `f` and `g` kill `1 + 𝔪_R` and there are coefficients `(a, b) ≠ (0, 0)` with
+`a f + b g` zero on `Rˣ`. -/
 theorem IsAlternatingPair.exists_valuationSubring (h2 : (2 : Λ) ≠ 0) (hkey : KeyClaim K Λ)
     {f g : Additive Kˣ →+ Λ} (h : IsAlternatingPair f g) :
     ∃ R : ValuationSubring K,

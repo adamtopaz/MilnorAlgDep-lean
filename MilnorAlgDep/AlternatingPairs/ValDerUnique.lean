@@ -9,9 +9,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Uniqueness in the valuation-or-derivation theorem
 
-This file belongs to the valuation-or-derivation theorem (generalizing Theorem 3.1 of
-A. Topaz, *Algebraic dependence and Milnor K-theory*, arXiv:2211.14665, and Step B of Blueprint
-Theorem A), **not** to the blueprint. It formalizes §9 (uniqueness in case (II)) of
+This file supplies the uniqueness part of Blueprint Theorem 11.2.
+It formalizes §9 (uniqueness in case (II)) of
 `notes/valuation-derivation.md`.
 
 ## Main results
@@ -19,10 +18,11 @@ Theorem A), **not** to the blueprint. It formalizes §9 (uniqueness in case (II)
 * `ValDer.le_of_forall_principalUnitGroup`: if a logarithmic derivation of a valuation `D` has
   residual rank `≥ 2`, its valuation ring is the least valuation ring whose principal units are
   killed by `D.dlog` (every such ring contains `D.R`).
-* `ValDer.ext_of_dlog_eq`: a logarithmic derivation of a valuation of residual rank `≥ 2` is
-  determined by its `dlog`: valuation ring, place and derivation are unique.
+* `ValDer.ext_of_dlog_eq`: two logarithmic derivations of valuations each of residual rank
+  `≥ 2` with the same `dlog` have the same valuation ring, place and derivation.
 * `ValDer.τ_div_τ_sub_one_smul`: the place is recovered from the multiplier:
-  `dlog (1 - x) = (τ x / (τ x - 1)) • dlog x` whenever `dlog x ≠ 0`.
+  `dlog (1 - x) = (τ x / (τ x - 1)) • dlog x` whenever `x ∈ R` and `dlog x ≠ 0`, extending
+  `dlog` by zero at zero.
 -/
 
 @[expose] public section

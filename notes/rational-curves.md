@@ -1,7 +1,8 @@
 # Rational Milnor K-theory of curves over algebraic extensions of the rationals
 
-The proof in Lemmas 1–11 is machine-checked in Lean as
-`MilnorAlgDep.MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`.
+Lemmas 1–11 give a written proof of the theorem checked in Lean as
+`MilnorAlgDep.MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`. Blueprint §10 also
+records alternative arguments used in Lean.
 
 **Theorem.** Let $k,l$ be algebraic extensions of $\mathbb Q$, and $K/k,L/l$ function
 fields of one variable. Every graded $\mathbb Q$-algebra isomorphism of their absolute
@@ -76,8 +77,9 @@ Products, division and statements about torsion of representatives below use non
   $G(A t^p,B(1-t)^p)=0$ for a transcendental $t$, nonzero constant factors and
   $p\in\mathbb Z\setminus\{0\}$. We use both in Lemma 5. The already proved
   `Kronecker.exists_ringHom_pow_eq_of_polynomial_relation` and its surjective variant take
-  an honest homomorphism with finite kernel. The number-field application after Lemma 11
-  is a paper proof.
+  a multiplicative group homomorphism with finite kernel between characteristic-zero fields.
+  The number-field application after Lemma 11
+  is a written alternative for number-field constants.
 - Machine-checked: `NumberField.exists_conjugate_one_le_norm` gives a complex embedding at
   which a nonzero algebraic integer has absolute value at least one. Its proof uses the
   nonzero integral absolute norm. `Kronecker.finite_rootsOfUnity_adjoin` gives finiteness of
@@ -151,9 +153,10 @@ $$
 
 
 **Proof.** Fix one nonconstant $f$. Clear a common denominator and take
-$[g]=N\psi[f]$, $[h]=N\psi[1-f]$. The first function is nonconstant. Membership of its class in the constant subspace would put
-a positive power of the corresponding source function in the constants, up to a root of unity. Full constants are relatively algebraically
-closed. There is a nonzero $J(g,h)=0$ over $l$ by transcendence degree one. Write $J$ as
+$[g]=N\psi[f]$, $[h]=N\psi[1-f]$. The first function is nonconstant. Membership of its class
+in the constant subspace would put a positive power of the corresponding source function in
+the constants, up to a root of unity. Full constants are relatively algebraically closed.
+There is a nonzero $J(g,h)=0$ over $l$ by transcendence degree one. Write $J$ as
 a polynomial in $V$ over $l[U]$, and divide all coefficients by their gcd. The removed
 factor is nonzero at $g$, since $g$ is transcendental over $l$. The remaining coefficients
 generate the unit ideal in $l[U]$, so never vanish simultaneously, even over an extension.
@@ -471,9 +474,9 @@ $(u-v)x=v-1$, hence $u=v=1$. For one fixed nonconstant $x$, every nonzero consta
 is the ratio $(cx)/x$ of two nonconstants and is also fixed. Thus $\tau'=\tau$.
 This proves uniqueness on the fields themselves, including their full constants. ∎
 
-## A paper proof for number fields
+## A written alternative for number-field constants
 
-This alternative paper proof of Lemma 5 over number fields constructs an actual
+This alternative argument for Lemma 5 over number-field constants constructs an actual
 multiplicative character. Lemmas 6–11 can then be used with the resulting $\sigma,s$.
 
 **Additional classical input.** A nonzero Laurent polynomial over $\mathbb C$
@@ -577,9 +580,9 @@ no common bound as $(a,b)$ varies. Lemmas 2–8 dispense with both kinds of boun
   since the target ultrapower already has characteristic zero. In Lemma 5 the same
   representation gives a `ℚ`-vector space for the correction classes. Positive integer
   multiples of a nonzero class are distinct, so the finite-orbit argument directly
-  forces the class to vanish. The descent from `D` uses the two-conjugate argument from
-  the formal proof of Kaplansky's theorem, which generates the number field
-  using the ratios at zero and one.
+  forces the class to vanish. To rule out a conjugate `z' ≠ z` in the descent from `D`, Lean
+  shows that the ratios at shifts zero and one generate a number field containing `z` and `z'`.
+  This is the two-conjugate argument from the formal proof of Kaplansky's theorem.
 - Lemma 8 strips one monomial at a time, swapping variables and replacing the parameter
   by its complement for the other boundary. The recovery lemma uses positivity of the
   resulting power `m`. Denominator positivity is used when cancelling the scale in
@@ -604,8 +607,12 @@ no common bound as $(a,b)$ varies. Lemmas 2–8 dispense with both kinds of boun
   $x,1-x\in k^\times$. No construction of a geometrically
   irreducible plane image is needed on the main route. In Lemma 4 the kernel field can be
   strictly larger than diagonal $k$ because we kill nonstandard roots of unity *before*
-  applying Theorem A. The two independent images are independent over this enlarged target
-  constant field. The finite-scaling theorem and saturation of $M$ suffice for descent.
+  applying Theorem A. The two images are independent over the target constant field, which
+  is the relative algebraic closure of `D(M)` in the target ultrapower. Finite scaling and
+  saturation of $M$ give $C_c\in M$ for each diagonal $c\in k^\times$. The rational minimal
+  polynomial of $c$ splits in diagonal $D$, so $\theta(c)$ also lies in diagonal $D$.
+  The shifted-conjugate argument puts the image of $k$ in $l$, and surjectivity of $\alpha$
+  together with Kaplansky’s theorem gives $\sigma(k)=l$.
 - Lemmas 6–8 use a single embedding by evaluation along places. The two boundary
   specializations make the scalings diagonal, and the separable two-power argument recovers
   them together with the parameter over the original base. This avoids a descent argument

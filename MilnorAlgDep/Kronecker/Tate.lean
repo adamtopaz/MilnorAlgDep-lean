@@ -8,8 +8,8 @@ public import TauCeti.RingTheory.MilnorK.Basic
 /-!
 # Tate's theorem: the rational `K₂` of `ℚ` vanishes
 
-An ingredient of the approach to the reconstruction theorem with rational coefficients (Blueprint
-Remark 9.29 (1)), not used by Blueprint Section 9: `ℚ ⊗ K₂(ℚ) = 0`, that is, every symbol
+Tate's theorem in rational Milnor K-theory, independent of the proofs of Blueprint
+Theorems 9.3 and 10.1: `ℚ ⊗ K₂(ℚ) = 0`, that is, every symbol
 `{a, b}` of two non-zero rational numbers vanishes in the rational Milnor ring
 `MilnorKQ (⊥ : Subgroup ℚˣ) = ℚ ⊗ K^M_*(ℚ)`. This is the rational form of Tate's computation of
 `K₂(ℚ)` (Milnor, *Introduction to algebraic K-theory*, §11): `K₂(ℚ)` is a torsion group.
@@ -18,7 +18,8 @@ Remark 9.29 (1)), not used by Blueprint Section 9: `ℚ ⊗ K₂(ℚ) = 0`, that
 
 Only bilinearity and the Steinberg relation are used, so we prove an abstract statement about a
 *Steinberg symbol on `ℚ`*: a function `s` of two non-zero rational numbers with values in an
-abelian group `W`, additive in each variable, with `s a b = 0` whenever `a + b = 1`
+additive abelian group `W`. It is a group homomorphism from `ℚˣ` in each variable and satisfies
+`s a b = 0` whenever `a + b = 1`
 (`Tate.IsSteinbergSymbol`; we extend `s` by zero to all of `ℚ × ℚ` to avoid carrying units around).
 If `W` is torsion-free then `s = 0` (`Tate.IsSteinbergSymbol.eq_zero`):
 
@@ -27,8 +28,9 @@ If `W` is torsion-free then `s = 0` (`Tate.IsSteinbergSymbol.eq_zero`):
 * by induction on `n`, all symbols `{a, b}` of positive integers `a, b < n` vanish
   (`Tate.IsSteinbergSymbol.natCast_eq_zero_of_lt`). In the step it suffices to show `{x, n} = 0`
   for `0 < x < n`. If `n = d e` is composite this is bilinearity. If `n = p` is prime, the key
-  lemma (`Tate.IsSteinbergSymbol.key`) says that `{x, p} + {y, p} = {z, p}` whenever
-  `0 < x, y, z < p` and `x y = z + k p` with `0 ≤ k < p`: for `k = 0` this is bilinearity, and
+  lemma (`Tate.IsSteinbergSymbol.key`) uses the induction hypothesis to give
+  `{x, p} + {y, p} = {z, p}` when `0 < x, y, z < p` and `x y = z + k p` with `0 ≤ k < p`.
+  For `k = 0` this is bilinearity, and
   for `k ≥ 1` it is the Steinberg relation for `z / (x y) + k p / (x y) = 1`, all of whose
   terms without `p` vanish by induction. Iterating along the powers of `x` modulo `p` gives
   `{x ^ j mod p, p} = j {x, p}`, and Fermat's little theorem `x ^ (p - 1) ≡ 1` gives
