@@ -220,36 +220,46 @@ theorem quotient_roots (φ : MilnorKRel H ≃+* MilnorKRel H') (hφ : IsGraded �
     exact ι_mem_grade_one _
   exact ⟨f, hf, fun _ _ h ↦ degOneEquiv_eq_of_apply_ι f hf (descend_ι φ hφ hH hH' h)⟩
 
-omit [NumberField K] in
+variable {J : Subgroup Lˣ} in
+omit [NumberField K] [NumberField L] in
 open Relative in
-/-- Given a field isomorphism and an isomorphism of degree-one quotient groups, the field
-isomorphism identifies the root subgroups. Part of Blueprint Lemma 13.14. -/
-theorem subgroups_match (τ : K ≃+* L) (u : Kˣ ⧸ H ≃* Lˣ ⧸ H')
-    (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) : H'.comap (Units.map (τ : K →* L)) = H := by
-  let e := Units.mapEquiv τ.toMulEquiv
+/-- In a finite root group, isomorphisms of the ambient fields and the unit quotients force
+the root subgroups to correspond. Stage II, Lemma 13 of `notes/heights-function-fields.md`
+(FF7) and Blueprint Lemma 13.14. -/
+theorem subgroups_match_finite [Finite (Mu L)] (σ : K ≃+* L) (u : Kˣ ⧸ H ≃* Lˣ ⧸ J)
+    (hH : H ≤ Mu K) (hJ : J ≤ Mu L) : J.comap (Units.map (σ : K →* L)) = H := by
+  let e := Units.mapEquiv σ.toMulEquiv
   have he : Mu L = (Mu K).map e := e.map_torsion.symm
-  let : Finite (Mu L) := finite_roots L
   let : IsCyclic (Mu L) := isCyclic_subgroup_units _
-  have hi : (H.map e).relIndex (Mu L) = H'.relIndex (Mu L) := by
+  have hi : (H.map e).relIndex (Mu L) = J.relIndex (Mu L) := by
     calc
       _ = H.relIndex (Mu K) := by
         rw [he]
         exact Subgroup.relIndex_map_map_of_injective H (Mu K)
           (f := e.toMonoidHom) e.injective
       _ = Nat.card (CommGroup.torsion (Kˣ ⧸ H)) := relIndex_roots hH
-      _ = Nat.card (CommGroup.torsion (Lˣ ⧸ H')) :=
+      _ = Nat.card (CommGroup.torsion (Lˣ ⧸ J)) :=
         Nat.card_congr ((CommGroup.torsion (Kˣ ⧸ H)).equivMapOfInjective
           u.toMonoidHom u.injective |>.trans (MulEquiv.subgroupCongr u.map_torsion)).toEquiv
-      _ = _ := (relIndex_roots hH').symm
+      _ = _ := (relIndex_roots hJ).symm
   have hle : H.map e ≤ Mu L := he ▸ Subgroup.map_mono hH
-  have heq : (H.map e).subgroupOf (Mu L) = H'.subgroupOf (Mu L) :=
+  have heq : (H.map e).subgroupOf (Mu L) = J.subgroupOf (Mu L) :=
     IsCyclic.subgroup_eq_iff_index_eq.mpr hi
-  have hm : H.map e = H' := by
-    simpa only [Subgroup.map_subgroupOf_eq_of_le hle, Subgroup.map_subgroupOf_eq_of_le hH'] using
+  have hm : H.map e = J := by
+    simpa only [Subgroup.map_subgroupOf_eq_of_le hle, Subgroup.map_subgroupOf_eq_of_le hJ] using
       congrArg (Subgroup.map (Mu L).subtype) heq
-  change H'.comap e.toMonoidHom = H
+  change J.comap e.toMonoidHom = H
   rw [← hm]
   exact Subgroup.comap_map_eq_self_of_injective e.injective H
+
+omit [NumberField K] in
+open Relative in
+/-- Given a field isomorphism and an isomorphism of degree-one quotient groups, the field
+isomorphism identifies the root subgroups. Part of Blueprint Lemma 13.14. -/
+theorem subgroups_match (τ : K ≃+* L) (u : Kˣ ⧸ H ≃* Lˣ ⧸ H')
+    (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) : H'.comap (Units.map (τ : K →* L)) = H := by
+  let : Finite (Mu L) := finite_roots L
+  exact subgroups_match_finite τ u hH hH'
 
 open Relative in
 /-- A graded automorphism modulo a root subgroup is the identity if its degree-one action is the
