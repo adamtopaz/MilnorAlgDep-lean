@@ -197,6 +197,7 @@ private theorem mem_root_hull [Infinite I] {x : X I} (hx : mass x ≤ 1) :
   let s := x.val.support
   let pos (i : I) := max (x.val i) 0
   let neg (i : I) := max (-x.val i) 0
+  -- The transport weights have row totals `pos` and column totals `neg`.
   let w (p : I × I) := pos p.1 * neg p.2 / t
   by_cases ht : t = 0
   · rw [eq_zero_of_mass_zero ht]
@@ -241,6 +242,7 @@ private theorem mem_root_hull [Infinite I] {x : X I} (hx : mass x ≤ 1) :
     · simp [pos, neg, max_eq_left hk, max_eq_right (neg_nonpos.mpr hk)]
     · simp [pos, neg, max_eq_right (le_of_not_ge hk),
         max_eq_left (neg_nonneg.mpr (le_of_not_ge hk))]
+  -- The normalized weights give the center `t⁻¹ • x`. The remaining weight goes at zero.
   have hconv := convex_convexHull ℝ {y : X I | IsRoot y}
   have hcenter : (s ×ˢ s).centerMass w (fun p ↦ root p.1 p.2) ∈
       convexHull ℝ {y : X I | IsRoot y} := by
@@ -585,6 +587,7 @@ private theorem sum_roots (x : X I) (o : I) :
   · rename_i hk
     exact (Finsupp.notMem_support_iff.mp hk).symm
 
+omit [Infinite I] [Infinite J] in
 private theorem coords_of_heads (A : X I ≃ₗ[ℝ] X J) (π : I ≃ J)
     (hr : ∀ x, IsRoot (A x) ↔ IsRoot x) (hh : ∀ i, A '' headStar i = headStar (π i))
     (x : X I) (i : I) : (A x).val (π i) = x.val i := by
@@ -685,16 +688,71 @@ theorem root_stars (A : X I ≃ₗ[ℝ] X J) (hr : ∀ x, IsRoot (A x) ↔ IsRoo
     change -(A x).val (π i) = x.val i at he
     simpa using neg_eq_iff_eq_neg.mp he
 
+-- The frozen statement retains the infinitude hypotheses of the classification.
+set_option linter.unusedSectionVars false in
 /-- An additive mass similarity is homogeneous over the real numbers. Part of Lemma 5 of
 `notes/heights.md` (package W1). -/
 theorem similarity_smul (A : X I ≃+ X J) {c : ℝ} (hc : 0 < c)
     (h : ∀ x, mass (A x) = c * mass x) (r : ℝ) (x : X I) :
-    A (r • x) = r • A x := by sorry
+    A (r • x) = r • A x := by
+  apply Subtype.ext
+  ext i
+  let K : NNReal := ⟨c * mass x, mul_nonneg hc.le (mass_nonneg x)⟩
+  let f (t : ℝ) := (A (t • x)).val i
+  let g (t : ℝ) := t * (A x).val i
+  have hf : LipschitzWith K f := by
+    apply LipschitzWith.of_dist_le_mul
+    intro s t
+    rw [Real.dist_eq, Real.dist_eq]
+    change |(A (s • x) - A (t • x)).val i| ≤ (c * mass x) * |s - t|
+    rw [← map_sub, ← sub_smul]
+    calc
+      _ ≤ mass (A ((s - t) • x)) := abs_coord_le_mass _ _
+      _ = _ := by
+        rw [h, mass_smul]
+        ring
+  have hg : Continuous g := continuous_id.mul continuous_const
+  have hrat : f ∘ ((↑) : ℚ → ℝ) = g ∘ ((↑) : ℚ → ℝ) := by
+    funext q
+    have he : A ((q : ℝ) • x) = (q : ℝ) • A x := by
+      simpa only [Rat.cast_smul_eq_qsmul] using map_rat_smul A q x
+    exact congrArg (coord i) he
+  exact congr_fun (Rat.denseRange_cast.equalizer hf.continuous hg hrat) r
 
 /-- An additive mass similarity acts by a unique signed permutation and the given positive
 scale. Part of Lemma 5 of `notes/heights.md` (package W1). -/
 theorem additive_similarity (A : X I ≃+ X J) {c : ℝ} (hc : 0 < c)
     (h : ∀ x, mass (A x) = c * mass x) :
-    ∃! g : (I ≃ J) × ℤˣ, ∀ x i, (A x).val (g.1 i) = (g.2 : ℤ) * c * x.val i := by sorry
+    ∃! g : (I ≃ J) × ℤˣ, ∀ x i, (A x).val (g.1 i) = (g.2 : ℤ) * c * x.val i := by
+  let L : X I ≃ₗ[ℝ] X J := { A with map_smul' := similarity_smul A hc h }
+  let B : X I ≃ₗ[ℝ] X J := L.trans (LinearEquiv.smulOfNeZero ℝ _ c⁻¹ (inv_ne_zero hc.ne'))
+  have hB (x : X I) : B x = c⁻¹ • A x := rfl
+  have hmass (x : X I) : mass (B x) = mass x := by
+    rw [hB, mass_smul, abs_of_pos (inv_pos.mpr hc), h, ← mul_assoc, inv_mul_cancel₀ hc.ne',
+      one_mul]
+  let source : Set (X I) := {a | mass a ≤ 1}
+  let target : Set (X J) := {a | mass a ≤ 1}
+  have himage : B '' source = target := by
+    ext y
+    obtain ⟨x, rfl⟩ := B.surjective y
+    rw [B.injective.mem_set_image]
+    change mass x ≤ 1 ↔ mass (B x) ≤ 1
+    rw [hmass]
+  have hroots (x : X I) : IsRoot (B x) ↔ IsRoot x := by
+    rw [← extreme_iff (B x), ← extreme_iff x]
+    change B x ∈ target.extremePoints ℝ ↔ x ∈ source.extremePoints ℝ
+    rw [← himage, ← image_extremePoints B, B.injective.mem_set_image]
+  refine (existsUnique_congr (fun g ↦ ?_)).mp (root_stars B hroots)
+  have hcoord (x : X I) (i : J) : (A x).val i = c * (B x).val i := by
+    change coord i (A x) = c * coord i (B x)
+    rw [hB, map_smul, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hc.ne', one_mul]
+  constructor
+  · intro hg x i
+    rw [hcoord, hg]
+    ring
+  · intro hg x i
+    apply mul_left_cancel₀ hc.ne'
+    rw [← hcoord, hg]
+    ring
 
 end MilnorAlgDep.Heights
