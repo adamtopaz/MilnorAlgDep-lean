@@ -92,8 +92,9 @@ private theorem eq_of_mk_eq (hH' : H' ≤ Mu L) {τ ν : K ≃+* L}
 end Uniqueness
 
 open Uniqueness in
-/-- A field isomorphism and sign inducing a given relative Milnor ring isomorphism are uniquely
-determined. Part of Lemma 13 of `notes/heights.md` (package W8). -/
+/-- For number fields, if the target subgroup lies in the roots of unity, any two signed
+field isomorphisms inducing the same relative Milnor ring isomorphism agree.
+Part of Lemma 13 of `notes/heights.md` (package W8). -/
 theorem unique_inducing {φ : MilnorKRel H ≃+* MilnorKRel H'} (hH' : H' ≤ Mu L)
     {a b : (K ≃+* L) × ℤˣ} (ha : Induces a φ) (hb : Induces b φ) : a = b := by
   have h (x : Kˣ) :

@@ -11,8 +11,8 @@ public import MilnorAlgDep.Heights.Space
 /-!
 # Similarities of the zero-sum space
 
-Classification of similarities by extreme points and root stars, as in Lemmas 4–5 of
-`notes/heights.md`.
+Classification of similarities on infinite index sets by extreme points and root stars,
+as in Lemmas 4–5 of `notes/heights.md`.
 -/
 
 @[expose] public section
@@ -279,8 +279,8 @@ open Geometry
 
 variable [Infinite I] [Infinite J]
 
-/-- The extreme points of the mass-one ball are exactly the roots. Part of Lemma 4 of
-`notes/heights.md` (package W1). -/
+/-- For an infinite index set, the extreme points of the mass unit ball are exactly the roots.
+Part of Lemma 4 of `notes/heights.md` (package W1). -/
 theorem extreme_iff (x : X I) :
     x ∈ ({a : X I | mass a ≤ 1} : Set _).extremePoints ℝ ↔ IsRoot x := by
   let ball : Set (X I) := {a | mass a ≤ 1}
@@ -436,8 +436,8 @@ end Geometry
 
 open scoped Pointwise
 
-/-- The maximal cliques of roots are the head and tail stars. Part of Lemma 5 of
-`notes/heights.md` (package W1). -/
+/-- For an infinite index set, the maximal root cliques are exactly the head and tail stars.
+Part of Lemma 5 of `notes/heights.md` (package W1). -/
 theorem maximal_stars (S : Set (X I)) :
     (IsRootClique S ∧ ∀ T, IsRootClique T → S ⊆ T → T ⊆ S) ↔
       ∃ i, S = headStar i ∨ S = (fun x ↦ -x) '' headStar i := by
@@ -557,8 +557,9 @@ private theorem head_images (A : X I ≃ₗ[ℝ] X J) (hr : ∀ x, IsRoot (A x) 
     have hi : i₀ = i := (root_mem_headStar hik).mp (e.symm ▸ hy)
     exact headStar_ne_tailStar j₀ j (h₀.symm.trans (hi ▸ hj : A '' headStar i₀ = _))
 
-/-- The images of all head stars under such a root-preserving linear equivalence define a
-bijection on the labels. -/
+/-- For infinite source and target index sets, the images of all head stars under a
+root-preserving linear equivalence taking head stars to head stars define a bijection on the
+labels. -/
 private theorem perm_of_head_images (A : X I ≃ₗ[ℝ] X J)
     (hr : ∀ x, IsRoot (A x) ↔ IsRoot x) (hh : ∀ i, ∃ j, A '' headStar i = headStar j) :
     ∃ π : I ≃ J, ∀ i, A '' headStar i = headStar (π i) := by
@@ -707,8 +708,9 @@ private theorem unique_pair (A : X I ≃ₗ[ℝ] X J) (g g' : (I ≃ J) × ℤˣ
 
 end Geometry
 
-/-- A linear equivalence preserving the roots in both directions acts by a unique signed
-permutation of the coordinates. Part of Lemma 5 of `notes/heights.md` (package W1). -/
+/-- For infinite source and target index sets, a linear equivalence preserving the roots
+in both directions acts by a unique signed permutation.
+Part of Lemma 5 of `notes/heights.md` (package W1). -/
 theorem root_stars (A : X I ≃ₗ[ℝ] X J) (hr : ∀ x, IsRoot (A x) ↔ IsRoot x) :
     ∃! g : (I ≃ J) × ℤˣ, ∀ x i, (A x).val (g.1 i) = (g.2 : ℤ) * x.val i := by
   suffices hex : ∃ g : (I ≃ J) × ℤˣ, ∀ x i, (A x).val (g.1 i) = (g.2 : ℤ) * x.val i by
@@ -762,8 +764,9 @@ theorem similarity_smul (A : X I ≃+ X J) {c : ℝ} (hc : 0 < c)
     exact congrArg (coord i) he
   exact congr_fun (Rat.denseRange_cast.equalizer hf.continuous hg hrat) r
 
-/-- An additive mass similarity acts by a unique signed permutation and the given positive
-scale. Part of Lemma 5 of `notes/heights.md` (package W1). -/
+/-- For infinite source and target index sets, an additive mass similarity of positive
+ratio acts by a unique signed permutation at that ratio.
+Part of Lemma 5 of `notes/heights.md` (package W1). -/
 theorem additive_similarity (A : X I ≃+ X J) {c : ℝ} (hc : 0 < c)
     (h : ∀ x, mass (A x) = c * mass x) :
     ∃! g : (I ≃ J) × ℤˣ, ∀ x i, (A x).val (g.1 i) = (g.2 : ℤ) * c * x.val i := by

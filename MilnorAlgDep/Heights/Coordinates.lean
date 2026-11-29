@@ -203,7 +203,8 @@ theorem height_mk {H : Subgroup Kˣ} (hH : H ≤ Mu K) (x : Kˣ) :
 
 namespace Coordinates
 
-/-- The normalized finite logarithms vanish outside the support of the finite absolute values. -/
+/-- The finite local logarithms have finite support because the finite absolute values
+equal one outside a finite set. -/
 private theorem finiteSupport_log (x : Kˣ) :
     Function.HasFiniteSupport (fun v : FinitePlace K ↦ Real.log (v (x : K))) :=
   (FinitePlace.hasFiniteMulSupport x.ne_zero).subset fun v hv ↦

@@ -5,6 +5,8 @@ A1 and A2 are machine-checked as `Heights.places_of_height` and
 `Heights.inducing_preserves` for the converse. Lemma 14 is machine-checked as
 `Heights.gaussian_exchange`, using `Heights.gaussian_square_zero`. General number-field
 rational degree-two vanishing and the tuple-height calculation are outside the formalization.
+The reconstruction theorems here concern number fields. Global function fields are outside
+their scope.
 
 **A1.** Write $G_K=K^\times/\mu(K)$ for a number field $K$. Its realification is the space of
 finite-support real families of sum zero on the places of $K$. In logarithmic coordinates the
@@ -133,10 +135,11 @@ each endpoint to equal $r_{ij}$.
 $A:X_I\to X_J$ with $p(Ax)=c p(x)$, $c>0$, satisfies
 $(Ax)_{\pi i}=\epsilon c x_i$ for a unique bijection $\pi:I\to J$ and sign $\epsilon$.
 
-Lean's `additive_similarity` takes an additive equivalence as input. Its proof uses
-`similarity_smul` for real homogeneity and `extreme_iff` for preservation of roots.
-`root_difference`, `maximal_stars` and `root_stars` give the clique classification and
-the unique signed permutation.
+Lean's `additive_similarity` takes an additive equivalence between spaces on infinite
+index sets. It uses `similarity_smul` for real homogeneity and `extreme_iff` for preservation
+of roots, which have distinct labels. `root_difference` and `maximal_stars` give the clique
+classification on infinite sets, and `root_stars` gives the unique signed permutation for
+infinite source and target index sets.
 
 **Proof.** The identity on differences makes $A$ injective and Lipschitz in the mass norm.
 Additivity gives rational homogeneity. Approximate a real $t$ by rationals $s$ and use
@@ -183,6 +186,15 @@ in the log identity gives the order equality. At infinity the identity is precis
 the normalized logarithmic absolute values. Uniqueness on $G_K$ follows by real span.
 A coordinate permutation yields a group map only if its signed, scaled action carries the
 embedded source group onto the embedded target group.
+
+**Remark (not formalized).** With $t=c\,d_L/d_K$, matched weights and unique prime ideal
+factorization give a bijection of nonzero integral ideals sending norm $n$ to norm $n^t$,
+so their counting functions satisfy $A_K(X)=A_L(X^t)$. By Mathlib's
+`Ideal.tendsto_norm_le_div_atTop₀`, the quotient $(A_L(X^t)/X^t)/(A_K(X)/X)=X^{1-t}$
+has a positive finite limit, so $t=1$.
+For a rational prime $p$ completely split in a common Galois field, the ideals of norm $p$ in
+each field are exactly its primes above $p$, and their number is the field degree by the
+ramification and inertia degree formula, so the equal counts give $d_K=d_L$ and hence $c=1$.
 
 ## Recovering the field
 
@@ -274,11 +286,12 @@ every positive integer supported on good primes.
 on fields $F,E$. Let $B,C$ be subgroups of valuation units and let
 $\phi:R(F,B)\simeq R(E,C)$ be graded. Suppose its degree-one map matches the two orders
 up to a fixed sign $s$. Put $U_v^1=\{x\in F^\times:x-1\in\mathfrak m_v\}$, and similarly
-at $w$. Then $\phi_1$ takes the image of $U_v^1$ **onto** the image of $U_w^1$.
+at $w$. Then $\phi_1$ takes the quotient image of $U_v^1$ in $F^\times/B$ **onto** the quotient
+image of $U_w^1$ in $E^\times/C$.
 
-Lean's `tame_first_units` assumes surjective valuations into `ℤᵐ⁰` and the stated
-inclusions in their valuation-unit groups. Its conclusion is equality of the images
-of principal units under transport by the induced degree-one equivalence.
+For surjective discrete valuations and subgroups of their valuation units, a graded integral
+isomorphism matching primitive orders up to sign transports the quotient image of the
+principal units onto its counterpart. See `tame_first_units`.
 
 **Proof.** We use the integral tame with convention
 $$
@@ -354,7 +367,9 @@ $\tau:K\simeq L$, and $\psi[x]=[\tau x]$ for every $x$.
 Lean's `translates_descend` uses Lagrange interpolation over the subfield, with the
 nodes `0, …, m`. `full_roots_in_normal` obtains the signed field isomorphism from a
 height-preserving graded isomorphism modulo all roots, given embeddings into a common
-Galois field and infinitely many split primes there.
+Galois field and infinitely many split primes there. After embedding both fields into a
+common normal field, the full-root degree-one map is $[x]\mapsto[(\sigma x)^\epsilon]$
+for one $\sigma$ and one sign $\epsilon$.
 
 **Proof.** For $x\in K$ consider $F(Z)=(\sigma x+Z)^m$. At each $j=0,\ldots,m$ the value
 belongs to $L$ by Lemma 10 when $x+j\ne0$ and by $0^m=0$ otherwise. The
@@ -427,16 +442,17 @@ sign preserves the height by Lemma 1.
 
 ## The rational obstruction and an integral test
 
-**Lemma 14 (Gaussian exchange).** Let $K=\mathbb Q(i)$ with $i$ a primitive fourth root.
+**Lemma 14 (Gaussian exchange).** In the fourth cyclotomic field $K$ over $\mathbb Q$ there
+exists a primitive fourth root $i$ with the following property.
 For $a=2+i$ and $b=2-i$, there are distinct finite places $v,w$ with $v(a)=w(b)=1$.
-The map
+The exchange
 $$
  u([x]) = [x (b/a)^{v(x)-w(x)}]
 $$
-is a height-preserving automorphism of $K^	imes/\mu(K)$. A graded $\mathbb Q$-algebra
-automorphism of the rational Milnor ring modulo all roots of unity acts by $u$ on
-the classes of field units in degree one. No graded automorphism of the integral
-Milnor ring modulo all roots of unity has degree-one map $u$.
+is an automorphism of $G$, the group $K^\times/\mu(K)$.
+The exchange preserves the height on $G$. A graded $\mathbb Q$-algebra automorphism of the
+rational Milnor ring modulo all roots of unity agrees with it on the classes of field units.
+No graded integral automorphism modulo all roots of unity induces the exchange on $G$.
 
 Lean's `gaussian_exchange` gives the witnesses, the quotient formula, the height identity,
 the action on rational degree-one generators and the integral obstruction. It uses the

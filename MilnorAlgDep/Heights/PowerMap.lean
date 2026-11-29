@@ -36,7 +36,8 @@ private theorem PowerMap.pow_torsionOrder {x : Lˣ} (hx : x ∈ Mu L) :
   exact Units.ext (congrArg (fun z : (𝓞 L)ˣ ↦ ((z : 𝓞 L) : L)) he)
 
 /-- Raising a representative of the image class to the order of the target root group gives a
-well-defined multiplicative lift. Part of Lemma 10 of `notes/heights.md` (package W7). -/
+well-defined multiplicative lift. For number-field targets the exponent is positive.
+Part of Lemma 10 of `notes/heights.md` (package W7). -/
 theorem power_lift (u : G K ≃* G L) :
     ∃ T : Kˣ →* Lˣ, ∀ (x : Kˣ) (y : Lˣ), u (x : G K) = (y : G L) →
       T x = y ^ NumberField.Units.torsionOrder L := by

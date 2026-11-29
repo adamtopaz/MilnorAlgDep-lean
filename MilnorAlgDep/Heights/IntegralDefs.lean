@@ -36,7 +36,7 @@ def HeightPreserving (φ : MilnorKRel H ≃+* MilnorKRel H') (hφ : IsGraded φ.
     (hH : H ≤ Mu K) (hH' : H' ≤ Mu L) : Prop :=
   ∀ x, height L hH' (degOneEquiv φ hφ x) = height K hH x
 
-/-- The field isomorphism carries the specified root subgroup onto its counterpart and induces
+/-- The field isomorphism carries the specified subgroup onto its counterpart and induces
 the relative Milnor ring isomorphism in A2. The negative sign composes the field map with the
 target grading involution. Used in “Recovering the field” in `notes/heights.md`. -/
 def Induces (g : (K ≃+* L) × ℤˣ) (φ : MilnorKRel H ≃+* MilnorKRel H') : Prop :=

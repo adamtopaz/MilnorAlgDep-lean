@@ -192,8 +192,11 @@ theorem reconstruction_in_normal [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L �
 `φ` be a graded isomorphism of the integral Milnor rings modulo subgroups `H` and `H'` of
 their roots of unity. If the degree-one map preserves the normalized absolute logarithmic
 height, a unique field isomorphism carrying `H` onto `H'` and a unique grading sign induce
-`φ`. The example `gaussian_exchange` in Lemma 14 gives a height-preserving rational
-degree-one action with no graded integral lift modulo all roots of unity. -/
+`φ`. In the Gaussian example `gaussian_exchange` (Lemma 14), write `G` for the Gaussian
+field units modulo all roots of unity.
+The exchange preserves the height on `G`. A graded ℚ-algebra automorphism of the
+rational Milnor ring modulo all roots of unity agrees with it on the classes of field units.
+No graded integral automorphism modulo all roots of unity induces the exchange on `G`. -/
 theorem numberField_reconstruction (φ : MilnorKRel H ≃+* MilnorKRel H')
     (hφ : IsGraded φ.toRingHom) (hH : H ≤ Mu K) (hH' : H' ≤ Mu L)
     (hh : HeightPreserving φ hφ hH hH') : ∃! g : (K ≃+* L) × ℤˣ, Induces g φ := by

@@ -60,8 +60,8 @@ private theorem Conjugacy.sub_lt_one (W : FinitePlace N) (x y : Nˣ)
     _ ≤ valAt W ((↑(x / y) : N) - 1) * 1 := by gcongr
     _ < 1 := by simpa only [mul_one] using MilnorK.mem_principalUnits.mp hxy
 
-/-- Local congruences to the same rational input give a congruence between the two powers in the
-common field. -/
+/-- At aligned lifts, congruences of `x` to `n` and `y` to `n^m` give `j(y) ≡ (σ(i(x)))^m`
+at the target place. -/
 private theorem Conjugacy.congruence (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
     {v : FinitePlace K} {w : FinitePlace L} {V W : FinitePlace N} {σ : N ≃ₐ[ℚ] N}
     (hi : Extends i v V) (hj : Extends j w W) (hσ : ∀ z : N, V z < 1 ↔ W (σ z) < 1)
@@ -92,8 +92,10 @@ private theorem Conjugacy.congruence (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
   apply (Conjugacy.lt_one_iff W _).mpr
   exact h
 
-/-- One automorphism of the common Galois field realizes the power lift on every input. Part of
-Lemma 10 of `notes/heights.md` (package W7). -/
+/-- With infinitely many common split primes, matching the primes below, preserving principal
+units and agreeing with the `m`th power on positive integers coprime to a nonzero modulus
+give one Galois automorphism valid for every input. Part of Lemma 10 of `notes/heights.md`
+(package W7). -/
 theorem fixed_conjugate [IsGalois ℚ N] (i : K →ₐ[ℚ] N) (j : L →ₐ[ℚ] N)
     (hS : {p : ℕ | Split N p}.Infinite) (π : FinitePlace K ≃ FinitePlace L)
     (hp : ∀ v p, p.Prime → (Over (π v) p ↔ Over v p))

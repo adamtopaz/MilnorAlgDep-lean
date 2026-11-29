@@ -143,11 +143,6 @@ private theorem RationalInputs.rational_unit_lift {u : G K ≃* G L} {a : PlaceA
     hs, Units.val_one, one_mul, RationalInputs.nat_ord hq hK, RationalInputs.nat_ord hq hL,
     hp w q hq, sub_self]
 
-/-- An infinite absolute value evaluates a natural number at its usual real value. -/
-private theorem RationalInputs.arch_nat {F : Type*} [Field F] (v : InfinitePlace F) (q : ℕ) :
-    v (q : F) = q := by
-  rw [← v.norm_embedding_eq, map_natCast, Complex.norm_natCast]
-
 /-- Under a positive unit-scale correspondence of equal-degree fields, the logarithm of the
 integral-unit discrepancy on a rational prime measures the difference of the matched infinite
 multiplicities. -/
@@ -160,13 +155,13 @@ private theorem RationalInputs.log_unit_lift {u : G K ≃* G L} {a : PlaceAction
       ((w.mult : ℝ) - (a.arch w).mult) * Real.log (q : ℝ) := by
   have he := ha (natUnit K q hq.ne_zero) y hy (.inr w)
   simp only [Equiv.sumCongr_apply, Sum.map_inr, hs, Units.val_one, Int.cast_one, one_mul,
-    coord, hd, natUnit, Units.val_mk0, RationalInputs.arch_nat] at he
+    coord, hd, natUnit, Units.val_mk0, InfinitePlace.map_natCast] at he
   have hdeg : (Module.finrank ℚ L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Module.finrank_pos.ne'
   have hmatch := (div_left_inj₀ hdeg).mp he
   have hdiv : (a.arch w) (t : L) = (a.arch w) (y : L) / q := by
     change (a.arch w) (↑(Units.map (algebraMap (𝓞 L) L).toMonoidHom t) : L) = _
     rw [ht, Units.val_div_eq_div_val, map_div₀]
-    exact congrArg ((a.arch w) (y : L) / ·) (RationalInputs.arch_nat (a.arch w) q)
+    exact congrArg ((a.arch w) (y : L) / ·) (InfinitePlace.map_natCast (a.arch w) q)
   rw [hdiv, Real.log_div ((a.arch w).pos_iff.mpr y.ne_zero).ne'
     (Nat.cast_ne_zero.mpr hq.ne_zero)]
   linear_combination hmatch
@@ -250,8 +245,10 @@ private theorem RationalInputs.good_of_lt {q : ℕ} (hq : q.Prime) (h : badModul
   have hpos : 0 < badModulus K := Int.natAbs_pos.mpr (discr_ne_zero K)
   exact prime_good hq (fun hdvd ↦ h.not_ge (Nat.le_of_dvd hpos hdvd))
 
-/-- A positive match identifies infinite-place multiplicities and fixes the classes of rational
-primes unramified in both fields. Part of Lemma 8 of `notes/heights.md` (package W7). -/
+/-- For a unit-scale match of positive sign between equal-degree number fields, matching the
+rational primes below the finite places forces the infinite multiplicities to agree and fixes
+the classes of primes unramified in both fields.
+Part of Lemma 8 of `notes/heights.md` (package W7). -/
 theorem rational_primes {u : G K ≃* G L} {a : PlaceAction K L}
     (ha : Matches u 1 a) (hs : a.sign = 1) (hd : Module.finrank ℚ K = Module.finrank ℚ L)
     (hp : ∀ v p, p.Prime → (Over (a.fin v) p ↔ Over v p)) :
