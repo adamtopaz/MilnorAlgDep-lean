@@ -25,7 +25,7 @@ variable [Algebra k K] [Algebra l L]
 variable {H : Subgroup Kˣ} {J : Subgroup Lˣ}
 
 /-- The units of the exact finite constant field are precisely the field’s multiplicative torsion.
-Stage II, Lemmas 6 and 13 of `notes/heights-function-fields.md` (FF7). -/
+Stage II, Lemmas 6 and 13 of `notes/heights-function-fields.md`. -/
 theorem constUnits_eq_mu [Finite k] (exK : IsIntegrallyClosedIn k K) :
     constUnits k K = Mu K := by
   apply le_antisymm
@@ -37,8 +37,9 @@ theorem constUnits_eq_mu [Finite k] (exK : IsIntegrallyClosedIn k K) :
     exact isIntegrallyClosedIn_iff_forall_isAlgebraic.mp exK _
       (V.isAlgebraic_of_pow_mem hn (hpow.symm ▸ (constUnits k K).one_mem))
 
-/-- Every unit is a ratio of principal units at two distinct places.
-Stage II, Lemma 13 of `notes/heights-function-fields.md` (FF7). -/
+/-- In a one-variable function field, every unit is a ratio of principal units at two
+distinct places.
+Stage II, Lemma 13 of `notes/heights-function-fields.md`. -/
 theorem two_place_factor (hK : IsFunctionField k K) (x : Kˣ) :
     ∃ (P W : Place k K) (a : Kˣ), P ≠ W ∧ a ∈ MilnorK.principalUnits P.valuation ∧
       a * x ∈ MilnorK.principalUnits W.valuation := by
@@ -86,7 +87,9 @@ private theorem const_eq_one_of_mem_principalUnits (P : Place k K) {z : Kˣ}
     (hred.trans (map_zero _).symm))
   exact Units.ext (by rw [← hc, hc1, map_one, Units.val_one])
 
-/-- A degree-one map trivial modulo constants fixes all principal-unit classes. -/
+/-- For a graded automorphism of the integral Milnor ring modulo a subgroup of constant units,
+trivial action modulo all constants forces the degree-one map to fix each principal-unit
+class. -/
 private theorem fixes_principal_units (hH : H ≤ constUnits k K)
     (φ : MilnorKRel H ≃+* MilnorKRel H) (hφ : IsGraded φ.toRingHom)
     (hid : ∀ (x y : Kˣ), degOneEquiv φ hφ (x : Kˣ ⧸ H) = (y : Kˣ ⧸ H) →
@@ -116,8 +119,10 @@ private theorem fixes_principal_units (hH : H ≤ constUnits k K)
 
 end Relative
 
-/-- A graded automorphism trivial on degree one modulo all constants is the identity.
-Stage II, Lemma 13 of `notes/heights-function-fields.md` (FF7). -/
+/-- For a one-variable function field, a graded automorphism of the integral Milnor ring
+modulo a subgroup of base-field units is the identity if its degree-one action is trivial
+modulo all base-field units.
+Stage II, Lemma 13 of `notes/heights-function-fields.md`. -/
 theorem no_twist (hK : IsFunctionField k K) (hH : H ≤ constUnits k K)
     (φ : MilnorKRel H ≃+* MilnorKRel H) (hφ : IsGraded φ.toRingHom)
     (hid : ∀ (x y : Kˣ), degOneEquiv φ hφ (x : Kˣ ⧸ H) = (y : Kˣ ⧸ H) →
@@ -133,7 +138,8 @@ theorem no_twist (hK : IsFunctionField k K) (hH : H ≤ constUnits k K)
 
 namespace Relative
 
-/-- A field isomorphism sends the image of the exact finite constants into the target constants. -/
+/-- A field isomorphism between fields with exact finite constants sends the source constant
+field into the target constant field. -/
 private theorem map_mem_constants [Finite k] [Finite l] (exK : IsIntegrallyClosedIn k K)
     (exL : IsIntegrallyClosedIn l L) (σ : K ≃+* L) {x : K}
     (hx : x ∈ (algebraMap k K).range) : σ x ∈ (algebraMap l L).range := by
@@ -149,7 +155,7 @@ private theorem map_mem_constants [Finite k] [Finite l] (exK : IsIntegrallyClose
 end Relative
 
 /-- A field isomorphism restricts to an isomorphism of the exact finite constant fields.
-Stage II, Lemma 14 of `notes/heights-function-fields.md` (FF7). -/
+Stage II, Lemma 14 of `notes/heights-function-fields.md`. -/
 theorem field_constants [Finite k] [Finite l] (exK : IsIntegrallyClosedIn k K)
     (exL : IsIntegrallyClosedIn l L) (σ : K ≃+* L) :
     ∃ θ : k ≃+* l, ∀ a, σ (algebraMap k K a) = algebraMap l L (θ a) := by

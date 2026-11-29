@@ -25,9 +25,9 @@ variable [Algebra k K] [Algebra l L]
 
 /-- Theorem F1 of `notes/heights-function-fields.md`. For one-variable function fields over
 their exact finite constant fields, an isomorphism of the multiplicative groups modulo all
-constants that scales the pole-degree height by a positive factor determines a unique bijection
-of places with one common order sign. Matched place degrees, constant-field sizes and genera
-agree, and the factor is one. -/
+constants that scales the pole-degree height by a positive factor determines exactly one pair
+of a place bijection and a common sign matching the normalized orders of every class. Matched
+place degrees, constant-field sizes and genera agree, and the factor is one. -/
 theorem places_of_height [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (u : PG k K ≃* PG l L) {c : ℝ} (hc : 0 < c) (h : Scales hK hL le_rfl le_rfl u c) :
@@ -44,8 +44,8 @@ theorem places_of_height [Finite k] [Finite l] (hK : IsFunctionField k K)
   refine ⟨mul_right_cancel₀ hP.ne' ?_, hq, hg, a, ha, hd⟩
   rw [one_mul, ← hscale P, hd P]
 
-/-- A pole-height isometry of the full-constant unit quotients of global function fields
-determines a unique signed order match. -/
+/-- For one-variable function fields over exact finite constants, a pole-height isometry of
+the full-constant unit quotients determines a unique signed match of the normalized orders. -/
 theorem places_of_height_preserving [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (u : PG k K ≃* PG l L) (h : Scales hK hL le_rfl le_rfl u 1) :

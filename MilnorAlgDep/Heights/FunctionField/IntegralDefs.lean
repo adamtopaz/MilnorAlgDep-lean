@@ -24,7 +24,8 @@ open TauCeti
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
 
-/-- The quotient equivalence transports the images of principal-unit groups at matched places.
+/-- The equivalence of unit quotients modulo their base-field units carries each principal-unit
+image onto the corresponding image at the matched place.
 Stage II, Lemma 7 of `notes/heights-function-fields.md`. -/
 def FirstUnits (u : PG k K ≃* PG l L) (π : Place k K ≃ Place l L) : Prop :=
   ∀ P, (U1image P.valuation (constUnits k K)).map u.toMonoidHom =

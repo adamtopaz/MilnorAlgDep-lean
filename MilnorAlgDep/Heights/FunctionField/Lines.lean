@@ -23,7 +23,7 @@ open TauCeti AlgebraicGeometry MilnorKRel Kronecker.RationalCurve
 variable {k l K L : Type*} [Field k] [Field l] [Field K] [Field L]
 variable [Algebra k K] [Algebra l L]
 
-/-- Constant units are units in every valuation ring. -/
+/-- The constant units lie in the local unit group at every place trivial on the base field. -/
 private theorem Lines.constUnits_le_unitGroup (P : Place k K) :
     constUnits k K ≤ P.valuation.valuationSubring.unitGroup := by
   intro x hx
@@ -31,8 +31,10 @@ private theorem Lines.constUnits_le_unitGroup (P : Place k K) :
   obtain ⟨a, ha⟩ := mem_constUnits.mp hx
   rw [← ha, P.ord_algebraMap]
 
-/-- A graded integral map matching primitive orders with either sign transports first-unit images.
-Stage II, Lemma 7 of `notes/heights-function-fields.md` (FF5). -/
+/-- A graded isomorphism of integral Milnor rings modulo the respective base-field units
+whose degree-one map matches primitive orders with a common sign carries the quotient
+images of principal units onto one another.
+Stage II, Lemma 7 of `notes/heights-function-fields.md`. -/
 theorem firstUnits_of_orders
     (φ : MilnorKRel (constUnits k K) ≃+* MilnorKRel (constUnits l L))
     (hφ : IsGraded φ.toRingHom) (a : Action k K l L) (ha : Orders (degOneEquiv φ hφ) a) :
@@ -51,7 +53,8 @@ private theorem Lines.ord_eq {u : PG k K ≃* PG l L} {π : Place k K ≃ Place 
     (π P).ord (y : L) = P.ord (x : K) := by
   simpa only [hxy, ordClass_mk, Units.val_one, one_mul] using ho P (x : PG k K)
 
-/-- An image representative of a principal unit is a constant times a principal unit. -/
+/-- If the equivalence matches principal-unit images, any representative of the image class
+of a principal unit is a target base-field unit times a target principal unit. -/
 private theorem Lines.firstUnit_factor {u : PG k K ≃* PG l L} {π : Place k K ≃ Place l L}
     (hu : FirstUnits u π) (P : Place k K) {x : Kˣ} {y : Lˣ}
     (hx : x ∈ MilnorK.principalUnits P.valuation)
@@ -89,7 +92,8 @@ private theorem Lines.principalUnit_value (P : Place k K) {r : Kˣ}
   rw [← value_one P, ← sub_eq_zero, ← Lines.value_sub P hreg (one_mem P.integers)]
   exact (value_eq_zero_iff P hmem).mpr hlt
 
-/-- A function regular at every place belongs to the exact constant field. -/
+/-- In a one-variable function field over its exact constants, a function regular at every
+place belongs to the image of the base field. -/
 private theorem Lines.constant_of_regular (hK : IsFunctionField k K)
     (exK : IsIntegrallyClosedIn k K) {d : K} (hd : ∀ W : Place k K, d ∈ W.integers) :
     ∃ c : k, algebraMap k K c = d := by
@@ -108,8 +112,10 @@ private theorem Lines.class_eq_of_const_mul (a : k) {x z : Kˣ}
 private theorem Lines.mk_out (z : PG k K) : (z.out : PG k K) = z :=
   Quotient.out_eq z
 
-/-- Equal source residues of local units give target residues proportional by a nonzero constant.
-Stage II, Lemma 7 of `notes/heights-function-fields.md` (FF5). -/
+/-- Under a positive order match that identifies principal-unit images, equal residues of
+source local units give residues of their matched representatives proportional by a nonzero
+target base-field scalar.
+Stage II, Lemma 7 of `notes/heights-function-fields.md`. -/
 theorem matching_residues (u : PG k K ≃* PG l L) (π : Place k K ≃ Place l L)
     (ho : Orders u (π, 1)) (hu : FirstUnits u π) (W : Place k K)
     (x z : Kˣ) (y b : Lˣ) (hx : W.ord (x : K) = 0) (hz : W.ord (z : K) = 0)
@@ -146,15 +152,17 @@ Stage II, Lemmas 8 and 10 of `notes/heights-function-fields.md`. -/
 def AffinePair (y b : Lˣ) (l : Type*) [Field l] [Algebra l L] : Prop :=
   ∃ A B : lˣ, (b : L) = algebraMap l L (A : l) * (y : L) + algebraMap l L (B : l)
 
-/-- Images of nonconstant functions and their translates by one form affine pairs
-on representatives.
+/-- For every unit outside the image of the source base-field units and its translate by one,
+every pair of representatives of their image classes forms an affine pair over the target base.
 Stage II, Lemma 10 of `notes/heights-function-fields.md`. -/
 def Translates (u : PG k K ≃* PG l L) : Prop :=
   ∀ (x z : Kˣ) (y b : Lˣ), x ∉ constUnits k K → (z : K) = 1 + (x : K) →
     u (x : PG k K) = (y : PG l L) → u (z : PG k K) = (b : PG l L) → AffinePair y b l
 
-/-- A function with just one simple pole and its translate by one give an affine pair in the target.
-Stage II, Lemma 8 of `notes/heights-function-fields.md` (FF5). -/
+/-- Assume a positive order match identifying principal-unit images and a target one-variable
+function field over its exact constants. A source unit with a unique pole of order one and
+its translate by one give an affine pair on any representatives of their target classes.
+Stage II, Lemma 8 of `notes/heights-function-fields.md`. -/
 theorem simple_pole (hL : IsFunctionField l L) (exL : IsIntegrallyClosedIn l L)
     (u : PG k K ≃* PG l L) (π : Place k K ≃ Place l L) (ho : Orders u (π, 1))
     (hu : FirstUnits u π) (P : Place k K) (x z : Kˣ) (y b : Lˣ)
@@ -229,7 +237,8 @@ private theorem Lines.ord_eq_zero_of_value_ne_zero (W : Place k K) {f : K}
   by_contra! h
   exact hv ((value_eq_zero_iff W hf).mpr ((W.valuation_lt_one_iff_ord_pos hf0).mpr h))
 
-/-- Reduction commutes with affine transformations with constant coefficients. -/
+/-- For a function regular at the place, reduction commutes with affine transformations
+with base-field coefficients. -/
 private theorem Lines.value_affine (W : Place k K) (A B : k) {f : K}
     (hf : f ∈ W.integers) :
     value W (algebraMap k K A * f + algebraMap k K B) =
@@ -238,7 +247,10 @@ private theorem Lines.value_affine (W : Place k K) (A B : k) {f : K}
   rw [value_add W (mul_mem hA hf) (W.algebraMap_mem_integers B), value_mul W hA hf,
     value_algebraMap, value_algebraMap]
 
-/-- A nonconstant residue gives an affine relation at the matched place. -/
+/-- For one-variable function fields over exact constants with finite source base, assume a
+positive order match identifying principal-unit images. If a source local unit has residue
+outside the base-field image, its translate by one is also a local unit. The matched
+representatives satisfy an affine residue relation at the matched place. -/
 private theorem Lines.sample_at [Finite k] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     {u : PG k K ≃* PG l L} {π : Place k K ≃ Place l L} (ho : Orders u (π, 1))
@@ -309,8 +321,10 @@ private theorem Lines.sample_at [Finite k] (hK : IsFunctionField k K)
   simp only [Units.val_div_eq_div_val, Units.val_mul, map_div₀, map_mul]
   field_simp [(map_ne_zero (algebraMap l (π W).ResidueField)).mpr α.ne_zero]
 
-/-- Residue sampling extends the simple-pole affine identity to all nonconstant inputs.
-Stage II, Lemma 10 of `notes/heights-function-fields.md` (FF5). -/
+/-- For one-variable function fields over exact finite constants, a positive order match
+identifying principal-unit images gives affine pairs for any matched representatives of a
+nonconstant input and its translate by one.
+Stage II, Lemma 10 of `notes/heights-function-fields.md`. -/
 theorem sampled_translates [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (u : PG k K ≃* PG l L) (π : Place k K ≃ Place l L) (ho : Orders u (π, 1))
@@ -353,7 +367,7 @@ theorem sampled_translates [Finite k] [Finite l] (hK : IsFunctionField k K)
   exact hW (Or.inr (Or.inr (Set.mem_iUnion.mpr
     ⟨(A, B), ((π W).valuation_lt_one_iff_ord_pos hne).mp hlt⟩)))
 
-/-- The translate property sends each incident triple to another incident triple. -/
+/-- An equivalence satisfying `Translates` preserves incident triples. -/
 private theorem Lines.onLine_forward (u : PG k K ≃* PG l L) (h : Translates u)
     {a b z : PG k K} (hz : OnLine a b z) : OnLine (u a) (u b) (u z) := by
   classical
@@ -417,8 +431,9 @@ private theorem Lines.onLine_forward (u : PG k K ≃* PG l L) (h : Translates u)
   rw [Algebra.smul_def, Algebra.smul_def, add_comm]
   exact hmul.symm
 
-/-- The translate property in both directions identifies all lines in the projective spaces.
-Stage II, Lemma 11 of `notes/heights-function-fields.md` (FF5). -/
+/-- If the equivalence and its inverse satisfy `Translates`, the equivalence preserves
+projective line incidence in both directions.
+Stage II, Lemma 11 of `notes/heights-function-fields.md`. -/
 theorem lines_of_translates (u : PG k K ≃* PG l L) (h : Translates u)
     (hi : Translates u.symm) : Lines u := by
   intro a b z

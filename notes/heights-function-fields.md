@@ -35,13 +35,13 @@ where $c>0$ is real. There is a unique pair $(\pi,\epsilon)$ of a bijection of p
 $\epsilon\in\{1,-1\}$ such that $v'_{\pi P}(uz)=\epsilon v_P(z)$ for all $z,P$.
 Moreover $d'_{\pi P}=d_P$ for every $P$, $q=Q$, $g_K=g_L$, and $c=1$.
 
-**F2.** Let $\Phi:R(K,H)\simeq R(L,H')$ be a graded ring isomorphism and let $\Phi_1$ be its
-map on degree one, written multiplicatively. If $h_L(\Phi_1 z)=c h_K(z)$ for some $c>0$ and
-all $z$, then $c=1$. There is a unique pair $(\sigma,\epsilon)$ with $\sigma:K\simeq L$ a
-field isomorphism, $\sigma H=H'$ and $\epsilon=\pm1$ such that in degree $n$,
-$\Phi_n=\epsilon^n\sigma_*$. Conversely every such signed isomorphism of pairs preserves height
-and induces this graded isomorphism. The restriction $\sigma:k\simeq k'$ follows from
-`field_constants`.
+**F2.** Let $H\le k^\times$ and $H'\le k'^\times$, and let $\Phi:R(K,H)\simeq R(L,H')$ be a
+graded ring isomorphism. Write $\Phi_1$ for its map on degree one, written multiplicatively.
+If $h_L(\Phi_1 z)=c h_K(z)$ for some $c>0$ and all $z$, then $c=1$. There is a unique pair
+$(\sigma,\epsilon)$ with $\sigma:K\simeq L$ a field isomorphism, $\sigma H=H'$ and
+$\epsilon=\pm1$ such that in degree $n$, $\Phi_n=\epsilon^n\sigma_*$. Conversely, each signed
+field isomorphism carrying $H$ onto $H'$ induces a graded ring isomorphism whose degree-one
+action preserves height. The restriction $\sigma:k\simeq k'$ follows from `field_constants`.
 Taking $c=1$ gives the height-preserving formulation.
 
 ## Stage I. Divisors and sizes of spaces of sections
@@ -80,9 +80,9 @@ $[k_F:k_0]h_F/[F:B]$, or $(\log |k_F|)h_F/[F:B]$ in logarithmic units. In the pu
 constant extension $\mathbb F_q(t)\subset\mathbb F_{q^2}(t)$ the raw degree of $t$ is one
 on both sides. Dividing it by ambient degree alone gives $1$ and $1/2$. Multiplying by
 $\log|k_F|$ alone doubles its value. Even on one field, marking $k(t)$ on one side and
-$k(t^n)$ on the other changes the base-normalized height of $t$ by $1/n$. More generally
-choosing heights $a_K h_K,a_L h_L$ changes the similarity ratio in F1 to $a_L/a_K$ once
-F1 for pole degree is proved.
+$k(t^n)$ on the other changes the base-normalized height of $t$ by $1/n$. More generally, for
+positive normalization factors $a_K,a_L$, choosing heights $a_K h_K,a_L h_L$ changes the
+similarity ratio in F1 to $a_L/a_K$ once F1 for pole degree is proved.
 
 **Lemma 2 (the integral lattice).** Put $D_K=\bigoplus_P\mathbb Z P$,
 $\deg D=\sum_P d_P D(P)$, $D_K^0=\ker\deg$ and $B_K=\operatorname{div}(K^\times)$.
@@ -262,7 +262,9 @@ multiplying by a constant. Only residues *within* each field have been compared.
 representatives of $\psi[z],\psi[1+z]$, then $b_1=\lambda b+\eta$ for some
 $\lambda,\eta\in k'^\times$.
 
-The Lean declaration is `simple_pole`.
+`simple_pole` proves the affine relation given a section of order −1 at $P$. In
+`Lines.sample_at`, regularity away from $P$ and exactness of the constants show that the
+chosen nonconstant section has this order.
 
 **Proof.** By Lemma 1, $z$ must have a pole. Its only pole is at $P$, of order one. The same is
 true of $1+z$, since addition of a regular function leaves a pole's order unchanged. Positive
@@ -274,8 +276,9 @@ constant. If this constant were zero, injectivity of $\psi$ would give $[1+z]=[z
 $1+z=a z$ with $a\in k^\times$, impossible for a nonconstant $z$.
 
 **Lemma 9 (evaluation at a second place).** For $P\ne W$, evaluation at $W$ on
-$\mathcal L(P)$ has kernel $\mathcal L(P-W)$ and is onto $\kappa(W)$ provided
-$d_P-d_W\ge 2g_K-1$ as **integers**. Such $P$ exist for every $W$.
+$\mathcal L(P)$, the space of functions regular away from $P$ with at most a simple pole
+there, has kernel $\mathcal L(P-W)$. It is onto $\kappa(W)$ provided $d_P-d_W\ge 2g_K-1$
+as **integers**. Such $P$ exist for every $W$.
 
 Lean declarations are `evalAt`, `ker_evalAt`, `evalAt_surjective_of_dim`,
 `evalAt_surjective` and `large_auxiliary`.
@@ -347,9 +350,9 @@ for example by deleting one element of a basis. Its image corresponds to a hyper
 $U'\subset L$ by maximality among proper subspaces. Choose $e\notin U$ and $e'\notin U'$
 representing the image of $[e]$ in the target. Off the hyperplane, every point has a unique
 representative $e+u$, $u\in U$, and similarly in the target. This defines a bijection
-$f:U\to U'$ by $[e+u]\mapsto[e'+f(u)]$, with $f(0)=0$. For $v\ne0$, the affine
-line through $0,v$ meets the hyperplane at $[v]$, so $[v]$ maps to $[f(v)]$. Hence each
-line $a+kv$ maps onto $f(a)+k'f(v)$ by its unique point at infinity. This observation
+$f:U\to U'$ by $[e+u]\mapsto[e'+f(u)]$, with $f(0)=0$. For $v\ne0$, the projective closure
+of the affine line through $0,v$ meets the hyperplane at $[v]$, so $[v]$ maps to $[f(v)]$.
+Hence each line $a+kv$ maps onto $f(a)+k'f(v)$ by its unique point at infinity. This observation
 distinguishes parallel directions even when an affine line has only two points.
 
 If $u,v$ are independent then so are $f(u),f(v)$, by distinctness of their directions. The point
@@ -429,7 +432,7 @@ Lean gets the two principal-unit factors by weak approximation
 (`TauCeti.Place.exists_forall_valuation_sub_lt_one`), prescribing closeness to $1$ at
 $P$ and to $x^{-1}$ at $W$.
 
-**Lemma 14 (uniqueness and converse).** The sign and field isomorphism in F2 are unique.
+**Lemma 14 (uniqueness and converse).** The inducing pair for a given $\Phi$ in F2 is unique.
 Every signed isomorphism of these pairs gives the asserted graded height isometry.
 
 Lean declarations are `field_constants`, `full_reconstruction`,

@@ -20,12 +20,12 @@ the class orders after multiplication by that common sign.
   of every class, and matched places have equal degrees. See `places_of_height` and
   `places_of_height_preserving` for the scale-one hypothesis.
 - **F2.** If `φ : MilnorKRel H ≃+* MilnorKRel J` is graded and its degree-one map scales the
-  height by a positive real factor `c`, then `c = 1`. There is a unique pair consisting
-  of a field isomorphism carrying `H` onto `J` and a grading sign `s ∈ {1, −1}`.
-  The pair induces `φ` on the entire integral ring, acting by the field map times
-  `s^n` in degree `n`. See `reconstruction` and `reconstruction_height_preserving`.
+  height by a positive real factor `c`, then `c = 1`. There is exactly one pair `(σ, s)` such
+  that the field isomorphism `σ` carries `H` onto `J`, the sign `s` lies in `{1, −1}`, and `φ`
+  acts in each degree `n` as `s^n` times the map induced by `σ`.
+  See `reconstruction` and `reconstruction_height_preserving`.
   Given such a field isomorphism and either sign, `inducing_isometry` constructs the
-  graded ring isomorphism and proves that it preserves height in degree one.
+  corresponding graded ring isomorphism and proves that it preserves height in degree one.
 
 With the same field hypotheses, `full_reconstruction` takes the quotients by all constants,
 and `reconstruction_absolute` takes the absolute integral Milnor rings.
@@ -48,20 +48,27 @@ Lean names below belong to `MilnorAlgDep.Heights.FunctionField` unless otherwise
 - `Places.lean` — `mass_logVector` from the lattice identifies height with mass. `extend_mass`
   extends the identity to the real space, and `scaled_places` gives the unique signed order
   match with proportional degrees.
-- `Counts.lean` — `sections_equiv` identifies projective sections along the order match.
-  `sections_card` and `count_tail` lead to `count_invariants` for constant sizes, genera and
-  matched degrees.
+- `Counts.lean` — `sections_equiv` identifies projective sections along the signed order match.
+  For large place multiples, `sections_card` and `count_tail` count nonzero sections modulo
+  constant scalars. With eventual Riemann–Roch, `count_invariants` recovers the common
+  constant-field size, the matched degrees and the genus.
 - `StageI.lean` — `places_of_height` combines the signed order match with the counts and forces
   scale one. This module is independent of integral Milnor reconstruction.
-- `Evaluation.lean` — `ker_evalAt` describes the kernel at a second place. `evalAt_surjective`
-  uses high-degree Riemann–Roch, and `large_auxiliary` supplies places meeting the bound.
+- `Evaluation.lean` — `ker_evalAt` describes the kernel of evaluation at `W ≠ P` on functions
+  regular away from `P` with at most a simple pole there. `evalAt_surjective` gives surjectivity
+  over exact constants when `deg P − deg W ≥ 2g − 1`, and `large_auxiliary` supplies places
+  meeting the bound over a finite base.
 - `IntegralDefs.lean` — `FirstUnits` records the transport of principal-unit images in degree
   one.
-- `Lines.lean` — `firstUnits_of_orders` gives that transport. `simple_pole` and
+- `Lines.lean` — A graded integral Milnor isomorphism modulo all constants with matched orders
+  carries the principal-unit images onto one another by `firstUnits_of_orders`. `simple_pole` and
   `sampled_translates` recover affine relations, and `lines_of_translates` recovers projective
   incidence.
-- `ProjectiveLift.lean` — `affine_chart_lift` and `semilinear_lift` lift the incidence map, with
-  `[1]` as the origin in both charts. `field_of_lines` recovers multiplication and uniqueness.
+- `ProjectiveLift.lean` — `affine_chart_lift` lifts a direction-preserving affine bijection
+  fixing zero when the source has two independent vectors. `semilinear_lift` uses this to lift
+  the multiplicative equivalence of unit classes preserving projective incidence in both
+  directions, with `[1]` as the origin in both charts. `field_of_lines` gives the unique field
+  isomorphism inducing that equivalence.
 - `Relative.lean` — `constUnits_eq_mu` identifies exact finite constant units with torsion.
   `field_constants` restricts a field isomorphism to the constants. `two_place_factor` and
   `no_twist` handle the smaller quotients.

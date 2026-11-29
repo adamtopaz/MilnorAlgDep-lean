@@ -73,7 +73,7 @@ private theorem mass_sum {I T A : Type*} [AddCommGroup A] (f : A →+ X I)
   exact mul_left_cancel₀ hdpos.ne' (by simpa only [mul_left_comm c (d.val : ℝ)] using hm)
 
 /-- A linear equivalence scaling mass on a spanning additive subgroup scales it everywhere.
-Stage I, Lemma 4 of `notes/heights-function-fields.md` (FF2) and Blueprint Lemma 13.3. -/
+Stage I, Lemma 4 of `notes/heights-function-fields.md` and Blueprint Lemma 13.3. -/
 theorem mass_on_span {I T A : Type*} [AddCommGroup A] (f : A →+ X I)
     (hf : Submodule.span ℝ (Set.range f) = ⊤) (E : X I ≃ₗ[ℝ] X T) {c : ℝ}
     (hc : ∀ x, mass (E (f x)) = c * mass (f x)) : ∀ z, mass (E z) = c * mass z := by

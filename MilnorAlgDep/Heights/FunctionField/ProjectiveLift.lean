@@ -23,7 +23,8 @@ variable [Algebra k K] [Algebra l L]
 
 @[expose] public section
 
-/-- The field-valued map induces the given action on all nonzero projective classes.
+/-- The field-valued map sends each source unit to a representative of the prescribed target
+unit class.
 Stage II, Lemma 12 of `notes/heights-function-fields.md`. -/
 def Represents (u : PG k K ≃* PG l L) (f : K → L) : Prop :=
   ∀ x : Kˣ, ∃ y : Lˣ, (y : L) = f (x : K) ∧ u (x : PG k K) = (y : PG l L)
@@ -64,7 +65,8 @@ variable (hp : ∀ a v : V, f '' (Set.range fun t : k ↦ a + t • v) =
   Set.range fun t : l ↦ f a + t • f v)
 
 include hp in
-/-- The affine bijection identifies membership in the specified source and target lines. -/
+/-- A bijection sending each line through `a` in direction `v` onto the line through `f a`
+in direction `f v` identifies membership in these lines. -/
 private theorem affine_map_line {a v x : V} :
     (∃ t : k, a + t • v = x) ↔ ∃ t : l, f a + t • f v = f x := by
   change x ∈ Set.range _ ↔ f x ∈ Set.range _
@@ -73,7 +75,8 @@ private theorem affine_map_line {a v x : V} :
 
 include h0 hp
 
-/-- Distinct directions through zero stay distinct under the affine bijection. -/
+/-- A bijection fixing zero and sending each line onto the line with the prescribed image
+base point and direction sends independent pairs to independent pairs. -/
 private theorem affine_map_independent {x y : V} (h : LinearIndependent k ![x, y]) :
     LinearIndependent l ![f x, f y] := by
   have hx : x ≠ 0 := by simpa using h.ne_zero (0 : Fin 2)
@@ -83,7 +86,8 @@ private theorem affine_map_independent {x y : V} (h : LinearIndependent k ![x, y
     ⟨t, by simpa [h0] using ht⟩
   exact (LinearIndependent.pair_iff' hx).mp h s (by simpa using hs)
 
-/-- The parallelogram construction gives additivity on independent vectors. -/
+/-- For a bijection fixing zero and transporting lines with their prescribed image base points
+and directions, the parallelogram construction gives additivity on independent pairs. -/
 private theorem affine_map_add_independent {x y : V} (h : LinearIndependent k ![x, y]) :
     f (x + y) = f x + f y := by
   obtain ⟨s, hs⟩ := (affine_map_line f hp (a := x) (v := y) (x := x + y)).mp
@@ -95,7 +99,9 @@ private theorem affine_map_add_independent {x y : V} (h : LinearIndependent k ![
   have hs1 := ((affine_map_independent f h0 hp h).eq_of_pair heq).2
   simpa [hs1] using hs.symm
 
-/-- Comparing with an independent direction gives additivity on all pairs. -/
+/-- With two independent source vectors, comparing with an independent direction proves
+additivity of a bijection fixing zero and transporting lines with their prescribed image
+base points and directions. -/
 private theorem affine_map_add (hd : ∃ a b : V, LinearIndependent k ![a, b]) (x y : V) :
     f (x + y) = f x + f y := by
   by_cases hx : x = 0
@@ -123,13 +129,16 @@ private theorem affine_map_add (hd : ∃ a b : V, LinearIndependent k ![a, b]) (
   rw [← hsum, add_assoc, affine_map_add_independent f h0 hp hxyw,
     affine_map_add_independent f h0 hp hyw, add_assoc]
 
-/-- The image of a scalar multiple lies on the line through zero and the image vector. -/
+/-- A bijection fixing zero and transporting lines with their prescribed image base points and
+directions sends any scalar multiple of a vector to a scalar multiple of its image. -/
 private theorem affine_exists_scalar {x : V} (t : k) : ∃ s : l, s • f x = f (t • x) := by
   obtain ⟨s, hs⟩ := (affine_map_line f hp (a := 0) (v := x) (x := t • x)).mp
     ⟨t, by simp⟩
   exact ⟨s, by simpa [h0] using hs⟩
 
-/-- Comparing independent directions and their sum gives the same image scalar. -/
+/-- A bijection fixing zero and transporting lines with their prescribed image base points
+and directions sends a common scalar multiple of two independent vectors to the same
+target scalar multiple of their images. -/
 private theorem affine_compare_scalars (hd : ∃ a b : V, LinearIndependent k ![a, b])
     {x y : V} (hxy : LinearIndependent k ![x, y]) (t : k) {r s : l}
     (hr : r • f x = f (t • x)) (hs : s • f y = f (t • y)) : r = s := by
@@ -148,8 +157,10 @@ open ProjectiveLift
 
 @[expose] public section
 
-/-- A bijection fixing zero and carrying affine lines with their directions is semilinear.
-Stage II, Lemma 12 of `notes/heights-function-fields.md` (FF6). -/
+/-- If the source contains two linearly independent vectors, a bijection fixing zero and
+carrying every affine line onto the line through the image base point with the image direction
+is semilinear.
+Stage II, Lemma 12 of `notes/heights-function-fields.md`. -/
 theorem affine_chart_lift {V W : Type*} [AddCommGroup V] [Module k V]
     [AddCommGroup W] [Module l W] (hd : ∃ a b : V, LinearIndependent k ![a, b])
     (f : V ≃ W) (h0 : f 0 = 0)
@@ -217,7 +228,8 @@ private theorem collinear_mk {a b z : V} (ha : a ≠ 0) (hb : b ≠ 0) (hz : z �
   simp only [Collinear, Projectivization.submodule_mk, Submodule.span_singleton_le_iff_mem,
     Submodule.span_insert]
 
-/-- An incidence-preserving bijection pulls projective subspaces back to subspaces. -/
+/-- A projective bijection preserving incidence in both directions pulls projective subspaces
+back to subspaces. -/
 private def preimageSubspace (α : Projectivization k V ≃ Projectivization l W)
     (h : ∀ a b z, Collinear a b z ↔ Collinear (α a) (α b) (α z))
     (P : Projectivization.Subspace l W) : Projectivization.Subspace k V where
@@ -231,7 +243,8 @@ private def preimageSubspace (α : Projectivization k V ≃ Projectivization l W
         Submodule.mem_projectivization_iff_submodule_le P.submodule p
     exact (hp _).mpr (hjoin.trans (sup_le ((hp _).mp hpx) ((hp _).mp hpy)))
 
-/-- An incidence-preserving bijection induces an order isomorphism of projective subspaces. -/
+/-- A projective bijection preserving incidence in both directions induces an order isomorphism
+of projective subspaces. -/
 private def subspaceEquiv (α : Projectivization k V ≃ Projectivization l W)
     (h : ∀ a b z, Collinear a b z ↔ Collinear (α a) (α b) (α z)) :
     Projectivization.Subspace k V ≃o Projectivization.Subspace l W where
@@ -340,7 +353,8 @@ variable (hα : ∀ a b z, Collinear a b z ↔ Collinear (α a) (α b) (α z))
 variable (hchart : ∀ p,
   p ∈ A.coord.ker.projectivization ↔ α p ∈ B.coord.ker.projectivization)
 
-/-- The projective bijection induces a bijection of the two affine charts. -/
+/-- A projective bijection identifying the two hyperplanes gives a bijection of the affine
+charts. -/
 private def mapAffine : A.coord.ker ≃ B.coord.ker :=
   A.affineEquiv.trans ((α.subtypeEquiv fun p ↦ (hchart p).not).trans B.affineEquiv.symm)
 
@@ -352,7 +366,9 @@ private theorem mapAffine_point (x : A.coord.ker) :
   rfl
 
 include hα in
-/-- The image direction at infinity is determined by the image of the line through zero. -/
+/-- For a projective bijection preserving incidence in both directions and matching the chart
+hyperplanes and origins, a nonzero chart vector gives a direction at infinity that maps to
+the direction of its affine image. -/
 private theorem mapAffine_direction {v : A.coord.ker} (hv : v ≠ 0)
     (h0 : A.mapAffine B α hchart 0 = 0) :
     α (Projectivization.mk k (v : V) (by simpa using hv)) =
@@ -375,7 +391,9 @@ private theorem mapAffine_direction {v : A.coord.ker} (hv : v ≠ 0)
     ⟨r, by simpa using hr⟩).symm
 
 include hα in
-/-- The chart bijection transports each whole affine line with its direction. -/
+/-- A projective bijection preserving incidence in both directions and matching the chart
+hyperplanes and origins induces a chart bijection that transports each whole affine line
+with its direction. -/
 private theorem mapAffine_line (h0 : A.mapAffine B α hchart 0 = 0) (a v : A.coord.ker) :
     A.mapAffine B α hchart '' (Set.range fun t : k ↦ a + t • v) =
       Set.range fun t : l ↦ A.mapAffine B α hchart a + t • A.mapAffine B α hchart v := by
@@ -397,7 +415,7 @@ private theorem mapAffine_line (h0 : A.mapAffine B α hchart 0 = 0) (a v : A.coo
   exact ⟨fun ⟨z, hz, heq⟩ ↦ (hline x).mp (f.injective heq ▸ hz),
     fun hy ↦ ⟨x, (hline x).mpr hy, rfl⟩⟩
 
-/-- A hyperplane complementary to an origin line determines a normalized chart. -/
+/-- A nonzero origin and a complement to its span determine a normalized chart. -/
 private def ofComplement {e : V} (he : e ≠ 0) {U : Submodule k V}
     (hc : IsCompl (Submodule.span k {e}) U) : Chart k V where
   coord := (LinearEquiv.toSpanNonzeroSingleton k V e he).symm.toLinearMap.comp
@@ -430,7 +448,9 @@ private theorem origin_smul_normalize (a : k) (ha : a ≠ 0) (v : A.coord.ker) :
   rw [coordinates_apply, smul_add, Submodule.coe_smul, smul_inv_smul₀ ha]
 
 include hα hchart in
-/-- The affine semilinear lift extends to all vectors and induces the projective bijection. -/
+/-- With two independent source chart directions, a projective bijection preserving incidence
+in both directions and matching the chart hyperplanes and origins lifts to a semilinear
+equivalence sending one origin to the other. -/
 private theorem homogenize (hd : ∃ a b : A.coord.ker, LinearIndependent k ![a, b])
     (horigin : α (A.point 0).val = (B.point 0).val) :
     ∃ (θ : k ≃+* l) (T : V ≃ₛₗ[(θ : k →+* l)] W),
@@ -512,9 +532,11 @@ end ProjectiveLift
 
 @[expose] public section
 
-/-- A multiplicative collineation from a one-variable function field lifts to a semilinear
-equivalence over an isomorphism of the base fields. The lift sends one to one.
-Stage II, Lemma 12 of `notes/heights-function-fields.md` (FF6). -/
+/-- If the source is a one-variable function field, a multiplicative equivalence of the
+unit quotients by the respective base-field units that preserves projective line incidence
+in both directions lifts to a semilinear equivalence over an isomorphism of the base fields.
+The lift sends one to one and induces the given action on unit classes.
+Stage II, Lemma 12 of `notes/heights-function-fields.md`. -/
 theorem semilinear_lift (hK : IsFunctionField k K)
     (u : PG k K ≃* PG l L) (h : Lines u) :
     ∃ (θ : k ≃+* l) (S : K ≃ₛₗ[(θ : k →+* l)] L), S 1 = 1 ∧ Represents u S := by
@@ -582,8 +604,8 @@ end
 
 namespace ProjectiveLift
 
-/-- Pointwise proportional additive maps coincide when they agree at one and preserve independence
-as specified. -/
+/-- If the source contains two independent vectors, pointwise proportional additive maps
+agreeing at one coincide when the first map sends independent pairs to independent pairs. -/
 private theorem additive_eq_of_projective_eq (hd : ∃ a b : K, LinearIndependent k ![a, b])
     (F G : K →+ L)
     (hind : ∀ x y : K, LinearIndependent k ![x, y] → LinearIndependent l ![F x, F y])
@@ -632,7 +654,8 @@ private theorem semilinear_independent (θ : k ≃+* l) (S : K ≃ₛₗ[(θ : k
   funext i
   fin_cases i <;> rfl
 
-/-- A normalized semilinear lift of a multiplicative projective map is multiplicative. -/
+/-- In source dimension at least two, a semilinear lift fixing one and representing a
+multiplicative equivalence of unit classes is multiplicative. -/
 private theorem lift_map_mul (hd : ∃ a b : K, LinearIndependent k ![a, b])
     (u : PG k K ≃* PG l L) (θ : k ≃+* l) (S : K ≃ₛₗ[(θ : k →+* l)] L)
     (h1 : S 1 = 1) (hS : Represents u S) (b x : K) :
@@ -667,7 +690,8 @@ private theorem lift_map_mul (hd : ∃ a b : K, LinearIndependent k ![a, b])
       rw [mul_one, h1, mul_one]
   exact DFunLike.congr_fun heq x
 
-/-- A field isomorphism with the same projective action agrees with the normalized lift. -/
+/-- In source dimension at least two, a field isomorphism inducing the same action on
+unit classes as a semilinear lift fixing one agrees with that lift. -/
 private theorem lift_unique (hd : ∃ a b : K, LinearIndependent k ![a, b])
     (u : PG k K ≃* PG l L) (θ : k ≃+* l) (S : K ≃ₛₗ[(θ : k →+* l)] L)
     (h1 : S 1 = 1) (hS : Represents u S) (τ : K ≃+* L) (hτ : Represents u τ) :
@@ -689,9 +713,10 @@ end ProjectiveLift
 
 @[expose] public section
 
-/-- A multiplicative collineation from a one-variable function field is induced by a unique
-field isomorphism.
-Stage II, Lemma 12 of `notes/heights-function-fields.md` (FF6). -/
+/-- If the source is a one-variable function field, a multiplicative equivalence of the
+unit quotients by the respective base-field units preserving line incidence in both directions
+is induced on those unit classes by exactly one field isomorphism.
+Stage II, Lemma 12 of `notes/heights-function-fields.md`. -/
 theorem field_of_lines (hK : IsFunctionField k K)
     (u : PG k K ≃* PG l L) (h : Lines u) :
     ∃! σ : K ≃+* L, Represents u σ := by

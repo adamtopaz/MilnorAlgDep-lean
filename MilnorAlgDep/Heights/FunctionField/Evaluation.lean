@@ -22,7 +22,7 @@ open TauCeti AlgebraicGeometry
 
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
 
-/-- A section with at most a simple pole at `P` is regular at every other place
+/-- A section of the divisor `[P]` is regular at every place `W ≠ P`
 (Stage II, Lemma 9 of `notes/heights-function-fields.md`). -/
 theorem section_mem_integers {P W : Place k K} (hPW : P ≠ W)
     (z : riemannRochSpace (WeilDivisor.ofPoint P)) : (z : K) ∈ W.integers := by
@@ -30,16 +30,18 @@ theorem section_mem_integers {P W : Place k K} (hPW : P ≠ W)
   simpa only [WeilDivisor.coeff_ofPoint_of_ne hPW.symm, WithZero.exp_zero] using
     mem_riemannRochSpace_iff.mp z.property W
 
-/-- Residue evaluation at `W` on sections with at most a simple pole at `P`.
-Stage II, Lemma 9 of `notes/heights-function-fields.md` (FF4). -/
+/-- Residue evaluation at `W ≠ P` on functions regular away from `P` with at most a simple
+pole at `P`.
+Stage II, Lemma 9 of `notes/heights-function-fields.md`. -/
 def evalAt {P W : Place k K} (hPW : P ≠ W) :
     riemannRochSpace (WeilDivisor.ofPoint P) →ₗ[k] W.ResidueField :=
   (W.filtrationResidue (a := 0) (s := 1) (by rw [W.ord_one, neg_zero])).comp
     (Submodule.inclusion fun z hz ↦ W.mem_filtration_zero_iff.mpr
       (section_mem_integers hPW ⟨z, hz⟩))
 
-/-- Residue evaluation agrees with the function value on the Riemann–Roch space.
-Stage II, Lemma 9 of `notes/heights-function-fields.md` (FF4). -/
+/-- At `W ≠ P`, evaluation of a section of `[P]` agrees with its residue value
+`Kronecker.RationalCurve.value` at `W`.
+Stage II, Lemma 9 of `notes/heights-function-fields.md`. -/
 theorem evalAt_apply {P W : Place k K} (hPW : P ≠ W)
     (z : riemannRochSpace (WeilDivisor.ofPoint P)) :
     evalAt hPW z = Kronecker.RationalCurve.value W (z : K) := by
@@ -48,8 +50,9 @@ theorem evalAt_apply {P W : Place k K} (hPW : P ≠ W)
   congr 1
   exact Subtype.ext (one_mul (z : K))
 
-/-- The kernel is the space of sections that also vanish at the evaluation place.
-Stage II, Lemma 9 of `notes/heights-function-fields.md` (FF4). -/
+/-- For `W ≠ P`, the kernel of evaluation at `W` consists of sections of `[P]` that also
+vanish at `W`, expressed as the pullback of the space of sections of `[P] − [W]`.
+Stage II, Lemma 9 of `notes/heights-function-fields.md`. -/
 theorem ker_evalAt {P W : Place k K} (hPW : P ≠ W) :
     (evalAt hPW).ker = (riemannRochSpace (WeilDivisor.ofPoint P - WeilDivisor.ofPoint W)).comap
       (riemannRochSpace (WeilDivisor.ofPoint P)).subtype := by
@@ -76,8 +79,10 @@ theorem ker_evalAt {P W : Place k K} (hPW : P ≠ W) :
       WeilDivisor.coeff_ofPoint_self] at hW
     omega
 
-/-- Evaluation is onto when the dimension drop equals the residue degree.
-Stage II, Lemma 9 of `notes/heights-function-fields.md` (FF4). -/
+/-- For distinct places `P` and `W` of a one-variable function field, evaluation at `W` is onto
+when the dimension drop from the sections of `[P]` to those of `[P] − [W]` equals the residue
+degree of `W`.
+Stage II, Lemma 9 of `notes/heights-function-fields.md`. -/
 theorem evalAt_surjective_of_dim (hK : IsFunctionField k K) {P W : Place k K} (hPW : P ≠ W)
     (hd : Divisor.dim (WeilDivisor.ofPoint P) =
       Divisor.dim (WeilDivisor.ofPoint P - WeilDivisor.ofPoint W) + W.degree) :
@@ -97,8 +102,10 @@ theorem evalAt_surjective_of_dim (hK : IsFunctionField k K) {P W : Place k K} (h
   rw [← W.degree_eq_finrank]
   omega
 
-/-- The high-degree Riemann–Roch bound, in integers, ensures surjectivity.
-Stage II, Lemma 9 of `notes/heights-function-fields.md` (FF4). -/
+/-- For distinct places `P` and `W` of a one-variable function field over its exact constants,
+residue evaluation at `W` from functions regular away from `P` with at most a simple pole at
+`P` is onto when `deg P − deg W ≥ 2g − 1` in integers.
+Stage II, Lemma 9 of `notes/heights-function-fields.md`. -/
 theorem evalAt_surjective (hK : IsFunctionField k K) (exK : IsIntegrallyClosedIn k K)
     {P W : Place k K} (hPW : P ≠ W)
     (hd : 2 * (genus k K : ℤ) - 1 ≤ (P.degree : ℤ) - (W.degree : ℤ)) :
@@ -118,8 +125,9 @@ theorem evalAt_surjective (hK : IsFunctionField k K) (exK : IsIntegrallyClosedIn
   apply evalAt_surjective_of_dim hK hPW
   omega
 
-/-- Over finite constants one can choose an auxiliary place of arbitrarily large relative degree.
-Stage II, Lemma 9 of `notes/heights-function-fields.md` (FF4). -/
+/-- In a one-variable function field over a finite base, each place `W` has an auxiliary
+place `P ≠ W` with `deg P − deg W` at least any prescribed integer.
+Stage II, Lemma 9 of `notes/heights-function-fields.md`. -/
 theorem large_auxiliary [Finite k] (hK : IsFunctionField k K) (W : Place k K) (N : ℤ) :
     ∃ P : Place k K, P ≠ W ∧ N ≤ (P.degree : ℤ) - (W.degree : ℤ) := by
   let _ := Place.infinite hK

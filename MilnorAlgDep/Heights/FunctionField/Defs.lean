@@ -34,15 +34,17 @@ abbrev PG (k K : Type*) [Field k] [Field K] [Algebra k K] := Kˣ ⧸ constUnits 
 /-- The pole degree of a class in the quotient by a subgroup of base-field units.
 Tau Ceti's `Divisor.poles` takes the positive part of the negative principal divisor,
 and `Divisor.degree` sums its coefficients weighted by the residue degrees over the base.
-In F1 and F2 this base is the exact constant field: every element algebraic over it lies
-in its image. The degree includes inseparability. Dividing by a degree over a chosen
-rational subfield depends on the choice of parameter. Multiplying by the logarithm of
+In F1 and F2 this base is the exact constant field, whose image contains every element
+algebraic over it. If a representative is outside those exact constants, the height
+equals the degree over the simple subfield it generates, including the inseparable factor.
+Dividing by a degree over a chosen rational subfield depends on the choice of parameter.
+Multiplying by the logarithm of
 the constant-field size changes the scale even on a pure constant extension.
 Stage I, Lemma 1 of `notes/heights-function-fields.md`. -/
 def poleHeight (hK : IsFunctionField k K) (_hH : H ≤ constUnits k K) (z : Kˣ ⧸ H) : ℝ :=
   (Divisor.degree (Divisor.poles hK z.out) : ℝ)
 
-/-- Changing representatives by a subgroup of constants leaves every order unchanged. -/
+/-- Equal classes modulo a subgroup of base-field units have equal orders at each place. -/
 private theorem ord_eq_of_quotient_eq (P : Place k K) (hH : H ≤ constUnits k K)
     {x y : Kˣ} (hxy : (x : Kˣ ⧸ H) = (y : Kˣ ⧸ H)) : P.ord (x : K) = P.ord (y : K) := by
   obtain ⟨a, ha⟩ := mem_constUnits.mp (hH (QuotientGroup.eq_iff_div_mem.mp hxy))
@@ -50,8 +52,9 @@ private theorem ord_eq_of_quotient_eq (P : Place k K) (hH : H ≤ constUnits k K
   rw [Units.val_div_eq_div_val, P.ord_div x.ne_zero y.ne_zero] at hdiv
   exact sub_eq_zero.mp hdiv
 
-/-- Pole degree can be computed on any representative.
-Stage I, Lemma 1 of `notes/heights-function-fields.md` (FF1). -/
+/-- For a quotient by a subgroup of base-field units, pole degree can be computed on any
+representative.
+Stage I, Lemma 1 of `notes/heights-function-fields.md`. -/
 theorem poleHeight_mk (hK : IsFunctionField k K) (hH : H ≤ constUnits k K) (x : Kˣ) :
     poleHeight hK hH (x : Kˣ ⧸ H) = (Divisor.degree (Divisor.poles hK x) : ℝ) := by
   unfold poleHeight
@@ -61,8 +64,9 @@ theorem poleHeight_mk (hK : IsFunctionField k K) (hH : H ≤ constUnits k K) (x 
   rw [Divisor.coeff_poles, Divisor.coeff_poles,
     ord_eq_of_quotient_eq P hH (Quotient.out_eq (x : Kˣ ⧸ H))]
 
-/-- For a nonconstant unit the pole degree equals the degree over its simple subfield.
-Stage I, Lemma 1 of `notes/heights-function-fields.md` (FF1). -/
+/-- For a one-variable function field over its exact constant field, the pole height of a unit
+outside the constant units equals the finite extension degree over the simple field it generates.
+Stage I, Lemma 1 of `notes/heights-function-fields.md`. -/
 theorem poleHeight_eq_finrank (hK : IsFunctionField k K) (exK : IsIntegrallyClosedIn k K)
     (hH : H ≤ constUnits k K) (x : Kˣ) (hx : x ∉ constUnits k K) :
     poleHeight hK hH (x : Kˣ ⧸ H) =
@@ -71,8 +75,9 @@ theorem poleHeight_eq_finrank (hK : IsFunctionField k K) (exK : IsIntegrallyClos
     hx (mem_constUnits.mpr (isIntegrallyClosedIn_iff_forall_isAlgebraic.mp exK _ h))
   rw [poleHeight_mk, Divisor.degree_poles hK x ht, Int.cast_natCast]
 
-/-- In a finite extension, pole degrees scale by the extension degree divided by the base degree.
-Stage I, Lemma 1 of `notes/heights-function-fields.md` (FF1). -/
+/-- For compatible finite extensions of one-variable function fields and their base fields, pole
+degrees scale by the function-field extension degree divided by the base-field extension degree.
+Stage I, Lemma 1 of `notes/heights-function-fields.md`. -/
 theorem poleHeight_tower [Algebra k l] [Algebra K L] [Algebra k L]
     [IsScalarTower k K L] [IsScalarTower k l L] [FiniteDimensional k l] [FiniteDimensional K L]
     (hK : IsFunctionField k K) (hL : IsFunctionField l L)
@@ -83,12 +88,13 @@ theorem poleHeight_tower [Algebra k l] [Algebra K L] [Algebra k L]
   rw [poleHeight_mk, poleHeight_mk, ← Divisor.conorm_poles l L hK hL x]
   exact_mod_cast Divisor.finrank_mul_degree_conorm l L hK (Divisor.poles hK x)
 
-/-- The normalized order of a full-constant class at a Tau Ceti place, positive at a zero.
+/-- The normalized order of a unit class modulo the image of the base-field units at a
+Tau Ceti place, positive at a zero.
 Stage I, Lemmas 1 and 4 of `notes/heights-function-fields.md`. -/
 def ordClass (P : Place k K) (x : PG k K) : ℤ := P.ord (x.out : K)
 
 /-- The order of a class is the order of any representative.
-Stage I, Lemma 1 of `notes/heights-function-fields.md` (FF1). -/
+Stage I, Lemma 1 of `notes/heights-function-fields.md`. -/
 theorem ordClass_mk (P : Place k K) (x : Kˣ) :
     ordClass P (x : PG k K) = P.ord (x : K) :=
   ord_eq_of_quotient_eq P le_rfl (Quotient.out_eq (x : PG k K))

@@ -33,8 +33,9 @@ def PrincipalMultiples (hK : IsFunctionField k K) : Prop :=
   ∀ D : Divisor k K, Divisor.degree D = 0 →
     ∃ (n : ℕ) (x : Kˣ), 0 < n ∧ Divisor.principal hK x = n • D
 
-/-- Over a finite base field the degree-zero divisor class group is torsion.
-Stage I, Lemma 2 of `notes/heights-function-fields.md` (FF1). -/
+/-- Every degree-zero divisor of a one-variable function field over a finite base has a
+positive principal multiple.
+Stage I, Lemma 2 of `notes/heights-function-fields.md`. -/
 theorem principalMultiples [Finite k] (hK : IsFunctionField k K) :
     PrincipalMultiples hK := by
   intro D hD
@@ -48,8 +49,9 @@ theorem principalMultiples [Finite k] (hK : IsFunctionField k K) :
   obtain ⟨x, hx⟩ := (Divisor.degreeZeroClassHom_eq_zero_iff hK).mp hz
   exact ⟨n, x, Nat.card_pos, hx⟩
 
-/-- The principal divisor of a full-constant class, valued in the degree-zero divisors.
-Stage I, Lemma 2 of `notes/heights-function-fields.md` (FF1). -/
+/-- The principal divisor of a unit class modulo the image of the base-field units, valued in
+the degree-zero divisors.
+Stage I, Lemma 2 of `notes/heights-function-fields.md`. -/
 def divMap (hK : IsFunctionField k K) :
     Additive (PG k K) →+ (Divisor.degree (k := k) (F := K)).ker := by
   let f := (Divisor.principalHom hK).codRestrict (Divisor.degree (k := k) (F := K)).ker
@@ -67,7 +69,7 @@ def divMap (hK : IsFunctionField k K) :
   exact Divisor.principal_eq_zero_of_isAlgebraic hK (isAlgebraic_algebraMap (a : k))
 
 /-- On unit representatives the lattice map is Tau Ceti’s principal divisor.
-Stage I, Lemma 2 of `notes/heights-function-fields.md` (FF1). -/
+Stage I, Lemma 2 of `notes/heights-function-fields.md`. -/
 theorem divMap_mk (hK : IsFunctionField k K) (x : Kˣ) :
     (divMap hK (.ofMul (x : PG k K)) : Divisor k K) = Divisor.principal hK x := by
   change (Divisor.principalHom hK) (.ofMul x) = Divisor.principal hK x
@@ -90,8 +92,9 @@ private theorem divMap_range (hK : IsFunctionField k K) :
 
 end Lattice
 
-/-- With exact constants, classes embed as the kernel of the map to degree-zero divisor classes.
-Stage I, Lemma 2 of `notes/heights-function-fields.md` (FF1). -/
+/-- In a one-variable function field over its exact constants, the principal-divisor map embeds
+unit classes modulo constant units as the kernel of the map to degree-zero divisor classes.
+Stage I, Lemma 2 of `notes/heights-function-fields.md`. -/
 theorem lattice (hK : IsFunctionField k K) (exK : IsIntegrallyClosedIn k K) :
     Function.Injective (divMap hK) ∧
       (divMap hK).range = (Divisor.degreeZeroClassHom hK).ker := by
@@ -106,9 +109,9 @@ theorem lattice (hK : IsFunctionField k K) (exK : IsIntegrallyClosedIn k K) :
     mem_constUnits.mpr ((Divisor.principal_eq_zero_iff hK exK x).mp hz)
   exact hax ▸ congrArg Additive.ofMul ((QuotientGroup.eq_one_iff x).mpr hc)
 
-/-- Over a finite base field, the principal-divisor index is finite and equals the size of the
-degree-zero divisor class group.
-Stage I, Lemma 2 of `notes/heights-function-fields.md` (FF1). -/
+/-- In a one-variable function field over a finite base, the principal divisors have finite
+index in the degree-zero divisor group, equal to the size of the degree-zero divisor class group.
+Stage I, Lemma 2 of `notes/heights-function-fields.md`. -/
 theorem lattice_index [Finite k] (hK : IsFunctionField k K) :
     (divMap hK).range.FiniteIndex ∧
       (divMap hK).range.index = Nat.card (Divisor.degreeClass hK).ker := by
@@ -122,7 +125,7 @@ theorem lattice_index [Finite k] (hK : IsFunctionField k K) :
   exact ⟨Nat.card_pos.ne', rfl⟩
 
 /-- The real zero-sum vector with coordinates given by negative orders weighted by place degree.
-Stage I, Lemma 3 of `notes/heights-function-fields.md` (FF1). -/
+Stage I, Lemma 3 of `notes/heights-function-fields.md`. -/
 def logVector (hK : IsFunctionField k K) : Additive (PG k K) →+ X (Place k K) := by
   let weight : Divisor k K →+ (Place k K →₀ ℝ) :=
     Finsupp.liftAddHom fun P ↦ (Finsupp.singleAddHom P).comp
@@ -143,7 +146,7 @@ def logVector (hK : IsFunctionField k K) : Additive (PG k K) →+ X (Place k K) 
   rw [← Divisor.degree_apply, AddMonoidHom.mem_ker.mp D.property, Int.cast_zero, neg_zero]
 
 /-- The coordinate of the real vector at a place is the negative order times its degree.
-Stage I, Lemma 3 of `notes/heights-function-fields.md` (FF1). -/
+Stage I, Lemma 3 of `notes/heights-function-fields.md`. -/
 theorem logVector_apply (hK : IsFunctionField k K) (x : PG k K) (P : Place k K) :
     (logVector hK (.ofMul x)).val P = -(P.degree : ℝ) * ordClass P x := by
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
@@ -187,7 +190,7 @@ private theorem mass_eq_positive_sum {I : Type*} (z : X I) :
 end Lattice
 
 /-- The mass of the real vector equals the pole height.
-Stage I, Lemma 3 of `notes/heights-function-fields.md` (FF1). -/
+Stage I, Lemma 3 of `notes/heights-function-fields.md`. -/
 theorem mass_logVector (hK : IsFunctionField k K) (x : PG k K) :
     mass (logVector hK (.ofMul x)) = poleHeight hK le_rfl x := by
   classical
@@ -235,13 +238,14 @@ set_option maxSynthPendingDepth 10 in
 private theorem tensorLog_tmul (hK : IsFunctionField k K) (r : ℝ) (a : Additive (PG k K)) :
     tensorLog hK (r ⊗ₜ[ℤ] a) = r • logVector hK a := rfl
 
-/-- Every place has a nonzero real degree. -/
+/-- Every place of a one-variable function field has a nonzero real degree. -/
 private theorem degree_ne_zero (hK : IsFunctionField k K) (P : Place k K) :
     (P.degree : ℝ) ≠ 0 :=
   Nat.cast_ne_zero.mpr (Nat.ne_of_gt (P.one_le_degree_of_isFunctionField hK))
 
 set_option maxSynthPendingDepth 10 in
-/-- Flatness preserves the divisor embedding, and each coordinate weight is nonzero. -/
+/-- For a one-variable function field over exact constants, flatness preserves the divisor
+embedding and the nonzero weights give an injective real-linear extension. -/
 private theorem tensorLog_injective (hK : IsFunctionField k K) (exK : IsIntegrallyClosedIn k K) :
     Function.Injective (tensorLog hK) := by
   classical
@@ -285,7 +289,8 @@ private theorem tensorLog_injective (hK : IsFunctionField k K) (exK : IsIntegral
   exact (mul_eq_zero.mp he.symm).resolve_left (neg_ne_zero.mpr (degree_ne_zero hK P))
 
 set_option maxSynthPendingDepth 10 in
-/-- A principal multiple of a degree-zero two-place divisor gives the corresponding root. -/
+/-- In a one-variable function field where each degree-zero divisor has a positive principal
+multiple, a two-place divisor supplies the corresponding root in the range. -/
 private theorem root_mem_tensorLog_range (hK : IsFunctionField k K) (hM : PrincipalMultiples hK)
     (P O : Place k K) : root P O ∈ (tensorLog hK).range := by
   classical
@@ -321,7 +326,8 @@ private theorem sum_roots {I : Type*} (z : X I) (o : I) :
   exact Finsupp.sum_single _
 
 set_option maxSynthPendingDepth 10 in
-/-- The linear extension covers the zero-sum space because its range contains all roots. -/
+/-- If every degree-zero divisor of a one-variable function field has a positive principal
+multiple, the linear extension covers the zero-sum space because its range contains all roots. -/
 private theorem tensorLog_surjective (hK : IsFunctionField k K) (hM : PrincipalMultiples hK) :
     Function.Surjective (tensorLog hK) := by
   obtain ⟨O⟩ := Place.nonempty hK
@@ -334,8 +340,10 @@ private theorem tensorLog_surjective (hK : IsFunctionField k K) (hM : PrincipalM
 end Lattice
 
 set_option maxSynthPendingDepth 10 in
-/-- The weighted divisor map gives the algebraic realification of the quotient by constants.
-Stage I, Lemma 3 of `notes/heights-function-fields.md` (FF1). -/
+/-- For a one-variable function field over exact constants, if every degree-zero divisor has a
+positive principal multiple, the weighted divisor map identifies the realification of the
+unit quotient modulo constants with the real zero-sum space.
+Stage I, Lemma 3 of `notes/heights-function-fields.md`. -/
 theorem realification (hK : IsFunctionField k K) (exK : IsIntegrallyClosedIn k K)
     (hM : PrincipalMultiples hK) :
     ∃ E : (ℝ ⊗[ℤ] Additive (PG k K)) ≃ₗ[ℝ] X (Place k K),

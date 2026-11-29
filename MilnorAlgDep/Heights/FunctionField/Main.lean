@@ -64,7 +64,8 @@ private theorem apply_sign_twice {G : Type*} [Group G] (s : ℤˣ) (x : G) :
     (x ^ (s : ℤ)) ^ (s : ℤ) = x := by
   rw [← zpow_mul, sign_sq, zpow_one]
 
-/-- The class order of an integer power is the exponent times the original order. -/
+/-- The normalized order at a place of an integer power of a unit class is the exponent
+times the original order. -/
 private theorem ordClass_zpow (P : Place k K) (x : PG k K) (n : ℤ) :
     ordClass P (x ^ n) = n * ordClass P x := by
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
@@ -73,7 +74,9 @@ private theorem ordClass_zpow (P : Place k K) (x : PG k K) (n : ℤ) :
   change ordClass P (↑(x ^ n) : PG k K) = n * ordClass P (x : PG k K)
   rw [ordClass_mk, ordClass_mk, Units.val_zpow_eq_zpow_val, P.ord_zpow]
 
-/-- A positively oriented graded map preserves line incidence in both directions. -/
+/-- For one-variable function fields over exact finite constants, the degree-one map of a
+graded integral Milnor isomorphism modulo all constants preserves projective line incidence
+in both directions if it matches orders with sign `+1`. -/
 private theorem lines_of_positive_orders [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (ψ : MilnorKRel (constUnits k K) ≃+* MilnorKRel (constUnits l L))
@@ -93,8 +96,10 @@ private theorem lines_of_positive_orders [Finite k] [Finite l] (hK : IsFunctionF
 end Main
 
 open Main in
-/-- Orienting the degree-one action by a common sign gives a collineation and forces scale one.
-Stage II, Lemmas 6–11 of `notes/heights-function-fields.md` (FF8). -/
+/-- For one-variable function fields over exact finite constants, a graded integral isomorphism
+modulo all constants with a positive degree-one height scale has scale one by F1. Orienting
+by its order sign gives a multiplicative collineation.
+Stage II, Lemmas 6–11 of `notes/heights-function-fields.md`. -/
 theorem signed_lines [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (φ : MilnorKRel (constUnits k K) ≃+* MilnorKRel (constUnits l L))
@@ -122,14 +127,16 @@ private theorem comap_constants [Finite k] [Finite l] (exK : IsIntegrallyClosedI
   rw [constUnits_eq_mu exK, constUnits_eq_mu exL]
   exact CommGroup.comap_torsion_of_injective (Units.map_injective σ.injective)
 
-/-- An inducing pair acts on degree-one representatives by the signed field map. -/
+/-- In degree one, an inducing pair sends the class of each representative to the class of
+its signed field image. -/
 private theorem degOne_of_induces {φ : MilnorKRel H ≃+* MilnorKRel J}
     (hφ : IsGraded φ.toRingHom) {g : (K ≃+* L) × ℤˣ} (hg : Induces g φ) (x : Kˣ) :
     degOneEquiv φ hφ (x : Kˣ ⧸ H) =
       (↑(Units.map (g.1 : K →* L) x ^ (g.2 : ℤ)) : Lˣ ⧸ J) :=
   degOneEquiv_eq_of_apply_ι φ hφ (Uniqueness.induces_ι hg x)
 
-/-- Agreement on degree-one representatives identifies the relative Milnor isomorphism. -/
+/-- If the field map identifies the specified subgroups, agreement on the degree-one classes
+of all representatives makes the signed field map induce the relative Milnor isomorphism. -/
 private theorem induces_of_degOne (φ : MilnorKRel H ≃+* MilnorKRel J)
     (hφ : IsGraded φ.toRingHom) (g : (K ≃+* L) × ℤˣ)
     (hsub : J.comap (Units.map (g.1 : K →* L)) = H)
@@ -146,7 +153,8 @@ private theorem induces_of_degOne (φ : MilnorKRel H ≃+* MilnorKRel J)
       rw [apply_ι_ofMul φ hφ, h x, hs, Units.val_neg, Units.val_one, zpow_neg_one]
       rfl
 
-/-- Removing the inducing sign gives the projective action of the field map. -/
+/-- On the full-constant quotients, removing the inducing sign gives the projective action
+of the field map. -/
 private theorem represents_of_induces
     {φ : MilnorKRel (constUnits k K) ≃+* MilnorKRel (constUnits l L)}
     (hφ : IsGraded φ.toRingHom) {g : (K ≃+* L) × ℤˣ} (hg : Induces g φ)
@@ -159,7 +167,8 @@ private theorem represents_of_induces
   rw [map_zpow, apply_sign_twice]
   rfl
 
-/-- An inducing pair transports places and matches orders with its grading sign. -/
+/-- For a graded isomorphism of integral Milnor rings modulo the exact finite constant units,
+an inducing pair transports places and matches orders with its grading sign. -/
 private theorem orders_of_induces
     [Finite k] [Finite l] (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     {φ : MilnorKRel (constUnits k K) ≃+* MilnorKRel (constUnits l L)}
@@ -176,9 +185,10 @@ end Main
 
 open Main in
 /-- For one-variable function fields over exact finite constants, a graded integral Milnor
-isomorphism modulo all constants scaling the pole height in degree one has scale one and
-comes from a unique field isomorphism and grading sign.
-Stage II, Lemmas 12 and 14 of `notes/heights-function-fields.md` (FF8). -/
+isomorphism modulo all constants scaling the pole height in degree one by a positive factor
+has scale one. Exactly one pair of a field isomorphism and a grading sign induces the given
+graded isomorphism.
+Stage II, Lemmas 12 and 14 of `notes/heights-function-fields.md`. -/
 theorem full_reconstruction [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (φ : MilnorKRel (constUnits k K) ≃+* MilnorKRel (constUnits l L))
@@ -206,8 +216,10 @@ theorem full_reconstruction [Finite k] [Finite l] (hK : IsFunctionField k K)
 
 namespace Main
 
-/-- Pass to the full-constant quotients, carrying the similarity equation down on representatives.
--/
+/-- For one-variable function fields over exact finite constants, a graded integral Milnor
+isomorphism modulo subgroups of constant units whose degree-one map scales pole height
+descends to the full-constant quotients. Matched degree-one representatives give matched
+classes in the full quotients, and the scale is the same. -/
 private theorem descend [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (hH : H ≤ constUnits k K) (hJ : J ≤ constUnits l L) (φ : MilnorKRel H ≃+* MilnorKRel J)
@@ -234,7 +246,8 @@ private theorem descend [Finite k] [Finite l] (hK : IsFunctionField k K)
   rw [hrep x y hy.symm, poleHeight_mk, poleHeight_mk]
   exact he
 
-/-- Undo the signed field map upstairs, then remove the automorphism trivial modulo constants. -/
+/-- If the signed field map on full-constant quotients carries `H` onto `J`, the compatible
+graded isomorphism modulo `H` and `J` is induced by the same pair. -/
 private theorem remove_twist (hK : IsFunctionField k K) (hH : H ≤ constUnits k K)
     (φ : MilnorKRel H ≃+* MilnorKRel J) (hφ : IsGraded φ.toRingHom)
     (f : MilnorKRel (constUnits k K) ≃+* MilnorKRel (constUnits l L))
@@ -268,8 +281,9 @@ open Main in
 /-- Theorem F2 of `notes/heights-function-fields.md`. For one-variable function fields over
 their exact finite constant fields, a graded isomorphism of the integral Milnor rings modulo
 subgroups of constants that scales the pole-degree height in degree one by a positive factor
-has factor one. It is induced by a unique field isomorphism identifying the subgroups and
-a unique grading sign, acting by its `n`th power on degree `n`. -/
+has factor one. Exactly one pair of a field isomorphism and a grading sign induces the given
+graded isomorphism. The field isomorphism identifies the subgroups, and the sign acts by its
+`n`th power on degree `n`. -/
 theorem reconstruction [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (hH : H ≤ constUnits k K) (hJ : J ≤ constUnits l L) (φ : MilnorKRel H ≃+* MilnorKRel J)
@@ -287,8 +301,10 @@ theorem reconstruction [Finite k] [Finite l] (hK : IsFunctionField k K)
   exact huniq g' (induces_of_degOne f hf g' (comap_constants exK exL g'.1)
     fun x ↦ hrep x _ (degOne_of_induces hφ hg' x))
 
-/-- A graded relative integral Milnor isomorphism of global function fields that preserves the
-pole height in degree one is induced by a unique field isomorphism and grading sign. -/
+/-- For one-variable function fields over their exact finite constant fields, a graded
+isomorphism of the integral Milnor rings modulo subgroups of the respective constant units
+that preserves pole height in degree one has exactly one inducing pair of a field isomorphism
+and a grading sign. -/
 theorem reconstruction_height_preserving [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (hH : H ≤ constUnits k K) (hJ : J ≤ constUnits l L) (φ : MilnorKRel H ≃+* MilnorKRel J)
@@ -322,7 +338,10 @@ private theorem bot_signed_map (g : (K ≃+* L) × ℤˣ)
 end Main
 
 open Main in
-/-- Theorem F2 for the absolute integral Milnor rings, with pole degree computed on units. -/
+/-- Theorem F2 for absolute integral Milnor rings of one-variable function fields over exact
+finite constants. A graded isomorphism scaling the pole degree of units through its degree-one
+action by a positive factor has factor one. Exactly one pair of a field isomorphism and a
+grading sign induces it. -/
 theorem reconstruction_absolute [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (φ : MilnorK K ≃+* MilnorK L) (hφ : MilnorK.IsGraded φ.toRingHom) {c : ℝ} (hc : 0 < c)
@@ -364,7 +383,8 @@ theorem reconstruction_absolute [Finite k] [Finite l] (hK : IsFunctionField k K)
 
 namespace Main
 
-/-- Transport of places preserves the degree of the pole divisor coefficient by coefficient. -/
+/-- An isomorphism of one-variable function fields compatible with a base-field isomorphism
+preserves pole-divisor degree via the induced place bijection. -/
 private theorem degree_poles_map (hK : IsFunctionField k K) (hL : IsFunctionField l L)
     (θ : k ≃+* l) (σ : K ≃+* L)
     (hθ : ∀ a, σ (algebraMap k K a) = algebraMap l L (θ a)) (x : Kˣ) :
@@ -379,7 +399,8 @@ private theorem degree_poles_map (hK : IsFunctionField k K) (hL : IsFunctionFiel
   rw [← WeilDivisor.coeff, ← WeilDivisor.coeff, Divisor.coeff_poles, Divisor.coeff_poles]
   simp
 
-/-- Taking a signed power leaves pole degree unchanged by the product formula. -/
+/-- Taking a signed power in a one-variable function field leaves pole degree unchanged
+by the product formula. -/
 private theorem degree_poles_sign (hL : IsFunctionField l L) (y : Lˣ) (s : ℤˣ) :
     Divisor.degree (Divisor.poles hL (y ^ (s : ℤ))) = Divisor.degree (Divisor.poles hL y) := by
   rcases Int.units_eq_one_or s with rfl | rfl
@@ -390,8 +411,10 @@ private theorem degree_poles_sign (hL : IsFunctionField l L) (y : Lˣ) (s : ℤ�
 end Main
 
 open Main in
-/-- A signed field isomorphism of pairs induces a graded height isometry.
-Stage II, Lemma 14 of `notes/heights-function-fields.md` (FF8). -/
+/-- For one-variable function fields over exact finite constants, a field isomorphism identifying
+the given subgroups of constant units and a grading sign induce a graded integral Milnor
+isomorphism preserving pole height in degree one.
+Stage II, Lemma 14 of `notes/heights-function-fields.md`. -/
 theorem inducing_isometry [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (hH : H ≤ constUnits k K) (hJ : J ≤ constUnits l L) (g : (K ≃+* L) × ℤˣ)
@@ -408,8 +431,9 @@ theorem inducing_isometry [Finite k] [Finite l] (hK : IsFunctionField k K)
     degree_poles_sign, degree_poles_map hK hL θ g.1 hθ]
 
 open Main in
-/-- Over exact finite constants, a height-preserving graded isomorphism of the integral Milnor
-rings modulo all constants exists exactly when the one-variable function fields are isomorphic. -/
+/-- Over exact finite constants, a graded isomorphism of the integral Milnor rings modulo all
+constants preserving pole height in degree one exists exactly when the one-variable function
+fields are isomorphic as fields. -/
 theorem height_preserving_full_constants_iff [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L) :
     (∃ (φ : MilnorKRel (constUnits k K) ≃+* MilnorKRel (constUnits l L))

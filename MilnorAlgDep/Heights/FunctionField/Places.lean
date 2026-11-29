@@ -43,8 +43,11 @@ private theorem log_span (hK : IsFunctionField k K)
 end Places
 
 set_option maxSynthPendingDepth 10 in
-/-- A height similarity extends to a real-linear similarity of the zero-sum spaces.
-Stage I, Lemma 4 of `notes/heights-function-fields.md` (FF2). -/
+/-- For one-variable function fields over exact constants, assume every degree-zero divisor on
+either side has a positive principal multiple. A scale equation for pole height on the full
+constant unit quotients extends to a real-linear equivalence of the zero-sum spaces scaling
+mass by the same factor.
+Stage I, Lemma 4 of `notes/heights-function-fields.md`. -/
 theorem extend_mass (hK : IsFunctionField k K) (hL : IsFunctionField l L)
     (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (hM : PrincipalMultiples hK) (hN : PrincipalMultiples hL)
@@ -81,7 +84,8 @@ private theorem le_weighted_abs (d : ℝ) (hd : 0 ≤ d) (n : ℤ)
   have hle : (1 : ℝ) ≤ |(n : ℝ)| := by exact_mod_cast Int.one_le_abs hn
   simpa only [mul_one] using mul_le_mul_of_nonneg_left hle hd
 
-/-- A signed coordinate similarity scales place degrees and matches primitive orders. -/
+/-- For two places of one-variable function fields, a signed match of the weighted coordinates
+on all classes with a positive scale gives that degree ratio and the same sign on orders. -/
 private theorem orders_of_coordinates (hK : IsFunctionField k K) (hL : IsFunctionField l L)
     (u : PG k K ≃* PG l L) {c : ℝ} (hc : 0 < c) (s : ℤˣ) (P : Place k K) (Q : Place l L)
     (hcoord : ∀ x : PG k K, (logVector hL (.ofMul (u x))).val Q =
@@ -115,7 +119,8 @@ private theorem orders_of_coordinates (hK : IsFunctionField k K) (hL : IsFunctio
     ring
   exact_mod_cast mul_left_cancel₀ (neg_ne_zero.mpr (mul_pos hc hP).ne') hcancel
 
-/-- Primitive-order matches determine the place bijection and sign by themselves. -/
+/-- If the source has a place, two signed order matches for the same quotient equivalence
+coincide. -/
 private theorem orders_unique [Nonempty (Place k K)] (u : PG k K ≃* PG l L)
     {a b : Action k K l L} (ha : Orders u a) (hb : Orders u b) : b = a := by
   have hplace (P : Place k K) : b.1 P = a.1 P := by
@@ -145,8 +150,11 @@ private theorem orders_unique [Nonempty (Place k K)] (u : PG k K ≃* PG l L)
 
 end Places
 
-/-- A height similarity determines the unique signed order match and scales all place degrees.
-Stage I, Lemma 4 of `notes/heights-function-fields.md` (FF2). -/
+/-- For one-variable function fields over exact constants, assume every degree-zero divisor on
+either side has a positive principal multiple. A positive pole-height similarity of the full
+constant unit quotients determines a unique signed order match. The height factor also
+scales the matched place degrees.
+Stage I, Lemma 4 of `notes/heights-function-fields.md`. -/
 theorem scaled_places (hK : IsFunctionField k K) (hL : IsFunctionField l L)
     (exK : IsIntegrallyClosedIn k K) (exL : IsIntegrallyClosedIn l L)
     (hM : PrincipalMultiples hK) (hN : PrincipalMultiples hL)

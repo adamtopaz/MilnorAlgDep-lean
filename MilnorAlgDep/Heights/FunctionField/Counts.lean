@@ -27,8 +27,8 @@ variable [Algebra k K] [Algebra l L]
 Stage I, Lemma 5 of `notes/heights-function-fields.md`. -/
 def sections (D : Divisor k K) := {x : PG k K | ∀ P, -D P ≤ ordClass P x}
 
-/-- Equality of the projective points of two unit representatives is equality of their
-full-constant classes (Stage I, Lemma 5 of `notes/heights-function-fields.md`). -/
+/-- Two units represent the same projective point exactly when their classes modulo the image
+of the base-field units are equal (Stage I, Lemma 5 of `notes/heights-function-fields.md`). -/
 theorem projective_mk_eq_iff (x y : Kˣ) :
     Projectivization.mk k (x : K) x.ne_zero = Projectivization.mk k (y : K) y.ne_zero ↔
       (x : PG k K) = (y : PG k K) := by
@@ -47,8 +47,9 @@ theorem projective_mk_eq_iff (x y : Kˣ) :
       simpa only [Units.smul_def, Units.val_mk0, Algebra.smul_def] using
         (eq_div_iff y.ne_zero).mp ha⟩
 
-/-- A full-constant unit class viewed as a point of the projectivization over the base field.
-Stage I, Lemma 5 of `notes/heights-function-fields.md` (FF3). -/
+/-- A unit class modulo the image of the base-field units viewed as a projective point over
+the base field.
+Stage I, Lemma 5 of `notes/heights-function-fields.md`. -/
 def projectivePoints : PG k K ≃ Projectivization k K := by
   refine Equiv.ofBijective (fun x : PG k K ↦ Projectivization.mk k (x.out : K) x.out.ne_zero)
     ⟨?_, ?_⟩
@@ -59,14 +60,14 @@ def projectivePoints : PG k K ≃ Projectivization k K := by
     let x := Units.mk0 z hz
     exact ⟨(x : PG k K), (projective_mk_eq_iff _ x).mpr (Quotient.out_eq _)⟩
 
-/-- A unit class gives the projective point of its underlying nonzero vector.
-Stage I, Lemma 5 of `notes/heights-function-fields.md` (FF3). -/
+/-- The class of a given unit gives the projective point of that unit's underlying nonzero vector.
+Stage I, Lemma 5 of `notes/heights-function-fields.md`. -/
 theorem projectivePoints_mk (x : Kˣ) :
     projectivePoints (x : PG k K) = Projectivization.mk k (x : K) x.ne_zero :=
   (projective_mk_eq_iff _ x).mpr (Quotient.out_eq _)
 
 /-- The classes of nonzero sections identified with projective points of the Riemann–Roch space.
-Stage I, Lemma 5 of `notes/heights-function-fields.md` (FF3). -/
+Stage I, Lemma 5 of `notes/heights-function-fields.md`. -/
 def sectionPoints (D : Divisor k K) : sections D ≃ Projectivization k (riemannRochSpace D) :=
   by
     let S := riemannRochSpace D
@@ -91,15 +92,17 @@ def sectionPoints (D : Divisor k K) : sections D ≃ Projectivization k (riemann
       refine ⟨z, Projectivization.map_injective S.subtype Subtype.val_injective ?_⟩
       exact (projective_mk_eq_iff _ x).mpr (Quotient.out_eq _)
 
-/-- Over a finite base field, the number of projective sections is the geometric sum with one
-term per dimension of the Riemann–Roch space.
-Stage I, Lemma 5 of `notes/heights-function-fields.md` (FF3). -/
+/-- Over a finite base, `Nat.card (sections D)` is the geometric sum of length `Divisor.dim D`.
+For a function field the Riemann–Roch space is finite-dimensional, so this gives the ordinary
+point count. In infinite dimension both natural-number expressions are zero.
+Stage I, Lemma 5 of `notes/heights-function-fields.md`. -/
 theorem sections_card [Finite k] (D : Divisor k K) :
     Nat.card (sections D) = ∑ i ∈ Finset.range (Divisor.dim D), Nat.card k ^ i := by
   rw [Nat.card_congr (sectionPoints D)]
   exact Projectivization.card_of_finrank k (riemannRochSpace D) (Divisor.dim_def D).symm
 
-/-- Taking an integer power multiplies the class order by the exponent. -/
+/-- Taking an integer power of a unit class multiplies its normalized place order by the
+exponent. -/
 private theorem Counts.ordClass_zpow (P : Place k K) (x : PG k K) (n : ℤ) :
     ordClass P (x ^ n) = n * ordClass P x := by
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
@@ -107,7 +110,7 @@ private theorem Counts.ordClass_zpow (P : Place k K) (x : PG k K) (n : ℤ) :
     P.ord_zpow, ordClass_mk]
 
 /-- A signed order match induces a bijection on projective sections after reindexing the divisor.
-Stage I, Lemma 5 of `notes/heights-function-fields.md` (FF3). -/
+Stage I, Lemma 5 of `notes/heights-function-fields.md`. -/
 theorem sections_equiv (u : PG k K ≃* PG l L) (a : Action k K l L) (h : Orders u a)
     (D : Divisor k K) : Nonempty (sections D ≃ sections (Finsupp.domCongr a.1 D)) := by
   have hs : (a.2 : ℤ) * (a.2 : ℤ) = 1 := by
@@ -136,7 +139,7 @@ private theorem Counts.geom_sum_step (q : ℤ) (r d : ℕ) :
   rw [Nat.add_comm r d, Finset.sum_range_add]
   simp only [pow_add, Finset.mul_sum, add_comm]
 
-/-- A sufficiently large place multiple has nonnegative expected section dimension. -/
+/-- For `d > 0` and `j ≥ g`, the expected dimension `jd + 1 − g` is nonnegative. -/
 private theorem Counts.dimension_nonneg {j d g : ℕ} (hd : 0 < d) (hj : g ≤ j) :
     0 ≤ (j : ℤ) * d + 1 - g := by
   have hd' : (1 : ℤ) ≤ d := by exact_mod_cast hd
@@ -144,7 +147,8 @@ private theorem Counts.dimension_nonneg {j d g : ℕ} (hd : 0 < d) (hj : g ≤ j
   have := le_mul_of_one_le_right (Int.natCast_nonneg j) hd'
   omega
 
-/-- Increasing the place multiple by one adds its degree to the dimension. -/
+/-- When the starting integer expression for the dimension is nonnegative, increasing the place
+multiple by one adds the place degree to the expression after conversion to natural numbers. -/
 private theorem Counts.dimension_step {j d g : ℕ} (h : 0 ≤ (j : ℤ) * d + 1 - g) :
     (((j + 1 : ℕ) : ℤ) * d + 1 - g).toNat = ((j : ℤ) * d + 1 - g).toNat + d := by
   have he : (((j + 1 : ℕ) : ℤ) * d + 1 - g) = ((j : ℤ) * d + 1 - g) + d := by
@@ -152,8 +156,9 @@ private theorem Counts.dimension_step {j d g : ℕ} (h : 0 ≤ (j : ℤ) * d + 1
     ring
   rw [he, Int.toNat_add h (Int.natCast_nonneg d), Int.toNat_natCast]
 
-/-- Equal eventual projective counts along place multiples determine field size, degree and genus.
-Stage I, Lemma 5 of `notes/heights-function-fields.md` (FF3). -/
+/-- For bases greater than one and positive place degrees, equality of eventual geometric sums
+along place multiples determines the bases, degrees and genus parameters.
+Stage I, Lemma 5 of `notes/heights-function-fields.md`. -/
 theorem count_tail {q Q d e g G : ℕ} (hq : 1 < q) (hQ : 1 < Q) (hd : 0 < d) (he : 0 < e)
     (h : ∃ N : ℕ, ∀ j ≥ N,
       (∑ i ∈ Finset.range ((j : ℤ) * d + 1 - g).toNat, q ^ i) =
@@ -225,7 +230,8 @@ theorem count_tail {q Q d e g G : ℕ} (hq : 1 < q) (hQ : 1 < Q) (hd : 0 < d) (h
     Int.toNat_of_nonneg (Counts.dimension_nonneg hd (by dsimp [j]; omega))] at hr'
   omega
 
-/-- Eventual Riemann–Roch computes the dimension at a large place multiple. -/
+/-- With eventual Riemann–Roch at threshold `N`, the formula computes the section dimension of a
+multiple `j` of a positive-degree place when `j ≥ N`. -/
 private theorem Counts.dim_of_place_multiple (P : Place k K) (hP : 1 ≤ P.degree)
     {N : ℤ} (hRR : ∀ D : Divisor k K, N ≤ Divisor.degree D →
       (Divisor.dim D : ℤ) = Divisor.degree D + 1 - genus k K)
@@ -242,8 +248,9 @@ private theorem Counts.dim_of_place_multiple (P : Place k K) (hP : 1 ≤ P.degre
   rw [hdeg] at hdim
   simpa only [Int.toNat_natCast] using congrArg Int.toNat hdim
 
-/-- With eventual Riemann–Roch, the signed order match recovers constant size, genus and degrees.
-Stage I, Lemma 5 of `notes/heights-function-fields.md` (FF3). -/
+/-- For one-variable function fields over finite bases with eventual Riemann–Roch on each side,
+a signed order match determines equal base-field sizes, genera and matched place degrees.
+Stage I, Lemma 5 of `notes/heights-function-fields.md`. -/
 theorem count_invariants [Finite k] [Finite l] (hK : IsFunctionField k K)
     (hL : IsFunctionField l L) (rK : LargeRR k K) (rL : LargeRR l L)
     (u : PG k K ≃* PG l L) (a : Action k K l L) (ha : Orders u a) :

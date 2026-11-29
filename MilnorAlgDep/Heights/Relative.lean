@@ -224,8 +224,8 @@ variable {J : Subgroup Lˣ} in
 omit [NumberField K] [NumberField L] in
 open Relative in
 /-- In a finite root group, isomorphisms of the ambient fields and the unit quotients force
-the root subgroups to correspond. Stage II, Lemma 13 of `notes/heights-function-fields.md`
-(FF7) and Blueprint Lemma 13.14. -/
+the root subgroups to correspond. Stage II, Lemma 13 of `notes/heights-function-fields.md` and
+Blueprint Lemma 13.14. -/
 theorem subgroups_match_finite [Finite (Mu L)] (σ : K ≃+* L) (u : Kˣ ⧸ H ≃* Lˣ ⧸ J)
     (hH : H ≤ Mu K) (hJ : J ≤ Mu L) : J.comap (Units.map (σ : K →* L)) = H := by
   let e := Units.mapEquiv σ.toMulEquiv
