@@ -35,6 +35,8 @@ be algebraic over `ℚ`.
 ## Main statements
 
 * `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`: the theorem.
+* `MilnorKQ.nonempty_algEquiv_ratFunc_iff`: `𝒦_*(k(t)) ≅ 𝒦_*(l(t))` as graded `ℚ`-algebras if and
+  only if `k(t) ≅ l(t)`.
 * `MilnorKQ.isGraded_iff_ratFunc_rat`: the graded automorphisms of `𝒦_*(ℚ(t))` are exactly the
   `r^deg ∘ τ_*`, `r ≠ 0`.
 -/
