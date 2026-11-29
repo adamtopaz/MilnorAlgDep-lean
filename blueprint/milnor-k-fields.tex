@@ -902,7 +902,7 @@ Differentials do not see the arithmetic direction of a field of Kronecker dimens
 What replaces them here are the tame symbols at the discrete valuations which are trivial on the constants.
 Unlike in Theorem~\ref{thm:A}, where the constants are divided out in $V_{L|l}=(L^\times/l^\times)\otimes\QQ$, here they are kept: for a constant $c$ and a function $f$ the tame symbol of $\{c,f\}$ at a point $P$ is $c^{\ord_P f}$, and these symbols carry the arithmetic information (Proposition~\ref{prop:constants}).
 The main result, Theorem~\ref{thm:curves}, says that the integral Milnor ring of the function field of a curve over a field algebraic over $\QQ$ determines the field, and determines the isomorphisms as well.
-The analogous statement for $\Kr_*=\QQ\otimes\KM_*$ is open (Remark~\ref{rem:notcovered}).
+The rational version over algebraic extensions of $\QQ$ is Theorem~\ref{thm:rationalcurves}.
 
 \subsection{Curve data and the statements}\label{ss:curvesstatement}
 In this section a \emph{discrete valuation} of a field $K$ is a surjective homomorphism $\ord\colon K^\times\to\ZZ$ with $\ord(x+y)\ge\min(\ord x,\ord y)$ whenever $x,y,x+y\neq0$.
@@ -1635,9 +1635,8 @@ embedding and hence has degree one.
 If the scale $s$ on constants is negative, compose the original graded map with
 $(-1)^{\deg}$ on the target and apply Proposition~\ref{prop:ratlocal} to the oriented map.
 The scale on constants is now positive, and we use $s>0$ for that scale until the end.
-The two scales in the argument are the scale on constants, obtained from Theorem~\ref{thm:A},
-and the a priori place-dependent order factors $r_P$. The next step uses the constant scale
-to recover lifts everywhere without first comparing the order factors.
+The scale on constants comes from Theorem~\ref{thm:A}. The next step uses it to recover lifts
+everywhere, while the order factors $r_P$ may still depend on the place.
 
 \begin{proposition}[Lifting a function and its complement]\label{prop:pairlift}
 For every $f\notin k$ there is $T_f\notin l$ such that
@@ -1696,7 +1695,7 @@ The assignment $T\colon K\to L$, $f\mapsto T_f$, is a field isomorphism.
 Write $A=T(a)$ and $B=T(b)$. For nonzero $a,b$, comparison of classes gives
 $T(ab)=w A B$ for $w\in\mu(l)$, since the ratio has zero rational class and $l$ is the full
 constant field. We also have
-\begin{equation}\label{eq:ratglue}
+\begin{equation}\tag{10.1}\label{eq:ratglue}
  T(a+b)=u A+v B\qquad(u,v\in\mu(l)).
 \end{equation}
 For $a,b,a+b$ nonzero apply the multiplicative formula to $a(1+b/a)$, then use exact
@@ -1770,7 +1769,7 @@ $\delta(x)=\tau(x)\Delta(x)$, where $\Delta(0)=0$. It has residual rank at least
 $\Delta(O^\times)$ contains two $E$-linearly independent vectors.
 \end{definition}
 
-The formula and multiplicativity of the argument of $\Delta$ give the Leibniz rule
+Since $\Delta(xy)=\Delta(x)+\Delta(y)$ for units, the formula gives the Leibniz rule
 $\delta(xy)=\tau(x)\delta(y)+\tau(y)\delta(x)$. Since $\delta$ vanishes on $\mathfrak m_O$,
 it induces a derivation on the residue field along the embedding induced by $\tau$.
 Also $\delta(1+a)=0$ for $a\in\mathfrak m_O$, so $O$ is compatible with $\Delta$.
@@ -1826,8 +1825,8 @@ notes, Section 10.
 Assume $2\ne0$ in $E$ and the Key Claim for $(K,E)$.
 A subspace $D\subset\operatorname{Hom}(K^\times,E)$ is pairwise alternating if and only if
 there is a valuation ring $O$ such that every element of $D$ kills $1+\mathfrak m_O$ and
-the restriction of $D$ to $O^\times$ has dimension at most one over $E$. Equivalently, in
-the pair form for $f,g$, both kill $1+\mathfrak m_O$ and a nonzero linear combination of
+the restriction of $D$ to $O^\times$ has dimension at most one over $E$. In the pair form
+for $f,g$, both kill $1+\mathfrak m_O$ and a nonzero linear combination of
 the pair kills $O^\times$.
 \end{theorem}
 
@@ -1867,6 +1866,11 @@ functionals. Otherwise apply Theorem~\ref{thm:alternatingpairs}. If $m$ is nonze
 $x_0$, the rank-one conclusion yields $u(x)=m(x)u(x_0)/m(x_0)$ by separation again.
 \end{proof}
 
+For a tame pair in characteristic zero as in Definition~\ref{def:tamepair}, the ring of
+Theorem~\ref{thm:places}(a) is the rigid-elements construction with $T=H=\ker m$.
+Corollary~\ref{cor:values} gives rigidity and $H$ is $2$-saturated since $m$ has rational
+values. Then $O^-=S\cup\{0\}$ and $O^+=U$ by the definitions.
+
 \subsection{Integral reconstruction and twists}
 
 In the next theorem $K,L$ each contain two elements algebraically independent over their
@@ -1902,8 +1906,28 @@ $x\mapsto\chi(x)x$ induces a graded automorphism of $\KM_*(K)$, which cannot be 
 as $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for any field automorphism $\tau$.
 \end{proposition}
 
-The Steinberg calculation is in \texttt{notes/integral.md}, Section 3.3. The verified
-abstract statement is in \texttt{Milnor/Integral/Twist.lean}.
+\begin{proof}
+Write $\psi(x)=\chi(x)x$. For $x+y=1$ with $x,y\ne0$, if $x\in\mathfrak m_O$ then
+$y\in1+\mathfrak m_O$, so $\chi(y)=1$ and $\{\chi(x),y\}=0$ because $y$ is a square.
+The case $y\in\mathfrak m_O$ is symmetric. If both are units of $O$, $\psi$ fixes them.
+In the remaining case $x^{-1}\in\mathfrak m_O$. As $y/x=-(1-x^{-1})\in O^\times$,
+$\chi(x)=\chi(y)=\eta$, say. By $\{a,a\}=\{a,-1\}$,
+\[
+ \{\eta x,\eta y\}=\{\eta x,1-x^{-1}\}=0.
+\]
+The last equality uses that $1-x^{-1}$ is a square for the term with $\eta$, and Steinberg
+for the term with $x$. Thus $\psi$ induces a graded endomorphism. It is an involution since
+$\chi$ is trivial on $\{\pm1\}$.
+
+There is an element $t$ transcendental over the prime field with $\chi(t)=-1$.
+Indeed if an element $a$ with $\chi(a)=-1$ is algebraic and a transcendental $b$ has
+$\chi(b)=1$, use $t=ab$. If $\psi(x)=\tau(x)$ for all $x$, then comparison at $t$ and $1+t$
+gives $1-t=\chi(1+t)(1+t)$, contradicting transcendence. If $\psi(x)=\tau(x)^{-1}$, write
+$\tau(t)=a_0/t$ and $\tau(1+t)=b_0/(1+t)$ with $a_0,b_0\in\{\pm1\}$. Additivity gives
+$t^2+(1+a_0-b_0)t+a_0=0$, also impossible.
+\end{proof}
+
+See also \texttt{notes/integral.md}, Section 3.3, for the discrete-valuation construction.
 
 \begin{theorem}[Vanishing of twists]\label{thm:notwist}
 If $v$ is a discrete valuation of $K$ whose principal unit group contains no nontrivial root
@@ -1938,7 +1962,7 @@ The kernel of the map $F^\times\to (F^\times/H)\otimes_\ZZ\QQ$ is $H^{\mathrm{sa
 quotient map identifies the two rational rings for $H$ and $H^{\mathrm{sat}}$.
 See \texttt{notes/integral.md}, Section 4.0, and \texttt{Milnor/General/Saturation.lean}.
 
-\begin{theorem}[Integral Theorems B and D without a twist]\label{thm:relativeintegral}
+\begin{theorem}[Integral Theorems B and D without twists]\label{thm:relativeintegral}
 \begin{enumerate}[label=\textup{(\alph*)}]
 \item Let $K,L$ have characteristic zero and $k\subset K,l\subset L$ be relatively
 algebraically closed. Assume $L$ contains two elements algebraically independent over $l$
@@ -1983,7 +2007,7 @@ images, $\varphi=r^{\deg}\circ\tau_*$ for a field isomorphism $\tau\colon K^i\to
 with $\tau(H^i)\subset (H')^i$ and $r\in\QQ^\times$.
 \end{theorem}
 
-\begin{theorem}[Integral reconstruction modulo subgroups]\label{thm:relativegeneralintegral}
+\begin{theorem}[Integral theorem modulo subgroups]\label{thm:relativegeneralintegral}
 Suppose again that $K,L$ each contain two elements algebraically independent over their
 respective constants. Write $p_K,p_L$ for the exponential characteristics. For each prime
 $\ell\ne p_L$, suppose the $\ell$-power map on $L^\times/(H')^{\mathrm{sat}}$ is not onto.
@@ -2023,7 +2047,7 @@ and a unique sign.
 Apply Theorem~\ref{thm:curvesabstract} after passing to the full constants. The proof is
 in \texttt{notes/integral.md}, Section 4.5.
 
-\begin{theorem}[Function fields over arbitrary constants]\label{thm:curvesarbitraryconstants}
+\begin{theorem}[Arbitrary constant fields]\label{thm:curvesarbitraryconstants}
 Let $F/k,F'/k'$ be function fields of one variable. Assume both bases have characteristic
 zero, or that neither base is algebraic over its prime field. Every graded integral Milnor
 isomorphism is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique field isomorphism

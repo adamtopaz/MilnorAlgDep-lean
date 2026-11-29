@@ -16,10 +16,10 @@ tag := "sec:intro"
 
 Theorem A is about homomorphisms of multiplicative groups; Theorems B, C and D, about rational
 Milnor $`K`-theory, are consequences of it.
-Each theorem is followed by its formal statement in Lean; {ref "ss:reading"}[Section 10.2]
+Each theorem is followed by its formal statement in Lean; {ref "ss:reading"}[Section 12.2]
 explains how to read these statements.
 The Lean statements of Theorems A–D were fixed before the proofs were written; they are the
-_frozen_ statements of {ref "ss:organization"}[Section 10.1].
+_frozen_ statements of {ref "ss:organization"}[Section 12.1].
 
 # Statement for multiplicative groups
 %%%
@@ -260,8 +260,8 @@ Once the levels are known to agree, the characteristic $`0` computation runs in 
 
 A reader interested only in characteristic $`0` can skip {ref "sec:levels"}[Chapters 3] and
 {ref "sec:models"}[4], the second half of {ref "sec:leading"}[Chapter 5], {cref "sec:stepA"}[],
-{cref "ss:roots"}[] and the parts of {ref "sec:main"}[Chapter 6] marked "characteristic p", read $`L_A = L` everywhere, and ignore all statements about levels, heights
-and Frobenius.
+{cref "ss:roots"}[] and the parts of {ref "sec:main"}[Chapter 6] marked "characteristic p",
+read $`L_A = L` everywhere, and ignore all statements about levels, heights and Frobenius.
 This is also how the formalization is organized: the characteristic $`0` case of Theorem A is a
 separate proof ({name}`theoremA_perfect_of_charZero`), and the two cases share only
 the standard facts of {ref "sec:conv"}[Chapter 2], the reduction to a perfect field $`L`, the
@@ -281,7 +281,9 @@ No result about Milnor $`K`-theory beyond its definition is used.
 {ref "sec:curves"}[Chapter 9] uses in addition the theory of algebraic function fields of one
 variable, as in Stichtenoth's book (_Algebraic Function Fields and Codes_, 2nd edition, Springer,
 2009): places, divisors, the product formula, Riemann's theorem and the finiteness of
-ramification; in the formalization it comes from the Tau Ceti library ({cref "ss:taucetidep"}[]).
+ramification. In the formalization it comes from the Tau Ceti library ({cref "ss:taucetidep"}[]).
+{ref "sec:rationalcurves"}[Chapter 10] also uses ultrapowers, finite separable extensions and
+the norm of algebraic integers.
 
 Gauss' lemma, unique factorization and the norm are needed only in positive characteristic
 ({cref "lem:sepcrit"}[] and {cref "prop:rational"}[]).
@@ -387,7 +389,7 @@ All of them are formalized, and none needed a correction.
 The formalization found no error in the statements and proofs of the blueprint (the only
 inaccuracy is a missing "distinct" in an example, {cref "ss:lax"}[]); it found hypotheses that are
 not needed and arguments that can be simplified, which are recorded where they occur and
-collected in {cref "ss:formalAdds"}[] and {ref "ss:deviations"}[Section 10.4].
+collected in {cref "ss:formalAdds"}[] and {ref "ss:deviations"}[Section 12.4].
 
 {ref "sec:curves"}[Chapter 9] is new and independent of Theorems A–D; its numbered results are
 machine-checked as well, with the theory of algebraic function fields taken from the Tau Ceti
@@ -395,9 +397,19 @@ library ({cref "ss:taucetidep"}[]).
 Its main statements depend on the same three axioms:
 
 ```
-'MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField'' depends on axioms: [propext, Classical.choice, Quot.sound]
-'MilnorAlgDep.MilnorK.existsUnique_eq_mapEquiv_functionField' depends on axioms: [propext, Classical.choice, Quot.sound]
-'MilnorAlgDep.MilnorK.nonempty_ringEquiv_functionField_iff'' depends on axioms: [propext, Classical.choice, Quot.sound]
-'MilnorAlgDep.MilnorK.exists_eq_mapEquiv_of_isAlgebraic' depends on axioms: [propext, Classical.choice, Quot.sound]
-'MilnorAlgDep.MilnorK.exists_eq_mapEquiv_ratFunc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField'' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'MilnorAlgDep.MilnorK.existsUnique_eq_mapEquiv_functionField' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'MilnorAlgDep.MilnorK.nonempty_ringEquiv_functionField_iff'' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'MilnorAlgDep.MilnorK.exists_eq_mapEquiv_of_isAlgebraic' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'MilnorAlgDep.MilnorK.exists_eq_mapEquiv_ratFunc' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
 ```
+
+{ref "sec:rationalcurves"}[Chapter 10] and {ref "sec:complements"}[Chapter 11] formalize the
+rational curve theorem, the valuation-or-derivation theorem, the results for subgroups of
+constants, and the extensions of the integral theorem.
+See {cref "ss:formalStatus"}[] for their axiom checks.

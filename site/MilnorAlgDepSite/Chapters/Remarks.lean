@@ -27,8 +27,9 @@ tag := "ss:hypotheses"
 (A1) cannot be dropped: if $`v` is a valuation of $`K` and $`\chi \colon \Gamma_v \to V_{L|l}` is
 any homomorphism, then $`\psi = \chi \circ v` satisfies $`\psi(1-x) \in \{0, \psi(x)\}` whenever
 $`\psi(x) \neq 0`, so the dependence condition in (A2) holds trivially.
-More generally one expects that without injectivity $`\psi` is governed by a place of $`K` rather
-than an embedding; this is not treated here.
+Without the kernel hypothesis, classifying the maps in {cref "thm:A"}[] remains open.
+{cref "thm:valder"}[] treats the linear-dependence condition for vector-valued homomorphisms
+and produces a valuation or a logarithmic derivation of a valuation.
 (A3) excludes the homomorphisms whose image lies in a single point.
 In the proof of Theorem A, hypothesis (A4) is used only in {cref "lem:nosmall"}[], to extract
 roots of order a power of the characteristic of $`K` when $`\chr L > 0`; the proof of
@@ -97,7 +98,7 @@ implies $`a \in l`.
 The appendix is not used.
 :::
 
-{ref "sec:formalization"}[Chapter 10] describes the formalization itself.
+{ref "sec:formalization"}[Chapter 12] describes the formalization itself.
 The dependency structure above is confirmed by the formal proof: the declarations that formalize
 Lemmas A.1–A.5 themselves ({name}`not_linearIndependent_modelD_of_not_algebraicIndependent`, the
 trichotomy lemmas such as {name}`IsNormalized.trichotomy_lt`, {name}`quadrangle`,
