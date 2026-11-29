@@ -292,7 +292,9 @@ Then `r[τ xᵢ] = Nᵢ[yᵢ]`, so `τ x₀, τ x₁` are independent over `l`, 
 The second pair of independent elements (in `K`) is not a hypothesis: it is transported from `L`
 by `τ`. Characteristic `0` is used because Theorem B needs `L` perfect. **Open:** a version in
 characteristic `p` (through perfect closures, as for Z2; the subfields `k`, `l` would have to be
-replaced by their perfect closures inside `K^i`, `L^i`).
+replaced by their perfect closures inside `K^i`, `L^i`). The general theorem G3 of
+`notes/general-constants.md` gives it when `k` and `l` are perfect, and contains T1 and T2 below
+as special cases.
 
 **4.4. Theorem T2 (integral Theorem D modulo roots of unity).** Under the hypotheses of Z2 (`K`,
 `L` with two elements algebraically independent over the prime field, (ND)), every graded ring

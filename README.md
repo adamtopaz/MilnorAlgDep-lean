@@ -49,6 +49,24 @@ Formalization chapter of the companion text. Remark A.6 of the blueprint (the or
 Proposition 6.1, with three elements) is not formalized; Lemma 3.1 is replaced by a criterion
 with differentials.
 
+### Beyond the blueprint: an arbitrary subgroup of constants
+
+Theorems B and C divide out all constants, resp. nothing. `MilnorAlgDep/Milnor/General/` treats
+Milnor rings modulo any subgroup `H ≤ kˣ` of constants (`k` relatively algebraically closed,
+`K ≠ k`; some such hypothesis is necessary), in transcendence degree `≥ 2`; not in the blueprint,
+see `notes/general-constants.md`.
+
+| Statement | Lean | File |
+|-----------|------|------|
+| Theorem C for `MilnorKQ H → MilnorKQ H'` (homomorphisms) | `theoremC_general`, `theoremC_general_of_saturated`; Theorem C recovered: `theoremC_of_general` | `Milnor/General/TheoremC.lean` |
+| Theorem D for `MilnorKQ H ≅ MilnorKQ H'` (isomorphisms, perfect closures) | `theoremD_general`; Theorem D recovered: `theoremD_of_general` | `Milnor/General/TheoremD.lean` |
+| Integral form for `K^M_*(K/H) ≅ K^M_*(L/H')` | `MilnorKRel.integralTheorem_general`, `MilnorKRel.integralTheorem_general_of_saturated`; recovered: `MilnorKRel.integralTheoremD_of_general`, `MilnorKRel.integralTheoremB_of_general` | `Milnor/General/Integral.lean` |
+
+The generalized Lemma 7.3 is proved with the exchange property of points instead of logarithmic
+derivatives, in every characteristic. The integral form needs, in characteristic `p`, that the
+elements with a power in `H`, `H'` are `p`-th powers (true for roots of unity, or for perfect
+`k`, `l`); open: the integral form of Theorem B in characteristic `p` for imperfect `k`, `l`.
+
 ## The Kronecker programme: function fields of curves
 
 Theorem D needs two elements algebraically independent over the prime field, so it does not
@@ -131,6 +149,8 @@ MilnorAlgDep/Kronecker/
   NoGo.lean, Tate.lean, Lang/, Rigidity.lean, Kaplansky.lean    (not used by Section 9)
 MilnorAlgDep/Milnor/Integral/    integral form of Theorem D, twisted automorphisms
   Relative/                      K^M_*(L/H), integral Theorems B and D without twist
+MilnorAlgDep/Milnor/General/     Theorems C, D and the integral form modulo any subgroup of
+                                 constants (see notes/general-constants.md)
 ```
 
 ## Building
@@ -173,6 +193,9 @@ import MilnorAlgDep
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField_of_isAlgebraic_iff
 #print axioms MilnorAlgDep.MilnorKRel.integralTheoremB
 #print axioms MilnorAlgDep.MilnorKRel.integralTheoremD
+#print axioms MilnorAlgDep.theoremC_general
+#print axioms MilnorAlgDep.theoremD_general
+#print axioms MilnorAlgDep.MilnorKRel.integralTheorem_general
 ```
 
 with `lake env lean -DmaxSynthPendingDepth=3 Scratch.lean`. Each line should report
