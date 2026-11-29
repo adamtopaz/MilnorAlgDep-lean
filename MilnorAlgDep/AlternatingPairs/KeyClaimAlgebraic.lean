@@ -193,8 +193,8 @@ theorem keyClaim_of_isAlgebraic {Λ : Type*} [Field Λ] (h2 : (2 : Λ) ≠ 0)
 /-- **The alternating pair theorem, map form, for coefficient fields algebraic over their prime
 field** (the map form used in Blueprint Theorem 11.4): if `2 ≠ 0` in `Λ`, `Λ` is algebraic
 over its prime field, and `Ψ : Kˣ → V` is an alternating group homomorphism into a `Λ`-vector
-space, there is a valuation ring `R` of `K` such that `Ψ` kills `1 + 𝔪_R` and maps `Rˣ` into a
-line. -/
+space, there is a valuation ring `R` of `K` such that `Ψ` kills `1 + 𝔪_R` and the `Λ`-span of
+`Ψ(Rˣ)` has dimension at most one. -/
 theorem exists_valuationSubring_of_isAlternating_of_isAlgebraic {Λ V : Type*} [Field Λ]
     [AddCommGroup V] [Module Λ V] (h2 : (2 : Λ) ≠ 0)
     (hΛ : ∀ a : Λ, IsAlgebraic (⊥ : Subfield Λ) a) {Ψ : Additive Kˣ →+ V}

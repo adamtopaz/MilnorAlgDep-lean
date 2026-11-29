@@ -69,8 +69,8 @@ operation when it is defined and the pair `(0, 0)` exactly when it is not. An eq
 **Theorem (valuation or derivation).** Let `E` be a field with `2 ≠ 0`, `Ω` an `E`-vector space and
 `Δ : K^× → Ω` an alternating homomorphism. Exactly one of the following holds.
 
-* **(I)** The images `Δ(x)` of the non-rigid elements `x` lie on one line `Ew` (possibly there are
-  none). Then there is a valuation ring `O` of `K` with `Δ(1 + 𝔪) = 0` and `Δ(O^×) ⊆ Ew`.
+* **(I)** The images `Δ(x)` of the non-rigid elements `x` lie in the span of `w`, allowing
+  `w = 0`. Then there is a valuation ring `O` of `K` with `Δ(1 + 𝔪) = 0` and `Δ(O^×) ⊆ Ew`.
 * **(II)** There are two non-rigid elements with linearly independent images. Then `Δ` is the
   logarithmic derivative of a logarithmic derivation of a valuation `(O, τ, δ)` (§2) of residual
   rank `≥ 2`: `O` is a valuation ring with `Δ(1 + 𝔪) = 0`, `τ : O → E` is a ring homomorphism with
@@ -87,8 +87,9 @@ The two conclusions exclude each other, for every coefficient field `E` (§7).
 the ring part of case (II) alone is `exists_ringHom_of_isAlternating` (`Place.lean`).
 
 **Equivalence form.** For `2 ≠ 0` in `E`, a homomorphism `Δ : K^× → Ω` is alternating iff some
-compatible valuation ring `O` has `Δ(O^×)` on a line, or `Δ` is the `dlog` of a logarithmic
-derivation of a valuation. (`⟹` is the theorem; `⟸` is §8.) *Lean:*
+compatible valuation ring `O` has unit images spanning a subspace of dimension at most one,
+or `Δ` is the `dlog` of a logarithmic derivation of a valuation. (`⟹` is the theorem; `⟸` is §8.)
+*Lean:*
 `isAlternating_iff_valuation_or_valDer`.
 
 **Special cases.** The generalized map form (`exists_valuationSubring_of_isAlternating`,
@@ -349,7 +350,7 @@ is a *rigid pair*: `−1 ∈ T`; if `x ∉ H` then `x ∉ T` and `x` is rigid, s
 since `2 ≠ 0`. The theorem of Arason–Elman–Jacob on rigid elements (Theorem 2.10 in the 2-saturated
 case; Lean `RigidPair.exists_valuationSubring`, `RigidElements.lean`) gives a valuation ring `O`
 with `O^× ⊆ H` and `1 + 𝔪 ⊆ T`. This is the second half of the proof of the generalized
-map form, where the Key Claim supplies the line `Ew`.
+map form, where the Key Claim supplies the span of `w`, allowing `w = 0`.
 *Lean:* `exists_valuationSubring_of_forall_isNonrigid_mem_span` (`Main.lean`).
 
 **Units with `dlog ≠ 0` are non-rigid.** Let `(O, τ, dlog, δ)` be a logarithmic derivation of a
@@ -363,7 +364,8 @@ valuation and `u ∈ O^×` with `dlog(u) ≠ 0`. If `τ(1 + u) = 0`, then `−u 
 (`not_forall_isNonrigid_mem_span_and_transverseNonrigid`). The conclusions exclude each other, for
 any `E`: if `Δ = dlog` for a logarithmic derivation of residual rank `≥ 2`, its two units with
 independent images are non-rigid, hence units of every compatible `O` by (L4), so no compatible
-`O` has `Δ(O^×)` on a line. *Lean:* `ValDer.not_residualRankTwo_of_forall_mem_span`,
+`O` has unit images spanning a subspace of dimension at most one.
+*Lean:* `ValDer.not_residualRankTwo_of_forall_mem_span`,
 `not_valuation_and_derivation`.
 
 ## 8. The converse
@@ -373,8 +375,8 @@ field `E`). *Proof.* Let `x + y = 1`. If `x ∈ 𝔪` then `y ∈ 1 + 𝔪` and 
 `dlog(x) = 0`; if `x^{-1} ∈ 𝔪`, then `(−x)^{-1}y = 1 − x^{-1} ∈ 1 + 𝔪` and `dlog(y) = dlog(x)`
 (`dlog(−1) = 0`); otherwise `x, y ∈ O^×` and `τ(x) dlog(x) + τ(y) dlog(y) = δ(x + y) = δ(1) = 0`
 with `τ(x) ≠ 0`. ∎ *Lean:* `ValDer.isAlternating` (with `principalUnitGroup_or_of_add_eq_one`,
-`Main.lean`). The converse for the first alternative (a compatible `O` with `Δ(O^×)` on a line and
-`Δ(−1) = 0`) is the converse in the generalized map form,
+`Main.lean`). The converse for the first alternative (a compatible `O` whose unit images span
+a subspace of dimension at most one and `Δ(−1) = 0`) is the converse in the generalized map form,
 `isAlternating_of_valuationSubring` (`Main.lean`).
 
 ## 9. Uniqueness in case (II)

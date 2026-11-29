@@ -8,11 +8,11 @@ public import MilnorAlgDep.Milnor.Integral.Relative.Comparison
 Saturation and rationalization for Blueprint Theorems 11.12–11.14
 (`MilnorAlgDep.Milnor.General`).
 
-For a subgroup `H` of a commutative group `G`, `Subgroup.sat H` is the subgroup of the elements
-some positive power of which lies in `H` (the isolator of `H`). The quotient map induces a linear
-isomorphism `VOf H ≅ VOf (sat H)` (`MilnorKQ.projLinearEquiv`) and a graded algebra isomorphism
-`MilnorKQ H ≅ MilnorKQ (sat H)` (`MilnorKQ.satEquiv`). A field embedding `τ` reconstructed from
-`φ₁ [x] = r • [τ x]` carries `H` into `sat H'`, which is the target subgroup used to form `τ_*`.
+For a commutative group `G` and `H ≤ G`, `sat H` consists of the elements with a positive power
+in `H`. Now let `L` be a field and `H ≤ Lˣ`. Projection induces the linear isomorphism
+`VOf H ≅ VOf (sat H)` (`MilnorKQ.projLinearEquiv`) and the graded algebra isomorphism
+`MilnorKQ H ≅ MilnorKQ (sat H)` (`MilnorKQ.satEquiv`). A reconstructed embedding `τ` satisfying
+`φ₁[x] = r[τx]` with `r ≠ 0` sends the source subgroup into the saturation of the target subgroup.
 
 ## Main definitions
 

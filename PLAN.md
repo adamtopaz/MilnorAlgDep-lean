@@ -132,10 +132,10 @@ Function field theory comes from Tau Ceti.
   `r^deg ∘ τ_*` for a unique field isomorphism `τ` and nonzero rational scale `r`
   (`MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`). The theorem for `K = k(t)` and
   `L = l(t)`, `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`, requires `k` algebraic over `ℚ`
-  and permits any characteristic-zero target base `l`. After passing to full constants,
-  the proof applies Theorem A from the ultrapower of `k` to that of `D = ℚ̄`. The target
-  constants are the relative algebraic
-  closure of `D(M)`, where `M` consists of germs of sequences of roots of unity.
+  and permits any characteristic-zero target base `l`. In the proof of the arbitrary-genus
+  Theorem 10.1, one passes to the full constant fields and applies Theorem A from the ultrapower
+  of the full source constant field to the ultrapower of `D = ℚ̄`. The target constants are the
+  relative algebraic closure of `D(M)`, where `M` consists of germs of sequences of roots of unity.
   The polynomial-pair lemma uses Theorem A on ultrapowers (`Kronecker/PolynomialPair.lean`).
   [Proof and Lean declarations](notes/rational-curves.md)
 - *Arbitrary subgroups of constants* (Section 11.3, `Milnor/General/`):

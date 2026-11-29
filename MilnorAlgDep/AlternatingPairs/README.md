@@ -445,9 +445,11 @@ on the residue field: additivity of `δ = τ • Δ` on `R` follows directly fro
   holds whenever `2 ≠ 0` and `Λ` is algebraic over its prime field (`keyClaim_of_isAlgebraic`), and
   for `2 ≠ 0` it fails exactly when some `ValDer K Λ (Λ × Λ)` has residual rank `≥ 2`
   (`keyClaim_iff_forall_not_residualRankTwo`).
-* For `2 ≠ 0`, the hypothesis `KeyClaim K Λ` is *equivalent* to the map form for `Λ²`-valued maps
-  (`⟸`: a non-rigid element is a unit of any valuation ring `R` with `Ψ(1 + 𝔪_R) = 0`, so two of
-  them have images on the line `Ψ(Rˣ)`; `⟹`: `exists_valuationSubring_of_isAlternating`).
+* For `2 ≠ 0`, the hypothesis `KeyClaim K Λ` is *equivalent* to the map form for `Λ²`-valued maps.
+  For the reverse implication, choose `R` supplied by the map form. Every non-rigid element is
+  a unit of `R`, and the `Λ`-span of `Ψ(Rˣ)` has dimension at most one, so any two non-rigid
+  elements have dependent images. The forward implication is
+  `exists_valuationSubring_of_isAlternating`.
   Once `2 ≠ 0` in `Λ` is assumed, the Key Claim is the remaining coefficient-field hypothesis.
 * `2 ≠ 0` in `Λ`: used for `Ψ(-1) = 0` and for 2-saturation of `H` (main theorem, Theorem 3.1
   for subspaces, Prop. 3.7, Stage 4). For `Λ = 𝔽_2` the map form and the pair form are proved in

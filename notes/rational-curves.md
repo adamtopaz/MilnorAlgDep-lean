@@ -608,8 +608,11 @@ no common bound as $(a,b)$ varies. Lemmas 2–8 dispense with both kinds of boun
   irreducible plane image is needed on the main route. In Lemma 4 the kernel field can be
   strictly larger than diagonal $k$ because we kill nonstandard roots of unity *before*
   applying Theorem A. The two images are independent over the target constant field, which
-  is the relative algebraic closure of `D(M)` in the target ultrapower. The finite-scaling
-  theorem and saturation of $M$ suffice for descent.
+  is the relative algebraic closure of `D(M)` in the target ultrapower. Finite scaling and
+  saturation of $M$ give $C_c\in M$ for each diagonal $c\in k^\times$. The rational minimal
+  polynomial of $c$ splits in diagonal $D$, so $\theta(c)$ also lies in diagonal $D$.
+  The shifted-conjugate argument puts the image of $k$ in $l$, and surjectivity of $\alpha$
+  together with Kaplansky’s theorem gives $\sigma(k)=l$.
 - Lemmas 6–8 use a single embedding by evaluation along places. The two boundary
   specializations make the scalings diagonal, and the separable two-power argument recovers
   them together with the parameter over the original base. This avoids a descent argument

@@ -38,8 +38,9 @@ first alternative of the theorem, which is stated without `ValDer`.
   `2 ≠ 0` in `E`, an alternating `Δ` with two non-rigid elements with independent values is
   the `dlog` of a `ValDer` of residual rank `≥ 2`.
 * `valuation_or_derivation`: **the valuation-or-derivation theorem**: for `2 ≠ 0` in `E`, every
-  alternating `Δ : Kˣ → Ω` either maps the units of a valuation ring whose principal units it
-  kills into a line, or is the `dlog` of a `ValDer` of residual rank `≥ 2`; and
+  alternating `Δ : Kˣ → Ω` either kills the principal units of a valuation ring and the images
+  of its units span a subspace of dimension at most one, or is the `dlog` of a `ValDer` of residual
+  rank `≥ 2`; and
   `not_valuation_and_derivation`: not both. The case distinction is decided by the non-rigid
   elements (`forall_isNonrigid_mem_span_or_transverseNonrigid`).
 * `isAlternating_iff_valuation_or_valDer`: the equivalence form
@@ -260,8 +261,8 @@ theorem isNonrigid_of_mem_unitGroup {u : Kˣ} (hu : u ∈ D.R.unitGroup)
     exact one_ne_zero (by linear_combination -h1)
 
 /-- The two cases of the valuation-or-derivation theorem exclude each other
-(`notes/valuation-derivation.md` §7): if the images of the non-rigid elements lie on a line, the
-residual rank is `≤ 1`. -/
+(`notes/valuation-derivation.md` §7): if the images of the non-rigid elements span a subspace of
+dimension at most one, the residual rank is `≤ 1`. -/
 theorem not_residualRankTwo_of_forall_mem_span (w : Ω)
     (hw : ∀ x : Kˣ, IsNonrigid D.dlog x → D.dlog (.ofMul x) ∈ E ∙ w) : ¬ D.ResidualRankTwo := by
   rintro ⟨x, hx, y, hy, hlin⟩
@@ -306,9 +307,9 @@ theorem exists_valDer_of_isAlternating (h2 : (2 : E) ≠ 0) {Δ : Additive Kˣ �
       map_add' := map_add_of_leibniz τ f hmul hsub hneg' }
   exact ⟨⟨R, τ, hker, Δ, δ, fun _ ↦ rfl⟩, rfl, x, hx, y, hy, hlin⟩
 
-/-- The case distinction of the valuation-or-derivation theorem: either the images of all
-non-rigid elements lie on one line (case (I)), or two non-rigid elements have linearly
-independent images (case (II)). -/
+/-- The case distinction of the valuation-or-derivation theorem: either the images of the
+non-rigid elements span a subspace of dimension at most one (case (I)), or two non-rigid
+elements have linearly independent images (case (II)). -/
 theorem forall_isNonrigid_mem_span_or_transverseNonrigid (Δ : Additive Kˣ →+ Ω) :
     (∃ w : Ω, ∀ x : Kˣ, IsNonrigid Δ x → Δ (.ofMul x) ∈ E ∙ w) ∨ TransverseNonrigid E Δ := by
   by_cases h : ∃ x₀ : Kˣ, IsNonrigid Δ x₀
@@ -334,8 +335,9 @@ theorem not_forall_isNonrigid_mem_span_and_transverseNonrigid (Δ : Additive Kˣ
 field with `2 ≠ 0` and `Δ : Kˣ → Ω` a group homomorphism into an `E`-vector space such that
 `Δ x`, `Δ (1 - x)` are linearly dependent for `x ≠ 0, 1`. Then
 
-* (I) either there is a valuation ring `R` of `K` such that `Δ` kills `1 + 𝔪_R` and maps `Rˣ`
-  into a line (this happens iff the images of the non-rigid elements lie on a line,
+* (I) either there is a valuation ring `R` of `K` such that `Δ` kills `1 + 𝔪_R` and the
+  images of the units span a subspace of dimension at most one (this happens iff the images
+  of the non-rigid elements span a subspace of dimension at most one,
   `exists_valuationSubring_of_forall_isNonrigid_mem_span`),
 * (II) or `Δ` is the `dlog` of a logarithmic derivation of a valuation of residual rank `≥ 2`
   (this happens iff two non-rigid elements have independent images,
@@ -365,9 +367,9 @@ theorem not_valuation_and_derivation {Δ : Additive Kˣ →+ Ω} :
 
 /-- **The valuation-or-derivation theorem, equivalence form** (`notes/valuation-derivation.md`
 §1): for a
-field `E` with `2 ≠ 0`, a homomorphism `Δ : Kˣ → Ω` is alternating iff it maps the units of some
-valuation ring whose principal units it kills into a line, or it is the `dlog` of a logarithmic
-derivation of a valuation. -/
+field `E` with `2 ≠ 0`, a homomorphism `Δ : Kˣ → Ω` is alternating iff it kills the principal
+units of some valuation ring and the images of its units span a subspace of dimension at most
+one, or it is the `dlog` of a logarithmic derivation of a valuation. -/
 theorem isAlternating_iff_valuation_or_valDer (h2 : (2 : E) ≠ 0) (Δ : Additive Kˣ →+ Ω) :
     IsAlternating E Δ ↔
       (∃ R : ValuationSubring K, (∀ u ∈ R.principalUnitGroup, Δ (.ofMul u) = 0) ∧

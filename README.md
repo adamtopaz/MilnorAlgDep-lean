@@ -77,10 +77,11 @@ See `AlternatingPairs.valuation_or_derivation` and
 
 Theorems B and C divide out all constants and the trivial subgroup, respectively.
 Section 11.3 treats Milnor rings modulo any subgroup of relatively algebraically closed
-constants. The homomorphism theorem takes a graded rational Milnor map injective in
-degree one, with a proper source constant field, a perfect target and two independent
-projected target classes. Positive characteristic of the target implies positive
-characteristic of the source. The isomorphism theorems assume transcendence degree at
+constants. The homomorphism theorem assumes a proper source constant field, a perfect target,
+and that positive target characteristic implies positive source characteristic. It takes a
+graded rational Milnor map `φ` injective in degree one and requires two source units whose
+degree-one images, after projection modulo the target constants, are algebraically independent
+over the target constant field. The isomorphism theorems assume transcendence degree at
 least two over the constants on each side. [Proofs](notes/general-constants.md)
 
 | Statement | Lean | File |

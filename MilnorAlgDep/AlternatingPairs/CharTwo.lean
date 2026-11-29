@@ -53,8 +53,9 @@ theorem eq_zero_or_eq_one_of_two_eq_zero [IsPrimeField Λ] (h2 : (2 : Λ) = 0) (
   exact h01 p
 
 /-- **The alternating pair theorem, map form, in characteristic 2** (Lean 3
-`main_theorem_mul_char_two`): over a prime field with `2 = 0`, an alternating `Ψ` with
-`Ψ(-1) = 0` kills `1 + 𝔪_R` and maps `Rˣ` into a line, for some valuation ring `R`. -/
+`main_theorem_mul_char_two`): over a prime field with `2 = 0`, if `Ψ` is alternating and
+`Ψ(-1) = 0`, there is a valuation ring `R` such that `Ψ` kills `1 + 𝔪_R` and the `Λ`-span of
+`Ψ(Rˣ)` has dimension at most one. -/
 theorem exists_valuationSubring_of_isAlternating_of_two_eq_zero [IsPrimeField Λ]
     (h2 : (2 : Λ) = 0) {Ψ : Additive Kˣ →+ V} (hΨ : IsAlternating Λ Ψ)
     (hneg : Ψ (.ofMul (-1)) = 0) :
@@ -123,8 +124,8 @@ theorem exists_valuationSubring_of_isAlternating_of_two_eq_zero [IsPrimeField Λ
 
 /-- **The alternating pair theorem, map form, over every prime field** (Lean 3
 `main_theorem_mul`): if `Λ` is a prime field (`ℚ` or `ZMod p`, including `p = 2`) and `Ψ` is
-alternating with `Ψ(-1) = 0`, there is a valuation ring `R` such that `Ψ` kills `1 + 𝔪_R` and maps
-`Rˣ` into a line. -/
+alternating with `Ψ(-1) = 0`, there is a valuation ring `R` such that `Ψ` kills `1 + 𝔪_R` and the
+`Λ`-span of `Ψ(Rˣ)` has dimension at most one. -/
 theorem exists_valuationSubring_of_isAlternating_of_isPrimeField [IsPrimeField Λ]
     {Ψ : Additive Kˣ →+ V} (hΨ : IsAlternating Λ Ψ) (hneg : Ψ (.ofMul (-1)) = 0) :
     ∃ R : ValuationSubring K, (∀ x ∈ R.principalUnitGroup, Ψ (.ofMul x) = 0) ∧

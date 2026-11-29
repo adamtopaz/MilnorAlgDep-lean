@@ -149,10 +149,10 @@ The verification that `ℚ_p` for odd `p` and `ℚ(s)((t))` satisfy both these h
 those of sharp Theorem 11.7 is written. It uses Hensel's lemma and, for `ℚ_p`, a cardinality
 argument.
 
-This is slightly more general than 3.3 below: `χ` may be any character of the value group
-`K^×/A^×` with values `±1`; discreteness of the valuation is not needed, only that `χ` is trivial
-on `A^×` (then `χ(1-x) = 1` if `v(x) > 0`, and `χ(1-x) = χ(x)` if `v(x) < 0`, because
-`(1-x)/x = -(1 - 1/x)` is a unit). And the non-existence of `τ` is proved without
+Proposition 11.8 permits a nondiscrete valuation and a nontrivial sign character of its value
+group, under the square, characteristic and transcendence hypotheses above. Section 3.3 instead
+takes a normalized discrete valuation and a character `x ↦ ζ^{v(x)}` of any order dividing `n`
+under its principal-unit power hypothesis. And the non-existence of `τ` is proved without
 transcendence when `ε = 1` (`τ(x₀) = -x₀` and `τ(1 + x₀) = ±(1 + x₀)` contradict `2 ≠ 0`); for
 `ε = -1` a transcendental `t` would be a root of `X² + (1 + s - s')X + s` with `s, s' = ±1`.
 
@@ -206,14 +206,10 @@ Let `K` be a field with a discrete valuation `v` such that `1 + 𝔪_v ⊆ (K^×
   `v(x) = v(1-x) = 0`, all terms vanish.
 * Hence `ψ` and `ψ^{-1}` respect the Steinberg relations and extend to mutually inverse graded
   ring automorphisms of `K^M_*(K)`; rationally this automorphism is the identity.
-* It is not of the form `ε^deg ∘ τ_*`, `τ ∈ Aut(K)`. Suppose `ψ(x) = τ(x)^ε` for all `x`, and let
-  `x` be transcendental over the prime field `F` with `v(x)` not divisible by the order of `ζ`
-  (for `k((t))`: `x = t`; for `ℚ_p`: `x = p u` with `u ∈ ℤ_p^×` transcendental). If `ε = 1`,
-  then `ζ_y = τ(y)/y ∈ μ(K)` for all `y`, and `τ(1 + x) = 1 + τ(x)` gives
-  `(ζ_x - ζ_{1+x}) x = ζ_{1+x} - 1`; as `x` is transcendental over `F(μ(K))`,
-  `ζ_x = ζ_{1+x} = 1`, i.e. `τ(x) = x`, contradicting `ψ(x) = ζ^{v(x)} x ≠ x`. If `ε = -1`, then
-  `η_y = τ(y) y ∈ μ(K)` and the same computation gives `x² + (1 + η_x - η_{1+x}) x + η_x = 0`,
-  so `x` would be algebraic over `F(μ(K))`.
+* Choose a uniformizer `π`, so `ψ(π) = ζπ` and `ψ(1 + π) = 1 + π`. If `ψ` agrees with a field
+  automorphism `τ` on units, additivity gives `1 + π = 1 + ζπ`, contradicting `ζ ≠ 1`. If
+  `ψ(x) = τ(x)⁻¹` for every unit `x`, then `v(τ(π)) = −1` and `v(τ(1 + π)) = 0`. Additivity gives
+  `τ(1 + π) = 1 + τ(π)`, whose valuation is `−1`. Thus neither degree sign gives `ψ`.
 * The examples `ℚ_p` for odd `p` and `ℚ(s)((t))` satisfy the hypotheses of Z2. They contain
   two algebraically independent elements, by cardinality for `ℚ_p` and by taking `s, t` for
   `ℚ(s)((t))`. The discrete valuation supplies (ND).
