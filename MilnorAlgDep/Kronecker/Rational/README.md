@@ -1,7 +1,93 @@
 # Rational Milnor reconstruction
 
-The rational reconstruction theorems depend only on `propext`, `Classical.choice`, and
-`Quot.sound`. Here `𝒦_*(F) = MilnorKQ ⊥ = ℚ ⊗ K^M_*(F)` is the absolute rational Milnor ring.
+Here `𝒦_*(F) = MilnorKQ ⊥ = ℚ ⊗ K^M_*(F)` is the absolute rational Milnor ring.
+
+## Arbitrary fields of characteristic zero
+
+Let `K` and `L` be characteristic-zero fields of transcendence degree one over `ℚ`. Every
+graded `ℚ`-algebra isomorphism of their absolute rational Milnor rings is `r^deg ∘ τ_*` for
+a unique pair consisting of a field isomorphism `τ : K ≃ L` and a nonzero rational `r`.
+The same result holds for any characteristic-zero fields not algebraic over `ℚ` (Kronecker
+dimension at least two). Neither theorem requires finite generation over the full constant fields.
+They are outside the blueprint and depend only
+on `propext`, `Classical.choice`, and `Quot.sound`. The second theorem combines the first with
+Blueprint Theorem D and the exclusion of graded isomorphisms between transcendence degree one
+and higher transcendence degree. [Proof notes][general-notes]
+
+The declarations are in `MilnorAlgDep.MilnorKQ`.
+
+```lean
+variable {K L : Type*} [Field K] [Field L] [CharZero K] [CharZero L]
+
+theorem existsUnique_eq_degScale_comp_map_trdegOne
+    (hK : Algebra.trdeg ℚ K = 1) (hL : Algebra.trdeg ℚ L = 1)
+    (φ : MilnorKQ (⊥ : Subgroup Kˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ))
+    (hφ : IsGraded φ.toAlgHom) :
+    ∃! p : (K ≃+* L) × ℚ, p.2 ≠ 0 ∧
+      φ.toAlgHom = (degScale (⊥ : Subgroup Lˣ) p.2).comp (map (p.1 : K →+* L) bot_le)
+
+theorem existsUnique_eq_degScale_comp_map_charZero
+    (hK : ¬ Algebra.IsAlgebraic ℚ K) (hL : ¬ Algebra.IsAlgebraic ℚ L)
+    (φ : MilnorKQ (⊥ : Subgroup Kˣ) ≃ₐ[ℚ] MilnorKQ (⊥ : Subgroup Lˣ))
+    (hφ : IsGraded φ.toAlgHom) :
+    ∃! p : (K ≃+* L) × ℚ, p.2 ≠ 0 ∧
+      φ.toAlgHom = (degScale (⊥ : Subgroup Lˣ) p.2).comp (map (p.1 : K →+* L) bot_le)
+```
+
+The existence forms are `MilnorKQ.exists_eq_degScale_comp_map_trdegOne` and
+`MilnorKQ.exists_eq_degScale_comp_map_charZero`. For characteristic-zero fields not algebraic
+over `ℚ`, `MilnorKQ.nonempty_algEquiv_iff_charZero` states that the absolute rational Milnor
+rings are isomorphic as graded `ℚ`-algebras exactly when the fields are isomorphic.
+
+### Modules for the general proof
+
+| File | Role |
+|---|---|
+| `General/Interfaces.lean` | Horizontal points, local quotients, fibre rules and samples. |
+| `General/Geometry.lean` | Rational value coordinates, algebraic residues, exceptional values. |
+| `General/Residue.lean` | Residue exactness, the contracted tame symbol and fibre identities. |
+| `General/Correspondence.lean` | Prime constants, pullback of points and the correspondence. |
+| `General/Evaluation.lean` | Ultrapower evaluation using eventual regularity of each input. |
+| `General/Specialization.lean` | Transport of regularity and sampling over injective values. |
+| `General/Phase.lean` | Fibre tests supplying a polynomial for transported constant pairs. |
+| `General/Theorem.lean` | Gluing and reconstruction in transcendence degree one. |
+| `General/LocalAction.lean` | Pullback of rings, common sign and action on values and residues. |
+| `General/Dimension.lean` | Uniqueness, the dimension split and the application of Theorem D. |
+| `General/CharZero.lean` | The positive-transcendence-degree theorem and its corollaries. |
+| `Fiber.lean` | Adapters from function-field places to valuation rings and samples. |
+| `PhaseRelation.lean`, `PencilLift.lean` | Shared fibre tests, pencil recovery and translation. |
+
+### Proof map
+
+The section numbers refer to the general proof notes. Unqualified Lean names belong to
+`MilnorAlgDep.Kronecker.RationalGeneral`. [Numbered steps][general-notes]
+
+- §1 constructs positive value coordinates (`coordinate_nonempty`), identifies the constant
+  classes (`constants_iff`) and handles algebraic residue fields (`residue_algebraic`).
+  The local tame symbol (`tame_symbol`) gives transport of the prime field (`prime_constants`).
+  The resulting correspondence (`point_under`, `horizontal_of_graded`) transports rational
+  residues above a prescribed constant value (`fibre_rule`).
+- §2 obtains a common polynomial for transported constant pairs
+  (`phase_of_tests`, `phase_of_horizontal`).
+- §§3–5 prove independence in the ultrapower, apply Theorem A there and descend to the
+  constants (`Kronecker.RationalCurve.independent_scales`,
+  `Kronecker.RationalCurve.phaseTheoremA`, `Kronecker.RationalCurve.phaseConstants`).
+- §6 builds faithful specialization using exceptional values in the source and eventual
+  regularity in the target (`finite_bad_fibres`, `transported_units`,
+  `specialize_of_eventually_mem`, `sample_exists`).
+- §§7–9 recover a parameter from two powers (`Kronecker.RationalCurve.mem_adjoin_power_pair`),
+  construct lifts and translate them by constants (`recover_in_adjoin`, `pairLift_of_sample`,
+  `translate_of_sample`).
+- §10 glues the lifts into a field isomorphism (`positive_lift`, `Kronecker.RationalCurve.glue`).
+- §11 assembles the graded map and proves uniqueness
+  (`MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne`,
+  `MilnorKQ.eq_of_degScale_comp_map_eq_charZero`). The local statements identify the common
+  sign and the scaled actions on rational values and residues
+  (`common_sign`, `value_action`, `residue_action`).
+- §12 splits the dimensions, excludes the mixed case and applies Theorem D when both fields
+  have an independent pair (`MilnorKQ.one_or_independent`,
+  `MilnorKQ.no_gradedEquiv_one_high`, `MilnorKQ.exists_eq_degScale_comp_map_high`).
+  The cases combine in `MilnorKQ.existsUnique_eq_degScale_comp_map_charZero`.
 
 ## Function fields of curves
 
@@ -11,6 +97,11 @@ algebraic over `ℚ`. For curves of every genus, each graded `ℚ`-algebra isomo
 nonzero rational number `r`. The bases may be smaller than the full constant fields, and
 the curves need no rational points. The proof is outside the blueprint.
 [Written proof][curves-notes]
+
+Since a one-variable function field has transcendence degree one over its base and that base
+is algebraic over `ℚ`, both function fields have transcendence degree one over `ℚ`. The
+statement is therefore a special case of the general one, as witnessed by
+`MilnorKQ.existsUnique_eq_degScale_comp_map_functionField_of_trdegOne`.
 
 In the namespace `MilnorAlgDep.MilnorKQ`, with `open TauCeti`:
 
@@ -156,3 +247,4 @@ L^×_ℚ → VOf (1 + 𝔪_P)` (rational unit part; `VOf (1 + 𝔪_P) = ℚ ⊗ 
   theorem (`surjective_algebraMap_of_pow_mem`) for `k → κ(Q)`.
 
 [curves-notes]: ../../../notes/rational-curves.md
+[general-notes]: ../../../notes/rational-general.md

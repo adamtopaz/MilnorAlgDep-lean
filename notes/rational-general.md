@@ -1,5 +1,8 @@
 # Rational Milnor reconstruction in characteristic zero
 
+The proofs of Targets A and B are machine-checked in Lean 4. See the Lean names below each
+numbered heading and the [module map](../MilnorAlgDep/Kronecker/Rational/README.md).
+
 **Target A.** Suppose $K$ and $L$ have transcendence degree one over $\mathbb Q$.
 For each graded $\mathbb Q$-algebra isomorphism $\Phi:A(K)\to A(L)$ of absolute rational
 Milnor rings, there is a unique pair $(\tau,r)$ consisting of a field isomorphism $K\to L$
@@ -9,11 +12,10 @@ and $r\in\mathbb Q^\times$ such that $\Phi$ in degree $d$ is $r^d\tau_*$.
 nonalgebraic over $\mathbb Q$. This is Kronecker dimension at least two in characteristic zero.
 In both statements every such pair gives a graded isomorphism.
 
-These are paper proofs. Sections 1–11 below correspond to the eleven lemmas of the
-[curve proof](rational-curves.md). We use its machine-checked arithmetic and gluing results
-with their original hypotheses. Section 6 proves the specialization assertion that replaces
-finite support on a curve. The [formalization plan](rational-general-plan.md) gives the
-interfaces for the new lemmas.
+Sections 1–11 follow the numbering of the eleven lemmas of the curve proof. Section 6
+replaces finite support on a curve with a bound on exceptional parameter values. Neither
+target requires finite generation, even over the full constant fields. Both results are
+outside the blueprint. [Curve proof](rational-curves.md)
 
 Write $A(F)=K^M_*(F)\otimes\mathbb Q$ and $V(F)=F^\times\otimes_{\mathbb Z}\mathbb Q$.
 The presentation `MilnorKQ ⊥` has $V(F)$ in degree one and the Steinberg relations
@@ -33,6 +35,12 @@ transcendental and $K/k(f)$ is algebraic. Indeed $k/\mathbb Q$ is algebraic, so 
 transcendental over $k(f)$ would give an independent pair over $\mathbb Q$.
 
 ## 1. Points, constants and evaluation
+
+The Lean names below are relative to `MilnorAlgDep`. In this section the declarations
+`Point`, `exists_over`, `value_commensurable`, `coordinate_nonempty`, `residue_algebraic`,
+`constants_iff`, `residue_exact`, `tame_symbol`, `prime_constants`, `point_under`,
+`horizontal_of_graded` and `fibre_rule` are in `Kronecker.RationalGeneral`.
+The computation with full constants uses `MilnorKQ.full_constants_trdeg`.
 
 Replace the discrete places and normalized integer orders of Lemma 1 with proper valuation
 rings containing the full constants. We write $X(K)$ for this set. Use additive values,
@@ -202,6 +210,9 @@ This is equality of rational residue classes, allowing a different torsion error
 
 ## 2. A polynomial for constant pairs
 
+The Lean declarations are `Kronecker.RationalGeneral.phase_of_tests` and
+`Kronecker.RationalGeneral.phase_of_horizontal`.
+
 Retain the primitive polynomial construction of Lemma 2. Replace its existence of points and
 residue embeddings as follows. Fix $i:l\hookrightarrow D=\overline{\mathbb Q}$. Each
 $\kappa_P$ embeds in $D$ over $i$ by algebraicity. Indeed a maximal partial embedding
@@ -226,6 +237,8 @@ to all pairs, though the representatives may depend on the pair.
 
 ## 3. Two independent images in an ultrapower
 
+The Lean declaration is `Kronecker.RationalCurve.independent_scales`.
+
 Lemma 3 applies unchanged. For a nonprincipal ultrafilter $\mathcal U$ on $\mathbb N$ put
 $\Omega=D^{\mathbb N}/\mathcal U$, with $D$ diagonal. Let $M_{\mathcal U}$ be the group
 of germs of sequences of roots of unity, and $H$ the relative algebraic closure of
@@ -246,6 +259,8 @@ a relation. Independence passes through the algebraic extension to $H$. In parti
 $t=(2^n)$ is transcendental over $H$.
 
 ## 4. The multiplicative Theorem A on the constants
+
+The Lean declarations are `Kronecker.RationalCurve.phaseTheoremA` and `theoremA_perfect`.
 
 Lemma 4 applies unchanged inside the ultrapowers. Here the multiplicative Theorem A is
 the existing blueprint theorem. For clarity, choose representatives $a(x)\in D^\times$
@@ -270,6 +285,8 @@ $\theta^{-1}(H)=E$ and $C_x=A_x^q/\theta(x)^p\in H^\times$. Its class modulo
 $M_{\mathcal U}$ is multiplicative. The independent pair used here lives in the ultrapower.
 
 ## 5. Descent to the constants
+
+The Lean declaration is `Kronecker.RationalCurve.phaseConstants`.
 
 Lemma 5, `phaseConstants`, takes precisely the equivalence $\alpha$, the embedding $i$,
 `PhaseRelation`, and a characteristic-zero source $k$ algebraic over $\mathbb Q$. Thus
@@ -305,6 +322,9 @@ The same $\pi$ works since the value and principal-unit kernels are unchanged, a
 on the quotients are multiplied by $\delta$. This choice uses only the scale on constants.
 
 ## 6. Specialization along transported fibres
+
+The declarations in `Kronecker.RationalGeneral` are `finite_bad_fibres`,
+`transported_units`, `specialize_of_eventually_mem` and `sample_exists`.
 
 The conclusion of Lemma 6 for arbitrary distinct places fails. For example, let
 $k=\overline{\mathbb Q}$ and $K=\overline{k(t)}$. For every $d>0$ choose $s$ with $s^d=t$.
@@ -356,6 +376,8 @@ same rational class, for example a sequence of roots of unity.
 
 ## 7. A field generated by two powers
 
+The Lean declaration is `Kronecker.RationalCurve.mem_adjoin_power_pair`.
+
 Lemma 7 (`mem_adjoin_power_pair`) applies unchanged. If $T$ is transcendental over a
 characteristic-zero field $l_0$, $u,v$ are roots of unity in the overfield and $m>0$,
 then
@@ -373,6 +395,9 @@ number of embeddings of a finite separable extension into an algebraic closure e
 degree, which is therefore one.
 
 ## 8. Recovery inside the field generated by the representatives
+
+The Lean declarations are `Kronecker.RationalGeneral.recover_in_adjoin` and
+`Kronecker.RationalGeneral.pairLift_of_sample`.
 
 Use the two boundary specializations of Lemma 8 with the embedding of §6. Fix $f\notin k$.
 Clear the denominators of $s,\psi[f],\psi[1-f]$ simultaneously, getting $N>0$,
@@ -413,6 +438,9 @@ $\psi$ to take the classes of an entire finite-type subfield onto those of anoth
 
 ## 9. Uniqueness of the lift and translation
 
+The Lean declaration is `Kronecker.RationalGeneral.translate_of_sample`. Translation by zero
+gives uniqueness for a sampled parameter.
+
 Lemma 9 uses the same embedding for two proposed lifts. To see uniqueness directly, take
 two solutions $T,T'$ of (3). Then $T'=\xi T$ and $1-T'=\eta(1-T)$ with $\xi,\eta\in\mu(l)$.
 Each solution is transcendental by the constant-space criterion. Thus
@@ -436,6 +464,9 @@ these lifts were first constructed with different samples. Injectivity and diago
 on $l$ give $T_{f+c}=T_f+\sigma(c)$. For constant $f$ this follows from $\sigma$ itself.
 
 ## 10. Gluing
+
+The Lean declarations are `Kronecker.RationalGeneral.positive_lift` and
+`Kronecker.RationalCurve.glue`.
 
 Lemma 10 (`glue`) applies unchanged. Indeed $T(a)=T_a$ extends
 $\sigma$, commutes with translations by constants, preserves nonvanishing, satisfies
@@ -471,6 +502,10 @@ $T(x)/y^N$ to its finite order puts a positive power of $y$ in $T(K)$. Kaplansky
 again gives $T(K)=L$.
 
 ## 11. The graded map, its uniqueness and the local signs
+
+The Lean declarations are `MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne` and
+`MilnorKQ.eq_of_degScale_comp_map_eq_charZero`. The local statements are
+`common_sign`, `value_action` and `residue_action` in `Kronecker.RationalGeneral`.
 
 Use the degree-one determination in Lemma 11 without change. Undoing the orientation gives
 $\psi_{\rm original}=r\tau_*$ for $\tau=T$ and $r=s_0$. Degree-one classes generate the
@@ -518,6 +553,10 @@ is part of the reconstruction.
 
 ## 12. Mixed dimensions and Target B
 
+The declarations in `MilnorKQ` are `one_or_independent`, `no_gradedEquiv_one_high`,
+`exists_eq_degScale_comp_map_high` and `existsUnique_eq_degScale_comp_map_charZero`.
+The isomorphism criterion is `MilnorKQ.nonempty_algEquiv_iff_charZero`.
+
 An independent pair means two elements algebraically independent over the prime field,
 which in characteristic zero is the embedded $\mathbb Q$. Every nonalgebraic extension of
 $\mathbb Q$ either has transcendence degree one or has an independent pair, by a transcendence
@@ -539,31 +578,52 @@ an independent pair, use Target A. This proves Target B, including fields of inf
 transcendence degree. The input theorems and their precise hypotheses are in
 [TheoremD.lean](../MilnorAlgDep/Milnor/TheoremD.lean).
 
-## Scope of the argument and repairs
+## How the formalization is organized
 
-- Sampling infinitely many distinct valuation rings can annihilate a nonzero function. Section 6
-  bounds the exceptional values of one parameter and transports *unit kernels* across $\psi$.
-  A bound on the number of places in a fibre, or on residue degrees, would be unjustified.
-- In §1 a parameter of positive value at the given ring suffices to compute the rational
-  rank and algebraic residue extension. It need not generate the maximal ideal. Part (a)
-  of the places theorem and this rank calculation suffice to construct the signed value map.
-  The sign comparison across places uses the reconstructed field map in §11.
-- The general symbol `MilnorAlgDep.tameSymbol` uses value tensor residue and the negative of
-  the sign used here on a unit in the first slot. Negation and tensor symmetry identify
-  the symbols. Any linear extension of reduction from the value kernel gives the same determinant,
-  since two extensions differ through the one-dimensional value quotient. The fibre
-  interface also allows $N=0$ in (2). Then $g$ is torsion, hence a valuation unit with
-  torsion residue, which proves that case directly.
-- Equation (1) concerns rationalizations. On $\mathbb Q(t)$ the map $2^{\deg}$ sends the
-  normalized integral values at $t=0$ to $2\mathbb Z$. The isomorphism on the actual
-  ordered groups is furnished by $\tau$. Likewise the local residue-group isomorphism
-  includes the scalar $r$.
-- Boundary specialization in §8 converts phases of possibly unbounded order to genuine
-  roots of unity before applying the two-power lemma. Pullback is through $J(l(g,h))$.
-  Translations require a common $J$ only for the two elements being compared. These
-  points remove any need to glue independently chosen finite-level field isomorphisms.
-- The exclusion of mixed dimensions uses the one-sided statement. The two independent-pair
-  hypotheses of Theorem D enter only in the high-dimensional case. No unresolved paper
-  implication remains. The companion plan covers the general Lean proofs.
+The general proof works over proper valuation rings trivial on the base. The function-field
+adapters in `Fiber.lean` identify those rings with places and use finite support on the curve
+for the existing specialization theorem. Both routes use the evaluator for eventual regularity
+and share the fibre-test and pencil arguments. The separate curve theorem applies when both
+bases are algebraic over $\mathbb Q$, since then both function fields have absolute
+transcendence degree one. The Lean bridge is
+`MilnorKQ.existsUnique_eq_degScale_comp_map_functionField_of_trdegOne`.
+
+The Lean proofs implement several steps differently from the arguments above.
+
+- In §1, `exists_over` uses `exists_valuationSubring_of_transcendental` on $f-e$.
+  `value_commensurable` uses Mathlib's power comparison for algebraic extensions,
+  then computes the value over the parameter field using the highest-degree term
+  of a polynomial in $t^{-1}$. For residue algebraicity it argues that a transcendental
+  residue would put the field generated by its lift, and then its whole algebraic
+  extension, inside the valuation ring. This contradicts properness.
+- In §1, `prime_constants` establishes that the class of $2$ transports to the target
+  constants by testing the two quotients $(1-z)/(1+z)$ and $(1-z^2)/(1+z^2)$ with
+  `Kronecker.eq_zero_of_div_pow_eq_one`. It then uses induction on natural numbers and
+  passes to integers and rationals. The pullback uses `TamePair.valuationSubring` and the
+  dependence-case conclusions `TamePair.valuation_eq_one_iff` and
+  `TamePair.u_one_add_of_valuation_lt_one` on units and principal units.
+- The contracted tame symbol in §1 negates the existing `MilnorAlgDep.tameSymbol` after
+  evaluating its value factor in a positive coordinate. Its determinant agrees with
+  the one modulo principal units because the two unit components agree on the value
+  kernel. The fibre identity allows $N=0$, since the quotient maps are linear.
+- For §2 the relation is a polynomial in the second variable with coefficients in
+  $l[U]$. Lean uses `Polynomial.primPart` and the unit content ideal to control every
+  vertical specialization. The same fibre test supplies both reductions at one point.
+- For §6 the bad-value bound uses the product of denominators of coefficients of the
+  minimal polynomials of $a$ and $a^{-1}$. The source bound transports through the
+  rational value quotient. The evaluator takes an arbitrary sequence of points and
+  assumes eventual regularity for each input along the ultrafilter.
+- In §8 the same boundary lemma is applied twice, swapping the variables for one
+  application. The map $J$ is restricted to the two-generator intermediate field so
+  that the parameter is recovered there. Its accompanying finite-order factors descend
+  to the base by relative algebraic closedness. In §9 both lifts are evaluated by the
+  same sample, and translation by zero gives uniqueness.
+- In §11 the local value statement identifies the action on rationalized representatives
+  and uses positive coordinates for the sign comparison. The residue statement gives an
+  actual residue field isomorphism and its scaled action on rational classes.
+- In §12 Lean applies Kaplansky's theorem to the field range of the embedding in the mixed
+  case, then pulls the independent pair back along the resulting surjection. In the case
+  with two independent elements on each side, it specializes Blueprint Theorem D to the
+  identity perfect closures.
 
 [kap]: ../MilnorAlgDep/Kronecker/Kaplansky.lean

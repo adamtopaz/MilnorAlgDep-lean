@@ -123,13 +123,21 @@ Function field theory comes from Tau Ceti.
 - *Relative integral Milnor rings* (`Milnor/Integral/Relative/`, `notes/integral.md`, Section 4):
   `MilnorKRel H = K^M_*(L) / ⟨{h} : h ∈ H⟩`, `MilnorKRel.integralTheoremB` (modulo constants,
   characteristic `0`), `MilnorKRel.integralTheoremD` (modulo roots of unity, any characteristic).
-- *Rational coefficients, every genus* (`Kronecker/Rational/CurveTheorem.lean`): for function
-  fields of one variable over characteristic-zero constants algebraic over `ℚ`, every graded
-  `ℚ`-algebra isomorphism of their absolute rational Milnor rings is `r^deg ∘ τ_*` for a unique
-  field isomorphism `τ` and nonzero rational scale `r`
-  (`MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`). The genus-zero theorem
-  `MilnorKQ.exists_eq_degScale_comp_map_ratFunc` permits any characteristic-zero target base.
-  [Proof and Lean declarations](notes/rational-curves.md)
+- *Rational coefficients in characteristic zero* (`Kronecker/Rational/General/`): for any two
+  characteristic-zero fields not algebraic over `ℚ`, every graded `ℚ`-algebra isomorphism of
+  their absolute rational Milnor rings is `r^deg ∘ τ_*` for a unique pair consisting of a
+  field isomorphism `τ` and a nonzero rational scale `r`. No finite generation is required.
+  `MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne` treats transcendence degree one, and
+  `MilnorKQ.existsUnique_eq_degScale_comp_map_charZero` combines it with Blueprint Theorem D
+  and the exclusion of mixed transcendence degrees.
+  [Proof and Lean declarations](notes/rational-general.md)
+- *Function fields of curves, rational coefficients* (`Kronecker/Rational/CurveTheorem.lean`):
+  `MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'` treats curves of every genus.
+  When both bases are algebraic over `ℚ`, the transcendence-degree-one hypothesis over each
+  base gives transcendence degree one over `ℚ`, so the theorem is a special case of the
+  general result. The separate genus-zero theorem `MilnorKQ.exists_eq_degScale_comp_map_ratFunc`
+  permits any characteristic-zero target base.
+  [Curve proof and Lean declarations](notes/rational-curves.md)
 
 **Other results outside the Section 9 integral proof.** `Kronecker/NoGo.lean` (Step B forces a
 derivation: differentials cannot see the arithmetic direction), `Kronecker/Tate.lean`
@@ -138,10 +146,18 @@ derivation: differentials cannot see the arithmetic direction), `Kronecker/Tate.
 `Milnor/Integral/` (integral form of Theorem D, its sharp form, and the twisted
 automorphisms `MilnorK.exists_twisted_ringEquiv`).
 
-**Open in the arithmetic curve programme.** Homomorphisms that are not isomorphisms, fields
-not finitely generated over their constants, and characteristic `p` when a constant field
-is algebraic over `𝔽_p`. The integral theorem already covers characteristic `p` when
-both constant fields are transcendental over `𝔽_p`.
+**Open in the Kronecker programme.**
+
+- Reconstruction in characteristic `p` in transcendence degree one over `𝔽_p`.
+  Blueprint Theorem D already treats two algebraically independent elements over the prime
+  field on each side with reconstruction on perfect closures. The integral function-field
+  theorem already covers characteristic `p` when both base fields are transcendental over
+  `𝔽_p`.
+- Reconstruction from homomorphisms in cases where the map is not an isomorphism.
+- Extending integral curve reconstruction to fields not finitely generated over their full
+  constant fields.
+- Relative reconstruction in transcendence degree one when the subgroup divided out contains
+  non-torsion constants. Unrestricted reconstruction can fail, as in the example below.
 
 [Integral reconstruction modulo any torsion subgroup](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion) is formalized as `MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion` in `Kronecker/Integral/Relative/Main.lean`.
 The naive statement with all constants divided out is false over an algebraically closed
@@ -161,7 +177,6 @@ The working notes `notes/kronecker.tex` are on the branch `kronecker`.
 - A concrete `TamePair` example (non-vacuity of the hypotheses), for instance from a discrete
   valuation of `k(t)`.
 - A `ℚ_p` instance (`p` odd) for the hypotheses of `MilnorK.exists_twisted_ringEquiv`.
-- Homomorphisms of Milnor rings that are not isomorphisms.
 
 ```
 MilnorAlgDep/
@@ -173,7 +188,8 @@ MilnorAlgDep/
     Additivity.lean       additivity from zeros, poles and the fibre over one (Lemma 9.22)
     Integral/             the integral theorem (Section 9.2-9.8); README.md
       FunctionField/      curve data for function fields, Lemma R (Section 9.9); README.md
-    Rational/             rational reconstruction for curves of every genus
+    Rational/             rational reconstruction for curves and characteristic-zero fields
+      General/            positive transcendence degree, with arbitrary constant-field extensions
     NoGo.lean             no-go for differentials (motivation of Section 9)
     Tate.lean, Lang/, Rigidity.lean, Kaplansky.lean    outside the Section 9 integral proof
 ```

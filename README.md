@@ -153,19 +153,34 @@ Also formalized, and **not** used by the Section 9 theorem (Theorem 9.3) above:
   `τ_*` or `(-1)^deg ∘ τ_*` for a field isomorphism `τ` with `τ(k) = l`. The case of imperfect
   constants in characteristic `p` remains open.
 
-### Rational coefficients for curves
+### Rational coefficients in characteristic zero
 
-For function fields of one variable over characteristic-zero fields algebraic over `ℚ`,
-every graded `ℚ`-algebra isomorphism of their absolute rational Milnor rings is
-`r^deg ∘ τ_*` for a unique field isomorphism `τ` and a nonzero `r ∈ ℚ`. The theorem
-holds for curves of every genus as `MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`
-in `MilnorAlgDep/Kronecker/Rational/CurveTheorem.lean`. The genus-zero theorem
+For any two characteristic-zero fields not algebraic over `ℚ`, every graded `ℚ`-algebra
+isomorphism of their absolute rational Milnor rings is `r^deg ∘ τ_*` for a unique pair
+consisting of a field isomorphism `τ` and a nonzero rational `r`. There is no finite generation
+hypothesis. The Lean theorems are `MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne` in
+transcendence degree one over `ℚ` and `MilnorKQ.existsUnique_eq_degScale_comp_map_charZero`
+in positive transcendence degree. The latter combines the former with Blueprint Theorem D
+and exclusion of the mixed case. These results are outside the blueprint.
+[Proof and Lean declarations](notes/rational-general.md)
+
+The function-field theorem for curves of every genus
+(`MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'`) is a special case because
+both one-variable function fields have transcendence degree one over `ℚ` when both
+base fields are algebraic over `ℚ`. The separate genus-zero theorem
 `MilnorKQ.exists_eq_degScale_comp_map_ratFunc` permits an arbitrary characteristic-zero
-target base. [Written proof and Lean declarations](notes/rational-curves.md)
+target base. [Curve proof and Lean declarations](notes/rational-curves.md)
 
-The arithmetic curve programme still has open cases involving homomorphisms that are
-not isomorphisms, fields not finitely generated over their constants, and reconstruction
-in characteristic `p` over constants algebraic over `𝔽_p`.
+#### Open directions
+
+- Reconstruction in characteristic `p` in transcendence degree one over `𝔽_p`.
+  Blueprint Theorem D already treats two algebraically independent elements over the
+  prime field on each side, with reconstruction on perfect closures.
+- Reconstruction from homomorphisms in cases where the map is not an isomorphism.
+- Extending integral curve reconstruction to fields not finitely generated over their full
+  constant fields.
+- Relative reconstruction in transcendence degree one when the subgroup divided out contains
+  non-torsion constants. Unrestricted reconstruction can fail, as in the example below.
 
 [Integral reconstruction modulo any torsion subgroup](notes/integral.md#6-integral-reconstruction-of-curves-modulo-torsion) is formalized as `MilnorKRel.existsUnique_eq_mapEquiv_functionField_of_torsion` in `Kronecker/Integral/Relative/Main.lean`.
 The naive statement with all constants divided out is false over an algebraically closed
@@ -180,7 +195,7 @@ The working notes `notes/kronecker.tex` are on the branch `kronecker`.
 MilnorAlgDep/Kronecker/
   Integral/            the integral theorem (blueprint Section 9); see its README.md
     FunctionField/     curve data for function fields of one variable, Lemma R; see README.md
-  Rational/            rational coefficients for curves of every genus
+  Rational/            rational reconstruction for curves and arbitrary characteristic-zero fields
   TameValues.lean      tame pairs, rational values (Lemma 9.10)
   Places.lean          the places theorem (Theorem 9.12)
   Additivity.lean      additivity from zeros, poles and the fibre over one (Lemma 9.22)
@@ -236,6 +251,11 @@ import MilnorAlgDep
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField_of_charZero
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_functionField_of_not_isAlgebraic
 #print axioms MilnorAlgDep.MilnorK.exists_eq_mapEquiv_of_essFiniteType
+#print axioms MilnorAlgDep.MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne
+#print axioms MilnorAlgDep.MilnorKQ.exists_eq_degScale_comp_map_trdegOne
+#print axioms MilnorAlgDep.MilnorKQ.existsUnique_eq_degScale_comp_map_charZero
+#print axioms MilnorAlgDep.MilnorKQ.exists_eq_degScale_comp_map_charZero
+#print axioms MilnorAlgDep.MilnorKQ.nonempty_algEquiv_iff_charZero
 #print axioms MilnorAlgDep.MilnorKQ.existsUnique_eq_degScale_comp_map_functionField'
 #print axioms MilnorAlgDep.MilnorKQ.exists_eq_degScale_comp_map_functionField'
 #print axioms MilnorAlgDep.MilnorKQ.nonempty_algEquiv_functionField_iff'
