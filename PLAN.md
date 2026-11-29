@@ -170,8 +170,9 @@ Function field theory comes from Tau Ceti.
   [Proof and Lean declarations](notes/rational-curves.md)
 - *Rational coefficients in characteristic zero* (Section 12, `Kronecker/Rational/General/`):
   For any two characteristic-zero fields not algebraic over `ℚ`, every graded `ℚ`-algebra
-  isomorphism of their absolute rational Milnor rings is `r^deg ∘ τ_*` for a unique pair consisting of a
-  field isomorphism `τ` and a nonzero rational scale `r`. No finite generation is required.
+  isomorphism of their absolute rational Milnor rings is `r^deg ∘ τ_*` for a unique pair
+  consisting of a field isomorphism `τ` and a nonzero rational scale `r`. No finite generation
+  is required.
   `MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne` treats transcendence degree one, and
   `MilnorKQ.existsUnique_eq_degScale_comp_map_charZero` combines it with Blueprint Theorem D
   and the exclusion of mixed transcendence degrees.

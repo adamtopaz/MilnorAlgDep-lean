@@ -165,7 +165,10 @@ For this we run the computation above on leading terms: the same identity shows 
 $n(xy)>\max(n(x),n(y))$ whenever $x,y$ are $\psi$-independent and $n(x),n(y)>0$. In a perfect field of positive characteristic $q$ this is impossible, because $n(x^{1/q})=n(x)$; this is the only place in the proof of Theorem~\ref{thm:A} where \ref{A4} is used.
 Once the levels are known to agree, the characteristic $0$ computation runs in the model.
 
-The exposition is uniform in the characteristic. A reader interested only in characteristic $0$ can skip Sections~\ref{sec:levels} and~\ref{sec:models}, the second half of Section~\ref{sec:leading} and Section~\ref{sec:stepA}, read $L_A=L$ everywhere, and skip the model levels, model heights and Frobenius in the proof of Theorem~\ref{thm:A}.
+A reader interested only in characteristic $0$ can skip Sections~\ref{sec:levels}
+and~\ref{sec:models}, the second half of Section~\ref{sec:leading}, and
+Section~\ref{sec:stepA}. In the proof of Theorem~\ref{thm:A}, read $L_A=L$ and skip
+the model levels, model heights, and Frobenius.
 
 \subsection{What is used}
 Besides linear algebra, the proof uses the following standard material, collected in Section~\ref{sec:conv} and Lemma~\ref{lem:tame}:
@@ -784,7 +787,7 @@ By Lemma~\ref{lem:tauinQ}, $\tau^{-1}(l)=k$. If $x\in K$ is algebraic over $k$, 
 It remains to prove uniqueness.
 
 \begin{lemma}\label{lem:unique}
-Let $\tau,\tau'\colon K\to L$ be field embeddings with $\tau^{-1}(l)=\tau'^{-1}(l)=k\neq K$, and $r,r'\in\QQ^\times$ with $r[\tau(x)]=r'[\tau'(x)]$ in $V$ simultaneously for all $x\in K^\times$.
+Let $\tau,\tau'\colon K\to L$ be field embeddings with $\tau^{-1}(l)=\tau'^{-1}(l)=k\neq K$, and $r,r'\in\QQ^\times$ with $r[\tau(x)]=r'[\tau'(x)]$ in $V$ for all $x\in K^\times$.
 Then $\tau'=\Frob^j\circ\tau$ and $r'=p^{-j}r$ for some $j\in\Gamma$.
 \end{lemma}
 
@@ -995,7 +998,7 @@ Theorem~\ref{thm:curves} follows from an abstract form, for fields with curve da
 \begin{theorem}[Abstract form]\label{thm:curvesabstract}
 Let $(K,k)$ and $(L,l)$ be fields of characteristic $0$ with curve data, and assume that the curve data on $K$ satisfy \textup{(C5)}.
 Let $\psi\colon K^\times\to L^\times$ be a group isomorphism such that $\psi$ and $\psi^{-1}$ are tame-compatible, and assume that $k$ is algebraic over $\QQ$, or that $\psi(k^\times)=l^\times$.
-Then there is an isomorphism of fields $\tau\colon K\to L$ such that $\psi(x)=\tau(x)$ for all $x\in K^\times$, or $\psi(x)=\tau(x)^{-1}$ simultaneously for all $x\in K^\times$.
+Then there is an isomorphism of fields $\tau\colon K\to L$ such that $\psi(x)=\tau(x)$ for all $x\in K^\times$, or $\psi(x)=\tau(x)^{-1}$ for all $x\in K^\times$.
 Consequently every isomorphism of graded rings $\varphi\colon\KM_*(K)\to\KM_*(L)$ is $\tau_*$ or $(-1)^{\deg}\circ\tau_*$ for a unique field isomorphism $\tau\colon K\to L$, provided $k$ is algebraic over $\QQ$, or the degree-one part of $\varphi$ maps $k^\times$ onto $l^\times$.
 \end{theorem}
 
@@ -1187,7 +1190,7 @@ Let $y=1-w\in\mathfrak m_Q$ and $\ord_Q\varpi=1$. If $\ord_Q(y-\varpi)=1$ put $z
 \end{proof}
 
 \begin{lemma}[The point under a point]\label{lem:pointunder}
-Let $(K,k)$ and $(L,l)$ carry curve data, $\chr K=0$, and let $\psi\colon K^\times\to L^\times$ be tame-compatible and torsion-injective, with $\psi(k^\times)\subset l^\times$. Let $P$ be a point of $L$ such that $\ord_P\circ\psi\neq0$. Then there are a point $Q$ of $K$ and an integer $r\neq0$ with $\ord_P\psi(x)=r\ord_Qx$ simultaneously for all $x\in K^\times$.
+Let $(K,k)$ and $(L,l)$ carry curve data, $\chr K=0$, and let $\psi\colon K^\times\to L^\times$ be tame-compatible and torsion-injective, with $\psi(k^\times)\subset l^\times$. Let $P$ be a point of $L$ such that $\ord_P\circ\psi\neq0$. Then there are a point $Q$ of $K$ and an integer $r\neq0$ with $\ord_P\psi(x)=r\ord_Qx$ for all $x\in K^\times$.
 \end{lemma}
 
 \begin{proof}
@@ -1357,8 +1360,9 @@ For characteristic-zero fields of absolute transcendence degree one, it remains 
 image hypotheses that suffice for rational homomorphisms that are injective in degree one.
 For characteristic-zero fields of positive transcendence degree over $\QQ$,
 Corollary~\ref{cor:rationalcharzero} gives the field isomorphism criterion for the absolute
-integral ring without finite generation. Further hypotheses are needed to classify the maps. In characteristic $p$ and absolute transcendence degree
-one, a reconstruction question must restrict the fields or add data.
+integral ring without finite generation. Further hypotheses are needed to classify the maps.
+In characteristic $p$ and absolute transcendence degree one, a reconstruction question
+must restrict the fields or add data.
 Remark~\ref{rem:generalcounterexamples} gives the obstructions in each case.
 Relative reconstruction in transcendence degree one with non-torsion constants divided
 out also needs restrictions. The following written calculation has no Lean counterpart and gives a
@@ -3018,6 +3022,7 @@ This example distinguishes the actions on the rational and integral rings modulo
 For number fields it remains open here whether graded isomorphisms of the integral rings
 with the specified root subgroups automatically preserve the normalized height in degree one.
 
+\clearpage
 \appendix
 \section{Level triples in a model}\label{sec:app}
 

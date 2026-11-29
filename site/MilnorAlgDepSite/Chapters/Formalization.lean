@@ -18,9 +18,9 @@ tag := "sec:formalization"
 The Lean development lives in the library `MilnorAlgDep` of the
 [repository](https://github.com/adamtopaz/MilnorAlgDep-lean), on top of Mathlib.
 The library proves Theorems A–D and the integral and rational curve theorems.
-It also proves {cref "thm:valder"}[] and the reconstruction results in
-{ref "sec:complements"}[Chapter 11]. The tables give the Lean declarations for component
-results and indicate replacements and partial formalizations.
+It also proves {cref "thm:valder"}[] and the reconstruction results in Chapters 11–13.
+The tables give the Lean declarations for component results and indicate replacements
+and partial formalizations.
 The curve results use the theory of function fields from Tau Ceti ({cref "ss:taucetidep"}[]).
 This chapter describes how the library is organized, how to read its statements, which Lean
 declaration formalizes which statement of the blueprint, and where the formal proofs deviate
@@ -102,7 +102,18 @@ MilnorAlgDep/
     Centre.lean           Topaz Proposition 3.7               11.1
     TamePairs.lean        tame pairs without constants        11.1
     ValDer*.lean          valuation-or-derivation theorem     11.1
-  Kronecker/              curve reconstruction                9, 10, 11.4
+  Heights/                number fields with height          13
+    Space.lean, Geometry.lean  zero-sum space and similarities
+    Defs.lean, IntegralDefs.lean  height, place action and reconstruction data
+    Coordinates.lean, Realification.lean  logarithmic coordinates and realification
+    Places.lean           places and primitive orders
+    SplitPrimes.lean, PrimePlaces.lean, RationalInputs.lean  split primes and matching
+    TameUnits.lean, Residues.lean  principal units, faithful reduction and CRT
+    PowerMap.lean, Conjugacy.lean, Interpolation.lean  power lift and field map
+    FullRoots.lean, Relative.lean, Uniqueness.lean  subgroup descent and uniqueness
+    Main.lean             number-field reconstruction and its corollaries
+    Gaussian*.lean        rational vanishing and the Gaussian exchange
+  Kronecker/              curve and rational reconstruction  9, 10, 11.4–11.5, 12
     NoGo.lean             no-go for differentials             9.1
     TameValues.lean       tame pairs, Lemma 9.10              9.4
     Places.lean           Theorem 9.12                        9.4
@@ -137,6 +148,12 @@ MilnorAlgDep/
       CurveGlue.lean      gluing and surjectivity              10.5
       CurveTheorem.lean   rational reconstruction             10
       Theorem.lean        proof for k(t) and l(t)              10.5
+      General/            characteristic-zero reconstruction  12
+        Interfaces.lean, Geometry.lean, Residue.lean  points, values and contracted tame
+        Correspondence.lean, Phase.lean  local correspondence and constant tests
+        Evaluation.lean, Specialization.lean  sampling along fibres
+        Theorem.lean, LocalAction.lean  gluing, common sign and local maps
+        Dimension.lean, CharZero.lean  dimension split and isomorphism criteria
     Kaplansky.lean        characteristic-zero power descent   10.3, 10.5
     Tate.lean, Lang/, Rigidity.lean   related results
 ```
@@ -694,6 +711,81 @@ The statements of {ref "sec:curves"}[Chapter 9]:
     {name}`MilnorKRel.tameSymbol`, {name}`MilnorKRel.eq_mk_of_isSteinberg_functionField`
 :::
 
+## Rational reconstruction without finite generation
+
+See {ref "sec:rationalgeneral"}[Chapter 12]. The examples of
+{cref "rem:generalcounterexamples"}[] are written arguments, not formalized.
+
+:::table
+*
+  * Statement
+  * Lean declarations
+*
+  * {cref "thm:rationalone"}[]
+  * {name}`MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne`,
+    {name}`MilnorKQ.exists_eq_degScale_comp_map_trdegOne`
+*
+  * {cref "lem:rationalvalue"}[] and {cref "prop:rationalfibre"}[]
+  * {name}`Kronecker.RationalGeneral.Point`, {name}`Kronecker.RationalGeneral.coordinate_nonempty`, {name}`Kronecker.RationalGeneral.residue_algebraic`,
+    {name}`Kronecker.RationalGeneral.tame_symbol`, {name}`Kronecker.RationalGeneral.prime_constants`, {name}`Kronecker.RationalGeneral.horizontal_of_graded`,
+    {name}`Kronecker.RationalGeneral.fibre_rule`
+*
+  * {cref "lem:rationalfibresample"}[]
+  * {name}`Kronecker.RationalGeneral.finite_bad_fibres`, {name}`Kronecker.RationalGeneral.transported_units`,
+    {name}`Kronecker.RationalGeneral.specialize_of_eventually_mem`, {name}`Kronecker.RationalGeneral.sample_exists`
+*
+  * {cref "prop:rationalgenerallift"}[] and the local actions
+  * {name}`Kronecker.RationalGeneral.phase_of_horizontal`, {name}`Kronecker.RationalCurve.phaseConstants`,
+    {name}`Kronecker.RationalGeneral.pairLift_of_sample`, {name}`Kronecker.RationalGeneral.translate_of_sample`, {name}`Kronecker.RationalGeneral.positive_lift`,
+    {name}`Kronecker.RationalGeneral.signed_value`, {name}`Kronecker.RationalGeneral.common_sign`, {name}`Kronecker.RationalGeneral.value_action`, {name}`Kronecker.RationalGeneral.residue_action`
+*
+  * {cref "thm:rationalcharzero"}[] and the dimension split
+  * {name}`MilnorKQ.one_or_independent`, {name}`MilnorKQ.no_gradedEquiv_one_high`,
+    {name}`MilnorKQ.existsUnique_eq_degScale_comp_map_charZero`
+*
+  * {cref "cor:rationalcharzero"}[]
+  * {name}`MilnorKQ.nonempty_algEquiv_iff_charZero`, {name}`MilnorK.nonempty_ringEquiv_iff_charZero`
+:::
+
+## Number fields with a height
+
+See {ref "sec:height"}[Chapter 13]. The deduction of scale one from a positive height
+similarity in {cref "rem:heightscale"}[] is a written argument, not formalized.
+
+:::table
+*
+  * Statement
+  * Lean declarations
+*
+  * {cref "lem:heightkernel"}[] through {cref "thm:heightsimilarity"}[]
+  * {name}`Heights.coord_kernel`, {name}`Heights.log_mass`, {name}`Heights.log_realification`,
+    {name}`Heights.extend_similarity`, {name}`Heights.extreme_iff`, {name}`Heights.additive_similarity`
+*
+  * {cref "thm:heightplaces"}[]
+  * {name}`Heights.places_of_height`, {name}`Heights.matched_orders`,
+    {name}`Heights.places_of_height_preserving`
+*
+  * {cref "thm:heightreconstruction"}[] and its converse
+  * {name}`Heights.numberField_reconstruction`, {name}`Heights.inducing_preserves`
+*
+  * {cref "lem:heightsplit"}[] through {cref "lem:heightinterpolation"}[]
+  * {name}`Heights.infinite_split`, {name}`Heights.degree_norms`, {name}`Heights.rational_primes`,
+    {name}`Heights.tame_first_units`, {name}`Heights.power_lift`, {name}`Heights.fixed_conjugate`,
+    {name}`Heights.translates_descend`, {name}`Heights.full_roots_in_normal`
+*
+  * {cref "lem:heightsubgroups"}[] and {cref "lem:heightunique"}[]
+  * {name}`Heights.quotient_roots`, {name}`Heights.subgroups_match`,
+    {name}`Heights.relative_no_twist`, {name}`Heights.unique_inducing`
+*
+  * {cref "cor:heightreconstruction"}[]
+  * {name}`Heights.numberField_reconstruction_absolute`,
+    {name}`Heights.numberField_reconstruction_full_roots`,
+    {name}`Heights.height_preserving_full_roots_iff`
+*
+  * {cref "prop:gaussiansquarezero"}[] and {cref "ex:heightexchange"}[]
+  * {name}`Heights.gaussian_square_zero`, {name}`Heights.gaussian_exchange`
+:::
+
 # Deviations from the blueprint
 %%%
 tag := "ss:deviations"
@@ -931,7 +1023,7 @@ tag := "ss:formalStatus"
 %%%
 
 The library has no `sorry`. Running `#print axioms` on the main declarations in the tables,
-including the additions in Chapters 10 and 11, reports only `propext`, `Classical.choice` and
+including Chapters 10–13, reports only `propext`, `Classical.choice` and
 `Quot.sound`. For example, the following commands all report that list.
 
 ```lean
@@ -959,6 +1051,20 @@ open MilnorAlgDep.MilnorKRel
   existsUnique_eq_mapEquiv_functionField_of_torsion
 #print axioms
   existsUnique_eq_mapEquiv_functionField_mod_torsion
+
+#print axioms
+  MilnorKQ.existsUnique_eq_degScale_comp_map_trdegOne
+#print axioms
+  MilnorKQ.existsUnique_eq_degScale_comp_map_charZero
+#print axioms MilnorKQ.nonempty_algEquiv_iff_charZero
+#print axioms MilnorK.nonempty_ringEquiv_iff_charZero
+#print axioms Heights.places_of_height
+#print axioms Heights.numberField_reconstruction
+#print axioms Heights.numberField_reconstruction_absolute
+#print axioms Heights.numberField_reconstruction_full_roots
+#print axioms Heights.height_preserving_full_roots_iff
+#print axioms Heights.gaussian_square_zero
+#print axioms Heights.gaussian_exchange
 ```
 
 The checks for Theorems A–D and the original integral curve theorem are listed in

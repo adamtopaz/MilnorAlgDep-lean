@@ -14,9 +14,8 @@ set_option pp.rawOnError true
 tag := "sec:remarks"
 %%%
 
-The blueprint ends with remarks on its hypotheses, on open questions and on the logical
-structure of the proof; they are reproduced here, followed by what the formalization has found
-about the hypotheses of individual statements.
+This chapter discusses the hypotheses, open questions and proof structure of Theorems A–D.
+It also records changes to hypotheses in the formalization.
 
 # The hypotheses of Theorem A
 %%%
@@ -60,7 +59,8 @@ tag := "ss:open"
   {cref "lem:small"}[] and {cref "lem:mixed"}[] hold without it.
 * *(2)* {cref "thm:C"}[] assumes $`K \neq k_0`.
   For fields algebraic over the prime field, $`\Kr_*` vanishes in positive degrees in positive
-  characteristic, and in characteristic $`0` the question is of a different nature.
+  characteristic. In characteristic zero, the prime-transposition example in
+  {cref "rem:generalcounterexamples"}[] excludes the unrestricted description of isomorphisms.
 :::
 
 The formal statements keep these hypotheses: (A4) is `ringChar L ≠ 0 → ringChar K ≠ 0`, and
@@ -98,7 +98,7 @@ implies $`a \in l`.
 The appendix is not used.
 :::
 
-{ref "sec:formalization"}[Chapter 12] describes the formalization itself.
+{ref "sec:formalization"}[Chapter 14] describes the formalization itself.
 The dependency structure above is confirmed by the formal proof: the declarations that formalize
 Lemmas A.1–A.5 themselves ({name}`not_linearIndependent_modelD_of_not_algebraicIndependent`, the
 trichotomy lemmas such as {name}`IsNormalized.trichotomy_lt`, {name}`quadrangle`,
@@ -120,12 +120,19 @@ $`Q_a`, which gives $`\mu(x) \in Q_x` and the derivation to which the eigenvalue
 tag := "ss:formalAdds"
 %%%
 
-Lean checks the reconstruction theorems. {ref "sec:formalization"}[Chapter 12] gives
+Lean checks the reconstruction theorems. {ref "sec:formalization"}[Chapter 14] gives
 declarations for component results and records replacements and partial formalizations.
 Some of the written proofs use alternative arguments.
 Lean replaces Lemma 3.1 with a differential criterion ({cref "ss:sepcrit"}[]) and checks
 Lemma 4.2 (b) for the case $`j = 0` used in the proof. Remarks 5.3 and A.6 are expository.
-The rescaling example in {cref "rem:notcovered"}[] is a written calculation.
+The rescaling example in {cref "rem:notcovered"}[] and the counterexamples in
+{cref "rem:generalcounterexamples"}[] are written arguments, not formalized.
+{cref "cor:rationalcharzero"}[] gives the integral isomorphism criterion in characteristic
+zero and positive transcendence degree, while the examples delimit the classification of maps.
+For number fields, {cref "thm:heightreconstruction"}[] uses height on the degree-one group
+of the integral ring modulo subgroups of roots of unity.
+The Gaussian exchange in {cref "ex:heightexchange"}[] is formalized.
+The scale-one argument in {cref "rem:heightscale"}[] is not formalized.
 The proof of {cref "prop:levels"}[] by leading terms was found while formalizing the earlier
 version of the blueprint with three independent elements.
 
